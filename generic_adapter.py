@@ -1,0 +1,357 @@
+"""Generic reader for non-Shopify watch sites.
+
+Order of attack for each brand:
+  1. WooCommerce Store API (/wp-json/wc/store/v1/products), clean JSON when present.
+  2. Sitemap -> product URLs -> each page. A page counts as a product when it has
+     schema.org Product data, OpenGraph product tags, OR (like Seiko's US site, which has
+     neither) a specifications block with watch dimensions in it.
+Specs are read from the page's own specification section, not the whole page, so related
+products, menus and reviews can't leak numbers in. Variants (colors) come from JSON-LD
+(hasVariant / multiple offers) or WooCommerce variations. Honors robots.txt, caps pages
+per brand, and reports sites that need a real browser (JavaScript-rendered pages).
+"""
+import gzip, html as htmlmod, itertools, json, re
+from collections import Counter
+from urllib.parse import urljoin, urlparse
+from urllib.robotparser import RobotFileParser
+from bs4 import BeautifulSoup
+import scraper as S
+
+PRODUCT_HINT = re.compile(r"/(products?|product-page|watch(?:es)?|timepieces?|collections?/[^/]+/[^/]+|shop|catalog)/", re.I)
+NOT_PRODUCT = re.compile(r"/(blog|news|journal|stories|story|press|support|help|about|contact|store-?locator|boutiques?|retailers?|"
+                         r"straps?|bracelets?|accessor|gift|care|warranty|cart|account|login|search|tag|category|"
+                         r"special|lineup|brochure|manual|instruction|watchfinder|company|sustainability|knowledge|faq|wishlist)\b", re.I)
+_robots = {}
+
+def robots_ok(url):
+    base = f"{urlparse(url).scheme}://{urlparse(url).netloc}"
+    if base not in _robots:
+        rp = RobotFileParser()
+        try: rp.parse(S.get(f"{base}/robots.txt").text.splitlines())
+        except Exception: rp = None  # no robots.txt: allowed
+        _robots[base] = rp
+    rp = _robots[base]
+    return True if rp is None else rp.can_fetch(S.UA["User-Agent"], url)
+
+def _loc(xml): return [htmlmod.unescape(x.strip()) for x in re.findall(r"<loc>\s*(.*?)\s*</loc>", xml, re.S)]
+
+def _read_sitemap(url):
+    r = S.get(url)
+    return gzip.decompress(r.content).decode("utf-8", "ignore") if url.endswith(".gz") else r.text
+
+def sitemap_urls(site):
+    """Collect page URLs from the site's sitemap(s); product-looking sitemaps first.
+    Many sites (Seiko's US site among them) list no Sitemap in robots.txt, so /sitemap.xml is the fallback."""
+    base = f"{urlparse(site).scheme}://{urlparse(site).netloc}"
+    roots = []
+    try: roots = re.findall(r"(?im)^\s*sitemap:\s*(\S+)", S.get(f"{base}/robots.txt").text)
+    except Exception: pass
+    # plenty of shops list no sitemap in robots.txt, and the plain /sitemap.xml is often not the one
+    FALLBACKS = ["/sitemap.xml", "/sitemap_index.xml", "/sitemap-index.xml", "/wp-sitemap.xml",
+                 "/product-sitemap.xml", "/sitemap/sitemap.xml", "/sitemap1.xml"]
+    todo = list(roots) + [base + p for p in FALLBACKS]
+    seen, pages = set(), []
+    while todo and len(seen) < 40:
+        u = todo.pop(0)
+        if u in seen: continue
+        seen.add(u)
+        try: xml = _read_sitemap(u)
+        except Exception: continue
+        locs = _loc(xml)
+        if "<sitemapindex" in xml:
+            todo = sorted(locs, key=lambda k: 0 if re.search(r"product|watch|shop", k, re.I) else 1) + todo
+        else: pages += locs
+    return pages
+
+def crawl_for_products(site, cap=400):
+    """No usable sitemap: walk the shop's own links one level down for product pages."""
+    base = f"{urlparse(site).scheme}://{urlparse(site).netloc}"
+    def links(page_url):
+        try: soup = BeautifulSoup(S.get(page_url).text, "html.parser")
+        except Exception: return []
+        out = []
+        for a in soup.find_all("a", href=True):
+            u = urljoin(page_url, a["href"]).split("#")[0].rstrip("/")
+            if u.startswith(base) and u != base: out.append(u)
+        return list(dict.fromkeys(out))
+    first = links(site)
+    found = list(first)
+    shelves = [u for u in first if re.search(r"/(shop|store|collections?|products?|catalog|watches)(/|$)", u, re.I)][:12]
+    for u in shelves:
+        found += links(u)
+        if len(found) > cap * 4: break
+    return list(dict.fromkeys(found))[: cap * 4]
+
+def _depth(u): return len([s for s in urlparse(u).path.split("/") if s])
+
+def product_urls(urls, website):
+    cands = [u for u in dict.fromkeys(urls) if PRODUCT_HINT.search(u) and not NOT_PRODUCT.search(u) and not re.search(r"\.(jpg|png|webp|pdf)$", u, re.I)]
+    prefix = urlparse(website).path.rstrip("/")           # keep the US locale, e.g. /en-us
+    if prefix:
+        local = [u for u in cands if urlparse(u).path.lower().startswith(prefix.lower())]
+        cands = local or cands
+    # Product pages are the many leaves at one dominant URL depth; collection and editorial
+    # pages sit at other depths (Seiko: /us-en/products/prospex/spb323j1 vs /us-en/products/prospex).
+    counts = Counter(_depth(u) for u in cands)
+    if counts and max(counts.values()) >= 8:
+        keep = {d for d, n in counts.items() if n >= 0.25 * max(counts.values())}
+        cands = [u for u in cands if _depth(u) in keep]
+    return sorted(cands, key=lambda u: 0 if "watch" in u.lower() else 1)
+
+def jsonld_products(html):
+    out = []
+    for m in re.finditer(r'<script[^>]+application/ld\+json[^>]*>(.*?)</script>', html, re.S | re.I):
+        try: data = json.loads(m.group(1).strip())
+        except ValueError: continue
+        stack = [data]
+        while stack:
+            d = stack.pop()
+            if isinstance(d, list): stack += d
+            elif isinstance(d, dict):
+                if "@graph" in d: stack.append(d["@graph"])
+                t = d.get("@type"); t = t if isinstance(t, list) else [t]
+                if "Product" in t or "ProductGroup" in t: out.append(d)
+    return out
+
+def _price(offers):
+    offers = offers if isinstance(offers, list) else [offers or {}]
+    for o in offers:
+        if not isinstance(o, dict): continue
+        for k in ("price", "lowPrice"):
+            v = o.get(k)
+            if v not in (None, ""):
+                try: return float(str(v).replace(",", "")), o.get("priceCurrency"), str(o.get("availability", ""))
+                except ValueError: pass
+        if o.get("offers"): return _price(o["offers"])
+    return None, None, ""
+
+def _image(img):
+    img = img[0] if isinstance(img, list) and img else img
+    return img.get("url") if isinstance(img, dict) else img
+
+def _images(img, url):
+    imgs = img if isinstance(img, list) else [img]
+    urls = [_image(i) if isinstance(i, dict) else i for i in imgs]
+    return [urljoin(url, u) for u in dict.fromkeys(u for u in urls if u)][:S.MAX_GALLERY]
+
+def _avail(a):
+    a = str(a or "")
+    return True if "InStock" in a else False if "OutOfStock" in a else None
+
+def _meta(soup, prop):
+    t = soup.find("meta", attrs={"property": prop}) or soup.find("meta", attrs={"name": prop})
+    return t.get("content") if t else None
+
+def jsonld_variants(d, url):
+    """Color/size variants from schema.org: ProductGroup.hasVariant, or several named Offers."""
+    out = []
+    for k in d.get("hasVariant") or []:
+        if not isinstance(k, dict): continue
+        price, _, avail = _price(k.get("offers")); img = _image(k.get("image")); col = k.get("color")
+        out.append({"name": k.get("name") or col or k.get("sku"), "options": [col] if col else [], "sku": k.get("sku"),
+                    "price": price, "available": _avail(avail), "image_url": urljoin(url, img) if img else None})
+    if not out:
+        offers = d.get("offers")
+        if isinstance(offers, dict) and isinstance(offers.get("offers"), list): offers = offers["offers"]
+        if isinstance(offers, list) and len(offers) > 1:
+            for o in offers:
+                if not isinstance(o, dict): continue
+                price, _, avail = _price(o); img = _image(o.get("image"))
+                out.append({"name": o.get("name") or o.get("sku"), "options": [], "sku": o.get("sku"), "price": price,
+                            "available": _avail(avail), "image_url": urljoin(url, img) if img else None})
+    return out if len(out) > 1 and all(v["name"] for v in out) else []
+
+CUR = {"USD": "USD", "US$": "USD", "$": "USD", "EUR": "EUR", "€": "EUR", "GBP": "GBP", "£": "GBP", "CHF": "CHF"}
+
+def _text_price(lines):
+    """First price printed on the page ("USD 1,200.00", "$550", "€1.200,00"), as (amount, currency)."""
+    for l in lines[:150]:
+        m = re.search(r"(USD|US\$|EUR|GBP|CHF|€|£|\$)\s*(\d{1,3}(?:[,.]\d{3})*(?:[.,]\d{2})?)", l)
+        if not m: continue
+        num = m.group(2)
+        num = num.replace(",", "") if re.search(r",\d{3}|\.\d{2}$", num) else num.replace(".", "").replace(",", ".")
+        try: return float(num), CUR[m.group(1)]
+        except ValueError: continue
+    return None, None
+
+def _page_name(soup):
+    t = _meta(soup, "og:title") or (soup.title.get_text() if soup.title else None) or (soup.h1.get_text() if soup.h1 else None)
+    return re.split(r"\s+[|–—]\s+|\s+-\s+", t.strip())[0].strip() if t and t.strip() else None
+
+def product_from_page(url, html):
+    """Return a spec-bearing dict for a product page, or None if it isn't one."""
+    soup = BeautifulSoup(html, "html.parser")
+    prods = jsonld_products(html)
+    variants, gallery = [], []
+    if prods:
+        d = prods[0]; name = d.get("name"); desc = d.get("description") or ""
+        price, cur, avail = _price(d.get("offers")); image = _image(d.get("image"))
+        props = "\n".join(f"{p.get('name')}: {p.get('value')}" for p in (d.get("additionalProperty") or []) if isinstance(p, dict))
+        variants, gallery = jsonld_variants(d, url), _images(d.get("image"), url)
+    elif "product" in (_meta(soup, "og:type") or "").lower():
+        name, desc, props, image = _meta(soup, "og:title"), _meta(soup, "og:description") or "", "", _meta(soup, "og:image")
+        try: price = float(_meta(soup, "product:price:amount") or "")
+        except ValueError: price = None
+        cur, avail = _meta(soup, "product:price:currency"), ""
+    else:
+        # No structured data at all (Seiko: og:type "article", no JSON-LD). It's a product page
+        # if its specification block holds watch dimensions.
+        sp = S.parse_specs(S.spec_text(html))
+        if not (sp["size"] or sp["thick"] or sp["l2l"]): return None
+        name, desc, props, image, avail = _page_name(soup), "", "", _meta(soup, "og:image"), ""
+        price, cur = _text_price(S.page_lines(html))
+    if not name: return None
+    if price is None:                     # no structured price: read the one printed on the page
+        price, cur2 = _text_price(S.page_lines(html))
+        cur = cur or cur2
+    text = "\n".join([htmlmod.unescape(name), desc, props, S.spec_text(html)])[:30000]
+    text = htmlmod.unescape(re.sub(r"[ \t]+", " ", text))
+    image = urljoin(url, image) if image else None
+    return {"name": htmlmod.unescape(name).strip(), "price": price, "currency": cur, "available": _avail(avail),
+            "image_url": image, "images": gallery or ([image] if image else []), "variants": variants, "text": text}
+
+def wc_variants(base, p):
+    """Variable WooCommerce products: one request per variation (capped) for its price, stock and photo."""
+    out = []
+    for v in (p.get("variations") or [])[:12]:
+        attrs = [a.get("value") for a in v.get("attributes", []) if a.get("value")]
+        price = avail = img = sku = None
+        try:
+            d = S.get(f"{base}/wp-json/wc/store/v1/products/{v['id']}").json()
+            pr = d.get("prices") or {}
+            if pr.get("price"): price = int(pr["price"]) / 10 ** int(pr.get("currency_minor_unit", 2))
+            avail, img, sku = d.get("is_in_stock"), (d.get("images") or [{}])[0].get("src"), d.get("sku") or None
+        except Exception: pass
+        out.append({"name": " / ".join(attrs) or f"Option {v.get('id')}", "options": attrs, "sku": sku, "price": price,
+                    "available": avail, "image_url": img})
+    return out if len(out) > 1 else []
+
+def wc_products_list(base):
+    return [(d["url"], d) for d in wc_products(base) if d.get("url")]
+
+def wc_products(base):
+    """WooCommerce Store API; yields dicts shaped like product_from_page output."""
+    page = 1
+    while page <= 20:
+        r = S.get(f"{base}/wp-json/wc/store/v1/products", params={"per_page": 100, "page": page})
+        items = r.json()
+        if not isinstance(items, list) or not items: return
+        for p in items:
+            pr = p.get("prices") or {}
+            minor = int(pr.get("currency_minor_unit", 2))
+            price = int(pr["price"]) / 10 ** minor if pr.get("price") else None
+            attrs = "\n".join(f"{a.get('name')}: {', '.join(t.get('name', '') for t in a.get('terms', []))}" for a in p.get("attributes", []))
+            imgs = [i.get("src") for i in p.get("images", []) if i.get("src")]
+            yield {"name": htmlmod.unescape(p.get("name", "")), "url": p.get("permalink"), "price": price, "currency": pr.get("currency_code"),
+                   "available": p.get("is_in_stock"), "image_url": imgs[0] if imgs else None, "images": imgs[:S.MAX_GALLERY],
+                   "variants": wc_variants(base, p),
+                   "text": "\n".join([p.get("name", ""), BeautifulSoup(p.get("short_description", "") + p.get("description", ""), "html.parser").get_text("\n"), attrs])}
+        page += 1
+
+def _record(brand, url, d):
+    specs = S.parse_specs(d["text"], d["name"])
+    variants = d.get("variants") or []
+    primary = d.get("image_url") or next((v["image_url"] for v in variants if v.get("image_url")), None)
+    return {"brand": brand, "name": d["name"], "url": url, "price": d["price"], "available": d["available"],
+            "currency": d["currency"], "us_verified": d["currency"] == "USD", "image_url": primary,
+            "images": [{"url": u, "alt": None} for u in (d.get("images") or [])][:S.MAX_GALLERY], "variants": variants,
+            "option_names": [], "spec_source": "page", "source": "generic", **specs}
+
+def shopify_json(base):
+    """Some Shopify shops have a theme that never mentions Shopify, so the registry calls them
+    custom. Their /products.json is still there."""
+    out = []
+    for p in itertools.islice(S.shopify_products(base), 1000):
+        if not S.is_watch(p): continue
+        rec = S.to_record("", base, p)
+        out.append((rec["url"], {"name": rec["name"], "price": rec["price"], "currency": None,
+                                 "available": rec["available"], "image_url": rec["image_url"],
+                                 "images": [i["url"] for i in rec["images"]], "variants": rec["variants"],
+                                 "text": "\n".join([rec["name"], S.text_of(p.get("body_html"))])}))
+    return out
+
+def squarespace_products(website):
+    """Squarespace serves any page as JSON when you add ?format=json."""
+    sep = "&" if "?" in website else "?"
+    shelves = [website] + [f"{website.rstrip('/')}/{p}" for p in ("shop", "store", "watches")]
+    out, seen = [], set()
+    for shelf in shelves:
+        try: data = S.get(f"{shelf}{sep}format=json").json()
+        except Exception: continue
+        for it in data.get("items") or []:
+            sc = it.get("structuredContent") or {}
+            if not sc.get("variants"): continue                      # not a product
+            url = urljoin(website, it.get("fullUrl") or "")
+            if not url or url in seen: continue
+            seen.add(url)
+            vs, prices = [], []
+            for v in sc["variants"]:
+                money = (v.get("priceMoney") or {})
+                try: pr = float(money.get("value"))
+                except (TypeError, ValueError): pr = None
+                if pr is not None: prices.append(pr)
+                opts = [str(x) for x in (v.get("attributes") or {}).values() if x]
+                vs.append({"name": " / ".join(opts) or v.get("sku"), "options": opts, "sku": v.get("sku"),
+                           "price": pr, "available": (v.get("qtyInStock") or 0) > 0 if v.get("unlimited") is not True else True,
+                           "image_url": None})
+            imgs = [i.get("assetUrl") for i in (it.get("items") or []) if i.get("assetUrl")] or \
+                   ([it["assetUrl"]] if it.get("assetUrl") else [])
+            body = BeautifulSoup((it.get("body") or "") + (it.get("excerpt") or ""), "html.parser").get_text("\n")
+            out.append((url, {"name": htmlmod.unescape(it.get("title") or ""), "price": min(prices) if prices else None,
+                              "currency": ((sc["variants"][0].get("priceMoney") or {}).get("currency")),
+                              "available": any(v["available"] for v in vs) if vs else None,
+                              "image_url": imgs[0] if imgs else None, "images": imgs[:S.MAX_GALLERY],
+                              "variants": vs if len(vs) > 1 else [],
+                              "text": "\n".join([it.get("title") or "", body])}))
+        if out: break
+    return out
+
+def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages=150, limit=None, known=None):
+    base = f"{urlparse(website).scheme}://{urlparse(website).netloc}"
+    found = []
+    for step, fn in (("Shopify feed", lambda: shopify_json(base)),
+                     ("WooCommerce API", lambda: wc_products_list(base)),
+                     ("Squarespace JSON", lambda: squarespace_products(website))):
+        try: found = fn()
+        except Exception: found = []
+        if found:
+            S.log(f"{label}: read {len(found)} products from its {step}")
+            break
+    if limit: found = found[: limit * 4]
+    if not found:  # 2. sitemap + product pages
+        cands = product_urls(sitemap_urls(website), website)[:max_pages]
+        if not cands:                      # 3. no usable sitemap: follow the shop's own links
+            S.log(f"{label}: no usable sitemap, following the site's own links instead")
+            cands = product_urls(crawl_for_products(website), website)[:max_pages]
+        if not cands:
+            skipped.append(f"{label}: no product pages found in its sitemap or its links (needs a browser adapter)"); return []
+        misses = 0
+        S.log(f"{label}: {len(cands)} candidate product pages")
+        for n, u in enumerate(cands, 1):
+            if limit and len(found) >= limit * 3: break      # sample mode: enough candidates
+            if not robots_ok(u): continue
+            if n % 5 == 1: S.log(f"{label}: reading page {n}/{len(cands)}, {len(found)} products so far")
+            try: d = product_from_page(u, S.get(u).text)
+            except Exception: d = None
+            if d: found.append((u, d)); misses = 0
+            else:
+                misses += 1
+                if not found and misses >= 8:
+                    skipped.append(f"{label}: pages carry no product data (JavaScript-rendered, needs a browser adapter)"); return []
+    out, seen = [], set()
+    for u, d in found:
+        if limit and len(out) >= limit: break
+        if S.SKIP_WORDS.search(d["name"]) and not re.search("watch", d["name"], re.I): continue
+        rec = _record(name, u, d)
+        if not rec["size"] and not rec["thick"]: continue          # not a watch we can describe
+        key = (re.sub(r"\W+", "", rec["name"]).lower(), rec["size"], rec["thick"])
+        if key in seen: continue                                   # same product at another URL
+        seen.add(key)
+        if (known or {}).get(u) is not None:                       # --resume: already saved
+            out.append(known[u]); continue
+        S.log(f"{label}: saving {d['name'][:50]}")
+        if images: S.download_images(rec, outdir)
+        else: rec["image"] = None
+        out.append(rec)
+    if not out: skipped.append(f"{label}: products found but no watch specs parsed")
+    return out

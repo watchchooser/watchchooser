@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Build the brand registry: every Microbrand Atlas brand + the mainstream list.
+
+For each brand it finds the website, switches it to the US storefront where it
+can, checks the site is reachable, and detects the platform (Shopify, Woo, ...)
+and storefront currency. scraper.py then reads the result.
+
+  python build_brands.py                 # full run (~20-30 min, resumable)
+  python build_brands.py --limit 30      # quick trial
+Outputs: brands.json, brands.csv   (cache: atlas_cache.json, so reruns are fast)
+"""
+import argparse, csv, json, pathlib
+from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urlparse
+from bs4 import BeautifulSoup
+import scraper as S
+
+STATUSES = ("Dormant", "Defunct")
+COUNTRIES = sorted(["Albania","Argentina","Australia","Austria","Bahrain","Belgium","Botswana","Brazil","Bulgaria","Canada","Chile","China",
+ "Colombia","Croatia","Cyprus","Czech Republic","Denmark","Egypt","Estonia","Finland","France","Georgia","Germany","Ghana","Greece","Hong Kong",
+ "Hungary","Iceland","India","Indonesia","Ireland","Isle of Man","Israel","Italy","Japan","Kenya","Kuwait","Latvia","Lebanon","Lithuania",
+ "Luxembourg","Macau","Malaysia","Malta","Mexico","Monaco","Morocco","Nepal","Netherlands","New Zealand","Nigeria","Northern Ireland","Norway",
+ "Pakistan","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Saudi Arabia","Serbia","Singapore","Slovakia","Slovenia",
+ "South Africa","South Korea","Spain","Sri Lanka","Sweden","Switzerland","Taiwan","Thailand","Turkey","Ukraine","United Arab Emirates",
+ "United Kingdom","United States","Vietnam"], key=len, reverse=True)
+
+PLATFORMS = [("shopify", ("cdn.shopify.com", "myshopify.com", "Shopify.theme")),
+             ("woocommerce", ("woocommerce",)), ("squarespace", ("squarespace.com", "static1.squarespace")),
+             ("bigcommerce", ("bigcommerce.com",)), ("wix", ("wixstatic.com", "parastorage.com")),
+             ("magento", ("Magento", "mage/cookies")), ("prestashop", ("prestashop",)), ("wordpress", ("wp-content",))]
+
+def detect_platform(html):
+    for name, sigs in PLATFORMS:
+        if any(s.lower() in html.lower() for s in sigs): return name
+    return "custom"
+
+def parse_index(html):
+    """Atlas A-Z page -> {slug: {name, country, status}}."""
+    out = {}
+    for a in BeautifulSoup(html, "html.parser").select('a[href*="/brand/"]'):
+        slug = a["href"].split("/brand/")[1].strip("/").split("?")[0]
+        parts = list(a.stripped_strings)
+        if not slug or not parts: continue
+        status = next((p for p in parts if p in STATUSES), "")
+        parts = [p for p in parts if p not in STATUSES]
+        name, country = parts[0], (parts[1] if len(parts) > 1 else "")
+        for s in STATUSES:  # glued text: "Albany WatchesSouth AfricaDormant"
+            if name.endswith(s): name, status = name[:-len(s)], s
+        if not country:
+            for c in COUNTRIES:
+                if name.endswith(c) and len(name) > len(c): name, country = name[:-len(c)], c; break
+        out[slug] = {"name": name.strip(), "country": country, "status": status}
+    return out
+
+def crawl_atlas(cache_path, limit=None):
+    cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
+    index = parse_index(S.get(f"{S.ATLAS}/brands").text)
+    print(f"Atlas lists {len(index)} brands")
+    for n, (slug, meta) in enumerate(list(index.items())[:limit], 1):
+        if cache.get(slug, {}).get("site"): continue
+        try: _, site = S.atlas_website(slug)
+        except Exception as e: site = None; meta = {**meta, "error": repr(e)}
+        cache[slug] = {**meta, "site": site}
+        if n % 25 == 0: cache_path.write_text(json.dumps(cache)); print(f"  {n} brand pages read", flush=True)
+    cache_path.write_text(json.dumps(cache))
+    return {s: {**index[s], **cache[s]} for s in list(index)[:limit] if s in cache}
+
+BROWSER_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                            "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"}
+
+def probe(rec):
+    """Reachability, platform, currency. Mutates and returns rec."""
+    rec["website"] = S.us_url(rec["site"]) if rec.get("site") else None
+    if not rec["website"]:
+        rec.update(reachable=False, platform=None, scrape="no-website"); return rec
+    try:
+        try: r = S.get(rec["website"], allow_redirects=True)
+        except Exception:
+            # Plenty of large sites turn away an unfamiliar User-Agent. Try once as a browser
+            # would; robots.txt is still honoured when the scraper later reads the site.
+            r = S.get(rec["website"], allow_redirects=True, headers={**BROWSER_UA})
+        u = urlparse(r.url)
+        rec.update(reachable=True, website=S.us_url(r.url), base=f"{u.scheme}://{u.netloc}", platform=detect_platform(r.text))
+        if rec["platform"] == "shopify":
+            rec["currency"] = S.store_currency(rec["base"])
+    except Exception as e:
+        rec.update(reachable=False, platform=None, error=repr(e)[:120])
+    rec["scrape"] = "shopify" if rec.get("platform") == "shopify" else ("needs-adapter" if rec.get("reachable") else "unreachable")
+    rec["us_store"] = (rec.get("currency") == "USD") if rec.get("currency") else None
+    return rec
+
+def host(u): return urlparse(u).netloc.lower().removeprefix("www.") if u else ""
+
+def merge(micro, mainstream):
+    """One record per website host; a mainstream entry wins over an Atlas one."""
+    by = {}
+    for r in micro: by[host(r["site"]) or r["slug"]] = r
+    for r in mainstream: by[host(r["site"])] = r
+    return list(by.values())
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int); ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--out", default="brands.json"); ap.add_argument("--mainstream", default="brands_mainstream.json")
+    a = ap.parse_args()
+    root = pathlib.Path(a.out).resolve().parent
+    atlas = crawl_atlas(root / "atlas_cache.json", a.limit)
+    micro = [{"slug": s, "tier": "microbrand", **m} for s, m in atlas.items() if m.get("status") != "Defunct"]
+    main_ = json.loads(pathlib.Path(a.mainstream).read_text())
+    recs = merge(micro, main_)
+    print(f"Probing {len(recs)} websites ({a.workers} at a time)...")
+    with ThreadPoolExecutor(a.workers) as ex: recs = list(ex.map(probe, recs))
+    recs.sort(key=lambda r: (r["tier"], r["name"].lower()))
+    pathlib.Path(a.out).write_text(json.dumps(recs, indent=1, ensure_ascii=False))
+    cols = ["name", "tier", "country", "status", "group", "website", "platform", "currency", "us_store", "reachable", "scrape"]
+    with open(root / "brands.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, cols, extrasaction="ignore"); w.writeheader(); w.writerows(recs)
+    from collections import Counter
+    print("By scrape status:", dict(Counter(r["scrape"] for r in recs)))
+    print("By platform:", dict(Counter(r.get("platform") for r in recs)))
+    print(f"Saved {len(recs)} brands to {a.out} and brands.csv")
+
+if __name__ == "__main__":
+    main()
