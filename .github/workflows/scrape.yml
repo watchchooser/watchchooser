@@ -1,0 +1,32 @@
+name: Scrape watches
+on:
+  push:
+    paths:
+      - 'brands.json'
+  workflow_dispatch:
+    inputs:
+      extra_args:
+        description: 'Extra scraper.py flags'
+        required: false
+        default: '--all --generic --workers 8'
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install requests
+      - name: Run scraper
+        run: python3 scraper.py --registry brands.json ${{ github.event.inputs.extra_args || '--all --generic --workers 8' }}
+      - name: Commit results
+        run: |
+          git config user.name "scraper-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add watches.json images/
+          git commit -m "Scraped update $(date -u +%Y-%m-%dT%H:%M:%SZ)" || echo "nothing changed"
+          git push
