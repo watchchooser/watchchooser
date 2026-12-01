@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install dependencies
-        run: pip install requests
+        run: pip install requests beautifulsoup4 lxml
       - name: Run scraper
         run: python3 scraper.py --registry brands.json ${{ github.event.inputs.extra_args || '--all --generic --workers 8' }}
       - name: Commit results
