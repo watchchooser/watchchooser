@@ -233,7 +233,45 @@ def plan(watches, reserved_files):
 NAV = '<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Browse</a><a href="/brands/">Brands</a><a href="/compare.html">Compare</a></nav></header>'
 FOOT = ('<footer class="site"><p>Specs come from each maker\'s own product pages, the movement makers\' published specifications and open reference data, '
         'with sources marked on every watch. <i>Unknown</i> means a spec hasn\'t been published or found yet. Always confirm details on the maker\'s site before buying.</p>'
-        '<p><a href="/">Watch finder</a> · <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a></p></footer>')
+        '<p><a href="/">Watch finder</a> · <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a> · <a href="/feedback/">Feedback</a></p></footer>')
+
+# Where the Feedback page's email goes. Kept out of the HTML as one string (the page assembles it in the browser)
+# so address-harvesting bots that read raw HTML don't pick it up.
+FEEDBACK_EMAIL = ("watchchooser", "gmail.com")
+FEEDBACK_TOPICS = ["General feedback", "A brand or watch is missing", "Something's wrong on a page", "Idea for a feature",
+                   "I run a watch brand", "Something else"]
+
+def feedback_page():
+    user, domain = FEEDBACK_EMAIL
+    opts = "".join(f"<option>{esc(t)}</option>" for t in FEEDBACK_TOPICS)
+    body = ('<main class="list-page feedback"><h1>Feedback</h1>'
+            '<p class="lede">Questions, ideas, a brand we\'re missing, something that looks wrong? Send it straight to our inbox. '
+            'We read everything.</p>'
+            '<p class="note">Found a wrong spec on a watch? The quickest fix is the <b>Suggest a correction</b> button on that watch\'s page, '
+            'which lets you attach a source.</p>'
+            '<form id="fb" class="fbform" novalidate>'
+            f'<label for="fb-topic">Topic</label><select id="fb-topic" name="topic">{opts}</select>'
+            '<label for="fb-msg">Message</label><textarea id="fb-msg" name="message" rows="7" maxlength="1500" required '
+            'placeholder="What would you like to tell us?"></textarea>'
+            '<label for="fb-page">Page this is about <span class="note">(optional)</span></label>'
+            '<input id="fb-page" name="page" type="url" placeholder="https://watchchooser.com/...">'
+            '<button type="submit">Write the email</button>'
+            '<p class="note">This opens your own email app with the message filled in; nothing is sent until you press send there.</p>'
+            '</form>'
+            '<p>Prefer to write directly? Email <a id="fb-addr" href="#">'
+            f'<noscript>{esc(user)} [at] {esc(domain)}</noscript></a>'
+            ' <button type="button" id="fb-copy" class="linkbtn" hidden>Copy address</button></p>'
+            '</main>')
+    script = ('<script>(()=>{const a=' + json.dumps(user) + '+"@"+' + json.dumps(domain) + ';'
+              'const l=document.getElementById("fb-addr");l.textContent=a;l.href="mailto:"+a;'
+              'const c=document.getElementById("fb-copy");if(navigator.clipboard){c.hidden=false;c.onclick=()=>navigator.clipboard.writeText(a).then(()=>{c.textContent="Copied"})}'
+              'const pg=document.getElementById("fb-page");try{const r=new URL(document.referrer);if(r.origin===location.origin&&r.pathname!==location.pathname)pg.value=r.href}catch(e){}'
+              'document.getElementById("fb").addEventListener("submit",e=>{e.preventDefault();const m=document.getElementById("fb-msg");'
+              'if(!m.value.trim()){m.focus();m.setAttribute("aria-invalid","true");return}m.removeAttribute("aria-invalid");'
+              'const t=document.getElementById("fb-topic").value;const b=m.value.trim()+(pg.value.trim()?"\\n\\nPage: "+pg.value.trim():"");'
+              'location.href="mailto:"+a+"?subject="+encodeURIComponent("Watch Chooser: "+t)+"&body="+encodeURIComponent(b)})})()</script>')
+    return page("/feedback/", "Feedback and contact", "Send feedback, questions, missing brands or ideas to the Watch Chooser team.",
+                body + script, [("Home", "/"), ("Feedback", "/feedback/")])
 
 def title_tag(t):
     full = f"{t} | {NAME}"
@@ -634,13 +672,14 @@ def build(dist, watches, brands_json="brands.json"):
         t = idx.read_text()
         t = t.replace("<!--SEO:BROWSE-->", browse_block(published, [(b, f"/brands/{bslug[b]}/") for b in sorted(top, key=str.lower)]))
         idx.write_text(t)
+    write(dist, "/feedback/", feedback_page())
     # 404
     (dist / "404.html").write_text(page("/404.html", "Page not found", "That page doesn't exist.", '<main class="list-page"><h1>Page not found</h1><p class="lede">That page doesn\'t exist, or the watch is no longer listed.</p>'
                                         '<p><a href="/">Open the watch finder</a> · <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a></p></main>', noindex=True))
     # sitemaps
     sm = dist / "sitemaps"; sm.mkdir(exist_ok=True)
     urlset = lambda urls: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{esc(SITE + u)}</loc></url>\n" for u in urls) + "</urlset>\n"
-    (sm / "pages.xml").write_text(urlset(["/", "/browse/", "/brands/"] + [l["path"] for l in published] + sorted(indexable_brands)))
+    (sm / "pages.xml").write_text(urlset(["/", "/browse/", "/brands/", "/feedback/"] + [l["path"] for l in published] + sorted(indexable_brands)))
     wurls = sorted(w["p"] for w in pages)
     names = []
     for i in range(0, len(wurls), 40000):

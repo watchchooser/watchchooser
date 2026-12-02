@@ -76,3 +76,14 @@ def test_robots_blocks_scrapers_but_not_search_engines():
     for bad in ("GPTBot", "CCBot", "ClaudeBot", "Google-Extended", "Bytespider", "AhrefsBot", "PerplexityBot"):
         assert not rp.can_fetch(bad, "https://watchchooser.com/brands/seiko/"), bad
     assert "Sitemap: https://watchchooser.com/sitemap.xml" in B.robots_txt()
+
+
+def test_feedback_page_and_footer_link():
+    import seo_build as SB
+    h = SB.feedback_page()
+    assert "<h1>Feedback</h1>" in h and 'id="fb"' in h
+    assert "watchchooser@gmail.com" not in h          # assembled in the browser, not harvestable from raw HTML
+    assert 'href="/feedback/"' in SB.FOOT              # every generated page links to it
+    assert 'href="/feedback/"' in open("index.html").read()
+    for f in ("watch.html", "compare.html"):
+        assert 'href="/feedback/"' in open(f).read()
