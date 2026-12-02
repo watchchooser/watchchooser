@@ -1,0 +1,81 @@
+name: Recover scrape artifacts
+# One-off: rebuild watches.json from the shard artifacts of an earlier run (default: run #3) without re-scraping.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Run id whose shard-N artifacts to use'
+        required: true
+        default: '46787265715'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  recover:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 3, 4, 5, 6, 7]     # shard 2 never saved anything
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests beautifulsoup4 lxml pillow
+      - uses: actions/download-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shard
+          run-id: ${{ github.event.inputs.run_id }}
+          github-token: ${{ github.token }}
+      - run: python3 recover_shard.py shard out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recovered-${{ matrix.shard }}
+          path: out/
+          retention-days: 3
+
+  merge:
+    needs: recover
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: recovered-*
+          path: recovered
+      - name: Merge into watches.json
+        run: |
+          python3 - << 'PYEOF'
+          import json, pathlib, shutil
+          dirs = sorted(pathlib.Path("recovered").glob("recovered-*"))
+          dropped, new = {}, {}
+          img_out = pathlib.Path("images"); img_out.mkdir(exist_ok=True)
+          for d in dirs:
+              dropped.update(json.loads((d / "dropped.json").read_text()))
+              for w in json.loads((d / "watches.json").read_text()):
+                  new[w.get("url") or id(w)] = w
+              for f in (d / "images").iterdir():
+                  if not (img_out / f.name).exists(): shutil.copy2(f, img_out / f.name)
+          old = pathlib.Path("watches.json")
+          existing = json.loads(old.read_text()) if old.exists() else []
+          merged = {w.get("url") or id(w): w for w in existing if (w.get("brand") or "") not in dropped}
+          merged.update(new)                     # recovered data wins over the old copy
+          pathlib.Path("watches.json").write_text(json.dumps(list(merged.values()), indent=1, ensure_ascii=False))
+          with open("skipped.txt", "a") as f:
+              f.write("\n\n=== recovery from earlier run: reseller brands dropped ===\n")
+              f.write("\n".join(f"{b}: {why}" for b, why in sorted(dropped.items())) + "\n")
+          print(f"{len(dirs)} shard(s): {len(new)} recovered, {len(merged)} watches total, {len(dropped)} reseller brands dropped")
+          PYEOF
+      - name: Commit results
+        run: |
+          git config user.name "scraper-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add watches.json images/ skipped.txt
+          git commit -m "Recovered watches from earlier scrape run" || echo "nothing changed"
+          git push
