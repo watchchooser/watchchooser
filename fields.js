@@ -47,7 +47,22 @@ function srcNote(w, k) {
  if (!s) return "";
  const label = s.startsWith("calibre:") ? "From the published spec of calibre " + s.slice(8)
   : s === "community" ? "Corrected by the community" : "Source: " + s;
- return `<sup class="srcm" title="${esc(label)}">${s.startsWith("calibre:") ? "c" : s === "community" ? "✓" : "†"}</sup>`;
+ const mark = s.startsWith("calibre:") ? "c" : s === "community" ? "✓" : "†";
+ if (/^https?:\/\//.test(s)) return `<sup class="srcm" title="${esc(label)}"><a href="${esc(s)}" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:none">${mark}</a></sup>`;
+ return `<sup class="srcm" title="${esc(label)}">${mark}</sup>`;
+}
+/** Credit line for third-party databases whose values appear on this watch (Dials requires a link to the model page). */
+function attribution(w) {
+ const urls = [...new Set(Object.values(w.src || {}).filter(u => /^https?:\/\//.test(u)))];
+ const link = u => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}</a>`;
+ const dials = urls.filter(u => /(^|\.)dials\.co\//.test(u.replace(/^https?:\/\//, "")));
+ const tpp = urls.filter(u => u.includes("timepiecepedia.com"));
+ const other = urls.filter(u => !dials.includes(u) && !tpp.includes(u));
+ const parts = [];
+ if (dials.length) parts.push(`Some specifications from <a href="${esc(dials[0])}" target="_blank" rel="noopener nofollow">Dials</a>`);
+ if (tpp.length) parts.push(`some from <a href="${esc(tpp[0])}" target="_blank" rel="noopener nofollow">Timepiecepedia</a> (CC0)`);
+ if (other.length) parts.push(`some from ${other.map(link).join(", ")}`);
+ return parts.length ? `<p class="legend">† ${parts.join("; ")}.</p>` : "";
 }
 /** HTML for one attribute, showing all three states distinctly. */
 function cell(w, k) {
@@ -247,5 +262,5 @@ const st = document.createElement("style"); st.textContent = css; document.head.
 document.addEventListener("compare-change", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 document.addEventListener("DOMContentLoaded", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 
-window.WC = {FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX};
+window.WC = {FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
 })();
