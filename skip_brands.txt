@@ -1,2 +1,11 @@
 # brands to leave out of scraping, one per line (reseller shops that stock other brands' watches)
 Islander Dive Watches
+Revolution Watch Company
+Yelang Watches
+Treehut
+Bermuda Watch Company
+# ultra-luxury, left out for now by the owner (not a technical block)
+Patek Philippe
+Audemars Piguet
+Richard Mille
+Rolex
