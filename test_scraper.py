@@ -426,3 +426,24 @@ def test_blocked_hosts_get_thumbnails_and_open_hosts_keep_links(tmp_path):
     assert rec["variants"][0]["image"] is None                           # linked directly
     assert rec["images"][0]["local"] is None                             # gallery is not downloaded
     thumb = Image.open(tmp_path / rec["image"].split("/")[1]); assert max(thumb.size) == 400
+
+
+def test_build_site_slims_and_limits(tmp_path, monkeypatch):
+    import build_site, json
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "images").mkdir(); (tmp_path / "images" / "a.webp").write_bytes(b"x")
+    (tmp_path / "index.html").write_text("<html>")
+    (tmp_path / "watches.json").write_text(json.dumps([{"name": "A", "images": [{"url": "g"}], "spec_source": "page",
+                                                       "variants": [{"name": "v", "sku": "S1", "price": 1}]}]))
+    build_site.main("dist")
+    w = json.loads((tmp_path / "dist" / "watches.json").read_text())
+    assert w == [{"name": "A", "variants": [{"name": "v", "price": 1}]}]
+    assert (tmp_path / "dist" / "images" / "a.webp").exists() and not (tmp_path / "dist" / "scraper.py").exists()
+    # big data is split into parts that index.html loads through watches.json
+    (tmp_path / "watches.json").write_text(json.dumps([{"name": "W%d" % i, "pad": "x" * 50} for i in range(40)]))
+    monkeypatch.setattr(build_site, "LIMIT", 500)
+    build_site.main("dist2")
+    idx = json.loads((tmp_path / "dist2" / "watches.json").read_text())
+    assert len(idx["parts"]) >= 2
+    got = [w for p in idx["parts"] for w in json.loads((tmp_path / "dist2" / p).read_text())]
+    assert [w["name"] for w in got] == ["W%d" % i for i in range(40)]

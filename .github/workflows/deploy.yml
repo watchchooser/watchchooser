@@ -1,0 +1,49 @@
+name: Deploy site
+# Publishes index.html + the data to Cloudflare Pages (project "watchchooser" -> watchchooser.com).
+# Runs after a scrape or recovery finishes, when the site files change on main, or by hand.
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - watches.json
+      - 'images/**'
+      - build_site.py
+      - .github/workflows/deploy.yml
+  workflow_run:
+    workflows: ["Scrape watches", "Recover scrape artifacts"]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Need the Cloudflare token
+        if: env.CF_TOKEN == ''
+        run: echo "::warning::Secret CLOUDFLARE_API_TOKEN is not set, so nothing was deployed."
+      - uses: actions/checkout@v4
+        if: env.CF_TOKEN != ''
+        with:
+          ref: main                    # the newest commit, including the one the scraper just made
+      - uses: actions/setup-python@v5
+        if: env.CF_TOKEN != ''
+        with:
+          python-version: '3.12'
+      - name: Build dist/
+        if: env.CF_TOKEN != ''
+        run: python3 build_site.py
+      - name: Publish to Cloudflare Pages
+        if: env.CF_TOKEN != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 523d5d017f1fe10a6e9a9b043dd37e4d
+          command: pages deploy dist --project-name=watchchooser --branch=main
