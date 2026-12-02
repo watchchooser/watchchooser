@@ -164,8 +164,10 @@ def main():
     import requests
     s = requests.Session(); s.headers["User-Agent"] = UA
     if a.probe:
-        res = results(fetch(s, f"{API}/models", {"q": a.probe, "pageSize": 3}))
-        print(json.dumps(res[:1], indent=1)[:4000]); print("mapped:", mapped(res[0]) if res else None); return
+        raw = fetch(s, f"{API}/models", {"q": a.probe, "pageSize": 3})
+        print("RAW:", json.dumps(raw, indent=1)[:5000])
+        res = results(raw)
+        print("parsed models:", len(res)); print("mapped:", mapped(res[0]) if res else None); return
     from build_site import load_watches
     from editorial import FILLABLE, unknown
     watches = load_watches()
