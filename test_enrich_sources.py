@@ -36,7 +36,9 @@ def test_dials_mapped_and_pick():
     assert D.pick_model(w, "126610LN", [m]) is m
     assert D.pick_model(w, "126610LN", [m, dict(m)]) is None                 # ambiguous
     assert D.pick_model({**w, "brand": "Omega"}, "126610LN", [m]) is None    # other brand
-    assert D.model_url(m) == "https://dials.co/models/rolex/126610ln"
+    m2 = {**m, "brand": {"name": "Rolex", "slug": "rolex"}, "slug": "126610ln-0001", "referenceNumber": "126610LN-0001", "series": {"slug": "submariner"}}
+    assert D.model_url(m2) == "https://dials.co/watches/rolex/submariner/126610ln-0001"
+    assert D.pick_model(w, "126610LN", [m2]) is m2                            # base ref matches full ref
 
 def test_apply_multiple_files_first_wins_and_ignores_tried(tmp_path):
     a, b, c = tmp_path / "a.json", tmp_path / "b.json", tmp_path / "c.json"
