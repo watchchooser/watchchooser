@@ -60,6 +60,8 @@ def robots_txt():
             "# Search engines are welcome. AI-training, bulk-data and SEO-tool crawlers are not.\n"
             "# The catalogue is a curated, hand-reviewed dataset; please do not copy it in bulk.\n\n"
             + groups +
+            # AdSense's crawler reads every page an ad can appear on (including watch.html?id=...) to pick relevant ads
+            "User-agent: Mediapartners-Google\nDisallow: /admin\nDisallow: /api/\n\n"
             "User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /*?\nDisallow: /*.json$\n\n"
             f"Sitemap: {SITE}/sitemap.xml\n")
 

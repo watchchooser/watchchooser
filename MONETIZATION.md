@@ -21,7 +21,7 @@ To add a sponsor, add an entry to `featured.brands`:
 - `watch` (optional) pins one model by its name or id. Without it, a random matching watch is shown.
 - Delete the `Example Brand` entry once you have a real sponsor.
 
-`advertise@watchchooser.com` doesn't exist yet. Cloudflare **Email Routing** (free) can forward it to your own inbox: Cloudflare dashboard → watchchooser.com → Email → Email Routing.
+Sponsor enquiries go to the same address as the Feedback page (watchchooser@gmail.com), assembled in the browser so bots can't harvest it. To use a different address, set `contact_email` in `monetize.json`.
 
 ## 2. Affiliate links
 

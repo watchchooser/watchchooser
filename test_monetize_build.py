@@ -33,5 +33,5 @@ def test_build_writes_runtime_pages_and_ads_txt(tmp_path):
     assert js.startswith("window.WCM_CONFIG={") and "_help" not in js.split(";\n", 1)[0] and "window.WCM = {" in js
     assert (tmp_path / "ads.txt").read_text().startswith("google.com, pub-9,")
     adv = (tmp_path / "advertise" / "index.html").read_text()
-    assert "Featured brand" in adv and "mailto:a@b.co" in adv and "2 brands" in adv and 'data-wcm-ad' not in adv
+    assert "Featured brand" in adv and '["a", "b.co"' in adv.replace("&quot;", '"') and "2 brands" in adv and 'data-wcm-ad' not in adv
     assert "adssettings.google.com" in (tmp_path / "privacy" / "index.html").read_text()

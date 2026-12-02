@@ -1,7 +1,8 @@
 {
   "_help": "Monetization settings for watchchooser.com. build_site.py bakes this file into /monetize.js (and /ads.txt). Every section is off until it has real values, so the site looks unchanged until you fill something in. Add ?wcmdemo=1 to any page URL to preview every slot with placeholders (?wcmdemo=0 turns the preview off). See MONETIZATION.md.",
 
-  "contact_email": "advertise@watchchooser.com",
+  "_contact_help": "Where sponsor enquiries and privacy questions go. Leave empty to use the Feedback page address (seo_build.FEEDBACK_EMAIL).",
+  "contact_email": "",
 
   "featured": {
     "_help": "Paid placements. Each brand name must match the site's brand name exactly. 'until' is the last day it shows (YYYY-MM-DD); after that it switches itself off. 'tagline' is optional and shows on the sponsored strip.",
