@@ -20,11 +20,23 @@ def slim(watches):
         out.append(w)
     return out
 
+def load_watches(path="watches.json"):
+    """watches.json at the repo root may be a plain array, or (since the scraper started
+    splitting its output to stay under Cloudflare Pages' 25 MiB/file limit) a manifest
+    {"parts": [...]} pointing at the real arrays. Either way, return one flat list."""
+    raw = json.loads(pathlib.Path(path).read_text())
+    if isinstance(raw, dict) and "parts" in raw:
+        watches = []
+        for part in raw["parts"]:
+            watches += json.loads(pathlib.Path(part).read_text())
+        return watches
+    return raw
+
 def main(dist="dist"):
     dist = pathlib.Path(dist)
     if dist.exists(): shutil.rmtree(dist)
     dist.mkdir(parents=True)
-    watches = slim(json.loads(pathlib.Path("watches.json").read_text()))
+    watches = slim(load_watches())
     data = json.dumps(watches, ensure_ascii=False, separators=(",", ":"))
     size = len(data.encode())
     if size <= LIMIT:
