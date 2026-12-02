@@ -12,6 +12,7 @@ Non-Shopify sites are logged to skipped.txt for a per-brand adapter later.
 """
 import argparse, hashlib, json, re, time, pathlib, html, itertools, threading
 import requests
+from specs_ext import parse_extra, enrich_record, LIST_FIELDS
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse
 
@@ -148,7 +149,7 @@ def parse_specs(raw, title=""):
         or next((float(x) for x in re.findall(r"(\d{2}(?:\.\d)?)\s*mm", title) if 28 <= float(x) <= 55), None) \
         or _mm(t, r"case|diameter", 28, 55, before=True)
     s["l2l"] = _mm(t, r"lug[- ]?to[- ]?lug|\bl2l\b|lug\s*length|case\s*length", 35, 65, before=True)
-    s["thick"] = _mm(t, r"thickness|case\s*height|\bheight\b|\bthick\b", 5, 20)
+    s["thick"] = _mm(t, r"thickness|case\s*height|\bheight\b|\bthick\b", 5, 20, before=True)
     s["lug"] = _mm(t, r"lug\s*width|distance between lugs|strap\s*(?:size|width)|lug\s*size", 12, 30, unitless=True, before=True)
     if s["lug"] is None:  # "20mm Genuine leather/stainless steel band", "Band width: 20mm"
         for pat in (r"(\d{2}(?:\.\d)?)\s*mm[^\n]{0,40}?\b(?:band|strap|bracelet)\b",
@@ -189,6 +190,13 @@ def parse_specs(raw, title=""):
                       ("Power reserve", r"power reserve indicator"), ("Alarm", r"\balarm\b")):
         if re.search(pat, low): comps.append(name)
     s["comps"] = comps
+    extra = parse_extra(t, title, s)
+    if extra.get("mov") and s.get("mov") in (None, "Quartz", "Automatic"):
+        s["mov"] = extra["mov"]                     # Solar / Meca-quartz / Spring Drive / Kinetic are finer than "Quartz"
+    extra.pop("mov", None)
+    s["comps"] = sorted(set(comps) | set(extra.pop("comps_extra", [])))
+    if s.get("mov_model") and extra.get("mov_maker") == "In-house": extra.pop("mov_maker")   # calibre table knows better
+    s.update(extra)
     return s
 
 def shopify_products(base):
@@ -273,7 +281,7 @@ def merge_specs(primary, fallback):
     out = {}
     for k in set(primary) | set(fallback):
         a, b = primary.get(k), fallback.get(k)
-        out[k] = sorted(set(a or []) | set(b or [])) if k == "comps" else (a if a not in (None, "") else b)
+        out[k] = sorted(set(a or []) | set(b or [])) if k in LIST_FIELDS else (a if a not in (None, "", []) else b)
     return out
 
 def sized(url, width=900):
@@ -309,12 +317,13 @@ def to_record(brand, base, p, currency=None, page_html=None, country=None):
     price = min(prices) if prices else None
     gallery = [{"url": sized(i.get("src")), "alt": i.get("alt")} for i in p.get("images", []) if i.get("src")][:MAX_GALLERY]
     primary = next((v["image_url"] for v in variants if v["image_url"]), None) or (gallery[0]["url"] if gallery else None)
-    return {"brand": brand, "name": title.strip(), "url": f"{base}/products/{p['handle']}",
+    rec = {"brand": brand, "name": title.strip(), "url": f"{base}/products/{p['handle']}",
             "price": price, "available": any(v.get("available") for v in p.get("variants", [])),
             "currency": currency, "us_verified": currency == "USD",
             "image_url": primary, "images": gallery, "variants": variants,
             "option_names": [o.get("name") for o in p.get("options", []) if o.get("name")],
             "spec_source": source, "country": country, **specs}
+    return enrich_record(rec)
 
 SITE_ORIGIN = "https://watchchooser.com/"   # what a visitor's browser sends as Referer when it loads a photo
 THUMB_PX = 400                               # thumbnails fit inside a 400x400 box

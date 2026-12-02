@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compare watches – Watch Picker</title>
+<script src="fields.js"></script>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;--bad:#a8402a;--hi:#fbf1df}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141311;--card:#1e1c19;--ink:#f1ede4;--mut:#a29c8f;--line:#322f2a;--acc:#d9a45b;--chip:#2a2723;--bad:#e2795a;--hi:#2c2518}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Georgia,'Times New Roman',serif}
+header{padding:16px;max-width:1200px;margin:auto}
+header a.back{color:var(--acc);text-decoration:none;font:13px system-ui,sans-serif}
+h1{margin:10px 0 2px;font-size:26px}
+.sub{color:var(--mut);font:13px system-ui,sans-serif;margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1200px;margin:8px auto 0;padding:0 16px;font:13px system-ui,sans-serif}
+.tools label{display:flex;gap:6px;align-items:center}
+.add{position:relative;flex:1 1 280px;max-width:420px}
+.add input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.add ul{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.12);max-height:320px;overflow:auto}
+.add li{padding:7px 8px;border-radius:6px;cursor:pointer}.add li[aria-selected="true"],.add li:hover{background:var(--chip)}
+.add li small{color:var(--mut)}
+.wrap{max-width:1200px;margin:14px auto 40px;padding:0 16px;overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;font:14px system-ui,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:12px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+tbody th{color:var(--mut);font-weight:400;width:180px;position:sticky;left:0;background:var(--card);z-index:1}
+thead th{position:sticky;top:0;background:var(--card);z-index:2;width:auto}
+thead th:first-child{left:0;z-index:3}
+tr.grp th{font:600 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--mut);background:var(--bg);padding-top:14px}
+tr.diff td{background:var(--hi)}tr.diff th{color:var(--ink);font-weight:600}
+.hd{display:flex;flex-direction:column;gap:6px;min-width:150px}
+.hd .pic{height:120px;background:var(--chip);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hd .pic img{max-width:100%;max-height:100%;object-fit:contain}
+.hd .br{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--acc)}
+.hd a.nm{font:600 15px Georgia,serif;color:var(--ink);text-decoration:none}.hd a.nm:hover{text-decoration:underline}
+.hd .row{display:flex;gap:6px;flex-wrap:wrap}
+.hd button{font:12px system-ui,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:20px;padding:3px 10px;cursor:pointer}
+.empty{border:2px dashed var(--line);border-radius:10px;height:120px;display:flex;align-items:center;justify-content:center;color:var(--mut);text-align:center;padding:8px}
+td .ed{background:none;border:0;color:var(--mut);cursor:pointer;font-size:12px;padding:0 4px;opacity:0;transition:.15s}
+td:hover .ed,td .ed:focus-visible{opacity:1}
+.none{padding:60px 16px;text-align:center;color:var(--mut);font:15px system-ui,sans-serif}
+.legend{max-width:1200px;margin:0 auto 30px;padding:0 16px;font:12px system-ui,sans-serif;color:var(--mut)}
+</style></head><body>
+<header><a class="back" href="index.html">← Back to all watches</a><h1>Compare watches</h1><p class="sub" id="sub">Loading…</p></header>
+<div class="tools">
+ <div class="add"><input type="search" id="q" placeholder="Add a watch: type a brand or model" aria-label="Add a watch to compare" role="combobox" aria-expanded="false" aria-controls="sug" autocomplete="off"><ul id="sug" role="listbox" hidden></ul></div>
+ <label><input type="checkbox" id="onlyDiff"> Only show rows that differ</label>
+</div>
+<div class="wrap" id="out"></div>
+<p class="legend"><span class="st-unk">Unknown</span> = not published or not found yet · <span class="st-na">N/A</span> = doesn't apply to that watch · Highlighted rows differ between the watches · Hover a cell and click ✎ to suggest a correction.</p>
+<script>
+const {esc}=WC;let W=[],byId=new Map();
+const params=new URLSearchParams(location.search);
+function ids(){return WC.cmpGet()}
+function setURL(){const u=new URL(location.href);u.searchParams.set("ids",ids().join(","));history.replaceState(null,"",u)}
+function render(){
+ const ws=ids().map(id=>byId.get(id)).filter(Boolean);
+ document.getElementById("sub").textContent=ws.length?`${ws.length} of ${WC.CMP_MAX} watches`:"Your compare list is empty.";
+ setURL();
+ if(!ws.length){document.getElementById("out").innerHTML=`<div class="none">Add watches with the search box above, or with “+ Compare” on any watch in the list.</div>`;return}
+ const only=document.getElementById("onlyDiff").checked;
+ const cols=[...ws,...Array(WC.CMP_MAX-ws.length).fill(null)];
+ const head=`<thead><tr><th scope="col"><span class="sr">Attribute</span></th>${cols.map(w=>w?`<th scope="col"><div class="hd"><div class="pic">${w.image||w.image_url?`<img src="${esc(w.image||w.image_url)}" alt="">`:""}</div><span class="br">${esc(w.brand)}</span><a class="nm" href="watch.html?id=${encodeURIComponent(w.id)}">${esc(w.name)}</a><div class="row"><button type="button" data-rm="${esc(w.id)}">Remove</button><button type="button" data-fix="${esc(w.id)}">Suggest correction</button></div></div></th>`:`<th scope="col"><div class="empty">Add a watch<br>(search above)</div></th>`).join("")}</tr></thead>`;
+ let body="",group="";
+ for(const f of WC.FIELDS){
+  const keys=ws.map(w=>WC.cmpKey(w,f.k));
+  const differs=ws.length>1&&new Set(keys).size>1;
+  const allUnknown=keys.every(k=>k==="unknown");
+  if(only&&!differs)continue;
+  if(f.group!==group){group=f.group;body+=`<tr class="grp"><th colspan="${WC.CMP_MAX+1}" scope="rowgroup">${esc(group)}</th></tr>`}
+  body+=`<tr class="${differs?"diff":""}${allUnknown?" allunk":""}"><th scope="row">${esc(f.label)}</th>${cols.map(w=>w?`<td>${WC.cell(w,f.k)} <button type="button" class="ed" data-fix="${esc(w.id)}" data-k="${f.k}" aria-label="Suggest a correction to ${esc(f.label)} for ${esc(w.name)}">✎</button></td>`:"<td></td>").join("")}</tr>`;
+ }
+ if(!body)body=`<tr><td colspan="${WC.CMP_MAX+1}" class="none">These watches match on every attribute we have.</td></tr>`;
+ document.getElementById("out").innerHTML=`<table>${head}<tbody>${body}</tbody></table>`;
+}
+document.getElementById("out").addEventListener("click",e=>{
+ const rm=e.target.closest("[data-rm]");if(rm){WC.cmpToggle(rm.dataset.rm);return}
+ const fx=e.target.closest("[data-fix]");if(fx)WC.openCorrection(byId.get(fx.dataset.fix),fx.dataset.k);
+});
+document.getElementById("onlyDiff").onchange=render;
+document.addEventListener("compare-change",render);
+window.addEventListener("storage",e=>{if(e.key==="wc_compare")render()});
+// add-a-watch search
+const q=document.getElementById("q"),sug=document.getElementById("sug");let hits=[],sel=-1;
+function showSug(){
+ const t=q.value.trim().toLowerCase();
+ if(t.length<2){sug.hidden=true;q.setAttribute("aria-expanded","false");return}
+ const words=t.split(/\s+/);
+ hits=W.filter(w=>{const h=(w.brand+" "+w.name).toLowerCase();return words.every(x=>h.includes(x))}).slice(0,10);
+ sel=-1;
+ sug.innerHTML=hits.length?hits.map((w,i)=>`<li role="option" id="s${i}" data-i="${i}" aria-selected="false">${esc(w.name)} <small>${esc(w.brand)}${w.size?" · "+w.size+" mm":""}</small></li>`).join(""):`<li aria-disabled="true">No matches</li>`;
+ sug.hidden=false;q.setAttribute("aria-expanded","true");
+}
+function pick(i){const w=hits[i];if(!w)return;if(ids().includes(w.id)){WC.toast("That watch is already in the comparison.");return}if(WC.cmpToggle(w.id)===false)return;q.value="";sug.hidden=true;q.setAttribute("aria-expanded","false")}
+q.addEventListener("input",showSug);
+q.addEventListener("keydown",e=>{
+ if(sug.hidden)return;
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();sel=Math.max(0,Math.min(hits.length-1,sel+(e.key==="ArrowDown"?1:-1)));sug.querySelectorAll("li").forEach((li,i)=>li.setAttribute("aria-selected",i===sel));q.setAttribute("aria-activedescendant","s"+sel)}
+ else if(e.key==="Enter"&&sel>=0){e.preventDefault();pick(sel)}
+ else if(e.key==="Escape"){sug.hidden=true}
+});
+sug.addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]");if(li){e.preventDefault();pick(+li.dataset.i)}});
+q.addEventListener("blur",()=>setTimeout(()=>sug.hidden=true,150));
+WC.loadWatches().then(d=>{
+ W=d;byId=new Map(d.map(w=>[w.id,w]));
+ const fromURL=(params.get("ids")||"").split(",").map(decodeURIComponent).filter(id=>byId.has(id));
+ if(fromURL.length)WC.cmpSet(fromURL);         // a shared link replaces this browser's list
+ render();
+}).catch(e=>{document.getElementById("out").innerHTML=`<div class="none">Could not load watch data: ${esc(e.message)}</div>`});
+</script>
+<style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
+</body></html>

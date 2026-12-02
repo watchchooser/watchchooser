@@ -6,12 +6,22 @@ on:
     branches: [main]
     paths:
       - index.html
+      - watch.html
+      - compare.html
+      - admin.html
+      - fields.js
       - watches.json
+      - 'watches-*.json'
+      - enrichment.json
+      - specs_ext.py
+      - editorial.py
       - 'images/**'
+      - 'functions/**'
+      - 'lib/**'
       - build_site.py
       - .github/workflows/deploy.yml
   workflow_run:
-    workflows: ["Scrape watches", "Recover scrape artifacts", "Publish scrape results"]
+    workflows: ["Scrape watches", "Recover scrape artifacts", "Publish scrape results", "Enrich from reviews"]
     types: [completed]
   workflow_dispatch:
 

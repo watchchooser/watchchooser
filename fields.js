@@ -1,0 +1,251 @@
+/* Shared by index.html, watch.html, compare.html and admin.html.
+ *
+ * Every attribute is in one of three states:
+ *   value    confirmed value                  w[k] is set
+ *   unknown  not published / not found yet   w[k] is missing or null
+ *   na       not applicable to this watch     k is listed in w.na   (e.g. battery life on an automatic)
+ * w.src[k], when present, says where a value came from if not the maker's own page
+ * ("calibre:NH35", an article URL, or "community" after an approved correction).
+ */
+(function () {
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yesNo = v => v === true ? "Yes" : v === false ? "No" : v;
+const FIELDS = [
+ // group, key, label, type, unit
+ ["Case", "size", "Case diameter", "num", "mm"], ["Case", "l2l", "Lug to lug", "num", "mm"], ["Case", "thick", "Thickness", "num", "mm"],
+ ["Case", "lug", "Lug width", "num", "mm"], ["Case", "weight", "Total weight", "num", "g"], ["Case", "shape", "Case shape", "str"],
+ ["Case", "mat", "Case material", "str"], ["Case", "caseback", "Caseback", "str"], ["Case", "caseback_screw", "Screw-down caseback", "bool"],
+ ["Case", "screw_crown", "Screw-down crown", "bool"], ["Case", "wr", "Water resistance", "num", "m"], ["Case", "bezel", "Bezel", "str"],
+ ["Crystal", "crystal", "Crystal material", "str"], ["Crystal", "crystal_shape", "Crystal shape", "str"],
+ ["Dial", "dial_color", "Dial color", "list"], ["Dial", "dial_mat", "Dial material", "str"], ["Dial", "markers", "Numerals & markers", "list"],
+ ["Dial", "date_fn", "Day / date", "str"],
+ ["Movement", "mov", "Movement type", "str"], ["Movement", "mov_model", "Movement (calibre)", "str"], ["Movement", "mov_maker", "Movement maker", "str"],
+ ["Movement", "freq", "Frequency", "num", "bph"], ["Movement", "pr", "Power reserve", "num", "h"], ["Movement", "hand_wind", "Hand winding", "bool"],
+ ["Movement", "battery", "Battery life", "num", "years"],
+ ["Functions", "comps", "Complications", "list"],
+ ["Strap", "strap", "Strap / bracelet", "list"], ["Strap", "micro_adj", "Micro-adjustment", "bool"],
+ ["Origin", "country", "Country", "str"], ["Origin", "price", "Price", "num", "$"],
+].map(([group, k, label, type, unit]) => ({group, k, label, type, unit}));
+const BY_KEY = Object.fromEntries(FIELDS.map(f => [f.k, f]));
+
+function state(w, k) {
+ if ((w.na || []).includes(k)) return "na";
+ const v = w[k];
+ return v == null || v === "" || (Array.isArray(v) && !v.length) ? "unknown" : "value";
+}
+function fmt(w, k) {
+ const f = BY_KEY[k], v = w[k];
+ if (k === "price") return v == null ? "" : (w.currency && w.currency !== "USD" ? w.currency + " " : "$") + Number(v).toLocaleString();
+ if (f && f.type === "bool") return yesNo(v);
+ if (Array.isArray(v)) return v.join(", ");
+ if (k === "freq") return Number(v).toLocaleString() + " bph (" + (v / 7200).toFixed(v % 7200 ? 1 : 0) + " Hz)";
+ if (k === "battery") return v + (v == 1 ? " year" : " years");
+ return f && f.unit && f.unit !== "$" ? v + " " + f.unit : String(v);
+}
+function srcNote(w, k) {
+ const s = w.src && w.src[k];
+ if (!s) return "";
+ const label = s.startsWith("calibre:") ? "From the published spec of calibre " + s.slice(8)
+  : s === "community" ? "Corrected by the community" : "Source: " + s;
+ return `<sup class="srcm" title="${esc(label)}">${s.startsWith("calibre:") ? "c" : s === "community" ? "✓" : "†"}</sup>`;
+}
+/** HTML for one attribute, showing all three states distinctly. */
+function cell(w, k) {
+ const st = state(w, k);
+ if (st === "na") return `<span class="st-na" title="Not applicable to this watch">N/A</span>`;
+ if (st === "unknown") return `<span class="st-unk" title="Not published by the maker, or not found yet">Unknown</span>`;
+ return esc(fmt(w, k)) + srcNote(w, k);
+}
+/** Plain comparable value, for spotting differences between watches. */
+const cmpKey = (w, k) => state(w, k) === "value" ? JSON.stringify(w[k]) : state(w, k);
+
+// ---- data ---------------------------------------------------------------------------------------------
+async function loadWatches(src) {
+ src = src || new URLSearchParams(location.search).get("data") || "watches.json";
+ const r = await fetch(src);
+ if (!r.ok) throw new Error(src + " was not found (HTTP " + r.status + ")");
+ let d = await r.json();
+ if (d && Array.isArray(d.parts)) d = (await Promise.all(d.parts.map(p => fetch(p).then(r => { if (!r.ok) throw new Error(p + " was not found (HTTP " + r.status + ")"); return r.json() })))).flat();
+ d.forEach(w => { if (!w.id) w.id = w.url });
+ await applyOverrides(d);
+ return d;
+}
+/** Approved community corrections are served from /api/overrides and laid over the scraped data. */
+async function applyOverrides(watches) {
+ let o;
+ try { const r = await fetch("/api/overrides"); if (!r.ok) return; o = await r.json() } catch (e) { return }
+ const byId = new Map(watches.map(w => [w.id, w]));
+ for (const [id, fields] of Object.entries(o.overrides || {})) {
+  const w = byId.get(id); if (!w) continue;
+  for (const [k, ov] of Object.entries(fields)) {
+   w.na = (w.na || []).filter(x => x !== k);
+   if (ov.state === "value") w[k] = ov.value;
+   else delete w[k];
+   if (ov.state === "na") w.na.push(k);
+   w.src = w.src || {};
+   if (ov.state === "value") w.src[k] = "community"; else delete w.src[k];
+  }
+ }
+}
+
+// ---- compare list (max 4, remembered in this browser) -------------------------------------------------
+const CMP_KEY = "wc_compare", CMP_MAX = 4;
+function cmpGet() { try { return JSON.parse(localStorage.getItem(CMP_KEY) || "[]").slice(0, CMP_MAX) } catch (e) { return MEM } }
+let MEM = [];
+function cmpSet(ids) { MEM = ids.slice(0, CMP_MAX); try { localStorage.setItem(CMP_KEY, JSON.stringify(MEM)) } catch (e) {} document.dispatchEvent(new CustomEvent("compare-change")) }
+function cmpToggle(id) {
+ const ids = cmpGet();
+ if (ids.includes(id)) { cmpSet(ids.filter(x => x !== id)); return true }
+ if (ids.length >= CMP_MAX) { toast("You can compare up to 4 watches. Remove one first."); return false }
+ cmpSet([...ids, id]); return true;
+}
+const compareURL = ids => "compare.html?ids=" + ids.map(encodeURIComponent).join(",");
+function mountTray(watches) {
+ const byId = new Map(watches.map(w => [w.id, w]));
+ let tray = document.getElementById("cmpTray");
+ if (!tray) { tray = document.createElement("div"); tray.id = "cmpTray"; tray.setAttribute("role", "region"); tray.setAttribute("aria-label", "Compare list"); document.body.appendChild(tray) }
+ const draw = () => {
+  const ws = cmpGet().map(id => byId.get(id)).filter(Boolean);
+  tray.hidden = !ws.length;
+  tray.innerHTML = `<div class="tin">${ws.map(w => `<div class="tw"><div class="tpic">${w.image || w.image_url ? `<img src="${esc(w.image || w.image_url)}" alt="">` : ""}</div><span>${esc(w.brand)}<br><b>${esc(w.name)}</b></span><button type="button" class="tx" data-id="${esc(w.id)}" aria-label="Remove ${esc(w.name)} from compare">×</button></div>`).join("")}
+   ${Array.from({length: CMP_MAX - ws.length}, () => `<div class="tw empty">Add a watch</div>`).join("")}
+   <div class="tact"><a class="tgo${ws.length < 2 ? " dis" : ""}" href="${compareURL(ws.map(w => w.id))}">Compare ${ws.length}</a><button type="button" class="tclr">Clear</button></div></div>`;
+ };
+ tray.onclick = e => {
+  const x = e.target.closest(".tx"); if (x) { cmpToggle(x.dataset.id); return }
+  if (e.target.closest(".tclr")) cmpSet([]);
+  if (e.target.closest(".tgo.dis")) { e.preventDefault(); toast("Pick at least 2 watches to compare.") }
+ };
+ document.addEventListener("compare-change", draw);
+ window.addEventListener("storage", e => { if (e.key === CMP_KEY) draw() });
+ draw();
+}
+function toast(msg) {
+ let t = document.getElementById("wcToast");
+ if (!t) { t = document.createElement("div"); t.id = "wcToast"; t.setAttribute("role", "status"); document.body.appendChild(t) }
+ t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 3200);
+}
+
+// ---- suggest a correction -------------------------------------------------------------------------------
+function openCorrection(w, field) {
+ const dlg = document.createElement("dialog");
+ dlg.className = "corr";
+ const opts = FIELDS.map(f => `<option value="${f.k}"${f.k === field ? " selected" : ""}>${esc(f.group + " · " + f.label)}</option>`).join("");
+ dlg.innerHTML = `<form method="dialog" class="cf" novalidate>
+  <h2>Suggest a correction</h2><p class="cw">${esc(w.brand)} ${esc(w.name)}</p>
+  <label>Attribute<select name="field" required>${opts}</select></label>
+  <p class="cur">Currently listed: <b id="cfCur"></b></p>
+  <fieldset><legend>The correct value is…</legend>
+   <label class="rad"><input type="radio" name="state" value="value" checked> A specific value</label>
+   <label class="rad"><input type="radio" name="state" value="unknown"> Not published by the maker</label>
+   <label class="rad"><input type="radio" name="state" value="na"> Not applicable to this watch</label></fieldset>
+  <label id="cfValWrap"><span>Corrected value <span id="cfUnit"></span></span><input name="value" id="cfVal" autocomplete="off"></label>
+  <label><span>Source URL <span class="req">(required)</span></span><input name="source_url" type="url" required placeholder="https://… maker's spec page, manual, review"></label>
+  <label><span>Supporting document <span class="opt">(optional · PDF or image, up to 5 MB)</span></span><input name="file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp"></label>
+  <label><span>Notes <span class="opt">(optional)</span></span><textarea name="notes" rows="2" maxlength="1000"></textarea></label>
+  <label><span>Your email <span class="opt">(optional, only used if we have a question)</span></span><input name="email" type="email" autocomplete="email"></label>
+  <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div id="cfTs"></div>
+  <p class="cerr" id="cfErr" role="alert"></p>
+  <div class="cbtn"><button type="button" value="cancel" class="sec">Cancel</button><button type="submit" class="pri">Submit for review</button></div>
+ </form>`;
+ document.body.appendChild(dlg);
+ const form = dlg.querySelector("form"), $ = s => form.querySelector(s);
+ const sync = () => {
+  const f = BY_KEY[form.field.value], st = form.state.value;
+  $("#cfCur").innerHTML = cell(w, f.k);
+  $("#cfValWrap").hidden = st !== "value";
+  $("#cfUnit").textContent = f.type === "bool" ? "(yes / no)" : f.type === "list" ? "(comma-separated)" : f.unit && f.unit !== "$" ? "(" + f.unit + ")" : "";
+  $("#cfVal").inputMode = f.type === "num" ? "decimal" : "text";
+  $("#cfVal").placeholder = f.type === "num" ? "e.g. 11.2" : f.type === "bool" ? "yes or no" : "";
+ };
+ form.addEventListener("change", sync); sync();
+ loadTurnstile($("#cfTs"));
+ form.querySelector("button.sec").onclick = () => dlg.close();
+ dlg.addEventListener("close", () => dlg.remove());
+ form.onsubmit = async e => {
+  e.preventDefault();
+  const err = $("#cfErr"); err.textContent = "";
+  const f = BY_KEY[form.field.value];
+  if (form.state.value === "value") {
+   const v = form.value.value.trim();
+   if (!v) { err.textContent = "Enter the corrected value."; return }
+   if (f.type === "num" && !/^\d+(?:[.,]\d+)?$/.test(v)) { err.textContent = "Enter a number" + (f.unit ? " in " + f.unit : "") + ", e.g. 11.2"; return }
+   if (f.type === "bool" && !/^(y|yes|n|no|true|false)$/i.test(v)) { err.textContent = "Enter yes or no."; return }
+  }
+  if (!/^https?:\/\/\S+\.\S+/.test(form.source_url.value.trim())) { err.textContent = "Add a link to where the correct value is published."; return }
+  const file = form.file.files[0];
+  if (file && file.size > 5 * 1024 * 1024) { err.textContent = "That file is over 5 MB."; return }
+  const fd = new FormData(form);
+  fd.set("watch_id", w.id); fd.set("watch_url", w.url || ""); fd.set("brand", w.brand || ""); fd.set("watch_name", w.name || "");
+  fd.set("current", state(w, f.k) === "value" ? JSON.stringify(w[f.k]) : state(w, f.k));
+  if (!file) fd.delete("file");
+  const btn = form.querySelector(".pri"); btn.disabled = true; btn.textContent = "Sending…";
+  try {
+   const r = await fetch("/api/corrections", {method: "POST", body: fd});
+   const j = await r.json().catch(() => ({}));
+   if (!r.ok) throw new Error(j.error || "The server said " + r.status);
+   form.innerHTML = `<h2>Thank you</h2><p>Your correction for <b>${esc(f.label)}</b> is in the review queue. Once it's checked against your source, the change goes live for everyone.</p><div class="cbtn"><button type="button" class="pri" id="cfOk">Done</button></div>`;
+   form.querySelector("#cfOk").onclick = () => dlg.close();
+  } catch (x) { err.textContent = "Could not send: " + x.message; btn.disabled = false; btn.textContent = "Submit for review" }
+ };
+ dlg.showModal();
+}
+let TS_KEY;
+async function loadTurnstile(el) {
+ try {
+  if (TS_KEY === undefined) TS_KEY = (await (await fetch("/api/config")).json()).turnstileSiteKey || null;
+ } catch (e) { TS_KEY = null }
+ if (!TS_KEY) return;
+ const go = () => window.turnstile.render(el, {sitekey: TS_KEY, "response-field-name": "cf-turnstile-response"});
+ if (window.turnstile) return go();
+ const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js"; s.async = true; s.onload = go; document.head.appendChild(s);
+}
+
+// ---- shared styles ---------------------------------------------------------------------------------------
+const css = `
+.st-na{display:inline-block;font:600 11px system-ui,sans-serif;letter-spacing:.4px;color:var(--mut);border:1px dashed var(--line);border-radius:4px;padding:0 5px}
+.st-unk{font:italic 12px system-ui,sans-serif;color:var(--mut);opacity:.75}
+.srcm{font:600 9px system-ui,sans-serif;color:var(--acc);margin-left:2px;cursor:help}
+#cmpTray{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.08);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));font:12px system-ui,sans-serif}
+#cmpTray[hidden]{display:none}
+#cmpTray .tin{max-width:1100px;margin:auto;display:flex;gap:8px;align-items:stretch;overflow-x:auto}
+#cmpTray .tw{position:relative;flex:1 0 150px;max-width:230px;display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 26px 6px 6px;background:var(--bg);line-height:1.25;color:var(--mut)}
+#cmpTray .tw b{color:var(--ink);font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#cmpTray .tw.empty{justify-content:center;border-style:dashed;padding:6px}
+#cmpTray .tpic{flex:0 0 40px;height:40px;background:var(--chip);border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#cmpTray .tpic img{max-width:100%;max-height:100%;object-fit:contain}
+#cmpTray .tx{position:absolute;top:3px;right:3px;width:22px;height:22px;margin:0;padding:0;border:0;background:none;color:var(--mut);font-size:16px;line-height:1;cursor:pointer}
+#cmpTray .tact{display:flex;flex-direction:column;gap:6px;justify-content:center;flex:0 0 auto}
+#cmpTray .tgo{background:var(--acc);color:#fff;text-decoration:none;font-weight:600;border-radius:8px;padding:8px 14px;text-align:center;white-space:nowrap}
+#cmpTray .tgo.dis{opacity:.45}
+#cmpTray .tclr{width:auto;margin:0;padding:4px 10px;font-size:12px}
+body.has-tray{padding-bottom:84px}
+.cmpb{font:12px system-ui,sans-serif;width:auto;margin:0;padding:4px 10px;border-radius:20px;background:transparent;border:1px solid var(--line);color:var(--ink)}
+.cmpb[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+#wcToast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.2s;background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;font:13px system-ui,sans-serif;z-index:40;pointer-events:none}
+#wcToast.on{opacity:1;transform:translateX(-50%)}
+dialog.corr{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:0;width:min(520px,94vw);max-height:92vh}
+dialog.corr::backdrop{background:rgba(0,0,0,.45)}
+.cf{display:flex;flex-direction:column;gap:12px;padding:20px;font:14px system-ui,sans-serif}
+.cf h2{margin:0;font:600 20px Georgia,serif}.cf .cw{margin:-6px 0 0;color:var(--mut)}
+.cf label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}
+.cf label.rad{flex-direction:row;align-items:center;gap:8px;font-weight:400}
+.cf input:not([type=radio]),.cf select,.cf textarea{font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.cf fieldset{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0;display:flex;flex-direction:column;gap:4px}
+.cf legend{font-weight:600;font-size:13px;padding:0 4px}
+.cf .cur{margin:-4px 0 0;color:var(--mut);font-size:13px}.cf .cur b{color:var(--ink);font-weight:500}
+.cf .opt,.cf .req,#cfUnit{font-weight:400;color:var(--mut)}
+.cf .hp{position:absolute;left:-9999px;width:1px;height:1px}
+.cf .cerr{color:var(--bad,#a8402a);margin:0;min-height:1em;font-size:13px}
+.cf .cbtn{display:flex;gap:8px;justify-content:flex-end}
+.cf .cbtn button{width:auto;margin:0;padding:9px 16px;border-radius:8px;font:600 14px system-ui,sans-serif;cursor:pointer}
+.cf .pri{background:var(--acc);border:1px solid var(--acc);color:#fff}.cf .sec{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.cf [hidden]{display:none}
+`;
+const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+document.addEventListener("compare-change", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
+document.addEventListener("DOMContentLoaded", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
+
+window.WC = {FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX};
+})();

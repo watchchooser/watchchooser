@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Watch Picker</title>
+<script src="fields.js"></script>
 <style>
 :root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141311;--card:#1e1c19;--ink:#f1ede4;--mut:#a29c8f;--line:#322f2a;--acc:#d9a45b;--chip:#2a2723}}
@@ -31,6 +32,19 @@ a.maker{display:inline-block;margin-top:18px;color:var(--acc);text-decoration:no
 a.maker:hover{text-decoration:underline}
 .none{padding:60px 16px;text-align:center;color:var(--mut);font:15px system-ui,sans-serif;max-width:900px;margin:auto}
 .price{font:600 20px system-ui,sans-serif;margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.acts button{font:600 13px system-ui,sans-serif;border-radius:8px;padding:8px 12px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.acts .cmpb[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.specs{grid-column:1/-1;font-family:system-ui,sans-serif}
+.specs h2{font:600 13px system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin:22px 0 6px}
+.specs table{width:100%;border-collapse:collapse;font-size:14px}
+.specs th{text-align:left;font-weight:400;color:var(--mut);padding:7px 8px 7px 0;width:42%;border-bottom:1px solid var(--line)}
+.specs td{padding:7px 0;border-bottom:1px solid var(--line)}
+.specs td.e{width:34px;text-align:right}
+.specs .ed{background:none;border:0;color:var(--mut);cursor:pointer;padding:2px 6px;border-radius:6px;font-size:13px}
+.specs .ed:hover,.specs .ed:focus-visible{color:var(--acc);background:var(--chip)}
+.legend{font:12px system-ui,sans-serif;color:var(--mut);margin-top:14px;line-height:1.6}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}@media(max-width:700px){.cols{grid-template-columns:1fr}}
 </style></head><body>
 <header><a class="back" href="index.html">← Back to all watches</a></header>
 <div id="app"></div>
@@ -47,6 +61,11 @@ function notFound(msg){
  document.title="Not found – Watch Picker";
  app.innerHTML=`<div class="none">${esc(msg)}<br><br><a class="back" href="index.html">← Back to all watches</a></div>`;
 }
+function specSheet(w){
+ const groups=[...new Set(WC.FIELDS.map(f=>f.group))];
+ const table=g=>`<h2>${esc(g)}</h2><table>${WC.FIELDS.filter(f=>f.group===g).map(f=>`<tr><th scope="row">${esc(f.label)}</th><td>${WC.cell(w,f.k)}</td><td class="e"><button type="button" class="ed" data-k="${f.k}" aria-label="Suggest a correction to ${esc(f.label)}" title="Suggest a correction">✎</button></td></tr>`).join("")}</table>`;
+ return `<div class="cols"><div>${groups.slice(0,3).map(table).join("")}</div><div>${groups.slice(3).map(table).join("")}</div></div>`;
+}
 function renderWatch(w){
  document.title=w.brand+" "+w.name+" – Watch Picker";
  const hasVariants=w.variants&&w.variants.length>0;
@@ -58,10 +77,19 @@ function renderWatch(w){
  app.innerHTML=`<header style="padding-top:0"><div class="br">${esc(w.brand)}</div><h1>${esc(w.name)}</h1></header>
 <main>
 <div><div class="pic">${picHTML(w,mainSrc())}</div>${swatches}<div class="vn" id="vn">${hasVariants?esc(vLabel(vlist[0])):""}</div><div class="price" id="price">${priceStr(w,vlist[0].price??w.price)??""}</div></div>
-<div><div class="sp">${row("Country",w.country)}${row("Case size",w.size&&w.size+" mm")}${row("Lug to lug",w.l2l&&w.l2l+" mm")}${row("Thickness",w.thick&&w.thick+" mm")}${row("Lug width",w.lug&&w.lug+" mm")}${row("Material",w.mat)}${row("Movement",w.mov)}${row("Movement model",w.mov_model)}${row("Water res.",w.wr&&w.wr+" m")}</div>
+<div><div class="sp">${["country","size","l2l","thick","lug","mat","mov","wr"].map(k=>`<span>${WC.BY_KEY[k].label}</span><b>${WC.cell(w,k)}</b>`).join("")}</div>
 <div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div>
+<div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false"></button><button type="button" id="fixBtn">Suggest a correction</button></div>
 <a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">View on maker's site →</a></div>
+<section class="specs" aria-label="Full specifications">${specSheet(w)}
+<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet &nbsp;·&nbsp; <span class="st-na">N/A</span> = doesn't apply to this watch &nbsp;·&nbsp; <sup class="srcm">c</sup> from the movement calibre's published spec &nbsp;·&nbsp; <sup class="srcm">✓</sup> community-corrected &nbsp;·&nbsp; <sup class="srcm">†</sup> from a review or reference site (hover for the source)</p></section>
 </main>`;
+ const cb=document.getElementById("cmpBtn");
+ const syncCmp=()=>{const on=WC.cmpGet().includes(w.id);cb.setAttribute("aria-pressed",on);cb.textContent=on?"✓ In compare list":"+ Add to compare"};
+ syncCmp();document.addEventListener("compare-change",syncCmp);
+ cb.onclick=()=>WC.cmpToggle(w.id);
+ document.getElementById("fixBtn").onclick=()=>WC.openCorrection(w);
+ app.querySelectorAll(".ed").forEach(b=>b.onclick=()=>WC.openCorrection(w,b.dataset.k));
  if(hasVariants&&w.variants.length>1){
   app.querySelectorAll(".sw").forEach(btn=>btn.addEventListener("click",()=>{
    active=+btn.dataset.v;
@@ -76,14 +104,10 @@ const id=new URLSearchParams(location.search).get("id");
 if(!id){
  notFound("No watch specified.");
 }else{
- const SRC=new URLSearchParams(location.search).get('data')||'watches.json';
- fetch(SRC).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
-  .then(d=>d&&Array.isArray(d.parts)?Promise.all(d.parts.map(p=>fetch(p).then(r=>r.json()))).then(a=>a.flat()):d)
-  .then(d=>{
-   const w=(Array.isArray(d)?d:[]).find(x=>(x.url||"")===id);
+ WC.loadWatches().then(d=>{
+   const w=d.find(x=>x.id===id)||d.find(x=>(x.url||"")===id);
    if(!w){notFound("Couldn't find that watch — it may have been removed from the registry.");return}
-   renderWatch(w);
-  })
-  .catch(e=>notFound("Could not load watch data: "+e.message));
+   renderWatch(w);WC.mountTray(d);
+  }).catch(e=>notFound("Could not load watch data: "+e.message));
 }
 </script></body></html>
