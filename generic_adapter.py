@@ -252,10 +252,10 @@ def _record(brand, url, d, country=None):
     specs = S.parse_specs(d["text"], d["name"])
     variants = d.get("variants") or []
     primary = d.get("image_url") or next((v["image_url"] for v in variants if v.get("image_url")), None)
-    return {"brand": brand, "name": d["name"], "url": url, "price": d["price"], "available": d["available"],
+    return S.enrich_record({"brand": brand, "name": d["name"], "url": url, "price": d["price"], "available": d["available"],
             "currency": d["currency"], "us_verified": d["currency"] == "USD", "image_url": primary,
             "images": [{"url": u, "alt": None} for u in (d.get("images") or [])][:S.MAX_GALLERY], "variants": variants,
-            "option_names": [], "spec_source": "page", "source": "generic", "country": country, **specs}
+            "option_names": [], "spec_source": "page", "source": "generic", "country": country, **specs})
 
 def shopify_json(base):
     """Some Shopify shops have a theme that never mentions Shopify, so the registry calls them

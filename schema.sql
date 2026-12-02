@@ -1,0 +1,44 @@
+-- Community corrections (Cloudflare D1, database "watchchooser", binding DB).
+-- Apply with:  npx wrangler d1 execute watchchooser --remote --file=schema.sql
+
+CREATE TABLE IF NOT EXISTS submissions (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT,
+  watch_id        TEXT NOT NULL,              -- the site's short id (sha1 of the watch URL, 12 hex)
+  watch_url       TEXT,
+  brand           TEXT,
+  watch_name      TEXT,
+  field           TEXT NOT NULL,              -- attribute key, e.g. "thick"
+  current_value   TEXT,                       -- what the site showed when submitted (JSON, or "unknown" / "na")
+  proposed_state  TEXT NOT NULL CHECK (proposed_state IN ('value', 'unknown', 'na')),
+  proposed_value  TEXT,                       -- JSON, only for proposed_state = 'value'
+  source_url      TEXT NOT NULL,
+  notes           TEXT,
+  attachment_key  TEXT,                       -- key in the UPLOADS KV namespace
+  attachment_name TEXT,
+  attachment_type TEXT,
+  attachment_size INTEGER,
+  email           TEXT,
+  ip_hash         TEXT,                       -- salted hash, only for rate limiting
+  status          TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  final_state     TEXT,                       -- what the reviewer actually published (may be edited)
+  final_value     TEXT,
+  reviewer_note   TEXT,
+  created_at      TEXT NOT NULL DEFAULT (datetime('now')),
+  reviewed_at     TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_sub_status ON submissions (status, created_at);
+CREATE INDEX IF NOT EXISTS idx_sub_watch  ON submissions (watch_id, field);
+CREATE INDEX IF NOT EXISTS idx_sub_ip     ON submissions (ip_hash, created_at);
+
+-- Approved corrections, laid over the scraped data by the site (GET /api/overrides).
+-- They survive rescrapes; delete a row to fall back to the scraped value.
+CREATE TABLE IF NOT EXISTS overrides (
+  watch_id      TEXT NOT NULL,
+  field         TEXT NOT NULL,
+  state         TEXT NOT NULL CHECK (state IN ('value', 'unknown', 'na')),
+  value         TEXT,                         -- JSON
+  source_url    TEXT,
+  submission_id INTEGER REFERENCES submissions (id),
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (watch_id, field)
+);

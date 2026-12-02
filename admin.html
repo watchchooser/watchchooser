@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Review corrections – Watch Chooser admin</title>
+<script src="fields.js"></script>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;--bad:#a8402a;--ok:#3d6b3a}
+@media (prefers-color-scheme:dark){:root{--bg:#141311;--card:#1e1c19;--ink:#f1ede4;--mut:#a29c8f;--line:#322f2a;--acc:#d9a45b;--chip:#2a2723;--bad:#e2795a;--ok:#8fc48a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+header{max-width:960px;margin:auto;padding:20px 16px 6px}
+h1{font:600 24px Georgia,serif;margin:0 0 4px}header p{margin:0;color:var(--mut)}
+nav{max-width:960px;margin:12px auto 0;padding:0 16px;display:flex;gap:6px;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;cursor:pointer;font:inherit}
+nav button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:960px;margin:14px auto 60px;padding:0 16px;display:flex;flex-direction:column;gap:12px}
+.s{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:6px 16px}
+.s .w{font:600 16px Georgia,serif}.s .w a{color:inherit}
+.s .meta{color:var(--mut);font-size:12px;text-align:right}
+.s .chg{grid-column:1/-1;display:grid;grid-template-columns:150px 1fr;gap:4px 12px;background:var(--bg);border-radius:8px;padding:10px 12px}
+.s .chg span{color:var(--mut)}
+.s .new{font-weight:600}
+.s .extra{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px}
+.s .extra a{color:var(--acc);word-break:break-all}
+.s .act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:end;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.s .act label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+.s .act input,.s .act select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:140px}
+.s .act .grow{flex:1 1 200px}.s .act .grow input{width:100%}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.no{color:var(--bad);border-color:var(--bad);background:transparent}
+.tag{display:inline-block;border-radius:20px;padding:1px 8px;font-size:11px;font-weight:600;background:var(--chip)}
+.tag.approved{background:var(--ok);color:#fff}.tag.rejected{background:var(--bad);color:#fff}
+.none{text-align:center;color:var(--mut);padding:40px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.err{color:var(--bad)}
+</style></head><body>
+<header><h1>Correction review</h1><p>Check each submission against its source. Approving publishes the value on the site within about a minute. You can edit the value before approving.</p></header>
+<nav id="tabs">
+ <button type="button" data-t="pending" aria-pressed="true">Pending <span id="c-pending"></span></button>
+ <button type="button" data-t="approved" aria-pressed="false">Approved <span id="c-approved"></span></button>
+ <button type="button" data-t="rejected" aria-pressed="false">Rejected <span id="c-rejected"></span></button>
+ <button type="button" data-t="live" aria-pressed="false">Published overrides</button>
+</nav>
+<main id="list" aria-live="polite"><div class="none">Loading…</div></main>
+<script>
+const {esc,BY_KEY}=WC;let tab="pending";
+const label=k=>(BY_KEY[k]&&BY_KEY[k].group+" · "+BY_KEY[k].label)||k;
+function show(state,value,field){
+ if(state==="na")return `<span class="st-na">N/A</span>`;
+ if(state==="unknown")return `<span class="st-unk">Unknown / not published</span>`;
+ let v=value;try{v=JSON.parse(value)}catch(e){}
+ const f=BY_KEY[field];
+ if(Array.isArray(v))v=v.join(", ");else if(typeof v==="boolean")v=v?"Yes":"No";else if(f&&f.unit&&f.unit!=="$")v=v+" "+f.unit;
+ return esc(v);
+}
+const cur=s=>s.current_value==="unknown"||s.current_value==="na"||!s.current_value?show(s.current_value||"unknown",null,s.field):show("value",s.current_value,s.field);
+const editVal=s=>{if(!s.proposed_value)return"";try{const v=JSON.parse(s.proposed_value);return Array.isArray(v)?v.join(", "):typeof v==="boolean"?(v?"yes":"no"):v}catch(e){return s.proposed_value}};
+function card(s){
+ const pending=s.status==="pending";
+ return `<article class="s" data-id="${s.id}">
+  <div class="w"><a href="watch.html?id=${encodeURIComponent(s.watch_id)}" target="_blank" rel="noopener">${esc(s.brand)} ${esc(s.watch_name)}</a></div>
+  <div class="meta">#${s.id} · ${esc(s.created_at)} UTC ${pending?"":`<span class="tag ${s.status}">${s.status}</span>`}</div>
+  <div class="chg"><span>Attribute</span><b>${esc(label(s.field))}</b><span>Currently listed</span><div>${cur(s)}</div>
+   <span>Suggested</span><div class="new">${show(s.proposed_state,s.proposed_value,s.field)}</div>
+   ${s.final_state?`<span>Published</span><div>${show(s.final_state,s.final_value,s.field)}</div>`:""}</div>
+  <div class="extra"><span>Source: <a href="${esc(s.source_url)}" target="_blank" rel="noopener noreferrer">${esc(s.source_url)}</a></span>
+   ${s.attachment_key?`<span>Document: <a href="/api/admin/attachment/${esc(s.attachment_key)}" target="_blank" rel="noopener">${esc(s.attachment_name)}</a> (${Math.round(s.attachment_size/1024)} KB)</span>`:""}
+   ${s.watch_url?`<span><a href="${esc(s.watch_url)}" target="_blank" rel="noopener noreferrer">Maker's page</a></span>`:""}
+   ${s.email?`<span>From: <a href="mailto:${esc(s.email)}">${esc(s.email)}</a></span>`:""}</div>
+  ${s.notes?`<div class="extra"><span>Notes: ${esc(s.notes)}</span></div>`:""}
+  ${s.reviewer_note?`<div class="extra"><span>Reviewer note: ${esc(s.reviewer_note)}</span></div>`:""}
+  <div class="act">${pending?`
+   <label>Publish as<select name="state"><option value="value"${s.proposed_state==="value"?" selected":""}>Value</option><option value="unknown"${s.proposed_state==="unknown"?" selected":""}>Unknown</option><option value="na"${s.proposed_state==="na"?" selected":""}>N/A</option></select></label>
+   <label>Value${BY_KEY[s.field]&&BY_KEY[s.field].unit&&BY_KEY[s.field].unit!=="$"?" ("+BY_KEY[s.field].unit+")":""}<input name="value" value="${esc(editVal(s))}"></label>
+   <label class="grow">Note (optional)<input name="note" maxlength="1000"></label>
+   <button type="button" class="btn ok" data-a="approve">Approve &amp; publish</button><button type="button" class="btn no" data-a="reject">Reject</button>`
+   :`<button type="button" class="btn" data-a="reopen">Move back to pending</button>`}
+   <span class="err" role="alert"></span></div>
+ </article>`;
+}
+async function load(){
+ const L=document.getElementById("list");
+ try{
+  if(tab==="live"){
+   const r=await fetch("/api/admin/overrides");const j=await r.json();
+   L.innerHTML=j.overrides.length?`<table><thead><tr><th>Watch id</th><th>Attribute</th><th>Value</th><th>Source</th><th>Updated</th><th></th></tr></thead><tbody>${j.overrides.map(o=>`<tr><td><a href="watch.html?id=${encodeURIComponent(o.watch_id)}" target="_blank" rel="noopener">${esc(o.watch_id)}</a></td><td>${esc(label(o.field))}</td><td>${show(o.state,o.value,o.field)}</td><td><a href="${esc(o.source_url)}" target="_blank" rel="noopener noreferrer">link</a></td><td>${esc(o.updated_at)}</td><td><button type="button" class="btn no" data-undo="${esc(o.watch_id)}" data-f="${esc(o.field)}">Undo</button></td></tr>`).join("")}</tbody></table>`:`<div class="none">Nothing published yet.</div>`;
+   return;
+  }
+  const r=await fetch("/api/admin/submissions?status="+tab);
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const j=await r.json();
+  for(const k of ["pending","approved","rejected"])document.getElementById("c-"+k).textContent=j.counts[k]?"("+j.counts[k]+")":"";
+  L.innerHTML=j.submissions.length?j.submissions.map(card).join(""):`<div class="none">${tab==="pending"?"Nothing waiting for review.":"None yet."}</div>`;
+ }catch(e){L.innerHTML=`<div class="none err">Could not load: ${esc(e.message)}</div>`}
+}
+document.getElementById("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));load()};
+document.getElementById("list").addEventListener("click",async e=>{
+ const u=e.target.closest("[data-undo]");
+ if(u){if(!confirm("Remove this correction? The scraped value will show again."))return;
+  await fetch(`/api/admin/overrides?watch_id=${encodeURIComponent(u.dataset.undo)}&field=${encodeURIComponent(u.dataset.f)}`,{method:"DELETE"});load();return}
+ const b=e.target.closest("[data-a]");if(!b)return;
+ const a=b.closest(".s"),err=a.querySelector(".err");err.textContent="";
+ const body={action:b.dataset.a};
+ const q=n=>a.querySelector(`[name=${n}]`);
+ if(q("note"))body.note=q("note").value;
+ if(body.action==="approve"){body.state=q("state").value;if(body.state==="value")body.value=q("value").value}
+ b.disabled=true;
+ const r=await fetch("/api/admin/submissions/"+a.dataset.id,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok){err.textContent=j.error||("Failed: HTTP "+r.status);b.disabled=false;return}
+ a.style.opacity=.4;setTimeout(load,300);
+});
+load();
+</script></body></html>

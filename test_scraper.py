@@ -437,7 +437,7 @@ def test_build_site_slims_and_limits(tmp_path, monkeypatch):
                                                        "variants": [{"name": "v", "sku": "S1", "price": 1}]}]))
     build_site.main("dist")
     w = json.loads((tmp_path / "dist" / "watches.json").read_text())
-    assert w == [{"name": "A", "variants": [{"name": "v", "price": 1}]}]
+    assert w == [{"name": "A", "variants": [{"name": "v", "price": 1}], "id": build_site.watch_id("A")}]
     assert (tmp_path / "dist" / "images" / "a.webp").exists() and not (tmp_path / "dist" / "scraper.py").exists()
     # big data is split into parts that index.html loads through watches.json
     (tmp_path / "watches.json").write_text(json.dumps([{"name": "W%d" % i, "pad": "x" * 50} for i in range(40)]))

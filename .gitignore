@@ -3,3 +3,6 @@ __pycache__/
 atlas_cache.json
 venv/
 watches.json.partial
+dist/
+node_modules/
+.dev.vars

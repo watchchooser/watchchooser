@@ -1,0 +1,39 @@
+name: Enrich from reviews
+# Reads spec boxes from editorial reviews (Fratello, Monochrome, Time+Tide) for watches whose reference number
+# appears in an article URL, and fills only attributes that are still unknown. Writes enrichment.json,
+# which build_site.py applies at deploy time. Run by hand from the Actions tab.
+on:
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: 'Comma-separated: fratello, monochrome, timeandtide'
+        required: false
+        default: 'fratello,monochrome,timeandtide'
+      max_articles:
+        description: 'Articles to read per source this run'
+        required: false
+        default: '400'
+      brands:
+        description: 'Limit to these brands (comma-separated, blank = all)'
+        required: false
+        default: ''
+
+jobs:
+  enrich:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests beautifulsoup4 lxml pillow
+      - name: Read reviews
+        run: python3 editorial.py --sources "${{ inputs.sources }}" --max-articles "${{ inputs.max_articles }}" --brands "${{ inputs.brands }}"
+      - name: Commit enrichment.json
+        run: |
+          git config user.name "scraper-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add enrichment.json
+          git commit -m "Editorial enrichment $(date -u +%Y-%m-%dT%H:%M:%SZ)" || echo "nothing changed"
+          git push

@@ -5,16 +5,24 @@ Scraper code, brands.json and the rest of the repo are not published.
 Pages rejects any single file over 25 MiB, so data bigger than LIMIT is split into watches-1.json, watches-2.json ...
 and watches.json becomes {"parts": [...]}, which index.html knows how to load.
 """
-import json, pathlib, shutil, sys
+import hashlib, json, pathlib, shutil, sys
+from specs_ext import enrich_record
+import editorial
 
 DROP_WATCH = {"images", "source", "spec_source"}   # gallery photos etc. aren't shown on the site
 DROP_VARIANT = {"sku"}
+PAGES = ("index.html", "watch.html", "compare.html", "admin.html", "fields.js", "_headers")   # everything the browser loads
 LIMIT = 20 * 1024 * 1024        # one file may not pass this; bigger data is split into parts (Pages allows 25 MiB)
+
+def watch_id(url):
+    """Short stable id for links and corrections (same url -> same id across rebuilds)."""
+    return hashlib.sha1(url.encode()).hexdigest()[:12]
 
 def slim(watches):
     out = []
     for w in watches:
-        w = {k: v for k, v in w.items() if k not in DROP_WATCH}
+        w = enrich_record({k: v for k, v in w.items() if k not in DROP_WATCH})
+        w["id"] = watch_id(w.get("url") or w.get("brand", "") + w.get("name", ""))
         if w.get("variants"):
             w["variants"] = [{k: v for k, v in x.items() if k not in DROP_VARIANT} for x in w["variants"]]
         out.append(w)
@@ -36,7 +44,7 @@ def main(dist="dist"):
     dist = pathlib.Path(dist)
     if dist.exists(): shutil.rmtree(dist)
     dist.mkdir(parents=True)
-    watches = slim(load_watches())
+    watches = slim(editorial.apply(load_watches()))   # review values first, so calibre rules can use them
     data = json.dumps(watches, ensure_ascii=False, separators=(",", ":"))
     size = len(data.encode())
     if size <= LIMIT:
@@ -55,7 +63,8 @@ def main(dist="dist"):
         (dist / "watches.json").write_text(json.dumps({"parts": names}))
     biggest = max(p.stat().st_size for p in dist.glob("watches*.json"))
     if biggest > 24 * 1024 * 1024: sys.exit(f"a data file is {biggest/2**20:.1f} MiB; Pages allows 25 MiB per file")
-    shutil.copy("index.html", dist / "index.html")
+    for page in PAGES:
+        if pathlib.Path(page).exists(): shutil.copy(page, dist / page)
     if pathlib.Path("images").is_dir(): shutil.copytree("images", dist / "images")
     n = sum(1 for _ in dist.rglob("*") if _.is_file())
     print(f"dist/: {n} files, {len(watches)} watches in {parts} data file(s), largest {biggest/2**20:.1f} MiB")
