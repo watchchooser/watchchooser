@@ -375,3 +375,22 @@ def test_to_record_carries_country():
     p = {"title": "Field Watch", "handle": "field-watch", "images": [], "variants": [{"price": "100"}], "options": []}
     rec = S.to_record("Acme", "https://acme.example", p, "USD", None, country="United States")
     assert rec["country"] == "United States"
+
+
+def prod(title, vendor):
+    return {"title": title + " Watch", "vendor": vendor, "tags": [], "product_type": "Watch", "body_html": ""}
+
+def test_aggregator_detected_by_vendor():
+    shop = [prod(f"Dive {i}", v) for v in ("Seiko", "Orient", "Citizen", "Bertucci", "Islander") for i in range(4)]
+    assert set(S.aggregator_vendors(shop)) == {"seiko", "orient", "citizen", "bertucci", "islander"}
+
+def test_single_brand_store_is_not_aggregator():
+    own = [prod(f"Model {i}", "Wasson") for i in range(30)] + [prod("Collab", "Other Brand")]
+    assert S.aggregator_vendors(own) == []
+
+
+def test_other_brands_in_titles():
+    names = ["Seiko 5 Sports", "Seiko Presage", "Orient Bambino", "Orient Kamasu", "Citizen Promaster", "Citizen Eco-Drive",
+             "Timex Marlin", "Timex Weekender", "Bulova Lunar", "Bulova Precisionist"]
+    assert len(S.other_brands_in(names, "Some Reseller")) >= 4
+    assert S.other_brands_in(["Seiko Mod Alpha", "Seiko Mod Beta"], "Seiko Mod Co") == []

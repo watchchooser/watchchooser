@@ -204,6 +204,30 @@ def shopify_products(base):
 WATCH_WORDS = re.compile(r"watch|automatic|quartz|diver|chrono|field|gmt|dress|pilot", re.I)
 SKIP_WORDS = re.compile(r"strap|bracelet|band|buckle|gift|tool|sticker|poster|e-?gift|sizing|warranty|insurance", re.I)
 
+def aggregator_vendors(products, min_each=3, min_brands=4):
+    """Shopify tags every product with a `vendor` (the brand that makes it). A store whose watches come from
+    several different vendors is a reseller/aggregator, not a brand. Returns those vendors (empty list = a normal brand)."""
+    from collections import Counter
+    c = Counter((p.get("vendor") or "").strip().lower() for p in products if is_watch(p))
+    c.pop("", None)
+    big = [v for v, n in c.most_common() if n >= min_each]
+    return big if len(big) >= min_brands else []
+
+BIG_BRANDS = ("seiko citizen orient casio timex bulova hamilton tissot invicta stuhrling victorinox fossil luminox swatch rolex omega "
+              "tudor zodiac armitron g-shock gshock traser marathon glycine certina longines oris sinn junghans nomos stowa "
+              "squale lorus pulsar vostok seagull sea-gull baltic laco archimede balticus ball maurice lacroix bertucci "
+              "graf zeppelin hirsch strapcode damasko").split()
+
+def other_brands_in(names, label, min_names=2):
+    """Well-known brands that appear in product titles, other than the store's own name (for sites with no vendor field)."""
+    own = re.sub(r"\W+", " ", label.lower())
+    hits = {}
+    for n in names:
+        low = " " + re.sub(r"[^\w-]+", " ", (n or "").lower()) + " "
+        for b in BIG_BRANDS:
+            if f" {b} " in low and b not in own: hits[b] = hits.get(b, 0) + 1
+    return [b for b, c in hits.items() if c >= min_names]
+
 def is_watch(p):
     name = p.get("title") or ""
     tags = p.get("tags") or ""
@@ -357,6 +381,11 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
             log(f"{label}: not a Shopify feed, reading product pages instead")
             return generic_adapter.scrape_generic(label, name, site, outdir, skipped, images, max_pages, limit, country=country)
         skipped.append(f"{label}: {base} is not Shopify (needs custom adapter, try --generic)"); return []
+    resold = aggregator_vendors(products)
+    if resold:
+        skipped.append(f"{label}: reseller/aggregator, skipped on purpose (sells {len(resold)}+ other brands: {', '.join(resold[:6])})")
+        log(f"{label}: sells other brands' watches ({', '.join(resold[:4])}...), skipping")
+        return []
     watches = [p for p in products if is_watch(p)]
     if limit: watches = watches[:limit]
     if len(watches) > MAX_PER_BRAND:

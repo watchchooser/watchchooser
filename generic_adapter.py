@@ -338,6 +338,11 @@ def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages
                 misses += 1
                 if not found and misses >= 8:
                     skipped.append(f"{label}: pages carry no product data (JavaScript-rendered, needs a browser adapter)"); return []
+    resold = S.other_brands_in([d["name"] for _, d in found], label)
+    if len(resold) >= 4:
+        skipped.append(f"{label}: reseller/aggregator, skipped on purpose (titles mention other brands: {', '.join(sorted(resold)[:6])})")
+        S.log(f"{label}: sells other brands' watches ({', '.join(sorted(resold)[:4])}...), skipping")
+        return []
     out, seen = [], set()
     for u, d in found:
         if limit and len(out) >= limit: break
