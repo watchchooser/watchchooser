@@ -213,14 +213,39 @@ def shopify_products(base):
 WATCH_WORDS = re.compile(r"watch|automatic|quartz|diver|chrono|field|gmt|dress|pilot", re.I)
 SKIP_WORDS = re.compile(r"strap|bracelet|band|buckle|gift|tool|sticker|poster|e-?gift|sizing|warranty|insurance", re.I)
 
-def aggregator_vendors(products, min_each=3, min_brands=4):
-    """Shopify tags every product with a `vendor` (the brand that makes it). A store whose watches come from
-    several different vendors is a reseller/aggregator, not a brand. Returns those vendors (empty list = a normal brand)."""
+_NAME_NOISE = {"watches", "watch", "co", "company", "timepieces", "timepiece", "official", "store", "ltd", "llc", "inc", "the", "and"}
+_KNOWN_BRANDS = None
+
+def _bn(s):
+    """A brand name reduced to its distinctive letters: 'The Bermuda Watch Company Store' -> 'bermuda'."""
+    return "".join(w for w in re.findall(r"[a-z0-9]+", (s or "").lower()) if w not in _NAME_NOISE)
+
+def known_brand_names():
+    """Normalised names of every brand in the registry plus the well-known big brands."""
+    global _KNOWN_BRANDS
+    if _KNOWN_BRANDS is None:
+        names = set(_bn(b) for b in BIG_BRANDS)
+        reg = pathlib.Path(__file__).with_name("brands.json")
+        try: names |= {_bn(r.get("name")) for r in json.loads(reg.read_text())}
+        except (OSError, ValueError): pass
+        _KNOWN_BRANDS = {n for n in names if len(n) >= 4}
+    return _KNOWN_BRANDS
+
+def aggregator_vendors(products, own="", min_each=2, min_brands=2):
+    """Shopify tags every product with a `vendor`. Many brand shops fill that field with collection or model names
+    ('Reef Diver', '40 mm', 'Fleuss Automatic'), so a count of distinct vendors says nothing. A shop is a reseller when
+    at least `min_brands` of its vendors are *other watch brands we know* and each has `min_each`+ watches there.
+    Returns those vendors (empty list = a normal brand)."""
     from collections import Counter
-    c = Counter((p.get("vendor") or "").strip().lower() for p in products if is_watch(p))
-    c.pop("", None)
-    big = [v for v, n in c.most_common() if n >= min_each]
-    return big if len(big) >= min_brands else []
+    c = Counter((p.get("vendor") or "").strip() for p in products if is_watch_candidate(p))
+    mine = _bn(own)
+    others = []
+    for v, n in c.most_common():
+        vn = _bn(v)
+        if n < min_each or len(vn) < 4: continue
+        if mine and (vn == mine or vn in mine or mine in vn): continue      # the store's own name
+        if vn in known_brand_names(): others.append(v.lower())
+    return others if len(others) >= min_brands else []
 
 BIG_BRANDS = ("seiko citizen orient casio timex bulova hamilton tissot invicta stuhrling victorinox fossil luminox swatch rolex omega "
               "tudor zodiac armitron g-shock gshock traser marathon glycine certina longines oris sinn junghans nomos stowa "
@@ -243,6 +268,23 @@ def is_watch(p):
     tags = " ".join(tags) if isinstance(tags, list) else str(tags)
     if SKIP_WORDS.search(name) and not re.search(r"watch", name, re.I): return False
     return bool(WATCH_WORDS.search(name + " " + tags + " " + (p.get("product_type") or "")) or parse_specs(p.get("body_html"))["size"])
+
+_SKIP_B = re.compile(r"\b(?:straps?|bracelets?|bands?|buckles?|gift|tools?|stickers?|posters?|e-?gift|sizing|warranty|insurance)\b", re.I)
+_TYPE_NOT_WATCH = re.compile(r"strap|band|bracelet|gift|accessor|part|service|merch|apparel|clothing|jewel|sticker|poster", re.I)
+
+def is_watch_candidate(p):
+    """A product that may be a watch even though neither its name nor its tags say so (many brands name watches by model:
+    'Caribe - Sunrise Orange', 'Digitrend OSII'). Accessories, parts and merchandise are ruled out by name and type;
+    the caller must still see watch evidence (case size, thickness, movement, water resistance) before keeping it."""
+    name = (p.get("title") or "").strip()
+    if not name: return False
+    if _SKIP_B.search(name) and not re.search(r"watch", name, re.I): return False
+    ptype = p.get("product_type") or ""
+    if _TYPE_NOT_WATCH.search(ptype) and not WATCH_WORDS.search(ptype): return False
+    return nonwatch.reason({"name": name, "price": None, "brand": ""}) is None
+
+def has_watch_evidence(rec):
+    return any(rec.get(k) for k in ("size", "thick", "l2l", "mov", "wr"))
 
 SPEC_HEAD = re.compile(r"^(?:the\s+)?(?:details|specifications?|specs|technical\s+(?:details|specs|specifications|data)|tech\s*specs|"
                        r"watch\s+details|product\s+details|features)\s*:?$", re.I)
@@ -421,12 +463,16 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
             log(f"{label}: not a Shopify feed, reading product pages instead")
             return generic_adapter.scrape_generic(label, name, site, outdir, skipped, images, max_pages, limit, country=country)
         skipped.append(f"{label}: {base} is not Shopify (needs custom adapter, try --generic)"); return []
-    resold = aggregator_vendors(products)
+    resold = aggregator_vendors(products, own=name or label)
     if resold:
         skipped.append(f"{label}: reseller/aggregator, skipped on purpose (sells {len(resold)}+ other brands: {', '.join(resold[:6])})")
         log(f"{label}: sells other brands' watches ({', '.join(resold[:4])}...), skipping")
         return []
-    watches = [p for p in products if is_watch(p)]
+    strict = [p for p in products if is_watch(p)]
+    strict_ids = {id(p) for p in strict}
+    extras = [p for p in products if id(p) not in strict_ids and is_watch_candidate(p)]   # model-named watches; need evidence below
+    extra_ids = {id(p) for p in extras}
+    watches = strict + extras
     if limit: watches = watches[:limit]
     if len(watches) > MAX_PER_BRAND:
         skipped.append(f"{label}: NOTE kept only the first {MAX_PER_BRAND} of {len(watches)} products (per-brand cap)")
@@ -447,7 +493,7 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
             except requests.RequestException: html = None
         rec = to_record(name, base, p, currency, html, country)
         why = nonwatch.reason(rec)
-        if why:                                  # a strap, roll, part, service or T-shirt, not a watch
+        if why or (id(p) in extra_ids and not has_watch_evidence(rec)):   # a strap, part, service or T-shirt, not a watch
             not_watches += 1; continue
         if images: download_images(rec, outdir)
         else: rec["image"] = None

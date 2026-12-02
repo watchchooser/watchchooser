@@ -16,6 +16,7 @@ from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 from bs4 import BeautifulSoup
 import scraper as S
+import nonwatch
 
 PRODUCT_HINT = re.compile(r"/(products?|product-page|watch(?:es)?|timepieces?|collections?/[^/]+/[^/]+|shop|catalog)/", re.I)
 NOT_PRODUCT = re.compile(r"/(blog|news|journal|stories|story|press|support|help|about|contact|store-?locator|boutiques?|retailers?|"
@@ -84,6 +85,32 @@ def crawl_for_products(site, cap=400):
 
 def _depth(u): return len([s for s in urlparse(u).path.split("/") if s])
 
+_LANG = re.compile(r"^[a-z]{2}(?:[-_][a-z]{2})?$", re.I)
+_LISTING_LEAF = re.compile(r"^(?:page-?\d+|\d+|all|new|sale|men|women|mens|womens|index|search)$", re.I)
+
+def pattern_product_urls(urls, website):
+    """Fallback for sites whose product URLs carry none of the usual words (/diver-300, /models/aqua-3, /w/sunrise).
+    Product pages are the many 'slug-like' leaves that share one parent path; pick the biggest such families.
+    Pages are still checked for product data when read, so a wrong guess costs a few requests, not bad data."""
+    host = urlparse(website).netloc.lower()
+    groups = {}
+    for u in dict.fromkeys(urls):
+        pu = urlparse(u)
+        if pu.netloc.lower() != host or re.search(r"\.(jpg|jpeg|png|webp|gif|pdf|xml|css|js)$", pu.path, re.I): continue
+        if NOT_PRODUCT.search(u): continue
+        segs = [x for x in pu.path.split("/") if x]
+        if segs and _LANG.match(segs[0]): segs = segs[1:]
+        if not segs: continue
+        leaf = segs[-1]
+        if _LISTING_LEAF.match(leaf) or not re.search(r"[a-z]", leaf, re.I) or len(leaf) < 4: continue
+        groups.setdefault("/".join(segs[:-1]), []).append(u)
+    big = [(k, v) for k, v in groups.items() if len(v) >= 8]
+    if not big:
+        return []
+    top = max(len(v) for _, v in big)
+    out = [u for k, v in big if len(v) >= max(8, 0.3 * top) for u in v]
+    return sorted(out, key=lambda u: 0 if "watch" in u.lower() else 1)
+
 def product_urls(urls, website):
     cands = [u for u in dict.fromkeys(urls) if PRODUCT_HINT.search(u) and not NOT_PRODUCT.search(u) and not re.search(r"\.(jpg|png|webp|pdf)$", u, re.I)]
     prefix = urlparse(website).path.rstrip("/")           # keep the US locale, e.g. /en-us
@@ -96,6 +123,9 @@ def product_urls(urls, website):
     if counts and max(counts.values()) >= 8:
         keep = {d for d, n in counts.items() if n >= 0.25 * max(counts.values())}
         cands = [u for u in cands if _depth(u) in keep]
+    if len(cands) < 4:                                    # none of the usual words: look for the biggest family of slugs
+        extra = pattern_product_urls(urls, website)
+        if len(extra) > len(cands): cands = extra
     return sorted(cands, key=lambda u: 0 if "watch" in u.lower() else 1)
 
 def jsonld_products(html):
@@ -257,12 +287,18 @@ def _record(brand, url, d, country=None):
             "images": [{"url": u, "alt": None} for u in (d.get("images") or [])][:S.MAX_GALLERY], "variants": variants,
             "option_names": [], "spec_source": "page", "source": "generic", "country": country, **specs})
 
-def shopify_json(base):
+class Reseller(Exception):
+    """The store sells other watch brands: not a brand's own shop."""
+
+def shopify_json(base, own=""):
     """Some Shopify shops have a theme that never mentions Shopify, so the registry calls them
     custom. Their /products.json is still there."""
     out = []
-    for p in itertools.islice(S.shopify_products(base), 1000):
-        if not S.is_watch(p): continue
+    products = list(itertools.islice(S.shopify_products(base), 1000))
+    resold = S.aggregator_vendors(products, own=own)
+    if resold: raise Reseller(resold)
+    for p in products:
+        if not (S.is_watch(p) or S.is_watch_candidate(p)): continue
         rec = S.to_record("", base, p)
         out.append((rec["url"], {"name": rec["name"], "price": rec["price"], "currency": None,
                                  "available": rec["available"], "image_url": rec["image_url"],
@@ -306,15 +342,39 @@ def squarespace_products(website):
         if out: break
     return out
 
+def address_variants(website):
+    """The registry address first, then the same site with the locale path dropped, with/without www, and over http."""
+    pu = urlparse(website if "//" in website else "https://" + website)
+    host = pu.netloc
+    alt = host[4:] if host.startswith("www.") else "www." + host
+    out = [website, f"{pu.scheme}://{host}"]
+    out += [f"https://{alt}", f"https://{host}", f"http://{host}", f"http://{alt}"]
+    return list(dict.fromkeys(u.rstrip("/") or u for u in out))
+
+def working_address(website):
+    """Return the first address variant that answers with a normal page, or the original when none does.
+    Fixes registry entries with a wrong locale path, a missing/extra www or an http-only site."""
+    for u in address_variants(website):
+        try:
+            r = S.SESSION.get(u, timeout=15, allow_redirects=True)
+            if r.status_code < 400: return r.url if urlparse(r.url).netloc else u
+        except Exception: continue
+    return website
+
 def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages=150, limit=None, known=None, country=None):
+    website = working_address(website)
     base = f"{urlparse(website).scheme}://{urlparse(website).netloc}"
-    found = []
-    for step, fn in (("Shopify feed", lambda: shopify_json(base)),
+    found, from_feed = [], False
+    for step, fn in (("Shopify feed", lambda: shopify_json(base, own=name or label)),
                      ("WooCommerce API", lambda: wc_products_list(base)),
                      ("Squarespace JSON", lambda: squarespace_products(website))):
         try: found = fn()
+        except Reseller as e:
+            skipped.append(f"{label}: reseller/aggregator, skipped on purpose (sells other brands: {', '.join(list(e.args[0])[:6])})")
+            S.log(f"{label}: sells other brands' watches, skipping"); return []
         except Exception: found = []
         if found:
+            from_feed = True
             S.log(f"{label}: read {len(found)} products from its {step}")
             break
     if limit: found = found[: limit * 4]
@@ -349,7 +409,11 @@ def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages
         if len(out) >= S.MAX_PER_BRAND or S.out_of_time(): break
         if S.SKIP_WORDS.search(d["name"]) and not re.search("watch", d["name"], re.I): continue
         rec = _record(name, u, d, country)
-        if not rec["size"] and not rec["thick"]: continue          # not a watch we can describe
+        if nonwatch.reason(rec): continue                          # strap, part, merchandise or service
+        # A shop's own product feed lists what it sells, so a watch is kept even when it publishes no case size
+        # (its size stays "Unknown"). A page found by crawling needs evidence that it is a watch.
+        if not from_feed and not S.has_watch_evidence(rec): continue
+        if from_feed and not (S.has_watch_evidence(rec) or S.is_watch({"title": d["name"]}) or S.is_watch_candidate({"title": d["name"]})): continue
         key = (re.sub(r"\W+", "", rec["name"]).lower(), rec["size"], rec["thick"])
         if key in seen: continue                                   # same product at another URL
         seen.add(key)

@@ -17,9 +17,19 @@ from urllib.parse import urlparse
 import scraper as S
 import generic_adapter as G
 
+# Loose words ("captcha", "akamai", "access denied") also appear in the scripts of perfectly normal pages, so on a
+# page that loaded (status 200) only a *challenge page* counts: short, and carrying a strong marker.
 CHALLENGE = re.compile(r"just a moment|cf-chl|cf-mitigated|attention required|px-captcha|perimeterx|datadome|"
                        r"akamai|access denied|errors\.edgesuite|incapsula|imperva|captcha|bot detection|"
                        r"pardon our interruption|request unsuccessful", re.I)
+STRONG_CHALLENGE = re.compile(r"just a moment|cf-chl-|attention required|px-captcha|datadome|pardon our interruption|"
+                              r"errors\.edgesuite|request unsuccessful|checking your browser", re.I)
+
+def is_challenge(code, body, hdr):
+    if hdr.get("cf-mitigated"): return True
+    if code in (401, 403, 429, 503): return bool(CHALLENGE.search(body[:20000])) or code in (403, 429)
+    if code == 200: return len(body) < 30000 and bool(STRONG_CHALLENGE.search(body[:30000])) and js_shell(body)
+    return False
 
 def fetch(url, **kw):
     """(status, text, headers) without raising; None status when the request itself failed."""
@@ -46,9 +56,9 @@ def diagnose(b):
     d["home_status"] = code
     if code is None: d["verdict"] = "unreachable"; d["error"] = body; return d
     d["server"] = (hdr.get("server") or hdr.get("x-powered-by") or "")[:40]
-    d["challenge"] = bool(CHALLENGE.search(body[:20000]) or hdr.get("cf-mitigated"))
+    d["challenge"] = is_challenge(code, body, hdr)
     d["home_js_shell"] = js_shell(body) if code == 200 else None
-    if code in (401, 403, 429, 503) or d["challenge"]:
+    if d["challenge"] or code in (401, 403, 429, 503):
         d["verdict"] = "blocked-by-bot-protection" if (d["challenge"] or code in (403, 429)) else f"http-{code}"
         return d
     if code >= 400: d["verdict"] = f"http-{code}"; return d

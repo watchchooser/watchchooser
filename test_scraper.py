@@ -383,7 +383,7 @@ def prod(title, vendor):
 
 def test_aggregator_detected_by_vendor():
     shop = [prod(f"Dive {i}", v) for v in ("Seiko", "Orient", "Citizen", "Bertucci", "Islander") for i in range(4)]
-    assert set(S.aggregator_vendors(shop)) == {"seiko", "orient", "citizen", "bertucci", "islander"}
+    assert {"seiko", "orient", "citizen"} <= set(S.aggregator_vendors(shop))
 
 def test_single_brand_store_is_not_aggregator():
     own = [prod(f"Model {i}", "Wasson") for i in range(30)] + [prod("Collab", "Other Brand")]
@@ -447,3 +447,40 @@ def test_build_site_slims_and_limits(tmp_path, monkeypatch):
     assert len(idx["parts"]) >= 2
     got = [w for p in idx["parts"] for w in json.loads((tmp_path / "dist2" / p).read_text())]
     assert [w["name"] for w in got] == ["W%d" % i for i in range(40)]
+
+
+def test_collection_names_as_vendor_are_not_a_reseller():
+    shop = [prod(f"Model {i}", v) for v in ("Reef Diver", "Fleuss Automatic", "40 mm") for i in range(6)]
+    assert S.aggregator_vendors(shop, own="Acme") == []
+
+def test_own_name_vendor_is_ignored():
+    shop = [prod(f"Model {i}", "Seiko") for i in range(6)] + [prod(f"Other {i}", "Orient") for i in range(3)]
+    assert S.aggregator_vendors(shop, own="Seiko") == []
+
+def test_model_named_watch_is_a_candidate_but_strap_is_not():
+    assert S.is_watch_candidate({"title": "Caribe - Sunrise Orange", "product_type": "", "tags": []})
+    assert not S.is_watch_candidate({"title": "Leather Strap 22mm", "product_type": "Straps", "tags": []})
+    assert not S.is_watch_candidate({"title": "Gift Card", "product_type": "", "tags": []})
+
+def test_watch_evidence():
+    assert S.has_watch_evidence({"size": "40mm"})
+    assert not S.has_watch_evidence({"size": None, "thick": None})
+
+
+def test_pattern_product_urls_finds_unlabelled_product_family():
+    import generic_adapter as G
+    urls = [f"https://acme.example/en/{n}" for n in ("about", "contact")] + [f"https://acme.example/en/diver-{i}" for i in range(12)] \
+        + ["https://acme.example/en/page-2", "https://acme.example/blog/hello-world"]
+    got = G.product_urls(urls, "https://acme.example/en")
+    assert len(got) == 12 and all("diver-" in u for u in got)
+
+def test_pattern_product_urls_ignores_small_sites():
+    import generic_adapter as G
+    assert G.product_urls(["https://a.example/one-page", "https://a.example/two-page"], "https://a.example") == []
+
+
+def test_address_variants():
+    import generic_adapter as G
+    v = G.address_variants("https://www.bellross.com/us")
+    assert v[0] == "https://www.bellross.com/us" and "https://www.bellross.com" in v and "https://bellross.com" in v
+    assert G.address_variants("alohawatch.com")[1].startswith("https://alohawatch.com")
