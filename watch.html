@@ -49,6 +49,7 @@ a.maker:hover{text-decoration:underline}
 </style></head><body>
 <header><a class="back" href="/">← Back to all watches</a></header>
 <div id="app"></div>
+<footer style="max-width:1100px;margin:24px auto 0;padding:16px 16px 40px;border-top:1px solid var(--line);color:var(--mut);font:12px system-ui,sans-serif"><a href="/" style="color:var(--acc)">Watch finder</a> · <a href="/brands/" style="color:var(--acc)">All brands</a> · <a href="/feedback/" style="color:var(--acc)">Feedback</a></footer>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function art(){return `<svg viewBox="0 0 120 150" width="110" height="136" aria-hidden="true"><rect x="40" y="0" width="40" height="150" rx="8" fill="var(--line)"/><circle cx="60" cy="75" r="38" fill="var(--card)" stroke="var(--acc)" stroke-width="5"/><circle cx="60" cy="75" r="28" fill="var(--chip)"/><path d="M60 75V55M60 75l12 8" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>`}
