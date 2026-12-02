@@ -1,0 +1,4232 @@
+{
+ "https://ocean7watchco.com/products/airnautic-early-bird": {
+  "size": 42.0,
+  "screw_crown": true,
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Mesh"
+  ],
+  "_src": "https://www.fratellowatches.com/ocean7-lm5-review/"
+ },
+ "https://ocean7watchco.com/products/ocean7-cp-1-ceramic-diver": {
+  "size": 42.0,
+  "screw_crown": true,
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Mesh"
+  ],
+  "_src": "https://www.fratellowatches.com/ocean7-lm5-review/"
+ },
+ "https://www.certina.com/en/watch/ds-ph200m-powermatic-80/c0364071605000": {
+  "caseback_screw": true,
+  "screw_crown": true,
+  "mov_model": "Peacock",
+  "pr": 80,
+  "strap": [
+   "Leather",
+   "Rubber",
+   "NATO"
+  ],
+  "_src": "https://monochrome-watches.com/certina-ds-ph200m-blue-hands-on-review-price/",
+  "shape": "Hexagonal",
+  "crystal": "Acrylic",
+  "crystal_shape": "Domed",
+  "caseback": "Solid",
+  "bezel": "Unidirectional rotating",
+  "freq": 21600
+ },
+ "https://www.certina.com/en/watch/ds-ph200m-powermatic-80/c0364071105001": {
+  "caseback_screw": true,
+  "screw_crown": true,
+  "mov_model": "Peacock",
+  "pr": 80,
+  "strap": [
+   "Leather",
+   "Rubber",
+   "NATO"
+  ],
+  "_src": "https://monochrome-watches.com/certina-ds-ph200m-blue-hands-on-review-price/",
+  "shape": "Hexagonal",
+  "crystal": "Acrylic",
+  "crystal_shape": "Domed",
+  "caseback": "Solid",
+  "bezel": "Unidirectional rotating",
+  "freq": 21600
+ },
+ "https://www.unimaticwatches.com/products/uwk-u1-ml6": {
+  "bezel": "Unidirectional rotating",
+  "crystal_shape": "Double-domed",
+  "freq": 21600,
+  "strap": [
+   "Leather",
+   "Rubber",
+   "NATO",
+   "Fabric"
+  ],
+  "_src": "https://monochrome-watches.com/unimatic-x-massena-lab-%e2%80%8bmodello-uno-ref-u1-ml6-introducing-price/",
+  "l2l": 49.0,
+  "thick": 13.6,
+  "lug": 22.0,
+  "caseback_screw": true,
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "pr": 41,
+  "hand_wind": true
+ },
+ "https://www.ultramarine-watches.com/product-page/morse-gmt": {
+  "crystal": "Sapphire",
+  "mov_model": "Peacock",
+  "pr": 65,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-review-ultramarine-morse-gmt-3914a/"
+ },
+ "https://www.breguet.com/en/watches/classique/classique-repetition-minutes-5447/5447br1e9v6": {
+  "crystal": "Sapphire",
+  "mov_model": "Peacock",
+  "pr": 40,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://www.fratellowatches.com/breguet-5447br-classique-grande-complication/"
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-mens-automatic-green-leather-watch-40-mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-automatic-blue-dial-steel-watch-40-mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-mens-automatic-blue-dial-leather-strap-40-mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-mens-automatic-light-blue-steel-watch-40-mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-mens-automatic-light-blue-leather-watch-40-mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-mens-automatic-green-gold-watch-40-mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-mens-anthracite-skeleton-steel-automatic-watch-40-mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-anthracite-skeleton-automatic-watch-40mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-mens-automatic-black-steel-watch-42-mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-men-s-automatic-black-steel-cushion-shape-watch-40-x-40-mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-mens-automatic-green-steel-watch-42-5mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-skeleton-mens-automatic-bronze-watch-42mm": {
+  "mat": "Stainless steel",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-skeleton-mens-automatic-black-watch-42mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-mens-automatic-blue-steel-watch-42-5mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-mens-rose-gold-watch-42-5mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-men-s-automatic-green-leather-strap-watch-40-x-40-mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-men-s-automatic-green-steel-watch-40-x-40-mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-men-s-automatic-black-leather-strap-watch-40-x-40-mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-men-s-automatic-blue-steel-watch-40-x-40-mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.raymond-weil.com/products/freelancer-calibre-rw1212-skeleton-automatic-watch-38-mm": {
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/raymond-weil-freelancer-calibre-rw1212-green-video-review-pricing-2020/",
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 38,
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "hand_wind": true
+ },
+ "https://www.syewatches.com/products/mot1on-chronograph-estoril": {
+  "mov_model": "Peacock",
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://www.fratellowatches.com/watch-giveaway-result-sye-mot1on-automatic-24-black-edition-finally-finds-a-new-home/",
+  "caseback_screw": true,
+  "crystal": "Sapphire",
+  "caseback": "Solid",
+  "hand_wind": true
+ },
+ "https://www.syewatches.com/products/mot1on-automatic-24-estoril": {
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://www.fratellowatches.com/watch-giveaway-result-sye-mot1on-automatic-24-black-edition-finally-finds-a-new-home/",
+  "caseback_screw": true,
+  "crystal": "Sapphire",
+  "caseback": "Solid",
+  "hand_wind": true
+ },
+ "https://www.syewatches.com/products/mot1on-automatic-24-bullitt-titanium": {
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://www.fratellowatches.com/watch-giveaway-result-sye-mot1on-automatic-24-black-edition-finally-finds-a-new-home/",
+  "caseback_screw": true,
+  "crystal": "Sapphire",
+  "caseback": "Solid",
+  "hand_wind": true
+ },
+ "https://www.syewatches.com/products/mot1on-chronograph-titanium-bullitt": {
+  "mov_model": "Peacock",
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://www.fratellowatches.com/watch-giveaway-result-sye-mot1on-automatic-24-black-edition-finally-finds-a-new-home/",
+  "caseback_screw": true,
+  "crystal": "Sapphire",
+  "caseback": "Solid",
+  "hand_wind": true
+ },
+ "https://www.syewatches.com/products/mot1on-automatic-24-pebble": {
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://www.fratellowatches.com/watch-giveaway-result-sye-mot1on-automatic-24-black-edition-finally-finds-a-new-home/",
+  "caseback_screw": true,
+  "crystal": "Sapphire",
+  "caseback": "Solid",
+  "hand_wind": true
+ },
+ "https://www.syewatches.com/products/mot1on-chronograph-panda": {
+  "mov_model": "Peacock",
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://www.fratellowatches.com/watch-giveaway-result-sye-mot1on-automatic-24-black-edition-finally-finds-a-new-home/",
+  "caseback_screw": true,
+  "crystal": "Sapphire",
+  "caseback": "Solid",
+  "hand_wind": true
+ },
+ "https://www.syewatches.com/products/sye-mot1on-chronograph-black-edition": {
+  "mov_model": "Peacock",
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://www.fratellowatches.com/watch-giveaway-result-sye-mot1on-automatic-24-black-edition-finally-finds-a-new-home/",
+  "caseback_screw": true,
+  "crystal": "Sapphire",
+  "caseback": "Solid",
+  "hand_wind": true
+ },
+ "https://www.syewatches.com/products/sye-mot1on-chronograph-silver-edition": {
+  "mov_model": "Peacock",
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://www.fratellowatches.com/watch-giveaway-result-sye-mot1on-automatic-24-black-edition-finally-finds-a-new-home/",
+  "caseback_screw": true,
+  "crystal": "Sapphire",
+  "caseback": "Solid",
+  "hand_wind": true
+ },
+ "https://www.syewatches.com/products/sye-mot1on-automatic-24-black-edition": {
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://www.fratellowatches.com/watch-giveaway-result-sye-mot1on-automatic-24-black-edition-finally-finds-a-new-home/",
+  "caseback_screw": true,
+  "crystal": "Sapphire",
+  "caseback": "Solid",
+  "hand_wind": true
+ },
+ "https://www.syewatches.com/products/sye-mot1on-automatic-24-silver-edition": {
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://www.fratellowatches.com/watch-giveaway-result-sye-mot1on-automatic-24-black-edition-finally-finds-a-new-home/",
+  "caseback_screw": true,
+  "crystal": "Sapphire",
+  "caseback": "Solid",
+  "hand_wind": true
+ },
+ "https://www.certina.com/en/watch/ds-super-ph500m/c0374071728010": {
+  "caseback_screw": true,
+  "screw_crown": true,
+  "wr": 500,
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "mov_model": "Peacock",
+  "pr": 80,
+  "strap": [
+   "Leather",
+   "Rubber",
+   "NATO"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/certina-ds-super-ph500m-black-dial-review-price/",
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "freq": 21600
+ },
+ "https://www.unimaticwatches.com/products/uwk-u3-as": {
+  "l2l": 51.0,
+  "thick": 13.7,
+  "lug": 22.0,
+  "caseback_screw": true,
+  "screw_crown": true,
+  "bezel": "Tachymeter",
+  "crystal_shape": "Double-domed",
+  "mov_model": "Peacock",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/unimatic-pays-tribute-to-the-1975-apollo-soyuz-mission-with-the-modello-tre-u3-as/"
+ },
+ "https://jacquesbianchi.com/products/jb200-night-diver": {
+  "size": 42.0,
+  "thick": 13.3,
+  "caseback_screw": true,
+  "screw_crown": true,
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "mov": "Quartz",
+  "freq": 21600,
+  "pr": 41,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/jacques-bianchi-jb200-poulpro-blue-destro-accessible-dive-watch-hands-on-specs-price/",
+  "l2l": 46.6,
+  "lug": 20.0,
+  "hand_wind": true,
+  "crystal_shape": "Flat",
+  "dial_mat": "Enamel",
+  "markers": [
+   "Applied indices"
+  ],
+  "shape": "Cushion",
+  "caseback": "Solid"
+ },
+ "http://www.a-13a.com/shop/en/content/6-A-13A-Quartz": {
+  "lug": 20.0,
+  "mat": "Stainless steel",
+  "caseback": "Solid",
+  "crystal": "Sapphire",
+  "mov_model": "Peacock",
+  "freq": 28800,
+  "pr": 38,
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Mesh",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/a-13a-pilots-flyback-chronograph/"
+ },
+ "http://www.a-13a.com/shop/en/content/8-a-13a-automatic-flyback": {
+  "lug": 20.0,
+  "mat": "Stainless steel",
+  "caseback": "Solid",
+  "crystal": "Sapphire",
+  "mov_model": "Peacock",
+  "freq": 28800,
+  "pr": 38,
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Mesh",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/a-13a-pilots-flyback-chronograph/"
+ },
+ "http://www.a-13a.com/shop/en/home/9-a-13a.html": {
+  "lug": 20.0,
+  "mat": "Stainless steel",
+  "caseback": "Solid",
+  "crystal": "Sapphire",
+  "mov_model": "Peacock",
+  "freq": 28800,
+  "pr": 38,
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Mesh",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/a-13a-pilots-flyback-chronograph/"
+ },
+ "http://www.a-13a.com/shop/en/home/11-a-13a-automatic-flyback.html": {
+  "lug": 20.0,
+  "mat": "Stainless steel",
+  "caseback": "Solid",
+  "crystal": "Sapphire",
+  "mov_model": "Peacock",
+  "freq": 28800,
+  "pr": 38,
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Mesh",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/a-13a-pilots-flyback-chronograph/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u1-mlb": {
+  "screw_crown": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/unimatic-x-massena-lab-u1-mlb-introducing-specs-price/",
+  "l2l": 49.0,
+  "thick": 13.6,
+  "caseback_screw": true,
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "freq": 21600,
+  "pr": 41,
+  "hand_wind": true
+ },
+ "https://www.anicorn-watches.com/products/mm-paris-2happy": {
+  "size": 39.0,
+  "thick": 5.0,
+  "caseback": "Exhibition",
+  "crystal": "Sapphire",
+  "crystal_shape": "Box",
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-review-anicorn-mmparis-2happy/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u1-er": {
+  "size": 40.0,
+  "thick": 13.6,
+  "lug": 22.0,
+  "crystal_shape": "Double-domed",
+  "freq": 21600,
+  "pr": 41,
+  "strap": [
+   "Leather",
+   "Rubber",
+   "NATO",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-the-unimatic-for-leroica-modello-uno-ref-u1-er-combines-great-style-with-a-cool-story/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u1s-et": {
+  "thick": 11.6,
+  "caseback_screw": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "freq": 28800,
+  "pr": 38,
+  "strap": [
+   "Leather",
+   "Rubber",
+   "NATO",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/unimatic-celebrates-the-style-of-the-great-dive-watches-of-the-past-with-the-new-modello-uno-u1s-et/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-ut4-b": {
+  "size": 49.0,
+  "thick": 12.05,
+  "lug": 13.9,
+  "shape": "Rectangular",
+  "caseback_screw": true,
+  "bezel": "Fixed",
+  "crystal": "Sapphire",
+  "markers": [
+   "California dial"
+  ],
+  "strap": [
+   "Leather",
+   "Rubber",
+   "NATO",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/unimatic-surprises-with-the-introduction-of-the-new-quartz-modello-quattro-ut4-b/"
+ },
+ "https://yema.com/products/yema-navygraf-meteorite-cmm-10-limited-edition-22-26-10-66-tnl-m": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-navygraf-meteorite-cmm-10-limited-edition-22-26-10-64-tnl-m": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-steel-blue-cmm-10-17-26-10-65-sn-m": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-bronze-cmm-10-17-26-10-34-zn-u4": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-bronze-cmm-10-17-26-10-37-zn-u7": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-bronze-cmm-10-17-26-10-38-zn-u8": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-navygraf-phantom-cmm-10-limited-edition-21-26-10-66-snl-m6": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-bronze-cmm-10-limited-edition-13-25-10-35-znl-u5": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "mat": "Stainless steel",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-dato-cmm-10-12-25-11-57-sn-m2": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-dato-cmm-10-12-25-11-55-sn-m2": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-dato-cmm-10-12-25-11-67-sn-m2": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-dato-cmm-10-12-25-11-66-sn-m2": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-gilt-cmm-10-12-14-66-sn-m2": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-gilt-cmm-10-12-14-44-sn-m2": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-gilt-cmm-10-12-14-69-sn-m2": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-gilt-cmm-10-12-14-55-sn-m2": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-navygraf-cmm-10-21-14-36-sn-m": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-navygraf-marine-nationale-cmm-10-21-14-75-sn-m": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-navygraf-marine-nationale-cmm-10-21-14-55-sn-m": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-steel-cmm-10-11-13-36-zn-u6": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-bronze-cmm-10-blue-limited-edition-11-13-36-zn-u6": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-bronze-cmm-10-black-limited-edition-11-13-36-zn-u6": {
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-bronze-cmm-10-limited-edition-in-house-automatic-movement-dive-watch-introducing-price/",
+  "screw_crown": true,
+  "markers": [
+   "Printed indices"
+  ],
+  "l2l": 47.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "shape": "Rectangular",
+  "dial_mat": "Meteorite",
+  "micro_adj": true,
+  "lug": 19.0,
+  "mov_maker": "In-house"
+ },
+ "https://praesidus.com/products/pac-76-two-piece-nato": {
+  "l2l": 45.0,
+  "lug": 20.0,
+  "mat": "Stainless steel",
+  "wr": 100,
+  "crystal": "Mineral (K1)",
+  "crystal_shape": "Double-domed",
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/affordable-goodness-the-praesidus-pac-76-chronograph/"
+ },
+ "https://praesidus.com/products/pac-76-black-leather": {
+  "l2l": 45.0,
+  "lug": 20.0,
+  "mat": "Stainless steel",
+  "wr": 100,
+  "crystal": "Mineral (K1)",
+  "crystal_shape": "Double-domed",
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/affordable-goodness-the-praesidus-pac-76-chronograph/"
+ },
+ "https://praesidus.com/products/pac-76-sand-leather": {
+  "l2l": 45.0,
+  "lug": 20.0,
+  "mat": "Stainless steel",
+  "wr": 100,
+  "crystal": "Mineral (K1)",
+  "crystal_shape": "Double-domed",
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/affordable-goodness-the-praesidus-pac-76-chronograph/"
+ },
+ "https://praesidus.com/products/pac-76-bonklip": {
+  "l2l": 45.0,
+  "lug": 20.0,
+  "mat": "Stainless steel",
+  "wr": 100,
+  "crystal": "Mineral (K1)",
+  "crystal_shape": "Double-domed",
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/affordable-goodness-the-praesidus-pac-76-chronograph/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u4s-t-hs": {
+  "thick": 12.4,
+  "caseback": "Solid",
+  "bezel": "Fixed",
+  "freq": 28800,
+  "pr": 42,
+  "strap": [
+   "Leather",
+   "Rubber",
+   "NATO",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/unimatic-introduces-the-modello-quattro-u4s-t-hs-the-first-gmt-version-of-the-brands-modern-military-style-watch/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u1s-pd5": {
+  "size": 49.0,
+  "l2l": 49.0,
+  "thick": 12.0,
+  "shape": "Rectangular",
+  "caseback_screw": true,
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "freq": 28800,
+  "pr": 38,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "NATO"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-with-the-unimatic-modello-uno-u1s-pd5/",
+  "crystal_shape": "Double-domed",
+  "micro_adj": false
+ },
+ "https://www.unimaticwatches.com/products/uwk-u1s-pd3": {
+  "size": 49.0,
+  "l2l": 49.0,
+  "thick": 12.0,
+  "shape": "Rectangular",
+  "caseback_screw": true,
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "freq": 28800,
+  "pr": 38,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "NATO"
+  ],
+  "_src": "https://www.fratellowatches.com/unimatic-introduces-the-seriously-cool-modello-uno-u1s-pd3-and-u1s-pd5-prodivers/"
+ },
+ "https://underd0g.com/products/01bpb_ea": {
+  "size": 44.5,
+  "lug": 16.0,
+  "shape": "Rectangular",
+  "mat": "Stainless steel",
+  "caseback": "Exhibition",
+  "screw_crown": false,
+  "wr": 50,
+  "bezel": "Tachymeter",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "mov": "Manual",
+  "mov_model": "Peacock",
+  "freq": 21600,
+  "pr": 50,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/studio-underd0g-x-timetide-burnt-pepper0ni-classic-cheese/",
+  "l2l": 44.5,
+  "thick": 13.6,
+  "caseback_screw": true,
+  "markers": [
+   "Applied indices"
+  ],
+  "dial_mat": "Mother-of-pearl"
+ },
+ "https://yema.com/products/yema-yema-x-silberstein-marine-3-cmm-20-limited-edition-20-26-20-06-tn-u6": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-navygraf-barracuda-cmm-20-limited-edition-21-26-20-66-snl-d6": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-yema-x-silberstein-marine-2-cmm-20-limited-edition-20-26-20-05-tn-u6": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-skin-diver-slim-full-lume-cmm-20-limited-edition-12-26-20-67-snl-u7": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-skin-diver-slim-bronze-cmm-20-limited-edition-12-26-20-39-znl-u9": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-skin-diver-slim-bronze-cmm-20-12-26-20-34-zn-u4": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-navygraf-pearl-cmm-20-22-25-20-66-sn-m": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-navygraf-pearl-cmm-20-limited-edition-22-25-20-55-snl-m": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-skin-diver-slim-cmm-20-limited-edition-12-24-99-sn-m3": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-skin-diver-cmm-20-12-25-20-33-sn-m3": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-skin-diver-cmm-20-12-25-20-66-sn-m3": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-skin-diver-cmm-20-12-25-20-11-sn-m3": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-wristmaster-slim-cmm-20-limited-edition-76-24-06-sn-m": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-wristmaster-slim-cmm-20-76-24-09-sn-m": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-wristmaster-slim-cmm-20-76-24-05-sn-m": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-wristmaster-slim-cmm-20-76-24-03-sn-m": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-x-alain-silberstein-limited-edition-20-24-66-tn-u6": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-slim-cmm-20-11-24-66-sn-m3": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://yema.com/products/yema-superman-slim-cmm-20-11-24-55-sn-m3": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://monochrome-watches.com/yema-superman-slim-cmm-20-with-micro-rotor-movement-hands-on-review-specs-price/",
+  "bezel": "Unidirectional rotating",
+  "dial_mat": "Enamel",
+  "l2l": 47.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback_screw": true,
+  "mov_maker": "In-house"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u5s-an": {
+  "size": 43.7,
+  "l2l": 43.7,
+  "thick": 11.05,
+  "caseback_screw": true,
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "freq": 28800,
+  "pr": 41,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/introducing-the-new-unimatic-modello-cinque-u5s-a-and-u5s-an-minimalist-just-got-even-more-so/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u5s-a": {
+  "size": 43.7,
+  "l2l": 43.7,
+  "thick": 11.05,
+  "caseback_screw": true,
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "freq": 28800,
+  "pr": 41,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-with-the-unimatic-modello-cinque-u5s-a-finally-a-unimatic-watch-for-smaller-wrists/",
+  "crystal_shape": "Double-domed"
+ },
+ "https://praesidus.com/products/dd-45-desert-field": {
+  "thick": 11.8,
+  "mat": "Stainless steel",
+  "caseback": "Solid",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "mov_model": "Peacock",
+  "freq": 28800,
+  "pr": 40,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-praesidus-dd-45/"
+ },
+ "https://praesidus.com/products/dd-45-field-olive": {
+  "thick": 11.8,
+  "mat": "Stainless steel",
+  "caseback": "Solid",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "mov_model": "Peacock",
+  "freq": 28800,
+  "pr": 40,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-praesidus-dd-45/"
+ },
+ "https://praesidus.com/products/dd-45-midnight": {
+  "thick": 11.8,
+  "mat": "Stainless steel",
+  "caseback": "Solid",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "mov_model": "Peacock",
+  "freq": 28800,
+  "pr": 40,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-praesidus-dd-45/"
+ },
+ "https://praesidus.com/products/dd-45-og": {
+  "thick": 11.8,
+  "mat": "Stainless steel",
+  "caseback": "Solid",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "mov_model": "Peacock",
+  "freq": 28800,
+  "pr": 40,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-praesidus-dd-45/"
+ },
+ "https://praesidus.com/products/dd-45-khaki-field": {
+  "thick": 11.8,
+  "mat": "Stainless steel",
+  "caseback": "Solid",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "mov_model": "Peacock",
+  "freq": 28800,
+  "pr": 40,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-praesidus-dd-45/"
+ },
+ "https://praesidus.com/products/dd-tropic-dial": {
+  "thick": 11.8,
+  "caseback": "Solid",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "mov_model": "Peacock",
+  "freq": 28800,
+  "pr": 40,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-praesidus-dd-45/"
+ },
+ "https://praesidus.com/products/dd-patina": {
+  "thick": 11.8,
+  "caseback": "Solid",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "mov_model": "Peacock",
+  "freq": 28800,
+  "pr": 40,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-praesidus-dd-45/"
+ },
+ "https://praesidus.com/products/dd-black-dial": {
+  "thick": 11.8,
+  "caseback": "Solid",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "mov_model": "Peacock",
+  "freq": 28800,
+  "pr": 40,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-praesidus-dd-45/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u4-gmt": {
+  "size": 49.0,
+  "caseback_screw": true,
+  "bezel": "24h (GMT)",
+  "crystal": "Sapphire",
+  "freq": 21600,
+  "pr": 41,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/introducing-unimatic-morgan-motor-company-modello-quattro-u4-gmt-mmc-specs-price-pics/",
+  "l2l": 49.0,
+  "thick": 13.7,
+  "caseback": "Solid",
+  "screw_crown": true,
+  "crystal_shape": "Flat"
+ },
+ "https://jacquesbianchi.com/products/jb300-professional": {
+  "l2l": 45.0,
+  "thick": 12.7,
+  "crystal": "Sapphire",
+  "freq": 28800,
+  "pr": 40,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://monochrome-watches.com/jacques-bianchi-jb300-military-diver-re-edition-value-proposition-review-specs-price/",
+  "markers": [
+   "Applied indices"
+  ],
+  "shape": "Tonneau",
+  "caseback": "Solid",
+  "screw_crown": true,
+  "bezel": "Unidirectional rotating",
+  "crystal_shape": "Flat"
+ },
+ "https://timex.com/products/timex-ironman-8-lap-39mm-synthetic-strap-watch-tw5m54300": {
+  "l2l": 46.5,
+  "crystal": "Mineral",
+  "mov_model": "Peacock",
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-with-the-timex-ironman-8-lap-gray-shades/"
+ },
+ "https://underd0g.com/products/01avb_ea": {
+  "mat": "Stainless steel",
+  "wr": 50,
+  "bezel": "Tachymeter",
+  "crystal": "Sapphire",
+  "mov": "Manual",
+  "mov_model": "Peacock",
+  "freq": 21600,
+  "pr": 50,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/studio-underd0g-av0cado-guacam0le-event-friday-wind-down/",
+  "size": 38.5,
+  "l2l": 44.5,
+  "thick": 12.9,
+  "caseback": "Exhibition",
+  "crystal_shape": "Double-domed",
+  "lug": 20.0,
+  "dial_mat": "Stone"
+ },
+ "https://underd0g.com/products/01gufg_ea": {
+  "mat": "Stainless steel",
+  "wr": 50,
+  "bezel": "Tachymeter",
+  "crystal": "Sapphire",
+  "mov": "Manual",
+  "mov_model": "Peacock",
+  "freq": 21600,
+  "pr": 50,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/studio-underd0g-av0cado-guacam0le-event-friday-wind-down/",
+  "size": 38.5,
+  "l2l": 44.5,
+  "thick": 12.9,
+  "caseback": "Exhibition",
+  "crystal_shape": "Double-domed",
+  "lug": 20.0,
+  "dial_mat": "Stone"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u2-gmt": {
+  "size": 47.5,
+  "l2l": 47.5,
+  "thick": 12.7,
+  "shape": "Rectangular",
+  "screw_crown": true,
+  "bezel": "Fixed",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "freq": 21600,
+  "pr": 41,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/introducing-the-simply-cool-unimatic-modello-due-u2-gmt-world-timer/"
+ },
+ "https://underd0g.com/products/02mig": {
+  "size": 43.5,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "mov_model": "Peacock",
+  "freq": 28800,
+  "pr": 42,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/studio-underd0g-x-fears-02series-mim0sa-introducing/",
+  "thick": 12.0,
+  "shape": "Cushion",
+  "caseback": "Solid"
+ },
+ "https://underd0g.com/products/02mig_ea": {
+  "size": 43.5,
+  "l2l": 43.5,
+  "mat": "Stainless steel",
+  "wr": 100,
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "mov": "Manual",
+  "mov_model": "Peacock",
+  "freq": 28800,
+  "pr": 42,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/studio-underd0g-x-fears-02series-mim0sa-introducing/",
+  "thick": 12.0,
+  "shape": "Cushion",
+  "lug": 20.0,
+  "caseback": "Solid"
+ },
+ "https://oakandoscar.com/products/humboldt-exp-02": {
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "freq": 28800,
+  "pr": 56,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://www.fratellowatches.com/introducing-the-oak-oscar-humboldt-exp-02/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u5s-bl": {
+  "size": 43.7,
+  "l2l": 43.7,
+  "thick": 12.8,
+  "lug": 22.0,
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "mov_model": "Peacock",
+  "freq": 28800,
+  "pr": 41,
+  "hand_wind": true,
+  "strap": [
+   "Leather",
+   "Rubber",
+   "NATO",
+   "Mesh"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-with-new-unimatic-modello-cinque-u5s-bl-limited-edition/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u4s-t-lb": {
+  "l2l": 49.0,
+  "thick": 12.7,
+  "crystal": "Sapphire",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "freq": 28800,
+  "pr": 41,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "NATO",
+   "Mesh",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-with-the-unimatic-modello-quattro-u4s-t-lb-limited-edition/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-ut4-u-ti-gmt": {
+  "lug": 22.0,
+  "caseback_screw": true,
+  "crystal": "Sapphire",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/comparing-the-new-titanium-unimatic-modello-quattro-ut4-u-ti-gmt-to-the-stainless-steel-ut4-gmt/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-ut4-u-ti": {
+  "l2l": 49.0,
+  "lug": 22.0,
+  "caseback_screw": true,
+  "crystal": "Sapphire",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/comparing-the-new-titanium-unimatic-modello-quattro-ut4-u-ti-gmt-to-the-stainless-steel-ut4-gmt/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-ut4-gmt-ubr": {
+  "l2l": 49.0,
+  "lug": 22.0,
+  "caseback_screw": true,
+  "crystal": "Sapphire",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/comparing-the-new-titanium-unimatic-modello-quattro-ut4-u-ti-gmt-to-the-stainless-steel-ut4-gmt/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-ut4-gmt": {
+  "l2l": 49.0,
+  "lug": 22.0,
+  "caseback_screw": true,
+  "crystal": "Sapphire",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "strap": [
+   "Leather",
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://www.fratellowatches.com/comparing-the-new-titanium-unimatic-modello-quattro-ut4-u-ti-gmt-to-the-stainless-steel-ut4-gmt/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-ut1-ipp": {
+  "l2l": 49.0,
+  "lug": 22.0,
+  "crystal": "Sapphire",
+  "strap": [
+   "Leather",
+   "Rubber",
+   "NATO"
+  ],
+  "_src": "https://www.fratellowatches.com/built-for-long-summer-days-the-unimatic-modello-uno-ut1-ipp/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u4s-npb": {
+  "l2l": 49.0,
+  "thick": 13.5,
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "freq": 28800,
+  "pr": 41,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://www.fratellowatches.com/hands-on-new-unimatic-modello-quattro-u4s-npb/"
+ },
+ "https://yema.com/products/yema-senans-grande-lune-cmm-22-edition-limitee-77-26-22-06-snl-l8": {
+  "lug": 20.0,
+  "screw_crown": true,
+  "wr": 50,
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Mesh"
+  ],
+  "_src": "https://timeandtidewatches.com/yema-senans-grande-lune-cmm-22-hands-on/",
+  "caseback": "Exhibition",
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "micro_adj": true
+ },
+ "https://yema.com/products/yema-senans-grande-lune-cmm-22-edition-limitee-77-26-22-08-snl-l6": {
+  "lug": 20.0,
+  "screw_crown": true,
+  "wr": 50,
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Mesh"
+  ],
+  "_src": "https://timeandtidewatches.com/yema-senans-grande-lune-cmm-22-hands-on/",
+  "caseback": "Exhibition",
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "micro_adj": true
+ },
+ "https://yema.com/products/yema-senans-grande-lune-cmm-22-edition-limitee-77-26-22-05-snl-l9": {
+  "lug": 20.0,
+  "screw_crown": true,
+  "wr": 50,
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "Mesh"
+  ],
+  "_src": "https://timeandtidewatches.com/yema-senans-grande-lune-cmm-22-hands-on/",
+  "caseback": "Exhibition",
+  "bezel": "Fixed (smooth)",
+  "dial_mat": "Meteorite",
+  "micro_adj": true
+ },
+ "https://www.breguet.com/en/watches/classique/classique-double-tourbillon-5349/5349pt119yvdd0d": {
+  "caseback": "Exhibition",
+  "crystal": "Acrylic",
+  "mov_model": "588",
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/cristiano-ronaldo-with-a-breguet-double-tourbillon-platinum-paved-5349pt/"
+ },
+ "https://www.breguet.com/en/watches/classique/classique-double-tourbillon-5349/5349pt2y9yvdd0d": {
+  "caseback": "Exhibition",
+  "crystal": "Acrylic",
+  "mov_model": "588",
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/cristiano-ronaldo-with-a-breguet-double-tourbillon-platinum-paved-5349pt/"
+ },
+ "https://www.breguet.com/en/watches/classique/classique-tourbillon-extra-plat-5367/5367pt299wu": {
+  "crystal": "Sapphire",
+  "dial_mat": "Enamel",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "Breguet numerals"
+  ],
+  "mov_model": "581.",
+  "freq": 28800,
+  "pr": 80,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/breguet-classique-tourbillon-extra-plat-blue-5367pt-blue-enamel-hands-on-price/"
+ },
+ "https://www.breguet.com/en/watches/classique/classique-tourbillon-extra-plat-5367/5367pt2y9wu": {
+  "crystal": "Sapphire",
+  "dial_mat": "Enamel",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "Breguet numerals"
+  ],
+  "mov_model": "581.",
+  "freq": 28800,
+  "pr": 80,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/breguet-classique-tourbillon-extra-plat-blue-5367pt-blue-enamel-hands-on-price/"
+ },
+ "https://www.recwatches.com/timepieces/limited-editions/motorcycles/ttt-icon1000/": {
+  "caseback": "Exhibition",
+  "crystal": "Sapphire",
+  "freq": 28800,
+  "pr": 41,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://timeandtidewatches.com/rec-watches-recycle-parts-from-iconic-motorbikes-to-create-the-ttt-escape-and-ttt-icon1000/",
+  "bezel": "Slide rule",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals"
+  ]
+ },
+ "https://www.unimaticwatches.com/products/u4s-brz-mll": {
+  "l2l": 49.0,
+  "thick": 12.4,
+  "lug": 22.0,
+  "caseback_screw": true,
+  "screw_crown": true,
+  "bezel": "Fixed",
+  "crystal": "Sapphire",
+  "crystal_shape": "Flat",
+  "dial_mat": "Meteorite",
+  "freq": 28800,
+  "pr": 38,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/introducing-unimatic-x-massena-lab-u4s-brz-ml-and-u4s-brz-mll-bronze-specs-price/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u4s-brz-ml": {
+  "l2l": 49.0,
+  "thick": 12.4,
+  "lug": 22.0,
+  "caseback_screw": true,
+  "screw_crown": true,
+  "bezel": "Fixed",
+  "crystal": "Sapphire",
+  "crystal_shape": "Flat",
+  "dial_mat": "Meteorite",
+  "freq": 28800,
+  "pr": 38,
+  "strap": [
+   "Leather",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/introducing-unimatic-x-massena-lab-u4s-brz-ml-and-u4s-brz-mll-bronze-specs-price/"
+ },
+ "https://www.hanhart.com/produkt/austrian-air-force-aw169m-limited-edition/": {
+  "thick": 16.0,
+  "mat": "Stainless steel",
+  "caseback": "Solid",
+  "caseback_screw": true,
+  "screw_crown": true,
+  "wr": 100,
+  "bezel": "Fixed",
+  "crystal": "Sapphire",
+  "crystal_shape": "Domed",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "mov": "Automatic",
+  "mov_model": "the Caliber 40",
+  "freq": 28800,
+  "pr": 42,
+  "strap": [
+   "Bracelet",
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/introducing-new-hanhart-austrian-air-force-aw169m-limited-edition-specs-price/"
+ },
+ "https://www.hanhart.com/produkt/preventor9-s-limited-production/": {
+  "thick": 12.15,
+  "lug": 20.0,
+  "caseback_screw": true,
+  "bezel": "Fixed (smooth)",
+  "crystal": "Sapphire",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "mov": "Automatic",
+  "mov_model": "Sellita SW200-1",
+  "freq": 28800,
+  "pr": 38,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/introducing-hanhart-preventor9-s-limited-edition-black-pvd-automatic-pilot-watch-specs-price/"
+ },
+ "https://underd0g.com/products/03sab_ea": {
+  "size": 38.5,
+  "thick": 13.6,
+  "caseback": "Exhibition",
+  "bezel": "Tachymeter",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "mov_model": "Sellita SW510",
+  "freq": 28800,
+  "pr": 63,
+  "hand_wind": true,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/introducing-studio-underd0g-salm0n-03series-monopusher-chronograph-sellita-specs-price/"
+ },
+ "https://underd0g.com/products/03sab": {
+  "thick": 13.6,
+  "caseback": "Exhibition",
+  "bezel": "Tachymeter",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "mov_model": "Sellita SW510",
+  "freq": 28800,
+  "pr": 63,
+  "hand_wind": true,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/introducing-studio-underd0g-salm0n-03series-monopusher-chronograph-sellita-specs-price/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u1-spg": {
+  "size": 40.0,
+  "thick": 13.2,
+  "lug": 22.0,
+  "screw_crown": true,
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "dial_mat": "Meteorite",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Fabric"
+  ],
+  "_src": "https://monochrome-watches.com/introducing-unimatic-x-massena-lab-u1-spg-nasa-artemis-limited-edition-gmt-orange-cerakote-specs-price/"
+ },
+ "https://yema.com/products/yema-flygraf-cpa10-64-25-10-05-tn-d5": {
+  "l2l": 46.0,
+  "caseback": "Exhibition",
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "markers": [
+   "Arabic numerals"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "strap": [
+   "Rubber",
+   "Fabric"
+  ],
+  "_src": "https://monochrome-watches.com/introducing-yema-flygraf-cpa10-commando-parachutiste-de-l-air-french-military-specs-price-pics/"
+ },
+ "https://yema.com/products/yema-superman-titanium-tourbillon-cmm-31-limited-edition-12-26-31-65-te-mt": {
+  "lug": 22.0,
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "mov": "Manual",
+  "mov_maker": "In-house",
+  "pr": 105,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet"
+  ],
+  "_src": "https://monochrome-watches.com/first-look-yema-superman-tourbillom-millesime-cmm-31-geneva-watch-days-live-pics-price-specs/"
+ },
+ "https://yema.com/products/yema-superman-tourbillon-cmm-31-limited-edition-12-25-31-66-te-mt": {
+  "lug": 22.0,
+  "caseback": "Exhibition",
+  "screw_crown": true,
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "mov": "Manual",
+  "mov_maker": "In-house",
+  "pr": 105,
+  "hand_wind": true,
+  "strap": [
+   "Bracelet"
+  ],
+  "_src": "https://monochrome-watches.com/first-look-yema-superman-tourbillom-millesime-cmm-31-geneva-watch-days-live-pics-price-specs/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u4-gmt-mmc": {
+  "l2l": 49.0,
+  "thick": 13.7,
+  "caseback": "Solid",
+  "screw_crown": true,
+  "bezel": "24h (GMT)",
+  "crystal": "Sapphire",
+  "crystal_shape": "Flat",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/introducing-unimatic-morgan-motor-company-modello-quattro-u4-gmt-mmc-specs-price-pics/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u4-blb": {
+  "l2l": 49.0,
+  "thick": 13.7,
+  "lug": 22.0,
+  "caseback_screw": true,
+  "screw_crown": true,
+  "bezel": "Bidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Flat",
+  "dial_mat": "Meteorite",
+  "freq": 21600,
+  "pr": 41,
+  "hand_wind": true,
+  "strap": [
+   "NATO",
+   "Fabric"
+  ],
+  "_src": "https://monochrome-watches.com/unimatic-modello-quattro-u4-blb-all-black-dlc-automatic-price-introducing/"
+ },
+ "https://yema.com/products/yema-superman-titanium-moontide-cmm-11-limited-edition-12-26-11-66-tnl-mt": {
+  "l2l": 46.0,
+  "lug": 19.0,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "screw_crown": true,
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "markers": [
+   "Applied indices"
+  ],
+  "mov_maker": "In-house",
+  "freq": 28800,
+  "pr": 70,
+  "strap": [
+   "Bracelet",
+   "Rubber"
+  ],
+  "_src": "https://monochrome-watches.com/yema-superman-titanium-moontide-cmm-11-limited-edition-review-price/"
+ },
+ "https://yema.com/products/yema-granvelle-renaissance-cmm-29-77-26-29-05-sn-l5": {
+  "lug": 18.0,
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "crystal": "Sapphire",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/first-look-yema-granvelle-renaissance-cmm-29-micro-rotor-dress-watch-specs-price-review-live-pics/"
+ },
+ "https://yema.com/products/yema-granvelle-renaissance-cmm-29-77-26-29-06-sn-l6": {
+  "lug": 18.0,
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "crystal": "Sapphire",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/first-look-yema-granvelle-renaissance-cmm-29-micro-rotor-dress-watch-specs-price-review-live-pics/"
+ },
+ "https://yema.com/products/yema-granvelle-renaissance-cmm-29-77-26-29-08-sn-l8": {
+  "lug": 18.0,
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "crystal": "Sapphire",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/first-look-yema-granvelle-renaissance-cmm-29-micro-rotor-dress-watch-specs-price-review-live-pics/"
+ },
+ "https://yema.com/products/yema-wristmaster-slim-small-seconds-cmm-29-camo-76-26-29-09-sn-m": {
+  "lug": 18.0,
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "crystal": "Sapphire",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/first-look-yema-granvelle-renaissance-cmm-29-micro-rotor-dress-watch-specs-price-review-live-pics/"
+ },
+ "https://yema.com/products/yema-wristmaster-slim-cmm-29-76-26-29-05-sn-m": {
+  "lug": 18.0,
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "crystal": "Sapphire",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/first-look-yema-granvelle-renaissance-cmm-29-micro-rotor-dress-watch-specs-price-review-live-pics/"
+ },
+ "https://yema.com/products/yema-wristmaster-slim-small-seconds-cmm-29-76-26-29-04-sn-m": {
+  "lug": 18.0,
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "crystal": "Sapphire",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/first-look-yema-granvelle-renaissance-cmm-29-micro-rotor-dress-watch-specs-price-review-live-pics/"
+ },
+ "https://yema.com/products/yema-granvelle-cmm-20-70-25-29-09-sn-l8": {
+  "lug": 18.0,
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "crystal": "Sapphire",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/first-look-yema-granvelle-renaissance-cmm-29-micro-rotor-dress-watch-specs-price-review-live-pics/"
+ },
+ "https://yema.com/products/yema-granvelle-cmm-20-70-25-29-04-sn-l8": {
+  "lug": 18.0,
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "crystal": "Sapphire",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/first-look-yema-granvelle-renaissance-cmm-29-micro-rotor-dress-watch-specs-price-review-live-pics/"
+ },
+ "https://yema.com/products/yema-granvelle-cmm-20-70-25-29-05-sn-l8": {
+  "lug": 18.0,
+  "shape": "Cushion",
+  "caseback": "Exhibition",
+  "crystal": "Sapphire",
+  "markers": [
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 70,
+  "strap": [
+   "Leather"
+  ],
+  "_src": "https://monochrome-watches.com/first-look-yema-granvelle-renaissance-cmm-29-micro-rotor-dress-watch-specs-price-review-live-pics/"
+ },
+ "https://zerowest.watch/product/s4-blackout-p9427-1940/": {
+  "thick": 14.1,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "screw_crown": true,
+  "bezel": "Compass",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "dial_mat": "Stone",
+  "strap": [
+   "Bracelet",
+   "Leather"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-zero-west-spitfire-s4-p9427-celebrates-the-80th-anniversary-of-the-battle-of-britain-with-80-watches/"
+ },
+ "https://zerowest.watch/product/s4-p9427-1940/": {
+  "thick": 14.1,
+  "caseback": "Exhibition",
+  "caseback_screw": true,
+  "screw_crown": true,
+  "bezel": "Compass",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "dial_mat": "Stone",
+  "strap": [
+   "Bracelet",
+   "Leather"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-zero-west-spitfire-s4-p9427-celebrates-the-80th-anniversary-of-the-battle-of-britain-with-80-watches/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u1-my2": {
+  "l2l": 49.0,
+  "shape": "Rectangular",
+  "dial_mat": "Stone",
+  "markers": [
+   "Applied indices"
+  ],
+  "strap": [
+   "Leather",
+   "Fabric"
+  ],
+  "_src": "https://timeandtidewatches.com/unimatic-x-mihara-yasuhiro-u1-my2-review/"
+ },
+ "https://www.unimaticwatches.com/products/uwk-u3-fff": {
+  "screw_crown": true,
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "dial_mat": "Stone",
+  "markers": [
+   "Breguet numerals"
+  ],
+  "hand_wind": true,
+  "strap": [
+   "Bracelet",
+   "Leather",
+   "Rubber",
+   "NATO"
+  ],
+  "micro_adj": true,
+  "_src": "https://timeandtidewatches.com/a-week-on-the-wrist-the-unimatic-u3-fff/"
+ },
+ "https://olto-8.com/products/olto-8-tide-x-diving-automatic-neon-green": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-tide-x-diving-automatic-ocean-blue": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-tide-x-diving-automatic-rust-red": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-king-satellite-hour-wheel-automatic-ocean-blue": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-king-satellite-hour-wheel-automatic-midnight-black": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-king-satellite-hour-wheel-automatic-jade-green": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-king-satellite-hour-wheel-automatic-dice-red": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-coral-steward-diving-automatic-watch-shadow-black": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-coral-steward-diving-automatic-watch-retro-green": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-coral-steward-marine-blue-concept-mechanical-watch": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/shot-red": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/shot-white": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/shot-black": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-shot-skeleton-automatic-watch-green": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-roto-black": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-roto-wandering-hour-atomatic-watches-jade-green": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-roto-wandering-hour-atomatic-watches-ocean-blue": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-reef-sliver-mans-automatic-watch": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-reef-black-mans-automatic-watch": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-reef-red-mans-automatic-watch": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-explore-x-blue-mans-automatic-watch": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-explore-x-red-mans-automatic-watch": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-explore-x-black-mans-automatic-watch": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-iron-ex-sliver-mechanical-watch-for-man-success": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-iron-ex-brown-mechanical-watch-for-man": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-iron-ex-blue-mechanical-watch-for-man": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-iron-x-square-skeleton-automatic-watch-silver-off-road": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-iron-ex-green-mechanical-watch-for-man": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-iron-x-square-skeleton-automatic-watch-green-off-road": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-iron-x-black-mechanical-watch-for-man": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-iron-x-blue-mechanical-watch-for-man": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-infinity-ii-arabic-numeral-skeleton-green-case-mechanical-watch": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-infinity-ii-arabic-numerals-skeleton-white-case-mechanical-watch": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-infinity-ii-arabic-numerals-skeleton-black-case-mechanical-watch": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-infinity-ii-arabic-numerals-skeleton-blue-case-mechanical-watch": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov_model": "82S5.",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-infinity-gold-black-mans-automatic-watch-2": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-infinity-i-rpm-style-automatic-watch-bronze-edition-miyota-8215": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-infinity-i-rpm-style-automatic-watch-blue-miyota-8215": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-infinity-silver-mans-automatic-watch": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-infinity-black-mans-black-automatic-watch": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://olto-8.com/products/olto-8-infinity-green-mans-automatic-watch": {
+  "shape": "Rectangular",
+  "caseback": "Exhibition",
+  "wr": 50,
+  "crystal": "Acrylic",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "California dial"
+  ],
+  "mov": "Spring Drive",
+  "freq": 21600,
+  "pr": 42,
+  "strap": [
+   "Rubber"
+  ],
+  "_src": "https://timeandtidewatches.com/micro-mondays-the-olto-8-infinity-ii/"
+ },
+ "https://hzwatches.com/products/hz-01-lunar-new-year": {
+  "caseback": "Solid",
+  "wr": 100,
+  "crystal": "Sapphire",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Applied indices"
+  ],
+  "strap": [
+   "Bracelet",
+   "Leather"
+  ],
+  "_src": "https://timeandtidewatches.com/hz-watches-hz-01-micro-mondays/"
+ },
+ "https://hzwatches.com/products/hz-01-black-version-2": {
+  "caseback": "Solid",
+  "wr": 100,
+  "crystal": "Sapphire",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Applied indices"
+  ],
+  "strap": [
+   "Bracelet",
+   "Leather"
+  ],
+  "_src": "https://timeandtidewatches.com/hz-watches-hz-01-micro-mondays/"
+ },
+ "https://hzwatches.com/products/hz-01-burgundy": {
+  "caseback": "Solid",
+  "wr": 100,
+  "crystal": "Sapphire",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Applied indices"
+  ],
+  "strap": [
+   "Bracelet",
+   "Leather"
+  ],
+  "_src": "https://timeandtidewatches.com/hz-watches-hz-01-micro-mondays/"
+ },
+ "https://hzwatches.com/products/hz-01-green": {
+  "caseback": "Solid",
+  "wr": 100,
+  "crystal": "Sapphire",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Applied indices"
+  ],
+  "strap": [
+   "Bracelet",
+   "Leather"
+  ],
+  "_src": "https://timeandtidewatches.com/hz-watches-hz-01-micro-mondays/"
+ },
+ "https://hzwatches.com/products/hz-01-blue": {
+  "caseback": "Solid",
+  "wr": 100,
+  "crystal": "Sapphire",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Applied indices"
+  ],
+  "strap": [
+   "Bracelet",
+   "Leather"
+  ],
+  "_src": "https://timeandtidewatches.com/hz-watches-hz-01-micro-mondays/"
+ },
+ "https://hzwatches.com/products/hz-02-black-panda": {
+  "caseback": "Exhibition",
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Box",
+  "dial_mat": "Enamel",
+  "markers": [
+   "Breguet numerals"
+  ],
+  "mov_model": "ETA 2824",
+  "battery": 3.0,
+  "strap": [
+   "Bracelet"
+  ],
+  "micro_adj": true,
+  "_src": "https://timeandtidewatches.com/hz-watches-hz-02-chronograph-micro-mondays/"
+ },
+ "https://hzwatches.com/products/hz-02-blue-panda": {
+  "caseback": "Exhibition",
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Box",
+  "dial_mat": "Enamel",
+  "markers": [
+   "Breguet numerals"
+  ],
+  "mov_model": "ETA 2824",
+  "battery": 3.0,
+  "strap": [
+   "Bracelet"
+  ],
+  "micro_adj": true,
+  "_src": "https://timeandtidewatches.com/hz-watches-hz-02-chronograph-micro-mondays/"
+ },
+ "https://hzwatches.com/products/hz-02-green": {
+  "caseback": "Exhibition",
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Box",
+  "dial_mat": "Enamel",
+  "markers": [
+   "Breguet numerals"
+  ],
+  "mov_model": "ETA 2824",
+  "battery": 3.0,
+  "strap": [
+   "Bracelet"
+  ],
+  "micro_adj": true,
+  "_src": "https://timeandtidewatches.com/hz-watches-hz-02-chronograph-micro-mondays/"
+ },
+ "https://hzwatches.com/products/hz-02-blue": {
+  "caseback": "Exhibition",
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Box",
+  "dial_mat": "Enamel",
+  "markers": [
+   "Breguet numerals"
+  ],
+  "mov_model": "ETA 2824",
+  "battery": 3.0,
+  "strap": [
+   "Bracelet"
+  ],
+  "micro_adj": true,
+  "_src": "https://timeandtidewatches.com/hz-watches-hz-02-chronograph-micro-mondays/"
+ },
+ "https://hzwatches.com/products/hz-02-black": {
+  "caseback": "Exhibition",
+  "bezel": "Unidirectional rotating",
+  "crystal": "Sapphire",
+  "crystal_shape": "Box",
+  "dial_mat": "Enamel",
+  "markers": [
+   "Breguet numerals"
+  ],
+  "mov_model": "ETA 2824",
+  "battery": 3.0,
+  "strap": [
+   "Bracelet"
+  ],
+  "micro_adj": true,
+  "_src": "https://timeandtidewatches.com/hz-watches-hz-02-chronograph-micro-mondays/"
+ },
+ "https://www.sortiewatches.com/products/bh1000-stealth": {
+  "thick": 12.0,
+  "caseback": "Exhibition",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Breguet numerals",
+   "Applied indices"
+  ],
+  "pr": 41,
+  "strap": [
+   "Bracelet",
+   "NATO"
+  ],
+  "micro_adj": true,
+  "_src": "https://timeandtidewatches.com/sortie-bh1000-micro-mondays/"
+ },
+ "https://www.sortiewatches.com/products/bh1000-alpha": {
+  "thick": 12.0,
+  "caseback": "Exhibition",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Breguet numerals",
+   "Applied indices"
+  ],
+  "pr": 41,
+  "strap": [
+   "Bracelet",
+   "NATO"
+  ],
+  "micro_adj": true,
+  "_src": "https://timeandtidewatches.com/sortie-bh1000-micro-mondays/"
+ },
+ "https://www.sortiewatches.com/products/bh1000-flight": {
+  "thick": 12.0,
+  "caseback": "Exhibition",
+  "crystal": "Sapphire",
+  "crystal_shape": "Double-domed",
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Breguet numerals",
+   "Applied indices"
+  ],
+  "pr": 41,
+  "strap": [
+   "Bracelet",
+   "NATO"
+  ],
+  "micro_adj": true,
+  "_src": "https://timeandtidewatches.com/sortie-bh1000-micro-mondays/"
+ },
+ "https://montawatch.com/products/monta-oceanking-60-minute-bezel-with-date-orange-dial-ceramic-bezel": {
+  "thick": 12.0,
+  "lug": 20.0,
+  "screw_crown": true,
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 56,
+  "strap": [
+   "Bracelet",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://timeandtidewatches.com/monta-oceanking-60-minute-with-date-hands-on/"
+ },
+ "https://montawatch.com/products/monta-oceanking-60-minute-bezel-with-date-yellow-dial-ceramic-bezel": {
+  "thick": 12.0,
+  "lug": 20.0,
+  "screw_crown": true,
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 56,
+  "strap": [
+   "Bracelet",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://timeandtidewatches.com/monta-oceanking-60-minute-with-date-hands-on/"
+ },
+ "https://montawatch.com/products/monta-oceanking-60-minute-bezel-with-date-blue-dial-aluminum-bezel": {
+  "thick": 12.0,
+  "lug": 20.0,
+  "screw_crown": true,
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 56,
+  "strap": [
+   "Bracelet",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://timeandtidewatches.com/monta-oceanking-60-minute-with-date-hands-on/"
+ },
+ "https://montawatch.com/products/monta-oceanking-60-minute-bezel-with-date-black-dial-ceramic-bezel": {
+  "thick": 12.0,
+  "lug": 20.0,
+  "screw_crown": true,
+  "dial_mat": "Meteorite",
+  "markers": [
+   "Arabic numerals",
+   "Roman numerals",
+   "Applied indices"
+  ],
+  "freq": 28800,
+  "pr": 56,
+  "strap": [
+   "Bracelet",
+   "Rubber"
+  ],
+  "micro_adj": true,
+  "_src": "https://timeandtidewatches.com/monta-oceanking-60-minute-with-date-hands-on/"
+ }
+}
