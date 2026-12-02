@@ -1,0 +1,6628 @@
+[
+ {
+  "name": "Junghans",
+  "kind": "woocommerce",
+  "site": "https://junghans.de/en",
+  "products": 100,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 100,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "max bill Regulator WiWo Edition",
+   "max bill Regulator WiWo Edition",
+   "max bill Regulator WiWo Edition",
+   "Meister Damen Automatic",
+   "Meister Worldtimer",
+   "Meister Worldtimer",
+   "max bill Automatic",
+   "max bill Automatic"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory: watch strap": 22,
+   "nonwatch:strap or bracelet": 3
+  },
+  "nonwatch_dropped_titles": [
+   "Watch strap",
+   "Watch strap",
+   "Watch strap",
+   "Watch strap",
+   "Watch strap",
+   "Watch strap"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mov",
+    5
+   ]
+  ]
+ },
+ {
+  "name": "1776 Atelier",
+  "kind": "shopify",
+  "site": "https://1776atelier.com/",
+  "products": 7,
+  "vendors": [
+   [
+    "1776 Atelier",
+    7
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "Upgrade",
+    7
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Upgrade - Triple Snailing",
+   "Upgrade - Case Engraving (Gun Scroll)",
+   "Upgrade - Federal Scroll",
+   "Upgrade - American Geometric Scroll",
+   "Upgrade - American Gun Scroll",
+   "Upgrade - Teutonic Scroll"
+  ],
+  "sample_titles": [
+   "Upgrade - Triple Snailing",
+   "Upgrade - Case Engraving (Gun Scroll)",
+   "Upgrade - Federal Scroll",
+   "Upgrade - American Geometric Scroll",
+   "Upgrade - American Gun Scroll",
+   "Upgrade - Teutonic Scroll",
+   "Upgrade - Level 1 Engraving"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "85RETRO",
+  "kind": "shopify",
+  "site": "https://85retro.com/",
+  "products": 10,
+  "vendors": [
+   [
+    "85RETRO",
+    10
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    10
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "🎁 85Retro Bandana & Shoelaces (100% off)",
+   "85Retro Bandana & Shoelaces",
+   "Model 1 Stealth Gray - Sample Stock",
+   "Model 1 Sport Red",
+   "Model 1 Skyline Blue - Sample Stock",
+   "Model 1 Purple & Gold"
+  ],
+  "sample_titles": [
+   "🎁 85Retro Bandana & Shoelaces (100% off)",
+   "85Retro Bandana & Shoelaces",
+   "Model 1 Stealth Gray - Sample Stock",
+   "Model 1 Sport Red",
+   "Model 1 Skyline Blue - Sample Stock",
+   "Model 1 Purple & Gold",
+   "Model 1 Mocha Gold",
+   "Model 1 Black Bolt"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Aerotec Watches",
+  "kind": "shopify",
+  "site": "https://aerotecwatches.com/",
+  "products": 51,
+  "vendors": [
+   [
+    "Aerotec Watches",
+    28
+   ],
+   [
+    "aerotecwatches",
+    13
+   ],
+   [
+    "Black label",
+    5
+   ],
+   [
+    "GMT",
+    5
+   ]
+  ],
+  "aggregator": [
+   "aerotec watches",
+   "black label",
+   "gmt",
+   "aerotecwatches"
+  ],
+  "product_types": [
+   [
+    "",
+    39
+   ],
+   [
+    "Sport watch",
+    5
+   ],
+   [
+    "Dive watch",
+    4
+   ],
+   [
+    "Strap",
+    2
+   ],
+   [
+    "Watches",
+    1
+   ]
+  ],
+  "pass_is_watch": 26,
+  "dropped_by_is_watch": [
+   "Spectra's Leather strap - Croc style Italian leather straps",
+   "Spectra's Leather strap - Croc style Italian leather straps",
+   "Spectra's Leather strap - Croc style Italian leather straps",
+   "Spectra V1 - Blue dial",
+   "Spectra V1 - White dial",
+   "Spectra V1 - Purple dial"
+  ],
+  "sample_titles": [
+   "Black label - Wave textured dial edition",
+   "Spectra's Leather strap - Croc style Italian leather straps",
+   "Spectra's Leather strap - Croc style Italian leather straps",
+   "Spectra's Leather strap - Croc style Italian leather straps",
+   "Spectra V1 - Blue dial",
+   "Spectra V1 - White dial",
+   "Spectra V1 - Purple dial",
+   "Spectra V2 - Purple dial"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory, service or merchand": 1
+  },
+  "nonwatch_dropped_titles": [
+   "Aerotec : 2 Slots Leather Watch Roll"
+  ],
+  "with_size": 6,
+  "with_thickness": 6,
+  "scraper_would_keep": 25,
+  "spec_fields_seen": [
+   [
+    "mat",
+    21
+   ],
+   [
+    "size",
+    6
+   ],
+   [
+    "l2l",
+    6
+   ],
+   [
+    "thick",
+    6
+   ],
+   [
+    "lug",
+    6
+   ],
+   [
+    "mov",
+    6
+   ],
+   [
+    "wr",
+    6
+   ]
+  ]
+ },
+ {
+  "name": "Alain Silberstein",
+  "kind": "woocommerce",
+  "site": "https://www.alainsilberstein.ch/",
+  "products": 3,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 3,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Pikto Secret Tourbillon",
+   "Skirkel Arty",
+   "Kawaii Retro-Jumper"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mov",
+    3
+   ]
+  ]
+ },
+ {
+  "name": "Alexander Shorokhoff",
+  "kind": "woocommerce",
+  "site": "https://alexander-shorokhoff.com/",
+  "products": 100,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 100,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Noir Art 2",
+   "Noir Art 1",
+   "Retro Avantgarde",
+   "Tischkalender AS 2027",
+   "Vollkalender Cadamomo 3",
+   "Fire Horse",
+   "Shar",
+   "M.I.K.E."
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "wr",
+    53
+   ],
+   [
+    "mov",
+    10
+   ],
+   [
+    "mat",
+    2
+   ]
+  ]
+ },
+ {
+  "name": "AMIDA",
+  "kind": "shopify",
+  "site": "https://www.amida-watches.com/",
+  "products": 9,
+  "vendors": [
+   [
+    "AMIDA",
+    9
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "montres",
+    7
+   ],
+   [
+    "",
+    2
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Digitrend OSII",
+   "Digitrend Nasa Tribute",
+   "Alcantara Strap - Digitrend",
+   "Metal Bracelet - Digitrend",
+   "Digitrend OSI",
+   "Digitrend Steel"
+  ],
+  "sample_titles": [
+   "Digitrend OSII",
+   "Digitrend Nasa Tribute",
+   "Alcantara Strap - Digitrend",
+   "Metal Bracelet - Digitrend",
+   "Digitrend OSI",
+   "Digitrend Steel",
+   "Digitrend Gold",
+   "Digitrend Black"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Ardio Watches",
+  "kind": "shopify",
+  "site": "https://ardiowatches.com/",
+  "products": 6,
+  "vendors": [
+   [
+    "ARDIO Watches",
+    6
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    6
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Premium Beads of Rice Bracelet - Caribe",
+   "Caribe - Sunrise Orange",
+   "Caribe - Isotope Green",
+   "Caribe - Gilded Black",
+   "Caribe - Gauge Brass",
+   "Caribe - Light Blue"
+  ],
+  "sample_titles": [
+   "Premium Beads of Rice Bracelet - Caribe",
+   "Caribe - Sunrise Orange",
+   "Caribe - Isotope Green",
+   "Caribe - Gilded Black",
+   "Caribe - Gauge Brass",
+   "Caribe - Light Blue"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Arsene Lippens",
+  "kind": "shopify",
+  "site": "https://www.arsenelippens.com/",
+  "products": 27,
+  "vendors": [
+   [
+    "Arsene Lippens",
+    14
+   ],
+   [
+    "My Store",
+    13
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    27
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Artigiano Stelvio",
+   "Artigiano Bellagio",
+   "Artigiano \"Sashiko Denim\"",
+   "Classico Serafico Edition",
+   "Artigiano Threads Of Arabian Heritage",
+   "Artigiano Como"
+  ],
+  "sample_titles": [
+   "Artigiano Stelvio",
+   "Artigiano Bellagio",
+   "Artigiano \"Sashiko Denim\"",
+   "Classico Serafico Edition",
+   "Artigiano Threads Of Arabian Heritage",
+   "Artigiano Como",
+   "Artigiano Portofino",
+   "Artigiano Chianti"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Artemis Time Art",
+  "kind": "shopify",
+  "site": "https://artemistimeart.com/",
+  "products": 5,
+  "vendors": [
+   [
+    "Artemis Time Art",
+    5
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    5
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "\"Guiding Light\"",
+   "\"Bee Mine\"",
+   "\"Tigress\"",
+   "\"Migration\" - Limited Edition",
+   "\"Songbird\""
+  ],
+  "sample_titles": [
+   "\"Guiding Light\"",
+   "\"Bee Mine\"",
+   "\"Tigress\"",
+   "\"Migration\" - Limited Edition",
+   "\"Songbird\""
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Atelier Caradant",
+  "kind": "shopify",
+  "site": "https://ateliercaradant.com/en",
+  "products": 32,
+  "vendors": [
+   [
+    "Atelier Caradant",
+    32
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "Montre automatique Signature",
+    31
+   ],
+   [
+    "",
+    1
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "FL 1889",
+   "CityMaps Toulouse Papier Naturel",
+   "CityMaps Lyon Papier Naturel",
+   "CityMaps Marseille Papier Naturel",
+   "CityMaps Strasbourg Papier Naturel",
+   "CityMaps Lille Papier Naturel"
+  ],
+  "sample_titles": [
+   "FL 1889",
+   "CityMaps Toulouse Papier Naturel",
+   "CityMaps Lyon Papier Naturel",
+   "CityMaps Marseille Papier Naturel",
+   "CityMaps Strasbourg Papier Naturel",
+   "CityMaps Lille Papier Naturel",
+   "CityMaps Bordeaux Papier Naturel",
+   "CityMaps Nantes Papier Naturel"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Atelier Holgur",
+  "kind": "shopify",
+  "site": "https://atelier-holgur.com/",
+  "products": 4,
+  "vendors": [
+   [
+    "Atelier Holgur",
+    4
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "silver-tide",
+    1
+   ],
+   [
+    "red-coral",
+    1
+   ],
+   [
+    "ocean-emerald",
+    1
+   ],
+   [
+    "black",
+    1
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Frømand - Edition Fumée - Silver Tide",
+   "Frømand - Edition Fumée - Red Coral",
+   "Frømand - Edition Fumée - Ocean Emerald",
+   "Frømand"
+  ],
+  "sample_titles": [
+   "Frømand - Edition Fumée - Silver Tide",
+   "Frømand - Edition Fumée - Red Coral",
+   "Frømand - Edition Fumée - Ocean Emerald",
+   "Frømand"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Atelier Nossedh",
+  "kind": "woocommerce",
+  "site": "https://www.ateliernossedh.com",
+  "products": 18,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 18,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "AN.01 Gold Bundle",
+   "AN.01 Salmon Bundle",
+   "AN.01 Black Bundle",
+   "AN.01 Blue Bundle",
+   "AN.01 Brown Bundle",
+   "AN.01 White/Silver Bundle",
+   "AN.01 Salmon (Face Only)",
+   "AN.01 Black (Face Only)"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mat",
+    6
+   ],
+   [
+    "mov",
+    6
+   ]
+  ]
+ },
+ {
+  "name": "Audaz",
+  "kind": "shopify",
+  "site": "https://www.audazwatches.com/",
+  "products": 148,
+  "vendors": [
+   [
+    "OCTOMARINE",
+    14
+   ],
+   [
+    "MARINE DIVER GMT QUARTZ",
+    10
+   ],
+   [
+    "Reef Diver",
+    10
+   ],
+   [
+    "PACEHOUND",
+    8
+   ]
+  ],
+  "aggregator": [
+   "octomarine",
+   "marine diver gmt quartz",
+   "reef diver",
+   "pacehound",
+   "abyss diver",
+   "sea ranger gmt",
+   "ocean raider",
+   "sea ranger",
+   "predator iii",
+   "quantum",
+   "barracuda",
+   "king ray",
+   "marine master",
+   "bronzmatic",
+   "dash one",
+   "sea armour",
+   "scorpion",
+   "maverick",
+   "seafarer",
+   "pacific blue t25",
+   "reef diver ( swiss movt )",
+   "tri hawk"
+  ],
+  "product_types": [
+   [
+    "Watches",
+    148
+   ]
+  ],
+  "pass_is_watch": 148,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "ADZ-4070-06",
+   "ADZ-4070-05",
+   "ADZ-4070-04",
+   "ADZ-4070-03",
+   "ADZ-4070-01",
+   "ADZ-4070-02",
+   "ADZ-4060-01",
+   "ADZ-4060-02"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 60,
+  "with_thickness": 60,
+  "scraper_would_keep": 60,
+  "spec_fields_seen": [
+   [
+    "size",
+    60
+   ],
+   [
+    "l2l",
+    60
+   ],
+   [
+    "thick",
+    60
+   ],
+   [
+    "lug",
+    60
+   ],
+   [
+    "mat",
+    60
+   ],
+   [
+    "mov",
+    60
+   ],
+   [
+    "wr",
+    60
+   ]
+  ]
+ },
+ {
+  "name": "Auricoste",
+  "kind": "woocommerce",
+  "site": "https://auricoste.com/",
+  "products": 80,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 80,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Bracelet veau velours kaki- Boucle acier – 20mm – Pompes rapides",
+   "Bracelet veau velours bleu- Boucle acier – 20mm – Pompes rapides",
+   "Bracelet veau velours noir – Boucle acier – 20mm – Pompes rapides",
+   "Bracelet Caoutchouc – Boucle acier – 20mm",
+   "Bracelet Parachute 2 Parts – Boucle acier – Nylon extensible – 20mm – Pompes rapides",
+   "Bracelet Nylon Explorer Bleu – Boucle acier – 20 mm – Pompes rapides",
+   "Bracelet Nylon Explorer Noir – Boucle acier – 20 mm – Pompes rapides",
+   "Bracelet Nylon Explorer Noir – Boucle noire – 20 mm – Pompes rapides"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:strap or bracelet": 35
+  },
+  "nonwatch_dropped_titles": [
+   "Bracelet veau velours kaki- Boucle acier – 20mm – Pompes rapides",
+   "Bracelet veau velours bleu- Boucle acier – 20mm – Pompes rapides",
+   "Bracelet veau velours noir – Boucle acier – 20mm – Pompes rapides",
+   "Bracelet Caoutchouc – Boucle acier – 20mm",
+   "Bracelet Parachute 2 Parts – Boucle acier – Nylon extensible – 20mm – Pompes rapides",
+   "Bracelet Nylon Explorer Bleu – Boucle acier – 20 mm – Pompes rapides"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "AVI-8 Watches",
+  "kind": "shopify",
+  "site": "https://avi-8.com/",
+  "products": 250,
+  "vendors": [
+   [
+    "Classic Chronograph",
+    17
+   ],
+   [
+    "Atlas Dual Time Chronograph",
+    12
+   ],
+   [
+    "Lock Chronograph",
+    8
+   ],
+   [
+    "Machbuster Automatic",
+    7
+   ]
+  ],
+  "aggregator": [
+   "classic chronograph",
+   "atlas dual time chronograph",
+   "lock chronograph",
+   "machbuster automatic",
+   "matador chronograph",
+   "atlas gmt automatic",
+   "smith automatic",
+   "mckellar dual time peanuts snoopy flying ace limited edition",
+   "90th anniversary chronograph limited edition",
+   "airmaster gmt automatic",
+   "wingman worldtimer gmt automatic",
+   "airmaster sector meca-quartz",
+   "farley multifunction",
+   "engineer automatic imperial war museums skymaster edition",
+   "kent automatic",
+   "baldwin automatic peanuts snoopy flying ace limited edition",
+   "engineer automatic imperial war museums fieldmaster edition",
+   "smith automatic snoopy peanuts flying ace pilot error limited edition",
+   "lafayette automatic 110th anniversary limited edition",
+   "type 300 automatic",
+   "blakeslee chronograph",
+   "kent gmt automatic peanuts snoopy flying ace limited edition",
+   "spirit of tuskegee chronograph limited edition",
+   "machbuster chronograph",
+   "baldwin automatic",
+   "coningham chronograph",
+   "mckellar dual time",
+   "clowes automatic",
+   "engineer automatic peanuts snoopy flying ace monotone limited edition",
+   "sabiha gökçen 24 hour automatic limited edition",
+   "peanuts snoopy flying ace 24 hour automatic limited edition",
+   "airmaster 40 meca-quartz peanuts snoopy flying ace limited edition",
+   "eagle squadron automatic bronze 85th limited edition",
+   "cadet japan quartz",
+   "hud automatic",
+   "chadwick meca-quartz"
+  ],
+  "product_types": [
+   [
+    "WATCHES",
+    238
+   ],
+   [
+    "STRAPS",
+    6
+   ],
+   [
+    "ACCESSORIES",
+    4
+   ],
+   [
+    "CAP",
+    2
+   ]
+  ],
+  "pass_is_watch": 238,
+  "dropped_by_is_watch": [
+   "Strap-Bilfold Wallet",
+   "Strap-Bilfold Wallet",
+   "Supersonic Black",
+   "SMOKE GREY",
+   "RFD PLATE BROWN",
+   "Channel Cream"
+  ],
+  "sample_titles": [
+   "STRATOSPHERE",
+   "Sandstone",
+   "Forest Green",
+   "Cobalt",
+   "Navy Heritage",
+   "Wiltshire",
+   "Military Green",
+   "Classic Black"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 60,
+  "spec_fields_seen": [
+   [
+    "mov",
+    26
+   ],
+   [
+    "mat",
+    8
+   ]
+  ]
+ },
+ {
+  "name": "BegHof",
+  "kind": "shopify",
+  "site": "https://beghof.com/en-en",
+  "products": 42,
+  "vendors": [
+   [
+    "BegHof",
+    42
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    42
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Bracelet acier Urban 39",
+   "Bracelet tissu - Noir - pour Urban 39",
+   "Bracelet tissu - Bleu - pour Urban 39",
+   "Bracelet tissu - Violet - pour Urban 39",
+   "Urban 39 Ruby - 2 bracelets",
+   "Urban 39 Bleu ciel - 2 Bracelets"
+  ],
+  "sample_titles": [
+   "Bracelet acier Urban 39",
+   "Bracelet tissu - Noir - pour Urban 39",
+   "Bracelet tissu - Bleu - pour Urban 39",
+   "Bracelet tissu - Violet - pour Urban 39",
+   "Urban 39 Ruby - 2 bracelets",
+   "Urban 39 Bleu ciel - 2 Bracelets",
+   "Urban 39 Navy - 2 Bracelets",
+   "Urban 39 Phantom - 2 Bracelets"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Belvans",
+  "kind": "shopify",
+  "site": "https://belvans.com/en",
+  "products": 10,
+  "vendors": [
+   [
+    "Belvans",
+    10
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "Montre Automatique",
+    9
+   ],
+   [
+    "bracelet",
+    1
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Bracelet en Cuir Italien - Noir",
+   "Belvans Daylee - Cadran Blanc",
+   "Belvans Daylee - Cadran Bleu",
+   "Belvans Daylee - Cadran Noir",
+   "Belvans Prestige - Cadran Bleu",
+   "Belvans Prestige - Boîtier Or"
+  ],
+  "sample_titles": [
+   "Bracelet en Cuir Italien - Noir",
+   "Belvans Daylee - Cadran Blanc",
+   "Belvans Daylee - Cadran Bleu",
+   "Belvans Daylee - Cadran Noir",
+   "Belvans Prestige - Cadran Bleu",
+   "Belvans Prestige - Boîtier Or",
+   "Belvans Prestige - Boîtier Argent",
+   "Belvans Héritage - Or"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Bermuda Watch Company",
+  "kind": "shopify",
+  "site": "https://bermudawatchcompany.com/",
+  "products": 250,
+  "vendors": [
+   [
+    "Annie Apple",
+    153
+   ],
+   [
+    "Bermuda Watch Company Store",
+    74
+   ],
+   [
+    "Peachy Label",
+    18
+   ],
+   [
+    "Annie Apple London",
+    3
+   ]
+  ],
+  "aggregator": [
+   "bermuda watch company store",
+   "annie apple",
+   "peachy label",
+   "annie apple london"
+  ],
+  "product_types": [
+   [
+    "",
+    85
+   ],
+   [
+    "Watch",
+    47
+   ],
+   [
+    "watch",
+    21
+   ],
+   [
+    "Earrings",
+    16
+   ],
+   [
+    "ring",
+    10
+   ],
+   [
+    "necklace",
+    7
+   ]
+  ],
+  "pass_is_watch": 161,
+  "dropped_by_is_watch": [
+   "Jayla Chunky Duo Curve Ring",
+   "Raya Bubble Gold Ring",
+   "Giada Chunky Stone Ring",
+   "Lilia Chubby Hoop Ridge Earrings",
+   "Brioni Croissant Chunky Hoop Earrings",
+   "Orelia Oversized Ridge Studs"
+  ],
+  "sample_titles": [
+   "Q&Q Smile Solar Eco Friendly Watch Mens",
+   "Bermuda Watch Co Somerset Gold and Black Automatic Watch Mens",
+   "Q&Q Smile Solar Eco Friendly Watch Mens",
+   "Q&Q Smile Solar Eco Friendly Watch Ladies",
+   "Q&Q Smile Solar Eco Friendly Watch Mens",
+   "Fun Time Mermaid Silicon Kids Watch",
+   "Annie Apple Marble/Rose Gold/Grey Leather Fob 35",
+   "Callista Marble/Silver/Rose Gold Link Fob 35"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 57,
+  "with_thickness": 5,
+  "scraper_would_keep": 60,
+  "spec_fields_seen": [
+   [
+    "size",
+    57
+   ],
+   [
+    "wr",
+    56
+   ],
+   [
+    "mov",
+    55
+   ],
+   [
+    "mat",
+    32
+   ],
+   [
+    "thick",
+    5
+   ]
+  ]
+ },
+ {
+  "name": "BlackCat",
+  "kind": "shopify",
+  "site": "https://blackcat-watches.com/",
+  "products": 10,
+  "vendors": [
+   [
+    "BLACKCAT WATCHES",
+    10
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    10
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "BlackCat Shaka Silver",
+   "BlackCat Shaka Purple",
+   "BlackCat Shaka Green",
+   "BlackCat Shaka Copper Black",
+   "BlackCat Shaka Blue",
+   "BlackCat Shura Purple"
+  ],
+  "sample_titles": [
+   "BlackCat Shaka Silver",
+   "BlackCat Shaka Purple",
+   "BlackCat Shaka Green",
+   "BlackCat Shaka Copper Black",
+   "BlackCat Shaka Blue",
+   "BlackCat Shura Purple",
+   "BlackCat Shura Grey",
+   "BlackCat Shura Green"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Blackout Concept",
+  "kind": "shopify",
+  "site": "https://blackout-watches.com/",
+  "products": 36,
+  "vendors": [
+   [
+    "Blackout Watches",
+    36
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "Montre",
+    33
+   ],
+   [
+    "Bracelet",
+    3
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "XP1 Tourbillon UltraBlack",
+   "XP1 Tourbillon Aventurine",
+   "White Hole",
+   "Black Hole",
+   "FL-One Yiannimize Grand Tour",
+   "XP1 Tourbillon Ti Frozen Blue"
+  ],
+  "sample_titles": [
+   "XP1 Tourbillon UltraBlack",
+   "XP1 Tourbillon Aventurine",
+   "White Hole",
+   "Black Hole",
+   "FL-One Yiannimize Grand Tour",
+   "XP1 Tourbillon Ti Frozen Blue",
+   "XP1 Tourbillon Ti Centurion",
+   "XP1 Tourbillon Ultimate"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Bobwellson",
+  "kind": "woocommerce",
+  "site": "https://www.bobwellson.com/",
+  "products": 4,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 4,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "LordkrakenLegion8",
+   "LordAtlantis™ Glorious ERA",
+   "LordAtlantis™ Pioneer ERA",
+   "Bronze Emperor Pirate Edition"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mat",
+    1
+   ]
+  ]
+ },
+ {
+  "name": "BOVARO",
+  "kind": "woocommerce",
+  "site": "https://bovarowatches.com/",
+  "products": 12,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 12,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Sable Lumina 32mm",
+   "Verdant Eclipse 32mm",
+   "Solar Aureate 40mm",
+   "Solar Aureate 32mm",
+   "Ethereal Frost 32mm",
+   "Midnight Abyss 40mm",
+   "Ethereal Frost 40mm",
+   "Lunar Azure 32mm"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 12,
+  "with_thickness": 0,
+  "scraper_would_keep": 12,
+  "spec_fields_seen": [
+   [
+    "size",
+    12
+   ],
+   [
+    "mov",
+    12
+   ],
+   [
+    "wr",
+    12
+   ]
+  ]
+ },
+ {
+  "name": "Brifault",
+  "kind": "shopify",
+  "site": "https://brifault.com/en",
+  "products": 1,
+  "vendors": [
+   [
+    "BRIFAULT",
+    1
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    1
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Modèle VOALOHANY"
+  ],
+  "sample_titles": [
+   "Modèle VOALOHANY"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Brooklands Watch Company",
+  "kind": "woocommerce",
+  "site": "https://brooklandswatches.com/",
+  "products": 8,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 8,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "The Spectrum Bonneville Chronograph",
+   "Triple-Four Spectrum – Navajo Sand",
+   "Triple-Four Spectrum II – Green sub-dials",
+   "Triple-Four Spectrum – Green",
+   "Triple-Four Spectrum II – Black sub-dials",
+   "Triple-Four Spectrum – Blue",
+   "Triple-Four Spectrum – Black",
+   "The Golden Miller"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Carlingue Timepieces",
+  "kind": "woocommerce",
+  "site": "https://carlingue-watches.com/en/",
+  "products": 71,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 71,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "BRACELET MILANAIS MARTELÉ EN ACIER PVD OR ROSE / MILANAIS18MRG",
+   "BRACELET MILANAIS MARTELÉ EN ACIER / MILANAIS18M",
+   "CARL-MIL-01 / CT-003-B-BM-M / BRACELET MILANAIS MARTELÉ",
+   "CARL-MIL-01 / CT-003-C-BM-M / BRACELET MILANAIS MARTELÉ",
+   "CARL-MIL-01 / CT-003-D-BM-M / BRACELET MILANAIS MARTELÉ",
+   "CARL-MIL-01 / CT-003-B-RG-BM / BRACELET MILANAIS MARTELÉ",
+   "CARL-AVI-01 / CT-002-D-BM / BRACELET MILANAIS",
+   "CARL-AVI-01 / CT-002-C-BM / BRACELET MILANAIS"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mat",
+    7
+   ],
+   [
+    "mov",
+    4
+   ]
+  ]
+ },
+ {
+  "name": "Caveman Watches",
+  "kind": "woocommerce",
+  "site": "https://cavemanwatches.com/",
+  "products": 39,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 39,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Kwabotwe Legacy Edition",
+   "The Faithful 8 Edition",
+   "Dwen Hwe Kan",
+   "1876 Heritage Edition",
+   "Hope Watch",
+   "Water Africa Watch",
+   "Retro Loom",
+   "Cacao x Caveman"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:strap or bracelet": 1,
+   "nonwatch:accessory, service or merchand": 1
+  },
+  "nonwatch_dropped_titles": [
+   "Bracelet",
+   "Cufflinks"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mat",
+    1
+   ]
+  ]
+ },
+ {
+  "name": "Chesapeake Watch Co.",
+  "kind": "shopify",
+  "site": "https://chesapeakewatch.co/",
+  "products": 12,
+  "vendors": [
+   [
+    "Chesapeake Watch Co.",
+    12
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    12
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "The Waterman",
+   "Eastern Oyster",
+   "Crab Feast",
+   "Bombay Hook",
+   "Horseshoe Crab",
+   "The Camden"
+  ],
+  "sample_titles": [
+   "The Waterman",
+   "Eastern Oyster",
+   "Crab Feast",
+   "Bombay Hook",
+   "Horseshoe Crab",
+   "The Camden",
+   "St. Michaels",
+   "Orange Crush"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Cincinnati Watch Company",
+  "kind": "shopify",
+  "site": "https://cincinnatiwatch.com/",
+  "products": 140,
+  "vendors": [
+   [
+    "Cincinnati Watch Company",
+    99
+   ],
+   [
+    "Barton Watch Bands",
+    10
+   ],
+   [
+    "Case Elegance",
+    10
+   ],
+   [
+    "Cincinnati Watch",
+    8
+   ]
+  ],
+  "aggregator": [
+   "cincinnati watch company",
+   "case elegance",
+   "cincinnati watch",
+   "barton watch bands",
+   "mirage luxury travel",
+   "hadley roma"
+  ],
+  "product_types": [
+   [
+    "Watches",
+    96
+   ],
+   [
+    "Strap",
+    17
+   ],
+   [
+    "watch box",
+    8
+   ],
+   [
+    "Elite Silicone",
+    6
+   ],
+   [
+    "",
+    3
+   ],
+   [
+    "watch case",
+    2
+   ]
+  ],
+  "pass_is_watch": 119,
+  "dropped_by_is_watch": [
+   "Premium 20mm Leather Straps Made in the USA",
+   "Caseback Engraving",
+   "20mm vegan suede leather strap",
+   "SF1 Vintage Military Style Straps",
+   "Seat Belt Straps",
+   "Premium Nylon Strap"
+  ],
+  "sample_titles": [
+   "Foxy - Pomeranian",
+   "Premium 20mm Leather Straps Made in the USA",
+   "Cincinnatus Field Sand Steel Manual Wind",
+   "Cincinnatus Field Sand Steel Automatic",
+   "Cincinnatus Field Sand Black PVD Automatic",
+   "Cincinnatus Field Sand Black Case Manual Wind",
+   "Hannaford Purple",
+   "Hannaford Blue"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory: watch straps": 2,
+   "nonwatch:accessory: watch band": 1,
+   "nonwatch:accessory: watch case": 2
+  },
+  "nonwatch_dropped_titles": [
+   "20 mm Genuine Leather Watch Straps",
+   "16 mm Watch Straps",
+   "Pumpkin Orange Top Black Bottom Elite Silicone Watch Band",
+   "6 Watch Case - Midnight Blue",
+   "2 Watch Case - Jade Black"
+  ],
+  "with_size": 14,
+  "with_thickness": 17,
+  "scraper_would_keep": 55,
+  "spec_fields_seen": [
+   [
+    "mov",
+    52
+   ],
+   [
+    "mat",
+    46
+   ],
+   [
+    "wr",
+    21
+   ],
+   [
+    "thick",
+    17
+   ],
+   [
+    "lug",
+    17
+   ],
+   [
+    "l2l",
+    16
+   ],
+   [
+    "size",
+    14
+   ]
+  ]
+ },
+ {
+  "name": "Colomer & Sons",
+  "kind": "woocommerce",
+  "site": "https://colomerandsons.com/en/",
+  "products": 76,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 76,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Reserva – Iberia Centenario GMT 1927 – 2027",
+   "Reserva – Reloj Oficial de Intendencia del Ejercito del Aire y del Espacio",
+   "Colección Grandes Vuelos",
+   "Grandes Vuelos – Atlántida",
+   "Grandes Vuelos – Elcano",
+   "Grandes Vuelos – Plus Ultra",
+   "Reserva Reloj Conmemorativo Fontanals Golf Club",
+   "Reserva – The Collector – Arabic Eastern Edition"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory, service or merchand": 1,
+   "nonwatch:strap or bracelet": 1
+  },
+  "nonwatch_dropped_titles": [
+   "Watch Winder Carbono",
+   "Correa nato piel – 18 mm"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "wr",
+    33
+   ],
+   [
+    "mov",
+    31
+   ],
+   [
+    "mat",
+    25
+   ]
+  ]
+ },
+ {
+  "name": "Cornell Watch Co",
+  "kind": "shopify",
+  "site": "https://www.cornellwatchcompany.com/",
+  "products": 2,
+  "vendors": [
+   [
+    "Cornell Watch Company",
+    2
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    2
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "The Lozier",
+   "THE 1870 CE"
+  ],
+  "sample_titles": [
+   "The Lozier",
+   "THE 1870 CE"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Corniche",
+  "kind": "woocommerce",
+  "site": "https://cornichewatches.com/",
+  "products": 14,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 14,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Visionnaire",
+   "Bracelets",
+   "Spare Parts",
+   "La Grande Corniche",
+   "GMT+1®  Two-Watch Roll",
+   "GMT+1® Four-Watch Case",
+   "Heritage Chronograph",
+   "A Man & His Watch"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:strap or bracelet": 2,
+   "nonwatch:accessory, service or merchand": 2,
+   "nonwatch:accessory: watch case": 1
+  },
+  "nonwatch_dropped_titles": [
+   "Bracelets",
+   "GMT+1®  Two-Watch Roll",
+   "GMT+1® Four-Watch Case",
+   "Clasp",
+   "Keyring"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mat",
+    4
+   ],
+   [
+    "mov",
+    3
+   ]
+  ]
+ },
+ {
+  "name": "Corso",
+  "kind": "shopify",
+  "site": "https://corsowatches.com.br/en",
+  "products": 3,
+  "vendors": [
+   [
+    "Corso",
+    2
+   ],
+   [
+    "Corso Watches",
+    1
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    3
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "CRONO",
+   "Pulseira",
+   "CLÁSSICO"
+  ],
+  "sample_titles": [
+   "CRONO",
+   "Pulseira",
+   "CLÁSSICO"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Crudo Carattere",
+  "kind": "woocommerce",
+  "site": "https://www.crudocarattere.pl/",
+  "error": "HTTPError: 429 Client Error: Too Many Requests for url: https://www.crudocarattere.pl/wp-json/wc/store/v1/products?per_page=100&page=2"
+ },
+ {
+  "name": "Decima",
+  "kind": "shopify",
+  "site": "https://decima-watches.com/",
+  "products": 15,
+  "vendors": [
+   [
+    "Decima Watches",
+    15
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    15
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Gatekeeper Maroon Red",
+   "Gatekeeper White & Gold",
+   "Gatekeeper Strap Adapter & Leather Strap",
+   "Gatekeeper White & Silver",
+   "Gatekeeper Black & Silver",
+   "Gatekeeper Black & Gold"
+  ],
+  "sample_titles": [
+   "Gatekeeper Maroon Red",
+   "Gatekeeper White & Gold",
+   "Gatekeeper Strap Adapter & Leather Strap",
+   "Gatekeeper White & Silver",
+   "Gatekeeper Black & Silver",
+   "Gatekeeper Black & Gold",
+   "Gatekeeper Turquoise",
+   "Gatekeeper Salmon"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Dievas Watches",
+  "kind": "shopify",
+  "site": "https://www.dievaswatches.com/",
+  "products": 41,
+  "vendors": [
+   [
+    "Dievas Watches",
+    21
+   ],
+   [
+    "Accessories",
+    20
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    41
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "MG-3",
+   "Marine 39 Ti",
+   "Arctic 39 Ti",
+   "Solaris 39 Ti Limited Edition",
+   "Vortex 39 Ti",
+   "Blue Curved FKM Rubber Strap"
+  ],
+  "sample_titles": [
+   "MG-3",
+   "Marine 39 Ti",
+   "Arctic 39 Ti",
+   "Solaris 39 Ti Limited Edition",
+   "Vortex 39 Ti",
+   "Blue Curved FKM Rubber Strap",
+   "Black Curved FKM Rubber Strap",
+   "Grey FKM Rubber Strap"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Dogleg",
+  "kind": "shopify",
+  "site": "https://doglegtimers.com/en",
+  "products": 5,
+  "vendors": [
+   [
+    "Dogleg ",
+    3
+   ],
+   [
+    "Dogleg",
+    1
+   ],
+   [
+    "My Store",
+    1
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    4
+   ],
+   [
+    "Correas",
+    1
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Correa de caucho G Typ",
+   "Giallo Rally",
+   "Nero Rally",
+   "SE 050 2.0T",
+   "G Typ 3.2"
+  ],
+  "sample_titles": [
+   "Correa de caucho G Typ",
+   "Giallo Rally",
+   "Nero Rally",
+   "SE 050 2.0T",
+   "G Typ 3.2"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "DONE",
+  "kind": "shopify",
+  "site": "https://www.donewatches.ch/en",
+  "products": 89,
+  "vendors": [
+   [
+    "DONE WATCHES",
+    89
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "Bracelets Cuir",
+    27
+   ],
+   [
+    "",
+    22
+   ],
+   [
+    "Bracelets NATO",
+    14
+   ],
+   [
+    "Bracelets Caoutchouc",
+    9
+   ],
+   [
+    "Bracelets Satin",
+    6
+   ],
+   [
+    "Bracelets Métal",
+    5
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "GENTS - MECHANICA AUTO 40 - C06",
+   "GENTS - MECHANICA AUTO 40 - C05",
+   "GENTS - MECHANICA SQUELETTE 40 - F03",
+   "LADY - MECHANICA SQUELETTE 35 - E02",
+   "MILANAIS ACIER INOX - 18MM (100% off)",
+   "ACIER INOX / PVD NOIR - 20MM (100% off)"
+  ],
+  "sample_titles": [
+   "GENTS - MECHANICA AUTO 40 - C06",
+   "GENTS - MECHANICA AUTO 40 - C05",
+   "GENTS - MECHANICA SQUELETTE 40 - F03",
+   "LADY - MECHANICA SQUELETTE 35 - E02",
+   "MILANAIS ACIER INOX - 18MM (100% off)",
+   "ACIER INOX / PVD NOIR - 20MM (100% off)",
+   "CAOUTCHOUC NOIR - 22/18MM - DÉPLOYANTE TITANE",
+   "CAOUTCHOUC BLANC - 22/18MM - DÉPLOYANTE ACIER"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "DUFA",
+  "kind": "shopify",
+  "site": "https://www.deutsche-uhrenfabrik.de/",
+  "products": 112,
+  "vendors": [
+   [
+    "FREITAUCHER AUTOMATIC",
+    19
+   ],
+   [
+    "VAN DER ROHE BARCELONA CHRONO",
+    12
+   ],
+   [
+    "GÜNTER AUTOMATIC",
+    9
+   ],
+   [
+    "GROPIUS MEN",
+    7
+   ]
+  ],
+  "aggregator": [
+   "freitaucher automatic",
+   "van der rohe barcelona chrono",
+   "günter automatic",
+   "aalto automatic power reserve",
+   "tauchen meca-quartz",
+   "bayer automatic swiss",
+   "breuer automatic",
+   "gropius men",
+   "aalto automatic regulator",
+   "van der rohe chrono",
+   "flugbahn",
+   "gropius mondphase",
+   "freitaucher",
+   "wachsmann ladies",
+   "wachsmann men"
+  ],
+  "product_types": [
+   [
+    "Watches",
+    87
+   ],
+   [
+    "WATCHES",
+    12
+   ],
+   [
+    "DISCON",
+    11
+   ],
+   [
+    "",
+    1
+   ],
+   [
+    "Accessories",
+    1
+   ]
+  ],
+  "pass_is_watch": 103,
+  "dropped_by_is_watch": [
+   "Gold",
+   "Tan",
+   "White",
+   "Panda Blue",
+   "Blue Rose",
+   "Grey Rose"
+  ],
+  "sample_titles": [
+   "Ghost Green",
+   "Distance Blue",
+   "Bright Red",
+   "Ocean Blue",
+   "Platinum Black",
+   "Graphite Black",
+   "Dull Violet",
+   "Bright Yellow"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 47,
+  "with_thickness": 47,
+  "scraper_would_keep": 60,
+  "spec_fields_seen": [
+   [
+    "mov",
+    58
+   ],
+   [
+    "size",
+    47
+   ],
+   [
+    "thick",
+    47
+   ],
+   [
+    "wr",
+    47
+   ],
+   [
+    "mat",
+    36
+   ],
+   [
+    "lug",
+    33
+   ]
+  ]
+ },
+ {
+  "name": "DUG Glashuette",
+  "kind": "shopify",
+  "site": "https://dug-glashuette.com/",
+  "products": 13,
+  "vendors": [
+   [
+    "DUG Deutsche Uhrenmanufaktur Glashütte",
+    13
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "Armband",
+    7
+   ],
+   [
+    "Uhr",
+    5
+   ],
+   [
+    "Geschenkkarte",
+    1
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Textilband mit Faltschließe",
+   "Echtlederarmband mit Faltschließe",
+   "Purist 37 Typ 2",
+   "Purist 37 Typ 1",
+   "Textilband mit Dornschließe",
+   "Purist Typ 2 California Dial"
+  ],
+  "sample_titles": [
+   "Textilband mit Faltschließe",
+   "Echtlederarmband mit Faltschließe",
+   "Purist 37 Typ 2",
+   "Purist 37 Typ 1",
+   "Textilband mit Dornschließe",
+   "Purist Typ 2 California Dial",
+   "Alcantara-Band mit Dornschließe",
+   "XL Echtlederarmband mit Dornschließe"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Duxot",
+  "kind": "shopify",
+  "site": "https://duxotwatches.com/",
+  "products": 250,
+  "vendors": [
+   [
+    "Accelero Chronograph",
+    18
+   ],
+   [
+    "Pacifico Automatic Lapidary Limited Edition",
+    10
+   ],
+   [
+    "Atlantica 40 Rainbow Automatic",
+    10
+   ],
+   [
+    "Accelero Rainbow Chronograph",
+    10
+   ]
+  ],
+  "aggregator": [
+   "accelero chronograph",
+   "pacifico automatic lapidary limited edition",
+   "atlantica 40 rainbow automatic",
+   "accelero rainbow chronograph",
+   "quadrata 24 hour automatic",
+   "atlantica deep dive automatic limited edition",
+   "vezeto automatic limited edition",
+   "chamorel meca-quartz",
+   "accelero automatic chronograph luminara limited edition",
+   "accelero chronograph compax skeleton edition",
+   "alicante rainbow automatic",
+   "marcel automatic lapidary limited edition",
+   "serenata automatic limited edition",
+   "atlantica skeleton diver automatic",
+   "atlantica lapidary chronograph limited edition",
+   "vitesse meca quartz chronograph",
+   "bastia automatic lapidary limited edition",
+   "siena automatic",
+   "taranto automatic",
+   "livorno automatic",
+   "tortuga automatic",
+   "vitesse dual time chronograph",
+   "tiburon chronograph",
+   "bastia automatic",
+   "quadrata automatic",
+   "atlantica diver automatic",
+   "colmar automatic",
+   "henri diver automatic",
+   "accelero meteorite chronograph limited edition",
+   "tortuga chronograph",
+   "pamplona ceramic automatic limited edition"
+  ],
+  "product_types": [
+   [
+    "WATCHES",
+    208
+   ],
+   [
+    "JEWELRY",
+    40
+   ],
+   [
+    "Watches",
+    2
+   ]
+  ],
+  "pass_is_watch": 210,
+  "dropped_by_is_watch": [
+   "Gold",
+   "Silver",
+   "Silver",
+   "Silver",
+   "Silver",
+   "Gold"
+  ],
+  "sample_titles": [
+   "Dusk Aurora",
+   "Estate Silver",
+   "Champagne Dust",
+   "Antique Frost",
+   "Regency Olive",
+   "Ivory Relic",
+   "Green Gemstone",
+   "Prussian Grey"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 10,
+  "with_thickness": 0,
+  "scraper_would_keep": 60,
+  "spec_fields_seen": [
+   [
+    "mov",
+    19
+   ],
+   [
+    "size",
+    10
+   ],
+   [
+    "mat",
+    4
+   ],
+   [
+    "wr",
+    1
+   ]
+  ]
+ },
+ {
+  "name": "EK Watch Co.",
+  "kind": "woocommerce",
+  "site": "https://ekwatchcompany.com/",
+  "products": 100,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 100,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Mayfair Red Numeric – Gold",
+   "Mayfair Red Numeric – Silver",
+   "Mayfair Red Numeric – Rose Gold",
+   "Mayfair Black Numeric – Gold",
+   "Mayfair Black Numeric – Rose Gold",
+   "Mayfair Black Numeric – Silver",
+   "Mayfair Green Numeric – Gold",
+   "Mayfair Green Numeric – Rose Gold"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mat",
+    58
+   ],
+   [
+    "mov",
+    58
+   ],
+   [
+    "wr",
+    58
+   ]
+  ]
+ },
+ {
+  "name": "Elmà",
+  "kind": "woocommerce",
+  "site": "https://elmawatches.it/?v=058f38ac9331",
+  "error": "SSLError: HTTPSConnectionPool(host='elmawatches.it', port=443): Max retries exceeded with url: /wp-json/wc/store/v1/products?per_page=100&page=1 (Caused by SSLE"
+ },
+ {
+  "name": "Ember Watch Co",
+  "kind": "shopify",
+  "site": "https://www.emberwatchcompany.com/",
+  "products": 18,
+  "vendors": [
+   [
+    "Ember Watch Company",
+    17
+   ],
+   [
+    "Ember Watch Company ",
+    1
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    18
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Orange textured FKM rubber strap",
+   "Afterglow Purple",
+   "Concept Edition 01",
+   "Glacial White",
+   "Pink textured FKM rubber strap",
+   "Yellow textured FKM rubber strap"
+  ],
+  "sample_titles": [
+   "Orange textured FKM rubber strap",
+   "Afterglow Purple",
+   "Concept Edition 01",
+   "Glacial White",
+   "Pink textured FKM rubber strap",
+   "Yellow textured FKM rubber strap",
+   "Light blue textured FKM rubber strap",
+   "White textured FKM rubber strap"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Evolvens",
+  "kind": "shopify",
+  "site": "https://evolvens.com/",
+  "products": 28,
+  "vendors": [
+   [
+    "40 mm",
+    10
+   ],
+   [
+    "34 mm",
+    6
+   ],
+   [
+    "44 mm",
+    3
+   ],
+   [
+    "49 mm",
+    3
+   ]
+  ],
+  "aggregator": [
+   "40 mm",
+   "34 mm",
+   "44 mm",
+   "49 mm"
+  ],
+  "product_types": [
+   [
+    "watch",
+    25
+   ],
+   [
+    "Custom watch",
+    2
+   ],
+   [
+    "watch case",
+    1
+   ]
+  ],
+  "pass_is_watch": 28,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Evolvens Lavender – Gold (34 mm)",
+   "Evolvens Lavender – Rose Gold (34 mm)",
+   "Evolvens Lavender – Silver (34 mm)",
+   "Evolvens × Hungarian Folk Tales – The Complete Collection",
+   "Evolvens × Hungarian Folk Tales – The King (40 mm)",
+   "Evolvens × Hungarian Folk Tales – The Poor Lad (40 mm)",
+   "Evolvens × Hungarian Folk Tales – The Witch (40 mm)",
+   "Evolvens × Hungarian Folk Tales – The Dragon (40 mm)"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 25,
+  "with_thickness": 0,
+  "scraper_would_keep": 28,
+  "spec_fields_seen": [
+   [
+    "size",
+    25
+   ],
+   [
+    "wr",
+    4
+   ]
+  ]
+ },
+ {
+  "name": "EVORA",
+  "kind": "shopify",
+  "site": "https://www.evoracompany.com/",
+  "products": 91,
+  "vendors": [
+   [
+    "WATCH BAND",
+    35
+   ],
+   [
+    "WATCH PARTS",
+    20
+   ],
+   [
+    "EVORA",
+    7
+   ],
+   [
+    "CORE COLLECTION",
+    7
+   ]
+  ],
+  "aggregator": [
+   "watch parts",
+   "core collection",
+   "custom",
+   "translucent",
+   "charted collection",
+   "archive"
+  ],
+  "product_types": [
+   [
+    "Watch Band",
+    35
+   ],
+   [
+    "Watches",
+    23
+   ],
+   [
+    "Watch Parts",
+    20
+   ],
+   [
+    "Bundle",
+    4
+   ],
+   [
+    "",
+    4
+   ],
+   [
+    "Merch",
+    3
+   ]
+  ],
+  "pass_is_watch": 46,
+  "dropped_by_is_watch": [
+   "Crest (Band)",
+   "Polaris (Band)",
+   "Surge (Band)",
+   "Maritime (Band)",
+   "Butter (Band)",
+   "Canopy - Curated Kit"
+  ],
+  "sample_titles": [
+   "Dynamo (v2)",
+   "Crest (Band)",
+   "Polaris (Band)",
+   "Surge (Band)",
+   "Maritime (Band)",
+   "Butter (Band)",
+   "1 Watch Kit: Custom",
+   "Polaris (v2)"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory: watch kit": 2
+  },
+  "nonwatch_dropped_titles": [
+   "1 Watch Kit: Custom",
+   "2 Watch Kit (Custom)"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 44,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Fieldstand",
+  "kind": "woocommerce",
+  "site": "https://fieldstand.com/",
+  "products": 27,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 27,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Field Strap-Green",
+   "Field Strap-Blue",
+   "Field Strap-Red",
+   "CUSTOM Display",
+   "STANDARD Display-Corima I",
+   "STANDARD Display-Marine III",
+   "STANDARD Display-Marine II",
+   "STANDARD Display-Marine I"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mat",
+    19
+   ],
+   [
+    "mov",
+    3
+   ]
+  ]
+ },
+ {
+  "name": "FineWatchesBerlin",
+  "kind": "woocommerce",
+  "site": "https://www.finewatches.berlin/",
+  "products": 30,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 30,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "TEUFELSBERG Gelb #5",
+   "TEUFELSBERG Blau #6",
+   "TEUFELSBERG Grün #7",
+   "TEUFELSBERG Weiß #2B",
+   "TEUFELSBERG Weiß #2",
+   "TEUFELSBERG Rosé #4",
+   "TEUFELSBERG Silber #3",
+   "TEUFELSBERG Schwarz #1"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mat",
+    13
+   ],
+   [
+    "lug",
+    13
+   ]
+  ]
+ },
+ {
+  "name": "FUTURE FUNK",
+  "kind": "shopify",
+  "site": "https://futurefunk-watch.com/en-en",
+  "products": 10,
+  "vendors": [
+   [
+    "FUTURE FUNK",
+    10
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    10
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "KF103-SV-MT",
+   "KF103-BK-MT",
+   "KF301-YG-BK",
+   "KF301-SV-BK",
+   "KF302-SV-BK",
+   "KF302-BK-BK"
+  ],
+  "sample_titles": [
+   "KF103-SV-MT",
+   "KF103-BK-MT",
+   "KF301-YG-BK",
+   "KF301-SV-BK",
+   "KF302-SV-BK",
+   "KF302-BK-BK",
+   "FF102/FF104用 レザーベルト (22mm幅)",
+   "FF101用 レザーベルト  (24mm幅)"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Geltier",
+  "kind": "shopify",
+  "site": "https://geltier.com/",
+  "products": 34,
+  "vendors": [
+   [
+    "Geltier",
+    34
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "Klockor",
+    34
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Mesh Silver Strap",
+   "Mesh Rose Gold Strap",
+   "Brown Silver Strap",
+   "Brown Rose Gold Strap",
+   "Black Silver Strap",
+   "Black Rose Gold Strap"
+  ],
+  "sample_titles": [
+   "Mesh Silver Strap",
+   "Mesh Rose Gold Strap",
+   "Brown Silver Strap",
+   "Brown Rose Gold Strap",
+   "Black Silver Strap",
+   "Black Rose Gold Strap",
+   "Apex A40G Polar",
+   "Apex A40G Azure"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Gloriousdays",
+  "kind": "woocommerce",
+  "site": "https://enjoygloriousdays.com/",
+  "products": 15,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 15,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Vostok Amphibia 710 with custom bezel",
+   "WOLBROOK SKINDIVER WT PROFESSIONAL Two-tone Rose Gold",
+   "Vostok Amphibia 020 with Seiko mods",
+   "Vertigo Pilot One",
+   "Aquatico Aqua One – Blue sunburst dial and snowflake hands",
+   "Venturo Skindiver with date",
+   "WOLBROOK / DOUGLAS SKINDIVER WT PROFESSIONAL",
+   "Classic Logo Vest"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "wr",
+    13
+   ],
+   [
+    "mov",
+    11
+   ]
+  ]
+ },
+ {
+  "name": "Horpa Watches",
+  "kind": "shopify",
+  "site": "https://horpawatch.com/",
+  "products": 31,
+  "vendors": [
+   [
+    "MYSTIQUE",
+    11
+   ],
+   [
+    "C1",
+    9
+   ],
+   [
+    "FORGE",
+    4
+   ],
+   [
+    "PEARLETTE",
+    4
+   ]
+  ],
+  "aggregator": [
+   "mystique",
+   "c1",
+   "forge",
+   "pearlette"
+  ],
+  "product_types": [
+   [
+    "Watches",
+    22
+   ],
+   [
+    "WATCHES",
+    4
+   ],
+   [
+    "",
+    3
+   ],
+   [
+    "Women's Watch",
+    1
+   ],
+   [
+    "Men's Watch",
+    1
+   ]
+  ],
+  "pass_is_watch": 30,
+  "dropped_by_is_watch": [
+   "Googly"
+  ],
+  "sample_titles": [
+   "Googly",
+   "One Happy Island - Lady",
+   "One Happy Island",
+   "Bronzo",
+   "Charcoal",
+   "Ash",
+   "Chrome",
+   "Bumblebee"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 30,
+  "with_thickness": 30,
+  "scraper_would_keep": 30,
+  "spec_fields_seen": [
+   [
+    "size",
+    30
+   ],
+   [
+    "thick",
+    30
+   ],
+   [
+    "mat",
+    30
+   ],
+   [
+    "wr",
+    30
+   ],
+   [
+    "mov",
+    29
+   ]
+  ]
+ },
+ {
+  "name": "Ikigai Watches",
+  "kind": "shopify",
+  "site": "https://ikigaiwatches.com/",
+  "products": 7,
+  "vendors": [
+   [
+    "Ikigai Watches",
+    7
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    7
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "PREORDER: KAME 200M",
+   "MARU: RELOADED SERIES",
+   "Kame 200m \"Pink Panther\"",
+   "Test",
+   "Maru 200m \"Lunar Eclipse\" (SOLD OUT)",
+   "Maru 200m \"Fresh Mint\" (SOLD OUT)"
+  ],
+  "sample_titles": [
+   "PREORDER: KAME 200M",
+   "MARU: RELOADED SERIES",
+   "Kame 200m \"Pink Panther\"",
+   "Test",
+   "Maru 200m \"Lunar Eclipse\" (SOLD OUT)",
+   "Maru 200m \"Fresh Mint\" (SOLD OUT)",
+   "Maru 200m \"Deep Ocean\" (SOLD OUT)"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "INERCY",
+  "kind": "shopify",
+  "site": "https://www.inercy.fr/en",
+  "products": 10,
+  "vendors": [
+   [
+    "INERCY",
+    10
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "montre tourbillon mécanique",
+    7
+   ],
+   [
+    "Montre automatique",
+    3
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "INERCY COMPASS - Chocolate",
+   "INERCY COMPASS - Dark",
+   "INERCY COMPASS - Light",
+   "INERCY ONE - Skeleton V1 Brushed",
+   "INERCY ONE - Skeleton V2 Polished",
+   "INERCY ONE - Red"
+  ],
+  "sample_titles": [
+   "INERCY COMPASS - Chocolate",
+   "INERCY COMPASS - Dark",
+   "INERCY COMPASS - Light",
+   "INERCY ONE - Skeleton V1 Brushed",
+   "INERCY ONE - Skeleton V2 Polished",
+   "INERCY ONE - Red",
+   "INERCY ONE - Green",
+   "INERCY ONE - Blue"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Infrared Watches",
+  "kind": "shopify",
+  "site": "https://infrared-watches.com/",
+  "products": 58,
+  "vendors": [
+   [
+    "Infrared Watches",
+    58
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    58
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Grabber Blue Cruiser",
+   "Saddle Brown Cruiser",
+   "Rallye Green Cruiser",
+   "Shadow Gray Cruiser",
+   "Pine Challenger Flex",
+   "Indigo Challenger Flex"
+  ],
+  "sample_titles": [
+   "Grabber Blue Cruiser",
+   "Saddle Brown Cruiser",
+   "Rallye Green Cruiser",
+   "Shadow Gray Cruiser",
+   "Pine Challenger Flex",
+   "Indigo Challenger Flex",
+   "White Challenger Flex",
+   "Pine Challenger Band"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "IOTA",
+  "kind": "woocommerce",
+  "site": "https://iotawatches.com/",
+  "products": 7,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 7,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Ocean Nappa Strap",
+   "Charcoal Nappa Strap",
+   "Tan Nappa Strap",
+   "the Hong Kong GMT",
+   "the Sydney GMT",
+   "the London GMT",
+   "the New York GMT"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mat",
+    6
+   ]
+  ]
+ },
+ {
+  "name": "Kent Hall & Co.",
+  "kind": "shopify",
+  "site": "https://kenthallco.com/",
+  "products": 46,
+  "vendors": [
+   [
+    "Revival Series",
+    10
+   ],
+   [
+    "Liberty Series",
+    8
+   ],
+   [
+    "Nova Automatic Series",
+    8
+   ],
+   [
+    "Liberty Series - Interchangeable Watch Strap",
+    6
+   ]
+  ],
+  "aggregator": [
+   "revival series",
+   "liberty series",
+   "nova automatic series",
+   "nova skeleton series",
+   "revival ii series"
+  ],
+  "product_types": [
+   [
+    "Watch",
+    40
+   ],
+   [
+    "Interchangeable Strap",
+    6
+   ]
+  ],
+  "pass_is_watch": 36,
+  "dropped_by_is_watch": [
+   "The Sky - Steel Bracelet",
+   "The Sea - Steel Bracelet",
+   "The Garden - Steel Bracelet",
+   "The City - Steel Bracelet",
+   "Red FKM Rubber Strap - Black Buckle (Liberty Series)",
+   "Black FKM Rubber Strap - Black Buckle (Liberty Series)"
+  ],
+  "sample_titles": [
+   "The City - Red Edition",
+   "The Sky - Steel Bracelet",
+   "The Sea - Steel Bracelet",
+   "The Garden - Steel Bracelet",
+   "The City - Steel Bracelet",
+   "Philosopher Steel",
+   "Philosopher - Black Leather",
+   "Raven - Black Leather"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 36,
+  "with_thickness": 36,
+  "scraper_would_keep": 36,
+  "spec_fields_seen": [
+   [
+    "size",
+    36
+   ],
+   [
+    "thick",
+    36
+   ],
+   [
+    "mat",
+    36
+   ],
+   [
+    "mov",
+    36
+   ],
+   [
+    "wr",
+    31
+   ],
+   [
+    "lug",
+    8
+   ]
+  ]
+ },
+ {
+  "name": "Kurono Tokyo",
+  "kind": "shopify",
+  "site": "https://kuronotokyo.com/",
+  "products": 0,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [],
+  "sample_titles": [],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "LaMotte Watch Company",
+  "kind": "woocommerce",
+  "site": "https://www.lamottewatchco.com/",
+  "products": 7,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 7,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Shoreline",
+   "Balboa Date",
+   "Balboa Date",
+   "Balboa Automatic",
+   "Balboa Automatic",
+   "Balboa Automatic",
+   "Balboa Automatic"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mov",
+    7
+   ]
+  ]
+ },
+ {
+  "name": "Le Forban Sécurité Mer",
+  "kind": "woocommerce",
+  "site": "https://leforbansecuritemer.com/en/",
+  "products": 11,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 11,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Bracelet Silicone",
+   "Bracelet Nato Cuir",
+   "Bracelet Nato Caoutchouc",
+   "Bracelet Caoutchouc Dive Bund®",
+   "Bracelet Acier Maille Morderne",
+   "La Marseillaise",
+   "La Omaha",
+   "Bracelet Acier Maille Vintage"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:strap or bracelet": 1
+  },
+  "nonwatch_dropped_titles": [
+   "Bracelet Silicone"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Lebois & Co",
+  "kind": "woocommerce",
+  "site": "https://www.lebois.com/",
+  "products": 34,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 34,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Atelier Chronograph 324.553 ‘Grain d’Orge’",
+   "Sector Chronograph 324.443 ‘Frosted Forest’",
+   "Baton Chronograph 324.479",
+   "Script Chronograph 324.410 ‘British Racing Green’",
+   "Atelier Small Seconds Stroopwafel® 641.550",
+   "Atelier Small Seconds Clous de Paris 641.548",
+   "Atelier Chronograph 324.552 ‘Bleu sur Blanc’",
+   "Sector Chronograph Aventurine 324.444"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:strap or bracelet": 2,
+   "nonwatch:accessory, service or merchand": 1
+  },
+  "nonwatch_dropped_titles": [
+   "Leather Strap – Cognac",
+   "Double Buckle",
+   "Lebois & Co Insulated Travel Mug"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mov",
+    9
+   ],
+   [
+    "lug",
+    4
+   ],
+   [
+    "mat",
+    3
+   ]
+  ]
+ },
+ {
+  "name": "Lebond",
+  "kind": "woocommerce",
+  "site": "https://www.lebondwatches.com/",
+  "products": 37,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 37,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "LEBOND NORMAN FOSTER BLACK EDITION",
+   "LEBOND NORMAN FOSTER NATURAL TITANIUM EDITION",
+   "GREY RUBBER STRAP (NORMAN FOSTER)",
+   "BLACK RUBBER STRAP (NORMAN FOSTER)",
+   "LEBOND SOUTO MOURA PEN (BLACK EDITION)",
+   "LEBOND SOUTO MOURA PEN (ORIGINAL EDITION)",
+   "LEBOND MONEO PEN (BLACK EDITION)",
+   "LEBOND MONEO PEN (ORIGINAL EDITION)"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory, service or merchand": 10,
+   "nonwatch:strap or bracelet": 1
+  },
+  "nonwatch_dropped_titles": [
+   "LEATHER TRAVEL CASE (FOUR WATCHES)",
+   "EXTENDED WARRANTY CARD",
+   "LEATHER TRAVEL CASE (ONE WATCH)",
+   "DEPLOYANT CLASP",
+   "WATCH TRAVEL CASE (SMD)",
+   "WATCH TRAVEL CASE (SMO)"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mov",
+    8
+   ],
+   [
+    "wr",
+    8
+   ],
+   [
+    "mat",
+    2
+   ]
+  ]
+ },
+ {
+  "name": "LOBOR",
+  "kind": "shopify",
+  "site": "https://lobor.com/",
+  "products": 132,
+  "vendors": [
+   [
+    "Dynasty",
+    22
+   ],
+   [
+    "Premier",
+    17
+   ],
+   [
+    "Meridian",
+    16
+   ],
+   [
+    "LOBOR Watches",
+    15
+   ]
+  ],
+  "aggregator": [
+   "dynasty",
+   "premier",
+   "meridian",
+   "lobor watches",
+   "cellini",
+   "heritage",
+   "new york",
+   "belfry",
+   "planetarium",
+   "strap",
+   "cosmopolitan",
+   "vogue"
+  ],
+  "product_types": [
+   [
+    "Automatic",
+    91
+   ],
+   [
+    "Quartz",
+    30
+   ],
+   [
+    "",
+    6
+   ],
+   [
+    "Strap",
+    5
+   ]
+  ],
+  "pass_is_watch": 125,
+  "dropped_by_is_watch": [
+   "Stainless Steel Mesh Straps",
+   "MARINUS CREPUSCULE 40MM",
+   "MARINUS AURORA 40MM",
+   "MARINUS FOG 40MM",
+   "MARINUS BRIZE 40MM",
+   "MARINUS PHOS 40MM"
+  ],
+  "sample_titles": [
+   "Stainless Steel Mesh Straps",
+   "Watch Straps For Cellini/Meridian",
+   "Watch Straps For Belfry",
+   "Watch Straps For Planetarium",
+   "Watch Straps For DYNASTY/HERITAGE",
+   "Premier Staunton Brown 41mm",
+   "Premier Staunton Brown 32mm",
+   "Premier Jardine Brown 32mm"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory: watch straps": 4
+  },
+  "nonwatch_dropped_titles": [
+   "Watch Straps For Cellini/Meridian",
+   "Watch Straps For Belfry",
+   "Watch Straps For Planetarium",
+   "Watch Straps For DYNASTY/HERITAGE"
+  ],
+  "with_size": 56,
+  "with_thickness": 0,
+  "scraper_would_keep": 56,
+  "spec_fields_seen": [
+   [
+    "size",
+    56
+   ],
+   [
+    "mov",
+    56
+   ],
+   [
+    "lug",
+    30
+   ],
+   [
+    "mat",
+    30
+   ]
+  ]
+ },
+ {
+  "name": "Loresum",
+  "kind": "shopify",
+  "site": "https://loresum.watch/",
+  "products": 48,
+  "vendors": [
+   [
+    "Loresum",
+    47
+   ],
+   [
+    "Loresum Watches",
+    1
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    48
+   ]
+  ],
+  "pass_is_watch": 1,
+  "dropped_by_is_watch": [
+   "LS04 V2 - Bloodstone",
+   "LS04 V2 - Garnet",
+   "LS04 V2 - Eisenkiesel",
+   "LS04 V2 - Aventurine",
+   "Metal Bracelet for LS06 Rose-gold plated",
+   "Metal Bracelet for LS06 Stainless Steel"
+  ],
+  "sample_titles": [
+   "LS04 V2 Monves Premium Watch Strap",
+   "LS04 V2 - Bloodstone",
+   "LS04 V2 - Garnet",
+   "LS04 V2 - Eisenkiesel",
+   "LS04 V2 - Aventurine",
+   "Metal Bracelet for LS06 Rose-gold plated",
+   "Metal Bracelet for LS06 Stainless Steel",
+   "LS06 - Malachite - Stainless Steel"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory: watch strap": 1
+  },
+  "nonwatch_dropped_titles": [
+   "LS04 V2 Monves Premium Watch Strap"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Maison Boanton",
+  "kind": "shopify",
+  "site": "https://www.maisonboanton.com/en",
+  "products": 11,
+  "vendors": [
+   [
+    "Maison Boanton",
+    11
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    11
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Emblème Pink Edition",
+   "Emblème Pink Edition",
+   "Héritage",
+   "Collection Emblème",
+   "Emblème Ivoire Vintage",
+   "Emblème Bleu Profond"
+  ],
+  "sample_titles": [
+   "Emblème Pink Edition",
+   "Emblème Pink Edition",
+   "Héritage",
+   "Collection Emblème",
+   "Emblème Ivoire Vintage",
+   "Emblème Bleu Profond",
+   "Emblème Vert Émeraude",
+   "Ellipse B2201-AR - Mare Blue"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Majestic Craftsmen",
+  "kind": "woocommerce",
+  "site": "https://majesticcraftsmen.com/",
+  "products": 10,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 10,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Kanteerava – KGF GOLD",
+   "Kanteerava",
+   "Green Saffiano",
+   "Black Saffiano",
+   "Champagne Saffiano",
+   "Monarch Bronze",
+   "Monarch Bronze Devanagari",
+   "Monarch Emerald"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mat",
+    4
+   ],
+   [
+    "lug",
+    3
+   ]
+  ]
+ },
+ {
+  "name": "MAN of the SEA Watch Co.",
+  "kind": "shopify",
+  "site": "https://www.manoftheseawatchco.com/",
+  "products": 15,
+  "vendors": [
+   [
+    "MAN of the SEA Watch Company",
+    15
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    15
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Destiny's Fate",
+   "God of the Sea",
+   "The Black Pearl",
+   "Smooth Seas!",
+   "Wings Unfurled",
+   "Dead Men Tell No Tales"
+  ],
+  "sample_titles": [
+   "Destiny's Fate",
+   "God of the Sea",
+   "The Black Pearl",
+   "Smooth Seas!",
+   "Wings Unfurled",
+   "Dead Men Tell No Tales",
+   "SkullNBones",
+   "Need A Bigger Boat!"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Maurice de Mauriac",
+  "kind": "woocommerce",
+  "site": "https://mdm-uhren.ch/",
+  "products": 100,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 100,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "MDM ZEITUNG 2026/27",
+   "Automatic Modern „Maserati International Rally“",
+   "Zürcher Chrono Modern Titan SWISS LOTUS TEAM",
+   "Chrono Modern Stahl “Gazosa 1883”",
+   "Chrono Modern Stahl “Dog”",
+   "Pillow Watch Horse",
+   "Chrono Modern Skeleton „Yellow Cœur“",
+   "Automatic Modern: „Züri Date“ Bronze Cherry Blossom"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mov",
+    24
+   ],
+   [
+    "mat",
+    19
+   ]
+  ]
+ },
+ {
+  "name": "Maven Watches",
+  "kind": "shopify",
+  "site": "https://eu.mavenwatches.com/",
+  "products": 203,
+  "vendors": [
+   [
+    "Strap",
+    32
+   ],
+   [
+    "Artisan",
+    31
+   ],
+   [
+    "MUS",
+    26
+   ],
+   [
+    "Deco",
+    16
+   ]
+  ],
+  "aggregator": [
+   "strap",
+   "mus",
+   "mus plus",
+   "apple watch strap",
+   "mus leather",
+   "mus solar chrono",
+   "mus solar chrono leather"
+  ],
+  "product_types": [
+   [
+    "Analog",
+    132
+   ],
+   [
+    "Strap",
+    46
+   ],
+   [
+    "Marble",
+    13
+   ],
+   [
+    "Bracelet",
+    8
+   ],
+   [
+    "",
+    3
+   ],
+   [
+    "服飾與配件",
+    1
+   ]
+  ],
+  "pass_is_watch": 97,
+  "dropped_by_is_watch": [
+   "MUS-01 SAND 40mm Trio Gift Set",
+   "MUS-01 KHAKI 40mm Trio Gift Set",
+   "MAVEN Bundle Gift Box",
+   "MUS Solar C-04 Adventure Gift Set",
+   "MUS SQC-04 Auto Everyday Gift Set",
+   "MUS SQC-02 Auto Everyday Gift Set"
+  ],
+  "sample_titles": [
+   "MUS-01 SAND 40mm Trio Gift Set",
+   "MUS-01 KHAKI 40mm Trio Gift Set",
+   "MAVEN Bundle Gift Box",
+   "MUS Solar C-04 Adventure Gift Set",
+   "MUS SQC-04 Auto Everyday Gift Set",
+   "MUS SQC-02 Auto Everyday Gift Set",
+   "Glaucous Silver Signature Gift Set",
+   "Mallard Gold Signature Gift Set"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory: watch band": 2,
+   "nonwatch:accessory: watch strap": 14
+  },
+  "nonwatch_dropped_titles": [
+   "Deco Series - Orange Leather Watch Band",
+   "Symmetria Series - Taupe Leather Watch Strap",
+   "Symmetria Series - Mahogany Leather Watch Strap",
+   "Symmetria Series - Olive Leather Watch Strap",
+   "Symmetria Series - Offwhite Leather Watch Strap",
+   "Symmetria Series - Brown Leather Watch Strap"
+  ],
+  "with_size": 35,
+  "with_thickness": 0,
+  "scraper_would_keep": 44,
+  "spec_fields_seen": [
+   [
+    "size",
+    35
+   ],
+   [
+    "lug",
+    35
+   ],
+   [
+    "mov",
+    35
+   ],
+   [
+    "wr",
+    35
+   ]
+  ]
+ },
+ {
+  "name": "Melbourne Watch Company",
+  "kind": "shopify",
+  "site": "https://www.melbournewatch.com.au/",
+  "products": 77,
+  "vendors": [
+   [
+    "Melbourne Watch Company",
+    18
+   ],
+   [
+    "Automatic | 42mm",
+    16
+   ],
+   [
+    "20mm Leather",
+    11
+   ],
+   [
+    "Steel Band | Quartz | 40mm",
+    5
+   ]
+  ],
+  "aggregator": [
+   "automatic | 42mm",
+   "steel band | quartz | 40mm",
+   "leather strap | quartz | 40mm",
+   "leather strap | quartz | 42mm",
+   "leather strap | automatic | 40mm",
+   "automatic | 44mm",
+   "steel bracelet | quartz | 42mm"
+  ],
+  "product_types": [
+   [
+    "Watch",
+    44
+   ],
+   [
+    "Strap",
+    23
+   ],
+   [
+    "Gift Card",
+    4
+   ],
+   [
+    "Watch Tool",
+    3
+   ],
+   [
+    "Watch Roll",
+    2
+   ],
+   [
+    "",
+    1
+   ]
+  ],
+  "pass_is_watch": 46,
+  "dropped_by_is_watch": [
+   "Bracelet Holder Adjustment Pack",
+   "Spring Bar Tool",
+   "20mm Butterfly Deployant Clasp",
+   "18mm Butterfly Deployant Clasp",
+   "Bracelet Adjustment Tool",
+   "20mm Stainless Steel (PVD Gold) Mesh Bracelet"
+  ],
+  "sample_titles": [
+   "Sorrento | Abalone",
+   "Sorrento | Maritime Yellow",
+   "Sorrento | Black & Gold",
+   "Sorrento | Classic",
+   "Bracelet Holder Adjustment Pack",
+   "Spring Bar Tool",
+   "Leather Service Pouch",
+   "20mm Butterfly Deployant Clasp"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory, service or merchand": 1
+  },
+  "nonwatch_dropped_titles": [
+   "Premium Watch Roll  Black Leather"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 45,
+  "spec_fields_seen": [
+   [
+    "wr",
+    4
+   ],
+   [
+    "mat",
+    4
+   ],
+   [
+    "mov",
+    4
+   ]
+  ]
+ },
+ {
+  "name": "Minor Watches",
+  "kind": "woocommerce",
+  "site": "https://minorwatches.com/?v=38a689892218",
+  "products": 10,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 10,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Heritage The Traced",
+   "Estuche de viaje para relojes Minor Watches",
+   "Minor Heritage Black & Blue Automático",
+   "Minor Heritage Elegance Grey Automático",
+   "Reloj automatico deportivo de lujo para hombre",
+   "Minor Heritage Classic Beige Automático",
+   "Minor Heritage Electric Blue Automático",
+   "Correa de piel color negro"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mov",
+    1
+   ]
+  ]
+ },
+ {
+  "name": "Monarte Watches",
+  "kind": "woocommerce",
+  "site": "https://monartewatches.com/",
+  "products": 7,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 7,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Monarte Squid Glacier Blue",
+   "Monarte Squid Blue",
+   "Monarte Squid Black",
+   "Monarte Squid Green",
+   "Monarte Squid Green",
+   "Monarte Squid Black",
+   "Monarte Squid Blue"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "lug",
+    6
+   ],
+   [
+    "mat",
+    6
+   ],
+   [
+    "mov",
+    6
+   ],
+   [
+    "wr",
+    6
+   ]
+  ]
+ },
+ {
+  "name": "Monserrate Atelier",
+  "kind": "shopify",
+  "site": "https://monserrate.eu/",
+  "products": 5,
+  "vendors": [
+   [
+    "Monserrate",
+    5
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "Digital Print",
+    4
+   ],
+   [
+    "",
+    1
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Digital Print - Stone Dials (Calcadas)",
+   "Digital Print - Lugs (Jeronimos Monastery)",
+   "Digital Print - Hands (Caravela Sails)",
+   "Digital Print - Bezel (Torre de Belem)",
+   "Manueline"
+  ],
+  "sample_titles": [
+   "Digital Print - Stone Dials (Calcadas)",
+   "Digital Print - Lugs (Jeronimos Monastery)",
+   "Digital Print - Hands (Caravela Sails)",
+   "Digital Print - Bezel (Torre de Belem)",
+   "Manueline"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Mount West Watch Co.",
+  "kind": "shopify",
+  "site": "https://mountwestwatchco.com/",
+  "products": 6,
+  "vendors": [
+   [
+    "Mount West Watch Co. ",
+    5
+   ],
+   [
+    "Mount West Watch Co.",
+    1
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    6
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Basecamp Pre-Order",
+   "MOUNT WEST \"SUMMIT\" - V1 - MEDIC (Limited)",
+   "MOUNT WEST \"SUMMIT\" - V1 - ABYSS",
+   "MOUNT WEST \"SUMMIT\" - V1 - TREELINE",
+   "MOUNT WEST \"SUMMIT\" - V1 - SNOWFALL",
+   "MOUNT WEST \"SUMMIT\" - V1 - OBSIDIAN"
+  ],
+  "sample_titles": [
+   "Basecamp Pre-Order",
+   "MOUNT WEST \"SUMMIT\" - V1 - MEDIC (Limited)",
+   "MOUNT WEST \"SUMMIT\" - V1 - ABYSS",
+   "MOUNT WEST \"SUMMIT\" - V1 - TREELINE",
+   "MOUNT WEST \"SUMMIT\" - V1 - SNOWFALL",
+   "MOUNT WEST \"SUMMIT\" - V1 - OBSIDIAN"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Muhle Glashutte",
+  "kind": "woocommerce",
+  "site": "https://www.muehle-glashuette.de/en/",
+  "products": 100,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 100,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Teutonia IV Lady",
+   "Teutonia IV Lady",
+   "Teutonia IV Kleine Sekunde",
+   "Teutonia IV Kleine Sekunde",
+   "Teutonia IV Lady",
+   "Teutonia IV Kleine Sekunde",
+   "Teutonia IV Mondphase",
+   "Teutonia IV Chronograph"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mat",
+    1
+   ]
+  ]
+ },
+ {
+  "name": "NAMICA Watches",
+  "kind": "shopify",
+  "site": "https://www.namicawatches.com/",
+  "products": 35,
+  "vendors": [
+   [
+    "NAMICA",
+    35
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    35
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "SHIRAHAMA 2: CHERRY BLOSSOM KANJI",
+   "20MM HYBRID RALLY STRAP GREY",
+   "20MM HYBRID RALLY STRAP BLACK",
+   "20MM HYBRID RALLY STRAP SAND",
+   "HAYABUSA: VAPOR BLUE / BLACK DLC",
+   "HAYABUSA: VAPOR BLUE / SILVER"
+  ],
+  "sample_titles": [
+   "SHIRAHAMA 2: CHERRY BLOSSOM KANJI",
+   "20MM HYBRID RALLY STRAP GREY",
+   "20MM HYBRID RALLY STRAP BLACK",
+   "20MM HYBRID RALLY STRAP SAND",
+   "HAYABUSA: VAPOR BLUE / BLACK DLC",
+   "HAYABUSA: VAPOR BLUE / SILVER",
+   "HAYABUSA: HYPER DRIFT / BLACK DLC",
+   "HAYABUSA: HYPER DRIFT / SILVER"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Nautage",
+  "kind": "woocommerce",
+  "site": "https://nautage.com/",
+  "products": 36,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 36,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Diver – Black – Red Strap",
+   "Diver – Black – Inverted Lume – White Strap",
+   "Diver – Gold – Green Strap",
+   "Diver – Silver – Orange Strap",
+   "Diver II – Black/Blue",
+   "Diver II – Black/Green",
+   "Diver II – Black/Black – Green Strap",
+   "Diver II – Silver/Blue – Orange strap"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:strap or bracelet": 10
+  },
+  "nonwatch_dropped_titles": [
+   "Strap – Blue",
+   "Strap – Yellow",
+   "Strap – Orange",
+   "Strap – Red",
+   "Strap – Purple",
+   "Strap – Teal"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "lug",
+    25
+   ],
+   [
+    "mat",
+    25
+   ],
+   [
+    "mov",
+    25
+   ],
+   [
+    "wr",
+    25
+   ]
+  ]
+ },
+ {
+  "name": "NEAT Watches",
+  "kind": "shopify",
+  "site": "https://theneatwatches.com/",
+  "products": 4,
+  "vendors": [
+   [
+    "NEAT WATCHES",
+    4
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    4
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Winter Frost",
+   "Autumn Ember",
+   "Summer Blaze",
+   "Spring Bloom"
+  ],
+  "sample_titles": [
+   "Winter Frost",
+   "Autumn Ember",
+   "Summer Blaze",
+   "Spring Bloom"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "NEOTYPE",
+  "kind": "shopify",
+  "site": "https://neotypewatches.com/en",
+  "products": 20,
+  "vendors": [
+   [
+    "LM02 Type C",
+    8
+   ],
+   [
+    "LM01 Type D",
+    5
+   ],
+   [
+    "Accessoires",
+    1
+   ],
+   [
+    "PVD Noir",
+    1
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "Montres",
+    13
+   ],
+   [
+    "Bracelets de montres",
+    6
+   ],
+   [
+    "Boucle bracelet",
+    1
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Boucle PVD Or",
+   "Boucle PVD Noir",
+   "Boucle Acier",
+   "Panda",
+   "Reverse Panda",
+   "Blue"
+  ],
+  "sample_titles": [
+   "Boucle PVD Or",
+   "Boucle PVD Noir",
+   "Boucle Acier",
+   "Panda",
+   "Reverse Panda",
+   "Blue",
+   "Green",
+   "Bracelet FKM Beige"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Neumann",
+  "kind": "woocommerce",
+  "site": "https://www.neumannklockor.se/",
+  "products": 100,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 100,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Schlüsselanhänger",
+   "Keyring",
+   "Uhrenetui 3, für drei Uhren",
+   "Watch case 3, for three watches",
+   "Watch case 1, for one watch",
+   "Uhrenetui 1, für eine Uhr",
+   "Watch strap Black / Gold",
+   "Watch strap Brown / Gold"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory, service or merchand": 1,
+   "nonwatch:accessory: watch strap": 10
+  },
+  "nonwatch_dropped_titles": [
+   "Keyring",
+   "Watch strap Black / Gold",
+   "Watch strap Brown / Gold",
+   "Watch Strap Brown / Silver",
+   "Watch strap Cognac / Gold",
+   "Watch Strap Cognac / Silver"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "wr",
+    32
+   ],
+   [
+    "mov",
+    23
+   ],
+   [
+    "mat",
+    2
+   ]
+  ]
+ },
+ {
+  "name": "NIMA Watches",
+  "kind": "shopify",
+  "site": "https://www.nimawatches.com/en",
+  "products": 19,
+  "vendors": [
+   [
+    "NIMA WATCHES",
+    19
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    19
+   ]
+  ],
+  "pass_is_watch": 1,
+  "dropped_by_is_watch": [
+   "BRACCIALE MAGLIA MILANO",
+   "STAGE ONE BLUE HOUR",
+   "BRACCIALE PVD NERO OPACO",
+   "ICE CRUSHER CLASSIC",
+   "Cinturino in Pelle Artigianale",
+   "Tropic Silicone Nero"
+  ],
+  "sample_titles": [
+   "BRACCIALE MAGLIA MILANO",
+   "STAGE ONE BLUE HOUR",
+   "BRACCIALE PVD NERO OPACO",
+   "ICE CRUSHER CLASSIC",
+   "Cinturino in Pelle Artigianale",
+   "Travel Watch Pouch",
+   "Tropic Silicone Nero",
+   "ICE CRUSHER SHADOW"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory, service or merchand": 1
+  },
+  "nonwatch_dropped_titles": [
+   "Travel Watch Pouch"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Noble Timepieces",
+  "kind": "shopify",
+  "site": "https://www.nobletimepieces.com/",
+  "products": 44,
+  "vendors": [
+   [
+    "Promise - 36mm",
+    9
+   ],
+   [
+    "Offset - 41mm",
+    7
+   ],
+   [
+    "Estate - 48mm",
+    7
+   ],
+   [
+    "Pursuit - 43mm",
+    6
+   ]
+  ],
+  "aggregator": [
+   "promise - 36mm",
+   "offset - 41mm",
+   "estate - 48mm",
+   "pursuit - 43mm",
+   "24mm",
+   "22mm",
+   "18mm"
+  ],
+  "product_types": [
+   [
+    "Watches",
+    29
+   ],
+   [
+    "Watch Bands",
+    12
+   ],
+   [
+    "",
+    3
+   ]
+  ],
+  "pass_is_watch": 41,
+  "dropped_by_is_watch": [
+   "Snap Back",
+   "Hard Work Display",
+   "Jet Set Case"
+  ],
+  "sample_titles": [
+   "RANGE",
+   "MINT",
+   "GRAND",
+   "EMERALD",
+   "YALE",
+   "CHOCOLATE",
+   "Snap Back",
+   "SECTOR"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:strap or bracelet": 12
+  },
+  "nonwatch_dropped_titles": [
+   "Green Canvas",
+   "Red Leather",
+   "Black Leather",
+   "Tan Leather",
+   "Tan Leather",
+   "Green Canvas"
+  ],
+  "with_size": 22,
+  "with_thickness": 0,
+  "scraper_would_keep": 29,
+  "spec_fields_seen": [
+   [
+    "mat",
+    25
+   ],
+   [
+    "size",
+    22
+   ],
+   [
+    "wr",
+    22
+   ],
+   [
+    "mov",
+    15
+   ],
+   [
+    "lug",
+    11
+   ]
+  ]
+ },
+ {
+  "name": "Nubeo",
+  "kind": "shopify",
+  "site": "https://nubeowatches.com/",
+  "products": 250,
+  "vendors": [
+   [
+    "SINGULARITY SWISS MECHANICAL KOTA LIMITED EDITION",
+    17
+   ],
+   [
+    "MANTA AUTOMATIC LIMITED EDITION",
+    12
+   ],
+   [
+    "SKYLAB AUTOMATIC LIMITED EDITION",
+    9
+   ],
+   [
+    "GALILEO AUTOMATIC LIMITED EDITION",
+    8
+   ]
+  ],
+  "aggregator": [
+   "singularity swiss mechanical kota limited edition",
+   "manta automatic limited edition",
+   "skylab automatic limited edition",
+   "galileo automatic limited edition",
+   "messenger tourbillon limited edition",
+   "orbiter automatic limited edition",
+   "ecliptic retrograde dual time",
+   "ulysses automatic limited edition",
+   "tri-star orbit automatic limited edition",
+   "megalodon automatic limited edition",
+   "continuum automatic",
+   "meridiani automatic limited edition",
+   "magellan chronograph limited edition",
+   "sphyrnidae automatic limited edition",
+   "nereus compressor automatic limited edition",
+   "console automatic ibex limited edition",
+   "apollo automatic one small step limited edition",
+   "torrent automatic atari rainbow limited edition",
+   "console automatic atari 2600 limited edition",
+   "ventana automatic atari retro gamer limited edition",
+   "aluminaut automatic limited edition",
+   "quasar automatic space invaders limited edition",
+   "opportunity automatic limited edition",
+   "ingenuity chronograph limited edition",
+   "viking skeleton automatic limited edition",
+   "curiosity skeleton automatic",
+   "ecliptic retrograde dual time limited edition",
+   "ventana automatic atari missile command limited edition",
+   "deimos chronograph",
+   "ventana automatic limited edition",
+   "maven automatic limited edition",
+   "davinci automatic limited edition",
+   "oao automatic space invaders limited edition",
+   "console automatic atari 7800 40th limited edition",
+   "elysium automatic nasa limited edition",
+   "tranquility automatic star trek 60th anniversary limited edition",
+   "oao automatic limited edition",
+   "curiosity evolution automatic limited edition",
+   "mariner automatic star trek live long & prosper limited edition"
+  ],
+  "product_types": [
+   [
+    "WATCHES",
+    189
+   ],
+   [
+    "Watches",
+    60
+   ],
+   [
+    "Accessories",
+    1
+   ]
+  ],
+  "pass_is_watch": 249,
+  "dropped_by_is_watch": [
+   "Red"
+  ],
+  "sample_titles": [
+   "Garnet Panel",
+   "Ochre Cover",
+   "Dusty Veil",
+   "Martian Shell",
+   "Rusty Shield",
+   "Red",
+   "Adromeda",
+   "Odyssey Black"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 60,
+  "spec_fields_seen": [
+   [
+    "mov",
+    9
+   ],
+   [
+    "mat",
+    1
+   ]
+  ]
+ },
+ {
+  "name": "OLIGO",
+  "kind": "woocommerce",
+  "site": "https://oligowatches.com/en",
+  "products": 6,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 6,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "OLIGO x Watchmakers United Monaco",
+   "OLIGO x Label Noir",
+   "OLIGO FM01",
+   "OLIGO marron",
+   "OLIGO noir",
+   "OLIGO bleu"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Omnis",
+  "kind": "shopify",
+  "site": "https://omnis-watches.com/en",
+  "products": 39,
+  "vendors": [
+   [
+    "Omnis Watches",
+    39
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "MONTRE",
+    28
+   ],
+   [
+    "ACCESSOIRES",
+    11
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "NEOMA II - Précommande",
+   "Nova Carbone Squelette | Précommande",
+   "Initiale Heure Sautante",
+   "Bracelets Omnis Luna",
+   "ORIGIN CÉRAMIQUE TOURBILLON MÉTÉORITE",
+   "BRACELET EASY LOCK V2"
+  ],
+  "sample_titles": [
+   "NEOMA II - Précommande",
+   "Nova Carbone Squelette | Précommande",
+   "Initiale Heure Sautante",
+   "Bracelets Omnis Luna",
+   "ORIGIN CÉRAMIQUE TOURBILLON MÉTÉORITE",
+   "BRACELET EASY LOCK V2",
+   "BOUCLE DÉPLOYANTE PAPILLON",
+   "BRACELET RUBBER STYLE CROCO"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "OraOrea",
+  "kind": "shopify",
+  "site": "https://oraorea.com/",
+  "products": 6,
+  "vendors": [
+   [
+    "OraOrea",
+    6
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    5
+   ],
+   [
+    "Watch Strap",
+    1
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Natural Veg-Tan Strap",
+   "Dark Brown Veg-Tan Strap",
+   "Black Veg-Tan Strap",
+   "Coriolis Pointer Date - Dark Rhodium",
+   "Coriolis Pointer Date - Venetus Teal",
+   "Coriolis Pointer Date - Skyline Silver"
+  ],
+  "sample_titles": [
+   "Natural Veg-Tan Strap",
+   "Dark Brown Veg-Tan Strap",
+   "Black Veg-Tan Strap",
+   "Coriolis Pointer Date - Dark Rhodium",
+   "Coriolis Pointer Date - Venetus Teal",
+   "Coriolis Pointer Date - Skyline Silver"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "PALMOS",
+  "kind": "shopify",
+  "site": "https://www.palmos-watches.com/",
+  "products": 4,
+  "vendors": [
+   [
+    "My Store",
+    4
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    4
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "PALMOS One in Classic Blue",
+   "PALMOS One in Olive Green",
+   "PALMOS One in Jet Black",
+   "PALMOS One in Steel Gray"
+  ],
+  "sample_titles": [
+   "PALMOS One in Classic Blue",
+   "PALMOS One in Olive Green",
+   "PALMOS One in Jet Black",
+   "PALMOS One in Steel Gray"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Ralf Tech",
+  "kind": "woocommerce",
+  "site": "https://www.ralftech.com/",
+  "products": 100,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 100,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Bracelet taurillon beige 20 mm",
+   "Bracelet cuir noir 20 mm",
+   "Bracelet cuir gris perle 20 mm",
+   "Bracelet cuir noir (surpiqures violettes)",
+   "ACADÉMIE AUTOMATIC 37 CALIFORNIA",
+   "ACADÉMIE AUTOMATIC 37 VETERAN",
+   "WRB AUTOMATIC PURPLE MOOD",
+   "WRB AUTOMATIC BLACK ECUME"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:strap or bracelet": 4
+  },
+  "nonwatch_dropped_titles": [
+   "Bracelet taurillon beige 20 mm",
+   "Bracelet cuir noir 20 mm",
+   "Bracelet cuir gris perle 20 mm",
+   "Bracelet silicone noir 24 mm"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mat",
+    39
+   ],
+   [
+    "wr",
+    33
+   ],
+   [
+    "mov",
+    23
+   ]
+  ]
+ },
+ {
+  "name": "Rataj Watches",
+  "kind": "shopify",
+  "site": "https://ratajwatches.com/en",
+  "products": 1,
+  "vendors": [
+   [
+    "ratajwatches.com",
+    1
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    1
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Zegarek RTJ-01"
+  ],
+  "sample_titles": [
+   "Zegarek RTJ-01"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Retter Watches",
+  "kind": "shopify",
+  "site": "https://retterwatches.com/",
+  "products": 13,
+  "vendors": [
+   [
+    "Retter Watches",
+    13
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    13
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Retter 22 Mk.II",
+   "Leather Strap for Mistral (Beige)",
+   "Leather Strap for Mistral (Red)",
+   "Leather Strap for Mistral (Green)",
+   "Leather Strap for Mistral (Blue)",
+   "Leather Strap for Mistral (White)"
+  ],
+  "sample_titles": [
+   "Retter 22 Mk.II",
+   "Leather Strap for Mistral (Beige)",
+   "Leather Strap for Mistral (Red)",
+   "Leather Strap for Mistral (Green)",
+   "Leather Strap for Mistral (Blue)",
+   "Leather Strap for Mistral (White)",
+   "Retter Mistral (Pine Green)",
+   "Retter Mistral (Arctic Silver)"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Revolution Watch Company",
+  "kind": "shopify",
+  "site": "https://shop.revolutionwatch.com/",
+  "products": 131,
+  "vendors": [
+   [
+    "Revolution",
+    29
+   ],
+   [
+    "Atelier Wen",
+    9
+   ],
+   [
+    "Zenith",
+    7
+   ],
+   [
+    "Chopard",
+    6
+   ]
+  ],
+  "aggregator": [
+   "revolution",
+   "chopard",
+   "atelier wen",
+   "celadon haute horlogerie",
+   "furlan marri",
+   "bvlgari",
+   "christiaan van der klaauw",
+   "sartory billard",
+   "nomos glashütte",
+   "parmigiani fleurier",
+   "bell & ross"
+  ],
+  "product_types": [
+   [
+    "",
+    87
+   ],
+   [
+    "Watch",
+    37
+   ],
+   [
+    "Magazine",
+    7
+   ]
+  ],
+  "pass_is_watch": 76,
+  "dropped_by_is_watch": [
+   "Revolution (USA) - Issue 87",
+   "Revolution (USA) - Issue 86",
+   "Revolution (USA) - Issue 85",
+   "Revolution (Asia) - Issue 92",
+   "Revolution (Asia) - Issue 93",
+   "Revolution (USA) - Issue 83"
+  ],
+  "sample_titles": [
+   "Revolution (USA) - Issue 87",
+   "Revolution (USA) - Issue 86",
+   "Revolution (USA) - Issue 85",
+   "Revolution (Asia) - Issue 92",
+   "Revolution (Asia) - Issue 93",
+   "Chopard L.U.C Quattro Revolution Re-edition",
+   "Revolution (USA) - Issue 84",
+   "Revolution (USA) - Issue 83"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory: watch strap": 3,
+   "nonwatch:accessory, service or merchand": 3
+  },
+  "nonwatch_dropped_titles": [
+   "Leather watch strap, avirex",
+   "Leather watch strap, rustic ranch",
+   "Leather watch strap, dark brown",
+   "EVO SINGLE WATCH WINDER",
+   "Brompton 10 Watch Box",
+   "Brompton 5 Watch Box"
+  ],
+  "with_size": 11,
+  "with_thickness": 3,
+  "scraper_would_keep": 54,
+  "spec_fields_seen": [
+   [
+    "mov",
+    19
+   ],
+   [
+    "mat",
+    15
+   ],
+   [
+    "size",
+    11
+   ],
+   [
+    "thick",
+    3
+   ]
+  ]
+ },
+ {
+  "name": "RGMT",
+  "kind": "shopify",
+  "site": "https://rgmt.co/",
+  "products": 197,
+  "vendors": [
+   [
+    "ALTIMETER SKELETON AUTOMATIC",
+    13
+   ],
+   [
+    "ALL-BRITE AUTOMATIC",
+    9
+   ],
+   [
+    "ARTILLERY",
+    7
+   ],
+   [
+    "Bastion Automatic",
+    7
+   ]
+  ],
+  "aggregator": [
+   "altimeter skeleton automatic",
+   "all-brite automatic",
+   "artillery",
+   "bastion automatic",
+   "himars skeleton automatic",
+   "vanguard automatic",
+   "depth charge automatic",
+   "pershing automatic",
+   "defender automatic limited edition",
+   "altimeter tritium automatic",
+   "torpedo automatic",
+   "battledress",
+   "dragoon gmt automatic",
+   "centurion automatic",
+   "zumwalt automatic",
+   "marksman gmt automatic",
+   "minesweep automatic",
+   "recon diver automatic",
+   "himars automatic",
+   "ohio automatic limited edition",
+   "field master automatc",
+   "all-brite tritium automatic",
+   "officer",
+   "navigator",
+   "globemaster gmt automatic",
+   "tritium automatic",
+   "trench chronograph",
+   "military 3 hands date",
+   "demolition",
+   "surveyor",
+   "altimeter"
+  ],
+  "product_types": [
+   [
+    "WATCHES",
+    184
+   ],
+   [
+    "WATCHES - NO SET",
+    7
+   ],
+   [
+    "GEAR",
+    6
+   ]
+  ],
+  "pass_is_watch": 191,
+  "dropped_by_is_watch": [
+   "TACTICAL POUCH",
+   "TACTICAL LUNCH BOX",
+   "TACTICAL LED TORCH",
+   "TACTICAL PEN",
+   "MONOCULAR",
+   "BINOCULARS"
+  ],
+  "sample_titles": [
+   "Green",
+   "Green",
+   "Grey Set",
+   "Grey",
+   "Army Green",
+   "Tawny Brown",
+   "Camo Black",
+   "Military Green"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:strap or bracelet": 1
+  },
+  "nonwatch_dropped_titles": [
+   "LEATHER BLACK"
+  ],
+  "with_size": 1,
+  "with_thickness": 0,
+  "scraper_would_keep": 59,
+  "spec_fields_seen": [
+   [
+    "mov",
+    26
+   ],
+   [
+    "mat",
+    13
+   ],
+   [
+    "wr",
+    8
+   ],
+   [
+    "size",
+    1
+   ]
+  ]
+ },
+ {
+  "name": "Robotfigs",
+  "kind": "shopify",
+  "site": "https://robotfigs.com/",
+  "products": 2,
+  "vendors": [
+   [
+    "Robotfigs",
+    2
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    2
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Dr. Snoozebot (Pre Order)",
+   "Cubot"
+  ],
+  "sample_titles": [
+   "Dr. Snoozebot (Pre Order)",
+   "Cubot"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Rosenbusch",
+  "kind": "shopify",
+  "site": "https://rosenbusch-watches.com/",
+  "products": 10,
+  "vendors": [
+   [
+    "Rosenbusch Watches GmbH",
+    9
+   ],
+   [
+    "Rosenbusch Shop",
+    1
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    10
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Horizon Mesh-Armband",
+   "Horizon - Black Pearl",
+   "Horizon - Canvas White",
+   "Horizon - Urban Blue",
+   "Horizon - Copper Sun",
+   "The Quest RB200 – Emerald Green"
+  ],
+  "sample_titles": [
+   "Horizon Mesh-Armband",
+   "Horizon - Black Pearl",
+   "Horizon - Canvas White",
+   "Horizon - Urban Blue",
+   "Horizon - Copper Sun",
+   "The Quest RB200 – Emerald Green",
+   "The Quest RB200 – Sterling Silver",
+   "The Quest RB200 – Deep Black"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Roue",
+  "kind": "shopify",
+  "site": "https://rouewatch.com/",
+  "products": 49,
+  "vendors": [
+   [
+    "Roue Watch",
+    49
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    49
+   ]
+  ],
+  "pass_is_watch": 1,
+  "dropped_by_is_watch": [
+   "TPS Twelve",
+   "TPS Thirteen",
+   "ROUE ARABIC",
+   "TPS YPO - Delivery on June 30, 2026",
+   "TPS Ten",
+   "TPS Eleven"
+  ],
+  "sample_titles": [
+   "TPS Twelve",
+   "TPS Thirteen",
+   "Padded Watch Pouch",
+   "ROUE ARABIC",
+   "TPS YPO - Delivery on June 30, 2026",
+   "TPS Ten",
+   "TPS Eleven",
+   "Brown Leather Strap with Yellow Stitching for CHR"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory, service or merchand": 1
+  },
+  "nonwatch_dropped_titles": [
+   "Padded Watch Pouch"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Santura",
+  "kind": "woocommerce",
+  "site": "https://santurawatches.com/",
+  "products": 5,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 5,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Nebula Amazonite",
+   "Nebula Amethyst",
+   "Novus Blue",
+   "Novus White/Silver",
+   "Novus Black"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Saturn Watches",
+  "kind": "shopify",
+  "site": "https://saturn-watches.com/",
+  "products": 3,
+  "vendors": [
+   [
+    "Saturn Watches",
+    3
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    3
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "New Man",
+   "Race Man",
+   "Space Man"
+  ],
+  "sample_titles": [
+   "New Man",
+   "Race Man",
+   "Space Man"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Serica Watches",
+  "kind": "shopify",
+  "site": "https://serica-watches.com/en",
+  "products": 49,
+  "vendors": [
+   [
+    "Serica Watches",
+    43
+   ],
+   [
+    "SERICA Watches",
+    6
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    46
+   ],
+   [
+    "add-on",
+    3
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Réf. 8315-3",
+   "Réf. 7505-2",
+   "Réf. 7505-1",
+   "Réf. 7505 TXD",
+   "Ajouter votre gravure",
+   "Ajouter pièces de bout"
+  ],
+  "sample_titles": [
+   "Réf. 8315-3",
+   "Réf. 7505-2",
+   "Réf. 7505-1",
+   "Réf. 7505 TXD",
+   "Ajouter votre gravure",
+   "Ajouter pièces de bout",
+   "Réf. 5330",
+   "Réf. 6190 TDM"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Sero Watch Company",
+  "kind": "shopify",
+  "site": "https://serowatchcompany.com/",
+  "products": 5,
+  "vendors": [
+   [
+    "Sero Watch Company",
+    5
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    5
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Quartet - Set of 4",
+   "Red  Signature",
+   "Blue Signature",
+   "Gold Signature",
+   "Silver Signature"
+  ],
+  "sample_titles": [
+   "Quartet - Set of 4",
+   "Red  Signature",
+   "Blue Signature",
+   "Gold Signature",
+   "Silver Signature"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "SLOMO",
+  "kind": "shopify",
+  "site": "https://slomowatches.com/",
+  "products": 3,
+  "vendors": [
+   [
+    "SLOMO Watches",
+    3
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    3
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "GLANCE : GREEN",
+   "GLANCE : BROWN",
+   "GLANCE : BLUE"
+  ],
+  "sample_titles": [
+   "GLANCE : GREEN",
+   "GLANCE : BROWN",
+   "GLANCE : BLUE"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Slow Watches",
+  "kind": "woocommerce",
+  "site": "https://www.slow-watches.com/",
+  "products": 100,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 100,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "slow band 20/23",
+   "slow band 20/24",
+   "slow band 16/09",
+   "slow band 16/08",
+   "slow band 16/07",
+   "slow band 16/06",
+   "slow band 16/05",
+   "slow band 16/04"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:strap or bracelet": 11
+  },
+  "nonwatch_dropped_titles": [
+   "slow band 20/23",
+   "slow band 20/24",
+   "slow band 16/09",
+   "slow band 16/08",
+   "slow band 16/07",
+   "slow band 16/06"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mov",
+    49
+   ],
+   [
+    "mat",
+    43
+   ],
+   [
+    "wr",
+    42
+   ]
+  ]
+ },
+ {
+  "name": "Spinnaker",
+  "kind": "shopify",
+  "site": "https://spinnaker-watches.com/",
+  "products": 250,
+  "vendors": [
+   [
+    "Fleuss Automatic",
+    24
+   ],
+   [
+    "Fleuss 40 Automatic",
+    23
+   ],
+   [
+    "Bradner GMT Automatic",
+    16
+   ],
+   [
+    "Amalfi Chronograph",
+    12
+   ]
+  ],
+  "aggregator": [
+   "fleuss automatic",
+   "fleuss 40 automatic",
+   "bradner gmt automatic",
+   "amalfi chronograph",
+   "bradner automatic",
+   "piccard automatic",
+   "fleuss gmt automatic",
+   "vessel chronograph",
+   "croft pioneer automatic",
+   "reef chronograph",
+   "dumas gmt automatic",
+   "spence 300 automatic",
+   "challenger automatic",
+   "croft 42 skeleton automatic",
+   "hull chronograph",
+   "helium japan quartz",
+   "croft mid-size automatic",
+   "hass automatic",
+   "nantucket japan quartz",
+   "croft 39 gmt automatic",
+   "croft mid-size skeleton automatic",
+   "hull california automatic",
+   "tesei forged carbon automatic",
+   "cahill automatic",
+   "bradner pearl diver automatic",
+   "hull titanium bronze automatic",
+   "tesei bronze swiss automatic"
+  ],
+  "product_types": [
+   [
+    "WATCHES",
+    244
+   ],
+   [
+    "CAP",
+    3
+   ],
+   [
+    "STRAP",
+    2
+   ],
+   [
+    "Watches",
+    1
+   ]
+  ],
+  "pass_is_watch": 245,
+  "dropped_by_is_watch": [
+   "Fleuss Automatic Bracelet",
+   "Fleuss 40 Automatic Bracelet",
+   "Orcinus Orca",
+   "Delphinapterus Leucas",
+   "Bali Blue"
+  ],
+  "sample_titles": [
+   "Fleuss Automatic Bracelet",
+   "Surfer White",
+   "Scuba Blue",
+   "Diver Green",
+   "Snorkel Black",
+   "Blue",
+   "Black",
+   "Merlot Red"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 33,
+  "with_thickness": 0,
+  "scraper_would_keep": 60,
+  "spec_fields_seen": [
+   [
+    "size",
+    33
+   ],
+   [
+    "mov",
+    27
+   ],
+   [
+    "mat",
+    10
+   ],
+   [
+    "wr",
+    8
+   ]
+  ]
+ },
+ {
+  "name": "Split Watches",
+  "kind": "shopify",
+  "site": "https://www.splitwatches.com/",
+  "products": 14,
+  "vendors": [
+   [
+    "My Store",
+    14
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    14
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Spree",
+   "SplitxFS",
+   "REA",
+   "HUDSON",
+   "WESTBOURNE",
+   "DELTA"
+  ],
+  "sample_titles": [
+   "Spree",
+   "SplitxFS",
+   "REA",
+   "HUDSON",
+   "WESTBOURNE",
+   "DELTA",
+   "The Ozzy",
+   "In The Skies"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Statera",
+  "kind": "shopify",
+  "site": "https://www.staterawatch.co/en-us",
+  "products": 12,
+  "vendors": [
+   [
+    "Statera Watch Co",
+    12
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "ST02",
+    6
+   ],
+   [
+    "Relógio",
+    4
+   ],
+   [
+    "Pulseira",
+    2
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Pulseira em Alcântara",
+   "Pulseira em alcântara - YPO Brasil",
+   "ST02 Fumée Blue YPO",
+   "ST02 Salmon YPO",
+   "ST02 Mint YPO",
+   "ST02 Ivory YPO"
+  ],
+  "sample_titles": [
+   "Pulseira em Alcântara",
+   "Pulseira em alcântara - YPO Brasil",
+   "ST02 Fumée Blue YPO",
+   "ST02 Salmon YPO",
+   "ST02 Mint YPO",
+   "ST02 Ivory YPO",
+   "ST02 Deep Black",
+   "ST02 Royal Blue"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Stewart Dawson",
+  "kind": "shopify",
+  "site": "https://stewartdawson.com/",
+  "products": 22,
+  "vendors": [
+   [
+    "Stewart Dawson",
+    22
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    22
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Royal Marines Green",
+   "Royal Marines Chocolate",
+   "Royal Marines Blue",
+   "Royal Marines Black",
+   "Voyager S Black",
+   "Voyager Military Green"
+  ],
+  "sample_titles": [
+   "Royal Marines Green",
+   "Royal Marines Chocolate",
+   "Royal Marines Blue",
+   "Royal Marines Black",
+   "Voyager S Black",
+   "Voyager Military Green",
+   "Voyager Taupe",
+   "Voyager White"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Tempore Lux Watches",
+  "kind": "woocommerce",
+  "site": "https://temporelux.com/en/",
+  "products": 26,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 26,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "AQUATIC PRO 600 – Correa hibrida de tela y caucho FKM",
+   "BRAZALETE AQUATIC PRO 600",
+   "AQUATIC PRO 600 Orange – Limited Edition",
+   "AQUATIC PRO 600 Blue – Limited Edition",
+   "AQUATIC PRO 600 Black – Limited Edition",
+   "RACING ONE CHRONO-MECHANICAL 06",
+   "OCEAN 200 – BISEL TODOS LOS COLORES",
+   "RACING ONE CHRONO-MECHANICAL – SOLO BRAZALETE – TODAS LAS VERSIONES"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mov",
+    7
+   ],
+   [
+    "mat",
+    2
+   ],
+   [
+    "wr",
+    1
+   ]
+  ]
+ },
+ {
+  "name": "Theorema",
+  "kind": "shopify",
+  "site": "https://theoremawatches.com/",
+  "products": 221,
+  "vendors": [
+   [
+    "Theorema",
+    168
+   ],
+   [
+    "Tufina Official",
+    28
+   ],
+   [
+    "Pionier",
+    14
+   ],
+   [
+    "Tufina LLC",
+    11
+   ]
+  ],
+  "aggregator": [
+   "theorema",
+   "tufina official",
+   "pionier",
+   "tufina llc"
+  ],
+  "product_types": [
+   [
+    "Watches",
+    216
+   ],
+   [
+    "",
+    5
+   ]
+  ],
+  "pass_is_watch": 221,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Dual-time Copenhagen by Theorema, Germany GM-111-13 |RED|",
+   "Automatic Calendar watch Macau T3011-12 Theorema Germany",
+   "Automatic Calendar watch Macau T3011-8 Theorema Germany",
+   "Automatic Calendar watch Macau T3011-7 Theorema Germany",
+   "Automatic Calendar watch Macau T3011-4 Theorema Germany",
+   "Automatic Calendar watch Macau T3011-3 Theorema Germany",
+   "Automatic Calendar watch Macau T3011-2 Theorema Germany",
+   "Dual-time Oman by Theorema Germany GM-108-2 | Silver |"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 60,
+  "spec_fields_seen": [
+   [
+    "wr",
+    60
+   ],
+   [
+    "mat",
+    55
+   ],
+   [
+    "mov",
+    33
+   ]
+  ]
+ },
+ {
+  "name": "Timeless Swiss Watch",
+  "kind": "woocommerce",
+  "site": "https://timeless-watch.ch/",
+  "products": 22,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 22,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "002-ARA",
+   "002-ARA",
+   "Bracelet",
+   "Bracelet",
+   "001-Azure",
+   "001-AZUR",
+   "003 LN1",
+   "003 LN1"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:strap or bracelet": 2
+  },
+  "nonwatch_dropped_titles": [
+   "Bracelet",
+   "Bracelet"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Treehut",
+  "kind": "shopify",
+  "site": "https://treehut.co/",
+  "products": 250,
+  "vendors": [
+   [
+    "Necklaces",
+    51
+   ],
+   [
+    "Womens Bracelets",
+    46
+   ],
+   [
+    "Earrings",
+    44
+   ],
+   [
+    "mens watch",
+    31
+   ]
+  ],
+  "aggregator": [
+   "mens watch",
+   "womens watch",
+   "watch bands",
+   "earrings",
+   "necklaces"
+  ],
+  "product_types": [
+   [
+    "womens-accessories-necklaces",
+    51
+   ],
+   [
+    "womens-accessories-bracelets",
+    46
+   ],
+   [
+    "womens-accessories-earrings",
+    44
+   ],
+   [
+    "apple-watch-straps",
+    23
+   ],
+   [
+    "gift-sets",
+    15
+   ],
+   [
+    "mens-accessories-bracelets",
+    8
+   ]
+  ],
+  "pass_is_watch": 73,
+  "dropped_by_is_watch": [
+   "Infinity Green Wood Wallet",
+   "Birthstone Ring",
+   "Pearl Bracelet",
+   "Mixed Pearl Chain Bracelet",
+   "Strings of Pearl Bracelet",
+   "Pearl Cuff Earrings"
+  ],
+  "sample_titles": [
+   "Classic Ebony Theo Red Small",
+   "Classic Ebony Theo Small",
+   "Boyd Small Green",
+   "Boyd Small Blue",
+   "Boyd Small Red",
+   "Dawn Walnut Sand Leather",
+   "Dawn Walnut Ember Leather",
+   "Dawn Walnut Ember"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory, service or merchand": 4,
+   "nonwatch:accessory: watch strap": 5
+  },
+  "nonwatch_dropped_titles": [
+   "Apple Watch Strap Redwood Silver",
+   "Apple Watch Strap Ebony",
+   "Apple Watch Strap Ebony Blue",
+   "Apple Watch Strap Cognac Leather Silver",
+   "Blooming Spring Watch Strap",
+   "Colors Dance Watch Strap"
+  ],
+  "with_size": 4,
+  "with_thickness": 0,
+  "scraper_would_keep": 51,
+  "spec_fields_seen": [
+   [
+    "mov",
+    35
+   ],
+   [
+    "wr",
+    22
+   ],
+   [
+    "mat",
+    13
+   ],
+   [
+    "lug",
+    4
+   ],
+   [
+    "size",
+    4
+   ]
+  ]
+ },
+ {
+  "name": "Trilobe",
+  "kind": "shopify",
+  "site": "https://trilobe.com/en-us",
+  "products": 14,
+  "vendors": [
+   [
+    "Trilobe",
+    14
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    14
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Une Folle Journée Dune",
+   "Une Folle Journée Black",
+   "Une Folle Journée Blue",
+   "Trente-Deux Sunray Blue",
+   "Trente-Deux Sunray Grey ",
+   "Trente-Deux Sunray Green"
+  ],
+  "sample_titles": [
+   "Une Folle Journée Dune",
+   "Une Folle Journée Black",
+   "Une Folle Journée Blue",
+   "Trente-Deux Sunray Blue",
+   "Trente-Deux Sunray Grey ",
+   "Trente-Deux Sunray Green",
+   "Trente-Deux Sunray Silver",
+   "Trente-Deux Secret"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Triton Watches",
+  "kind": "woocommerce",
+  "site": "https://tritonwatch.ch/",
+  "products": 12,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 12,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "SUBPHOTIQUE CLASSIQUE",
+   "SPIROTECHNIQUE",
+   "SPIROTECHNIQUE",
+   "SUBPHOTIQUE SPORT",
+   "SUBPHOTIQUE SPORT",
+   "SUBPHOTIQUE SPORT",
+   "SUBPHOTIQUE CLASSIQUE",
+   "SUBPHOTIQUE CLASSIQUE"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Tsovet",
+  "kind": "shopify",
+  "site": "https://www.tsovet.com/",
+  "products": 54,
+  "vendors": [
+   [
+    "SVT Automatic",
+    24
+   ],
+   [
+    "JMT-DW42 GLOBAL EXPLORER II",
+    8
+   ],
+   [
+    "SLR FW42 Solar Power Chronograph",
+    6
+   ],
+   [
+    "SMT ML53 Automatic",
+    6
+   ]
+  ],
+  "aggregator": [
+   "svt automatic",
+   "jmt-dw42 global explorer ii",
+   "slr fw42 solar power chronograph",
+   "smt ml53 automatic",
+   "smt dw42 gmt hybrid automatic kinematic",
+   "jmt automatic"
+  ],
+  "product_types": [
+   [
+    "Watches",
+    54
+   ]
+  ],
+  "pass_is_watch": 54,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Indigo",
+   "Puddle",
+   "Granite",
+   "Maroon",
+   "Dusk",
+   "Fume",
+   "Seaweed",
+   "Denim"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 54,
+  "spec_fields_seen": [
+   [
+    "mov",
+    25
+   ],
+   [
+    "wr",
+    8
+   ],
+   [
+    "mat",
+    6
+   ]
+  ]
+ },
+ {
+  "name": "TUUL",
+  "kind": "shopify",
+  "site": "https://tuulwatches.com/",
+  "products": 11,
+  "vendors": [
+   [
+    "Tuulwatches",
+    11
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    11
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "TUUL EDC Spring Bar Tool",
+   "Khaki Nylon Military Strap - Bronze",
+   "Army Drab Nylon Military Strap - Bronze",
+   "Black Nylon Military Strap - Bronze",
+   "Black Nylon Military Strap - Stainless Steel",
+   "Khaki Nylon Military Strap - Stainless Steel"
+  ],
+  "sample_titles": [
+   "TUUL EDC Spring Bar Tool",
+   "Khaki Nylon Military Strap - Bronze",
+   "Army Drab Nylon Military Strap - Bronze",
+   "Black Nylon Military Strap - Bronze",
+   "Black Nylon Military Strap - Stainless Steel",
+   "Khaki Nylon Military Strap - Stainless Steel",
+   "Army Drab Nylon Military Strap - Stainless Steel",
+   "FILTHY 13 - Bronze - Green Dial"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Törner Labs",
+  "kind": "shopify",
+  "site": "https://toorner.com/",
+  "products": 18,
+  "vendors": [
+   [
+    "Törner Labs",
+    18
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    18
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Alien By Slumpy Kev",
+   "F-U Ring",
+   "F-U Camo",
+   "F-U (Moissanite Bezel)",
+   "F-U Two Tone (Moissanite Bezel)",
+   "F-U Two Tone"
+  ],
+  "sample_titles": [
+   "Alien By Slumpy Kev",
+   "F-U Ring",
+   "F-U Camo",
+   "F-U (Moissanite Bezel)",
+   "F-U Two Tone (Moissanite Bezel)",
+   "F-U Two Tone",
+   "F-U",
+   "Roulette"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "UniDesign Watch Co.",
+  "kind": "shopify",
+  "site": "https://unidesignwatch.com/",
+  "products": 9,
+  "vendors": [
+   [
+    "UniDesignWatch",
+    9
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    9
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Autoclassic - Grey",
+   "Autoclassic - Light Blue",
+   "Autoclassic - Dark Blue",
+   "Autoclassic - Black & Dark Gray",
+   "Autoclassic - Black & Burnt Orange",
+   "Strap Converters"
+  ],
+  "sample_titles": [
+   "Autoclassic - Grey",
+   "Autoclassic - Light Blue",
+   "Autoclassic - Dark Blue",
+   "Autoclassic - Black & Dark Gray",
+   "Autoclassic - Black & Burnt Orange",
+   "Strap Converters",
+   "Model One - Olive Green",
+   "Model One - Stone Grey"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Valhalla of Norway",
+  "kind": "shopify",
+  "site": "https://www.valhallaofnorway.no/",
+  "products": 10,
+  "vendors": [
+   [
+    "Valhalla of Norway",
+    10
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    10
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Klokkeboks i heltre til 8 Klokker",
+   "Byleist Limited",
+   "Byleist Limited",
+   "Ravn",
+   "Valhalla beanie",
+   "Orm Rose/Fjord Blue"
+  ],
+  "sample_titles": [
+   "Klokkeboks i heltre til 8 Klokker",
+   "Byleist Limited",
+   "Byleist Limited",
+   "Ravn",
+   "Valhalla beanie",
+   "Orm Rose/Fjord Blue",
+   "Orm",
+   "ORM Rose Bronze"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Version Watches",
+  "kind": "shopify",
+  "site": "https://versionwatches.fr/en",
+  "products": 12,
+  "vendors": [
+   [
+    "Version Watches",
+    9
+   ],
+   [
+    "Version",
+    3
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    12
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "V0201 - TH Ciel",
+   "V0201 - TH Crépuscule",
+   "V0201 - TH Aurore",
+   "Bracelet Cuir Noir de Jais",
+   "Bracelet Cuir Bleu Profond",
+   "Bracelet Alligator Grenat"
+  ],
+  "sample_titles": [
+   "V0201 - TH Ciel",
+   "V0201 - TH Crépuscule",
+   "V0201 - TH Aurore",
+   "Bracelet Cuir Noir de Jais",
+   "Bracelet Cuir Bleu Profond",
+   "Bracelet Alligator Grenat",
+   "Bracelet Maille Milanaise",
+   "Bracelet Alligator Bleu Délavé"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Viribus Unitis",
+  "kind": "woocommerce",
+  "site": "https://www.viribusunitis-watches.com/en/",
+  "products": 100,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 100,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Uhrenband TIR schwarz",
+   "Uhrenband IR4 SILBER BRAUN",
+   "Uhrenband IR4 BRAUN",
+   "Uhrenband IR4 SCHWARZ",
+   "Uhrenband TIR braun",
+   "Uhrenband IR27 BRAUN",
+   "Uhrenband RJ IR4 SCHWARZ",
+   "Band KROKOLEDER SILBER-BLAU"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "wr",
+    17
+   ]
+  ]
+ },
+ {
+  "name": "Vittorino",
+  "kind": "shopify",
+  "site": "https://vittorinowatches.com/",
+  "products": 30,
+  "vendors": [
+   [
+    "Vittorino Watches",
+    28
+   ],
+   [
+    "vittorinowatches",
+    2
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    28
+   ],
+   [
+    "Relógio de pulso",
+    1
+   ],
+   [
+    "carteira",
+    1
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Corsa #02 - Black",
+   "Corsa #01 - Panda",
+   "Essenza Cipresso - Edição Limitada",
+   "Essenza Cobalto - Edição Limitada",
+   "Essenza Champagne",
+   "Masterpiece Ice Blue"
+  ],
+  "sample_titles": [
+   "Corsa #02 - Black",
+   "Corsa #01 - Panda",
+   "Essenza Cipresso - Edição Limitada",
+   "Essenza Cobalto - Edição Limitada",
+   "Essenza Champagne",
+   "Masterpiece Ice Blue",
+   "Onyx - Automático",
+   "Sandstone - Automático"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Vratislavia Conceptum",
+  "kind": "woocommerce",
+  "site": "https://vratislavia-watches.com/",
+  "products": 100,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 100,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "Zegarek VRATISLAVIA CONCEPTUM – GRANDE FINALE ( Navy Blue ) (Outlet)",
+   "Zegarek VRATISLAVIA CONCEPTUM – DROGI ŻELAZNE (Outlet)",
+   "Zegarek VRATISLAVIA CONCEPTUM – 65 LAT JW 4101 Automatic",
+   "VRATISLAVIA CONCEPTUM – HERITAGE CHRONO S.19 (Outlet)",
+   "Zegarek VRATISLAVIA CONCEPTUM – VIS1935.P4 Automatic",
+   "Zegarek VRATISLAVIA CONCEPTUM – GRANDE FINALE ( Monza Red )",
+   "Zegarek VRATISLAVIA CONCEPTUM – GRANDE FINALE ( Navy Blue )",
+   "Zegarek VRATISLAVIA CONCEPTUM – GRANDE FINALE ( British Racing Green )"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:strap or bracelet": 1
+  },
+  "nonwatch_dropped_titles": [
+   "Pasek tekstylny Cordura 22mm Czarny"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mov",
+    22
+   ],
+   [
+    "wr",
+    1
+   ],
+   [
+    "mat",
+    1
+   ]
+  ]
+ },
+ {
+  "name": "Waktu Horology",
+  "kind": "shopify",
+  "site": "https://waktuhorology.com/",
+  "products": 11,
+  "vendors": [
+   [
+    "Waktu Horology",
+    11
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    11
+   ]
+  ],
+  "pass_is_watch": 1,
+  "dropped_by_is_watch": [
+   "Firdausi Leather Strap",
+   "Nilam Leather Strap",
+   "Kesumba Leather Strap",
+   "Diraja Leather Strap",
+   "Waktu Monograph: Tides of Heritage (The Kalbu M.O.P. Collection) [Digital]",
+   "Waktu Monograph: The Heirloom of Tomorrow (Klasik Hitam Edition) [Digital]"
+  ],
+  "sample_titles": [
+   "Firdausi Leather Strap",
+   "Nilam Leather Strap",
+   "Kesumba Leather Strap",
+   "Diraja Leather Strap",
+   "Waktu Monograph: Tides of Heritage (The Kalbu M.O.P. Collection) [Digital]",
+   "Waktu Monograph: The Heirloom of Tomorrow (Klasik Hitam Edition) [Digital]",
+   "Standard Watch Strap (20mm / 18mm) Replacement",
+   "Kalbu: M.O.P. - Mawar"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory: watch strap": 1
+  },
+  "nonwatch_dropped_titles": [
+   "Standard Watch Strap (20mm / 18mm) Replacement"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Wayforth",
+  "kind": "shopify",
+  "site": "https://wayforthwatches.com/",
+  "products": 11,
+  "vendors": [
+   [
+    "Wayforth Watches",
+    11
+   ]
+  ],
+  "aggregator": [],
+  "product_types": [
+   [
+    "",
+    11
+   ]
+  ],
+  "pass_is_watch": 0,
+  "dropped_by_is_watch": [
+   "Black Leather Strap",
+   "Brown Leather Strap",
+   "Stainless Steel Bracelet",
+   "Voyager Ref. V1.08",
+   "Voyager Ref. V1.07",
+   "Voyager Ref. V1.06"
+  ],
+  "sample_titles": [
+   "Black Leather Strap",
+   "Brown Leather Strap",
+   "Stainless Steel Bracelet",
+   "Voyager Ref. V1.08",
+   "Voyager Ref. V1.07",
+   "Voyager Ref. V1.06",
+   "Voyager Ref. V1.05",
+   "Voyager Ref. V1.04"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": []
+ },
+ {
+  "name": "Wolfpoint",
+  "kind": "shopify",
+  "site": "https://thewolfpoint.com/",
+  "products": 106,
+  "vendors": [
+   [
+    "WOLFPOINT",
+    25
+   ],
+   [
+    "Fort Dearborn",
+    16
+   ],
+   [
+    "Vegan Leather 36.5mm",
+    13
+   ],
+   [
+    "Horween Leather 40.5mm",
+    11
+   ]
+  ],
+  "aggregator": [
+   "fort dearborn",
+   "vegan leather 36.5mm",
+   "horween leather 40.5mm",
+   "dual movement",
+   "moon",
+   "wolfpoint",
+   "horween leather 36.5mm",
+   "milanese 36.5mm",
+   "automatic collection",
+   "clair",
+   "horween leather straps for apple watch®"
+  ],
+  "product_types": [
+   [
+    "Watch",
+    77
+   ],
+   [
+    "Strap",
+    24
+   ],
+   [
+    "Apple Watch® Straps",
+    4
+   ],
+   [
+    "Gift Card",
+    1
+   ]
+  ],
+  "pass_is_watch": 87,
+  "dropped_by_is_watch": [
+   "Gift Card",
+   "Navy Horween Chromexcel Leather Strap",
+   "Navy Horween Chromexcel Leather Strap",
+   "Navy Horween Chromexcel Leather Strap",
+   "Tan Horween Chromexcel Leather Strap",
+   "Tan Horween Chromexcel Leather Strap"
+  ],
+  "sample_titles": [
+   "Midway Monster",
+   "Retro 1871",
+   "Retro 1871",
+   "Gift Card",
+   "Forest Moon",
+   "Santa Moon",
+   "Evergreen",
+   "Midnight Blue"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:accessory: watch bracelet": 3,
+   "nonwatch:accessory: watch band": 3
+  },
+  "nonwatch_dropped_titles": [
+   "Silver 316L Ladder Watch Bracelet",
+   "Gold 316L Ladder Watch Bracelet",
+   "Gunmetal 316L Ladder Watch Bracelet",
+   "Gunmetal 316L Steel Bracelet Watch Band",
+   "Gold 316L Steel Bracelet Watch Band",
+   "Silver 316L Steel Bracelet Watch Band"
+  ],
+  "with_size": 50,
+  "with_thickness": 50,
+  "scraper_would_keep": 54,
+  "spec_fields_seen": [
+   [
+    "lug",
+    54
+   ],
+   [
+    "size",
+    50
+   ],
+   [
+    "thick",
+    50
+   ],
+   [
+    "mov",
+    50
+   ],
+   [
+    "wr",
+    50
+   ],
+   [
+    "mat",
+    4
+   ]
+  ]
+ },
+ {
+  "name": "Yelang Watches",
+  "kind": "shopify",
+  "site": "https://grmontrewatches.com/collections/yelang",
+  "products": 250,
+  "vendors": [
+   [
+    "Grmontre Watches",
+    51
+   ],
+   [
+    "BONEST GATTI",
+    31
+   ],
+   [
+    "Merkur",
+    31
+   ],
+   [
+    "LOBINNI",
+    28
+   ]
+  ],
+  "aggregator": [
+   "grmontre watches",
+   "bonest gatti",
+   "lobinni",
+   "merkur",
+   "duriueu",
+   "burei",
+   "grmontre",
+   "i&w",
+   "borman",
+   "ruerised",
+   "yelang",
+   "poniger",
+   "carnival",
+   "senors"
+  ],
+  "product_types": [
+   [
+    "Atuomatic",
+    128
+   ],
+   [
+    "",
+    60
+   ],
+   [
+    "手表",
+    37
+   ],
+   [
+    "Quartz",
+    12
+   ],
+   [
+    "Automatic",
+    6
+   ],
+   [
+    "服饰与配饰",
+    4
+   ]
+  ],
+  "pass_is_watch": 240,
+  "dropped_by_is_watch": [
+   "PIERRE PHILIPPE Liquid Silicone Strap",
+   "Pierre Philippe Bonklip Bracelet",
+   "PIERRE PHILIPPE Premium Genuine Leather Strap 20mm",
+   "Seizenn W10",
+   "BONEST GATTI Original Rubber Strap",
+   "SEIZENN WWII Vintage 12 King Kong"
+  ],
+  "sample_titles": [
+   "Yelang V1214",
+   "PIERRE PHILIPPE Liquid Silicone Strap",
+   "ZLONF 1984",
+   "Carnival Micro Rotor Watch",
+   "PIERRE PHILIPPE 1948",
+   "ZLONF Dirty Dozen",
+   "Pierre Philippe Bonklip Bracelet",
+   "Zlonf Nylon Watchband"
+  ],
+  "nonwatch_dropped": {},
+  "nonwatch_dropped_titles": [],
+  "with_size": 34,
+  "with_thickness": 33,
+  "scraper_would_keep": 60,
+  "spec_fields_seen": [
+   [
+    "mat",
+    36
+   ],
+   [
+    "wr",
+    35
+   ],
+   [
+    "size",
+    34
+   ],
+   [
+    "lug",
+    34
+   ],
+   [
+    "thick",
+    33
+   ],
+   [
+    "mov",
+    26
+   ],
+   [
+    "l2l",
+    22
+   ]
+  ]
+ },
+ {
+  "name": "ZRC 1904",
+  "kind": "woocommerce",
+  "site": "https://zrc1904.com/",
+  "products": 34,
+  "vendors": [],
+  "aggregator": [],
+  "product_types": [],
+  "pass_is_watch": 34,
+  "dropped_by_is_watch": [],
+  "sample_titles": [
+   "TITANE-WOLRD RECORD – SOLD OUT",
+   "S2-RUBBER  – NEW",
+   "TORCH LIMITED EDITION – NEW",
+   "DIVER300™-RUBBER – NEW",
+   "FULL TITANE – NEW",
+   "Titane-rubber – NEW",
+   "CHESTNUT™ – NEW",
+   "CRIMSON™ – NEW"
+  ],
+  "nonwatch_dropped": {
+   "nonwatch:strap or bracelet": 3
+  },
+  "nonwatch_dropped_titles": [
+   "LEATHER STRAPS",
+   "Nato straps",
+   "Rubber Straps"
+  ],
+  "with_size": 0,
+  "with_thickness": 0,
+  "scraper_would_keep": 0,
+  "spec_fields_seen": [
+   [
+    "mov",
+    13
+   ],
+   [
+    "mat",
+    9
+   ]
+  ]
+ }
+]
