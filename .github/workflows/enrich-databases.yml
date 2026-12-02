@@ -47,9 +47,11 @@ jobs:
         run: python3 timepiecepedia.py
       - name: Dials
         if: ${{ inputs.probe == '' && inputs.use_dials }}
+        timeout-minutes: 165          # stop cleanly before the job limit so the commit step below still runs
+        continue-on-error: true
         run: python3 dials.py --max-requests "${{ inputs.max_requests }}" --brands "${{ inputs.brands }}"
       - name: Commit enrichment files
-        if: ${{ inputs.probe == '' }}
+        if: ${{ always() && inputs.probe == '' }}
         run: |
           git config user.name "scraper-bot"
           git config user.email "actions@users.noreply.github.com"
