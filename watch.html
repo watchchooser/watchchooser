@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watch Picker</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141311;--card:#1e1c19;--ink:#f1ede4;--mut:#a29c8f;--line:#322f2a;--acc:#d9a45b;--chip:#2a2723}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Georgia,'Times New Roman',serif}
+header{padding:16px;max-width:900px;margin:auto}
+header a.back{color:var(--acc);text-decoration:none;font:13px system-ui,sans-serif}
+header a.back:hover{text-decoration:underline}
+h1{margin:10px 0 0;font-size:26px;letter-spacing:.3px}
+.br{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--acc);font-family:system-ui,sans-serif;margin-top:14px}
+main{max-width:900px;margin:auto;padding:0 16px 40px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:700px){main{grid-template-columns:1fr}}
+.pic{background:var(--chip);border:1px solid var(--line);border-radius:12px;height:320px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.pic img{max-width:92%;max-height:92%;object-fit:contain}
+.vs{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.vs .sw{width:50px;height:50px;padding:2px;border:2px solid var(--line);border-radius:8px;background:var(--chip);cursor:pointer;display:flex;align-items:center;justify-content:center;font:10px/1.1 system-ui,sans-serif;color:var(--ink);overflow:hidden}
+.vs .sw.on{border-color:var(--acc)}
+.vs .sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vs .sw img{width:100%;height:100%;object-fit:contain}
+.vn{font:13px system-ui,sans-serif;color:var(--mut);margin-top:6px}
+.vc{font:13px system-ui,sans-serif;font-weight:600;color:var(--acc);margin:10px 0 2px}
+.sp{font-family:system-ui,sans-serif;font-size:14px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;color:var(--mut)}
+.sp b{color:var(--ink);font-weight:500;text-align:right}
+.tg{margin-top:12px}
+.tg span{display:inline-block;background:var(--chip);border-radius:20px;padding:3px 10px;margin:2px 4px 0 0;font:12px system-ui,sans-serif}
+a.maker{display:inline-block;margin-top:18px;color:var(--acc);text-decoration:none;font:600 14px system-ui,sans-serif}
+a.maker:hover{text-decoration:underline}
+.none{padding:60px 16px;text-align:center;color:var(--mut);font:15px system-ui,sans-serif;max-width:900px;margin:auto}
+.price{font:600 20px system-ui,sans-serif;margin-top:4px}
+</style></head><body>
+<header><a class="back" href="index.html">← Back to all watches</a></header>
+<div id="app"></div>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function art(){return `<svg viewBox="0 0 120 150" width="110" height="136" aria-hidden="true"><rect x="40" y="0" width="40" height="150" rx="8" fill="var(--line)"/><circle cx="60" cy="75" r="38" fill="var(--card)" stroke="var(--acc)" stroke-width="5"/><circle cx="60" cy="75" r="28" fill="var(--chip)"/><path d="M60 75V55M60 75l12 8" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>`}
+const ART=art().replace(/'/g,"&#39;");
+const picHTML=(w,src)=>src?`<img src="${esc(src)}" alt="${esc(w.brand+" "+w.name)}" loading="lazy" onerror="this.outerHTML=this.dataset.f" data-f='${ART}'>`:art();
+const priceStr=(w,p)=>p==null?null:(w.currency&&w.currency!=="USD"?w.currency+" ":"$")+Number(p).toLocaleString();
+const vLabel=v=>v.name+(v.available===false?" · sold out":"");
+const row=(k,v)=>`<span>${k}</span><b>${v==null||v===""?"—":esc(v)}</b>`;
+const app=document.getElementById("app");
+function notFound(msg){
+ document.title="Not found – Watch Picker";
+ app.innerHTML=`<div class="none">${esc(msg)}<br><br><a class="back" href="index.html">← Back to all watches</a></div>`;
+}
+function renderWatch(w){
+ document.title=w.brand+" "+w.name+" – Watch Picker";
+ const hasVariants=w.variants&&w.variants.length>0;
+ const vlist=hasVariants?w.variants:[{name:w.name,image:w.image,image_url:w.image_url,price:w.price,available:w.us_verified!==false}];
+ let active=0;
+ const mainSrc=()=>vlist[active].image||vlist[active].image_url||w.image||w.image_url;
+ const swatches=hasVariants&&w.variants.length>1?`<div class="vc">${w.variants.length} variant${w.variants.length>1?"s":""}${w.option_names&&w.option_names.length?" · "+esc(w.option_names.join(" / ")):""}</div><div class="vs" role="group" aria-label="${esc((w.option_names&&w.option_names[0])||"Variants")}">${vlist.map((v,j)=>{const src=v.image||v.image_url;
+   return `<button type="button" class="sw${j?"":" on"}" data-v="${j}" aria-pressed="${j?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div>`:"";
+ app.innerHTML=`<header style="padding-top:0"><div class="br">${esc(w.brand)}</div><h1>${esc(w.name)}</h1></header>
+<main>
+<div><div class="pic">${picHTML(w,mainSrc())}</div>${swatches}<div class="vn" id="vn">${hasVariants?esc(vLabel(vlist[0])):""}</div><div class="price" id="price">${priceStr(w,vlist[0].price??w.price)??""}</div></div>
+<div><div class="sp">${row("Country",w.country)}${row("Case size",w.size&&w.size+" mm")}${row("Lug to lug",w.l2l&&w.l2l+" mm")}${row("Thickness",w.thick&&w.thick+" mm")}${row("Lug width",w.lug&&w.lug+" mm")}${row("Material",w.mat)}${row("Movement",w.mov)}${row("Movement model",w.mov_model)}${row("Water res.",w.wr&&w.wr+" m")}</div>
+<div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div>
+<a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">View on maker's site →</a></div>
+</main>`;
+ if(hasVariants&&w.variants.length>1){
+  app.querySelectorAll(".sw").forEach(btn=>btn.addEventListener("click",()=>{
+   active=+btn.dataset.v;
+   app.querySelectorAll(".sw").forEach(x=>{const on=x===btn;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
+   app.querySelector(".pic").innerHTML=picHTML(w,mainSrc());
+   document.getElementById("vn").textContent=vLabel(vlist[active]);
+   document.getElementById("price").textContent=priceStr(w,vlist[active].price??w.price)??"";
+  }));
+ }
+}
+const id=new URLSearchParams(location.search).get("id");
+if(!id){
+ notFound("No watch specified.");
+}else{
+ const SRC=new URLSearchParams(location.search).get('data')||'watches.json';
+ fetch(SRC).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+  .then(d=>d&&Array.isArray(d.parts)?Promise.all(d.parts.map(p=>fetch(p).then(r=>r.json()))).then(a=>a.flat()):d)
+  .then(d=>{
+   const w=(Array.isArray(d)?d:[]).find(x=>(x.url||"")===id);
+   if(!w){notFound("Couldn't find that watch — it may have been removed from the registry.");return}
+   renderWatch(w);
+  })
+  .catch(e=>notFound("Could not load watch data: "+e.message));
+}
+</script></body></html>

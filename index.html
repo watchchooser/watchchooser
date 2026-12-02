@@ -3,13 +3,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Watch Picker</title>
 <style>
-:root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141311;--card:#1e1c19;--ink:#f1ede4;--mut:#a29c8f;--line:#322f2a;--acc:#d9a45b;--chip:#2a2723}}
+:root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;--bad:#a8402a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141311;--card:#1e1c19;--ink:#f1ede4;--mut:#a29c8f;--line:#322f2a;--acc:#d9a45b;--chip:#2a2723;--bad:#e2795a}}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Georgia,'Times New Roman',serif}
 header{padding:20px 16px 8px;max-width:1100px;margin:auto}
 h1{margin:0;font-size:26px;letter-spacing:.3px}header p{margin:4px 0 0;color:var(--mut);font:13px system-ui,sans-serif}
-main{display:grid;grid-template-columns:260px 1fr;gap:16px;max-width:1100px;margin:auto;padding:8px 16px 40px}
+main{display:grid;grid-template-columns:230px 1fr;gap:16px;max-width:1100px;margin:auto;padding:8px 16px 40px}
 @media(max-width:760px){main{grid-template-columns:1fr}}
 aside{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font:13px system-ui,sans-serif;align-self:start}
 aside h3{margin:14px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--mut)}aside h3:first-child{margin-top:0}
@@ -20,14 +20,15 @@ button{font:inherit;background:var(--chip);color:var(--ink);border:1px solid var
 select{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-.pic{background:var(--chip);height:170px;display:flex;align-items:center;justify-content:center}
+.pic{background:var(--chip);height:170px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
 .pic img{max-width:100%;max-height:100%;object-fit:contain}
 .bd{padding:12px;font-family:system-ui,sans-serif;font-size:13px;display:flex;flex-direction:column;gap:6px;flex:1}
 .br{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--acc)}
-.nm{font:600 16px Georgia,serif}
+.nm{font:600 16px Georgia,serif;color:inherit;text-decoration:none}
+.nm:hover{text-decoration:underline}
 .sp{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;color:var(--mut)}.sp b{color:var(--ink);font-weight:500;text-align:right}
 .tg span{display:inline-block;background:var(--chip);border-radius:20px;padding:2px 8px;margin:2px 3px 0 0;font-size:11px}
-.card a{margin-top:auto;color:var(--acc);text-decoration:none;font-weight:600}
+.card a.maker{margin-top:auto;color:var(--acc);text-decoration:none;font-weight:600}
 .vs{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 .vs .sw{width:44px;height:44px;margin:0;padding:2px;border:2px solid var(--line);border-radius:8px;background:var(--chip);cursor:pointer;display:flex;align-items:center;justify-content:center;font:10px/1.1 system-ui,sans-serif;color:var(--ink);overflow:hidden}
 .vs .sw.on{border-color:var(--acc)}
@@ -35,44 +36,88 @@ select{font:inherit;background:var(--card);color:var(--ink);border:1px solid var
 .vs .sw img{width:100%;height:100%;object-fit:contain}
 .vn{font-size:12px;color:var(--mut)}
 .vc{font-size:12px;font-weight:600;color:var(--acc)}
+.vmore{display:block;font-size:12px;color:var(--acc);text-decoration:none;margin-top:2px}
+.vmore:hover{text-decoration:underline}
 .mo{grid-column:1/-1;text-align:center}
 .mo button{width:auto;margin:6px 0 0;padding:9px 18px}
 .none{padding:30px;text-align:center;color:var(--mut)}
 footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font:12px system-ui,sans-serif}
+.bchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.bchip{font:12px system-ui,sans-serif;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:4px 10px;cursor:pointer;width:auto;margin:0;line-height:1.2}
+.bchip.inc{background:var(--acc);border-color:var(--acc);color:#fff}
+.bchip.exc{background:transparent;border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.bhint{margin:0 0 6px;color:var(--mut);font-size:11px}
+.moreb{margin-top:8px}
+.moreb summary{cursor:pointer;color:var(--mut);font:12px system-ui,sans-serif;list-style:none}
+.moreb summary::-webkit-details-marker{display:none}
+.moreb summary::after{content:" \25be"}
+.moreb[open] summary::after{content:" \25b4"}
+.moreb .inner{max-height:220px;overflow:auto;margin-top:6px;padding-right:2px}
+.bsearch{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;margin-bottom:6px}
 </style></head><body>
 <header><h1>Watch Picker</h1><p>Filter by case size, material, lug width, movement and more. Data loaded from watches.json.</p></header>
 <main>
 <aside id="f"></aside>
 <section><div class="bar"><span id="count"></span><select id="sort"><option value="name">Sort: Brand</option><option value="co">Sort: Country of origin</option><option value="sa">Case size: small to large</option><option value="sd">Case size: large to small</option><option value="pa">Price: low to high</option></select></div><div class="grid" id="grid"></div></section>
 </main>
-<footer>Specs were collected from each manufacturer's product pages and the Microbrand Atlas listing. “—” means the spec wasn't stated on the pages checked. Always confirm on the maker's site before buying.</footer>
+<footer>Specs were collected from each manufacturer's product pages and the Microbrand Atlas listing. "—" means the spec wasn't stated on the pages checked. Always confirm on the maker's site before buying.</footer>
 <script>
 let W=[];
-const S={brand:new Set(),mat:new Set(),mov:new Set(),lug:new Set(),comp:new Set(),country:new Set(),min:36,max:48,l2l:56,wr:0,q:""};
+const S={brand:new Set(),brandEx:new Set(),mat:new Set(),mov:new Set(),lug:new Set(),comp:new Set(),country:new Set(),sizeb:new Set(),min:36,max:48,l2l:56,wr:0,q:""};
 const f=document.getElementById("f");
 const hay=w=>(w.brand+" "+w.name+" "+(w.variants||[]).map(v=>v.name).join(" ")).toLowerCase();
 const matOf=w=>w.mat?w.mat.split(/[ ,(]/)[0]==="Stainless"?"Stainless steel":w.mat:null;
 const movOf=w=>w.mov?w.mov.split(" ")[0]:null;
-let SZ0=36,SZ1=48,LL0=40,LL1=56;              // slider bounds, recomputed from the data
+const SIZE_BUCKETS=[[0,38,"Under 38 mm"],[38,40,"38–40 mm"],[40,42,"40–42 mm"],[42,44,"42–44 mm"],[44,46,"44–46 mm"],[46,Infinity,"46 mm+"]];
+const sizeBucketOf=w=>{if(w.size==null)return null;const b=SIZE_BUCKETS.find(([lo,hi])=>w.size>=lo&&w.size<hi);return b?b[2]:null};
+let LL0=40,LL1=56,SZ0=36,SZ1=48;
 function bounds(){
- const sz=W.map(w=>w.size).filter(v=>v!=null), ll=W.map(w=>w.l2l).filter(v=>v!=null);
- if(sz.length){SZ0=Math.floor(Math.min(...sz));SZ1=Math.ceil(Math.max(...sz));if(SZ1-SZ0<2)SZ1=SZ0+2}
+ const ll=W.map(w=>w.l2l).filter(v=>v!=null),sz=W.map(w=>w.size).filter(v=>v!=null);
  if(ll.length){LL0=Math.floor(Math.min(...ll));LL1=Math.ceil(Math.max(...ll));if(LL1-LL0<2)LL1=LL0+2}
- S.min=SZ0;S.max=SZ1;S.l2l=LL1;
+ if(sz.length){SZ0=Math.floor(Math.min(...sz));SZ1=Math.ceil(Math.max(...sz));if(SZ1-SZ0<2)SZ1=SZ0+2}
+ S.l2l=LL1;S.min=SZ0;S.max=SZ1;
+}
+function brandSection(){
+ const counts={};W.forEach(w=>{counts[w.brand]=(counts[w.brand]||0)+1});
+ const all=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b));
+ const top=all.slice(0,12),rest=all.slice(12).sort((a,b)=>a.localeCompare(b));
+ const chip=b=>{const st=S.brand.has(b)?"inc":S.brandEx.has(b)?"exc":"";return `<button type="button" class="bchip ${st}" data-b="${esc(b)}">${esc(b)}</button>`};
+ return `<h3>Brand</h3><p class="bhint">Click to include, click again to exclude, click again to clear</p><div class="bchips">${top.map(chip).join("")}</div>`
+ +(rest.length?`<details class="moreb"><summary>More brands (${rest.length})</summary><div class="inner"><input type="search" class="bsearch" id="bsearch" placeholder="Filter brand list" aria-label="Filter brand list"><div class="bchips" id="bchipsRest">${rest.map(chip).join("")}</div></div></details>`:"");
 }
 function buildFilters(){
 bounds();
 const uniq=(k,fn)=>[...new Set(W.map(fn||(w=>w[k])).filter(Boolean))].sort((a,b)=>a>b?1:-1);
 const comps=[...new Set(W.flatMap(w=>w.comps))].sort();
 function chk(name,vals,set){return `<h3>${name}</h3>`+vals.map(v=>`<label class="o"><input type="checkbox" data-s="${set}" value="${v}"> ${v}${set==="lug"?" mm":""}</label>`).join("")}
-f.innerHTML=`<h3>Search</h3><input type="search" id="q" placeholder="Brand, model or color" aria-label="Search watches" style="width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit">`+chk("Brand",uniq("brand"),"brand")+chk("Country of origin",uniq("country"),"country")
-+`<h3>Case size (diameter)</h3><div class="row"><span>Min <b id="vmin">${SZ0}</b> mm</span><span>Max <b id="vmax">${SZ1}</b> mm</span></div><input type="range" id="min" min="${SZ0}" max="${SZ1}" step="0.5" value="${SZ0}"><input type="range" id="max" min="${SZ0}" max="${SZ1}" step="0.5" value="${SZ1}"><h3>Lug-to-lug (max)</h3><div class="row"><span>Up to <b id="vl2l">${LL1}</b> mm</span></div><input type="range" id="l2l" min="${LL0}" max="${LL1}" step="0.5" value="${LL1}">`
+const bucketsPresent=SIZE_BUCKETS.map(b=>b[2]).filter(lbl=>W.some(w=>sizeBucketOf(w)===lbl));
+f.innerHTML=`<h3>Search</h3><input type="search" id="q" placeholder="Brand, model or color" aria-label="Search watches" style="width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit">`
++brandSection()
++chk("Country of origin",uniq("country"),"country")
++chk("Case size",bucketsPresent,"sizeb")
++`<h3>Case size (diameter)</h3><div class="row"><span>Min <b id="vmin">${SZ0}</b> mm</span><span>Max <b id="vmax">${SZ1}</b> mm</span></div><input type="range" id="min" min="${SZ0}" max="${SZ1}" step="0.5" value="${SZ0}"><input type="range" id="max" min="${SZ0}" max="${SZ1}" step="0.5" value="${SZ1}">`
++`<h3>Lug-to-lug (max)</h3><div class="row"><span>Up to <b id="vl2l">${LL1}</b> mm</span></div><input type="range" id="l2l" min="${LL0}" max="${LL1}" step="0.5" value="${LL1}">`
 +chk("Case material",uniq(0,matOf),"mat")+chk("Lug width",uniq(0,w=>w.lug).sort((a,b)=>a-b),"lug")
 +chk("Movement",uniq(0,movOf),"mov")+chk("Complications",comps,"comp")
 +`<h3>Water resistance</h3><select id="wr"><option value="0">Any</option><option value="100">100 m+</option><option value="200">200 m+</option><option value="300">300 m+</option></select><button id="reset">Reset filters</button>`;
 }
 const $=id=>document.getElementById(id);
+function refreshBrandChips(){
+ document.querySelectorAll(".bchip").forEach(btn=>{
+  const b=btn.dataset.b;
+  btn.classList.remove("inc","exc");
+  if(S.brand.has(b))btn.classList.add("inc");
+  else if(S.brandEx.has(b))btn.classList.add("exc");
+ });
+}
+function cycleBrand(b){
+ if(S.brand.has(b)){S.brand.delete(b);S.brandEx.add(b)}
+ else if(S.brandEx.has(b)){S.brandEx.delete(b)}
+ else S.brand.add(b);
+ refreshBrandChips();SHOW=PAGE;render();
+}
 f.addEventListener("input",e=>{const t=e.target;
+ if(t.id==="bsearch"){const q=t.value.trim().toLowerCase();document.querySelectorAll("#bchipsRest .bchip").forEach(b=>{b.style.display=b.textContent.toLowerCase().includes(q)?"":"none"});return}
  if(t.dataset.s){t.checked?S[t.dataset.s].add(t.value):S[t.dataset.s].delete(t.value)}
  else if(t.id==="min"||t.id==="max"){S[t.id]=+t.value;if(S.min>S.max){S[t.id==="min"?"max":"min"]=S[t.id];$(t.id==="min"?"max":"min").value=S[t.id]}$("vmin").textContent=S.min;$("vmax").textContent=S.max}
  else if(t.id==="l2l"){S.l2l=+t.value;$("vl2l").textContent=S.l2l}
@@ -80,9 +125,21 @@ f.addEventListener("input",e=>{const t=e.target;
  else if(t.id==="q")S.q=t.value.trim().toLowerCase();
  SHOW=PAGE;render()});
 $("sort").onchange=()=>{SHOW=PAGE;render()};
-f.addEventListener("click",e=>{if(e.target.id!=="reset")return;f.querySelectorAll("input[type=checkbox]").forEach(c=>c.checked=false);Object.assign(S,{min:SZ0,max:SZ1,l2l:LL1,wr:0});$("l2l").value=LL1;$("vl2l").textContent=LL1;["brand","mat","mov","lug","comp","country"].forEach(k=>S[k].clear());$("min").value=SZ0;$("max").value=SZ1;$("vmin").textContent=SZ0;$("vmax").textContent=SZ1;$("wr").value=0;S.q="";$("q").value="";SHOW=PAGE;render()});
+f.addEventListener("click",e=>{
+ const bc=e.target.closest(".bchip");
+ if(bc){cycleBrand(bc.dataset.b);return}
+ if(e.target.id!=="reset")return;
+ f.querySelectorAll("input[type=checkbox]").forEach(c=>c.checked=false);
+ Object.assign(S,{min:SZ0,max:SZ1,l2l:LL1,wr:0});
+ $("min").value=SZ0;$("max").value=SZ1;$("vmin").textContent=SZ0;$("vmax").textContent=SZ1;
+ $("l2l").value=LL1;$("vl2l").textContent=LL1;
+ ["brand","brandEx","mat","mov","lug","comp","country","sizeb"].forEach(k=>S[k].clear());
+ refreshBrandChips();
+ $("wr").value=0;S.q="";$("q").value="";SHOW=PAGE;render();
+});
 // An unstated spec never matches an active filter on that spec.
-function ok(w){return(!S.brand.size||S.brand.has(w.brand))&&(!S.country.size||S.country.has(w.country))&&(!S.q||hay(w).includes(S.q))&&(S.l2l>=LL1||(w.l2l!=null&&w.l2l<=S.l2l))&&((S.min<=SZ0&&S.max>=SZ1)||(w.size!=null&&w.size>=S.min&&w.size<=S.max))
+function ok(w){return(!S.brand.size||S.brand.has(w.brand))&&!S.brandEx.has(w.brand)&&(!S.country.size||S.country.has(w.country))&&(!S.q||hay(w).includes(S.q))&&(S.l2l>=LL1||(w.l2l!=null&&w.l2l<=S.l2l))&&(!S.sizeb.size||S.sizeb.has(sizeBucketOf(w)))
+&&((S.min<=SZ0&&S.max>=SZ1)||(w.size!=null&&w.size>=S.min&&w.size<=S.max))
 &&(!S.mat.size||S.mat.has(matOf(w)))&&(!S.lug.size||S.lug.has(String(w.lug)))&&(!S.mov.size||S.mov.has(movOf(w)))
 &&(!S.comp.size||[...S.comp].every(c=>w.comps.includes(c)))&&(!S.wr||(w.wr||0)>=S.wr)}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -92,17 +149,22 @@ const ART=art().replace(/'/g,"&#39;");
 const priceStr=(w,p)=>p==null?null:(w.currency&&w.currency!=="USD"?w.currency+" ":"$")+Number(p).toLocaleString();
 const picHTML=(w,src)=>src?`<img src="${esc(src)}" alt="${esc(w.brand+" "+w.name)}" loading="lazy" onerror="this.outerHTML=this.dataset.f" data-f='${ART}'>`:art();
 const vLabel=v=>v.name+(v.available===false?" · sold out":"");
+const idOf=w=>encodeURIComponent(w.url||"");
+const linkFor=w=>"watch.html?id="+idOf(w);
+const VMAX=5;
 const PAGE=60;let SHOW=PAGE;let SHOWN=[];
 function cardHTML(w,k){
- const vs=w.variants&&w.variants.length>1;
- const sw=vs?`<div class="vc">${w.variants.length} variants${w.option_names&&w.option_names.length?" \u00b7 "+esc(w.option_names.join(" / ")):""}</div><div class="vs" role="group" aria-label="${esc((w.option_names&&w.option_names[0])||"Variants")}">${w.variants.map((v,j)=>{const src=v.image||v.image_url;
-  return `<button type="button" class="sw${j?"":" on"}" data-w="${k}" data-v="${j}" aria-pressed="${j?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div><div class="vn">${esc(vLabel(w.variants[0]))}</div>`:"";
- const first=vs?w.variants[0].price:null;
- return `<article class="card"><div class="pic">${picHTML(w,(vs&&(w.variants[0].image||w.variants[0].image_url))||w.image||w.image_url)}</div><div class="bd"><div class="br">${esc(w.brand)}</div><div class="nm">${esc(w.name)}</div>${sw}
+ const vsAll=w.variants&&w.variants.length>1;
+ const vshow=vsAll?w.variants.slice(0,VMAX):[];
+ const extra=vsAll?w.variants.length-vshow.length:0;
+ const sw=vsAll?`<div class="vc">${w.variants.length} variants${w.option_names&&w.option_names.length?" · "+esc(w.option_names.join(" / ")):""}</div><div class="vs" role="group" aria-label="${esc((w.option_names&&w.option_names[0])||"Variants")}">${vshow.map((v,j)=>{const src=v.image||v.image_url;
+  return `<button type="button" class="sw${j?"":" on"}" data-w="${k}" data-v="${j}" aria-pressed="${j?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div>${extra>0?`<a class="vmore" href="${esc(linkFor(w))}">+${extra} more variant${extra>1?"s":""} — view all →</a>`:""}<div class="vn">${esc(vLabel(w.variants[0]))}</div>`:"";
+ const first=vsAll?w.variants[0].price:null;
+ return `<article class="card"><a class="pic" href="${esc(linkFor(w))}" aria-label="View details for ${esc(w.brand+" "+w.name)}">${picHTML(w,(vsAll&&(w.variants[0].image||w.variants[0].image_url))||w.image||w.image_url)}</a><div class="bd"><div class="br">${esc(w.brand)}</div><a class="nm" href="${esc(linkFor(w))}">${esc(w.name)}</a>${sw}
 <div class="sp">${row("Country",w.country)}${row("Case size",w.size&&w.size+" mm")}${row("Lug to lug",w.l2l&&w.l2l+" mm")}${row("Thickness",w.thick&&w.thick+" mm")}${row("Lug width",w.lug&&w.lug+" mm")}${row("Material",w.mat)}${row("Movement",w.mov)}${row("Water res.",w.wr&&w.wr+" m")}${row("Price",priceStr(w,first??w.price),"pv")}</div>
-<div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div><a href="${esc(w.url)}" target="_blank" rel="noopener">View on maker's site →</a></div></article>`}
+<div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div><a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">View on maker's site →</a></div></article>`}
 function render(){let r=W.filter(ok);const s=$("sort").value;
- r.sort((a,b)=>s==="sa"?(a.size??99)-(b.size??99):s==="sd"?(b.size??0)-(a.size??0):s==="pa"?(a.price??1e9)-(b.price??1e9):s==="co"?(a.country||"\uffff").localeCompare(b.country||"\uffff")||a.brand.localeCompare(b.brand):a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name));
+ r.sort((a,b)=>s==="sa"?(a.size??99)-(b.size??99):s==="sd"?(b.size??0)-(a.size??0):s==="pa"?(a.price??1e9)-(b.price??1e9):s==="co"?(a.country||"￿").localeCompare(b.country||"￿")||a.brand.localeCompare(b.brand):a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name));
  SHOWN=r.slice(0,SHOW);$("count").textContent=r.length+" of "+W.length+" watches"+(r.length>SHOW?" (showing the first "+SHOW+")":"");
  $("grid").innerHTML=r.length?SHOWN.map(cardHTML).join("")+(r.length>SHOW?`<div class="mo"><button type="button" id="moreBtn">Show ${Math.min(PAGE,r.length-SHOW)} more (${r.length-SHOW} left)</button></div>`:""):`<div class="none">No watches match. Try loosening a filter.</div>`}
 $("grid").addEventListener("click",e=>{if(e.target.id==="moreBtn"){SHOW+=PAGE;render();return}const b=e.target.closest(".sw");if(!b)return;
