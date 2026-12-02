@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Compare watches – Watch Picker</title>
+<title>Compare watches – Watch Chooser</title>
+<meta name="robots" content="noindex,follow">
 <script src="fields.js"></script>
 <style>
 :root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;--bad:#a8402a;--hi:#fbf1df}
@@ -59,7 +60,7 @@ function render(){
  if(!ws.length){document.getElementById("out").innerHTML=`<div class="none">Add watches with the search box above, or with “+ Compare” on any watch in the list.</div>`;return}
  const only=document.getElementById("onlyDiff").checked;
  const cols=[...ws,...Array(WC.CMP_MAX-ws.length).fill(null)];
- const head=`<thead><tr><th scope="col"><span class="sr">Attribute</span></th>${cols.map(w=>w?`<th scope="col"><div class="hd"><div class="pic">${w.image||w.image_url?`<img src="${esc(w.image||w.image_url)}" alt="">`:""}</div><span class="br">${esc(w.brand)}</span><a class="nm" href="watch.html?id=${encodeURIComponent(w.id)}">${esc(w.name)}</a><div class="row"><button type="button" data-rm="${esc(w.id)}">Remove</button><button type="button" data-fix="${esc(w.id)}">Suggest correction</button></div></div></th>`:`<th scope="col"><div class="empty">Add a watch<br>(search above)</div></th>`).join("")}</tr></thead>`;
+ const head=`<thead><tr><th scope="col"><span class="sr">Attribute</span></th>${cols.map(w=>w?`<th scope="col"><div class="hd"><div class="pic">${w.image||w.image_url?`<img src="${esc(w.image||w.image_url)}" alt="">`:""}</div><span class="br">${esc(w.brand)}</span><a class="nm" href="${esc(w.p||"/watch.html?id="+encodeURIComponent(w.id))}">${esc(w.name)}</a><div class="row"><button type="button" data-rm="${esc(w.id)}">Remove</button><button type="button" data-fix="${esc(w.id)}">Suggest correction</button></div></div></th>`:`<th scope="col"><div class="empty">Add a watch<br>(search above)</div></th>`).join("")}</tr></thead>`;
  let body="",group="";
  for(const f of WC.FIELDS){
   const keys=ws.map(w=>WC.cmpKey(w,f.k));

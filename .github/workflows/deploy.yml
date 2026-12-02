@@ -21,6 +21,10 @@ on:
       - 'functions/**'
       - 'lib/**'
       - build_site.py
+      - seo_build.py
+      - seo_landings.py
+      - site.css
+      - watch-page.js
       - .github/workflows/deploy.yml
   workflow_run:
     workflows: ["Scrape watches", "Recover scrape artifacts", "Publish scrape results", "Enrich from reviews", "Enrich from Timepiecepedia and Dials"]
@@ -52,6 +56,8 @@ jobs:
       - name: Build dist/
         if: env.CF_TOKEN != ''
         run: python3 build_site.py
+        env:
+          SITE_PUBLIC: ${{ vars.SITE_PUBLIC }}   # set the repo variable SITE_PUBLIC=1 on launch day (see SEO launch checklist)
       - name: Publish to Cloudflare Pages
         if: env.CF_TOKEN != ''
         uses: cloudflare/wrangler-action@v3

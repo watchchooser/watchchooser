@@ -1,0 +1,66 @@
+"""Tests for the static SEO pages (seo_build.py)."""
+import json, pathlib, re
+import seo_build as S
+
+def W(i, **kw):
+    base = dict(id=f"{i:012x}", brand="Acme Watch Co", name=f"Diver {i}", url=f"https://acme.example/p/{i}", image_url="https://acme.example/i.jpg",
+                size=40.0, thick=12.0, lug=20.0, l2l=47.0, mat="Titanium", wr=200, mov="Automatic", mov_model="NH35", country="Japan", price=450.0, currency="USD")
+    base.update(kw); return base
+
+def test_slug_handles_accents_and_symbols():
+    assert S.slug("Glashütte Original") == "glashutte-original"
+    assert S.slug("A. Lange & Söhne") == "a-lange-and-sohne"
+
+def test_brand_short_and_model_name():
+    assert S.brand_short("Matthew Mercury Watches") == "Matthew Mercury"
+    assert S.brand_short("Ocean Crawler Watch Co") == "Ocean Crawler"
+    assert S.model_name({"brand": "Ocean Crawler Watch Co", "name": "Ocean Crawler Core Diver"}) == "Core Diver"
+
+def test_accessories_never_get_pages():
+    assert S.is_accessory({"name": "Leather Watch Roll"})
+    assert S.is_accessory({"name": "Timex Apple Watch Band (42mm - 45mm)", "size": 42})
+    assert not S.is_accessory({"name": "Legacy 34mm Stainless Steel Bracelet Watch", "size": 34, "mov": "Quartz"})
+
+def test_plan_quality_bar_duplicates_and_budget():
+    ws = [W(1), W(2), W(3, name="Diver 1"),                        # 3 = exact duplicate of 1 (same name + specs)
+          W(4, name="Diver 1", dial_color=["Blue"]),              # same name, visibly different -> own page
+          W(5, size=None, thick=None, lug=None, l2l=None, mat=None),  # too few specs
+          W(6, image_url=None), W(7, name="Strap Changing Tool")]
+    info = S.plan(ws, reserved_files=0)
+    ids = {w["id"] for w in info["pages"]}
+    assert ids == {W(1)["id"], W(2)["id"], W(4)["id"]}
+    assert ws[2]["p"] == ws[0]["p"]                               # duplicate links to the primary page
+    assert ws[0]["p"].startswith("/brands/acme-watch-co/diver-1") and ws[3]["p"] != ws[0]["p"]
+    assert "p" not in ws[4]
+    S.FILE_LIMIT, old = S.HEADROOM + 2, S.FILE_LIMIT
+    try:
+        assert len(S.plan([W(i) for i in range(10, 20)], 0)["pages"]) == 2
+    finally:
+        S.FILE_LIMIT = old
+
+def test_fmt_matches_fields_js():
+    assert S.fmt({"size": 38.0}, "size") == "38 mm"
+    assert S.fmt({"freq": 28800}, "freq") == "28,800 bph (4 Hz)"
+    assert S.fmt({"price": 1250.0, "currency": "EUR"}, "price") == "EUR 1,250"
+    assert S.cell({"na": ["battery"]}, "battery").count("N/A") == 1
+    assert "Unknown" in S.cell({}, "l2l")
+
+def test_build_writes_crawlable_site(tmp_path):
+    (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
+    ws = [W(i, brand=b, mat=m) for i, (b, m) in enumerate([(b, m) for b in ("Acme", "Borealis", "Cobalt", "Delta") for m in ("Titanium",) * 4], 1)]
+    rep = S.build(tmp_path, ws, brands_json="/nonexistent")
+    assert rep["watch_pages"] == 16
+    page = (tmp_path / ws[0]["p"].strip("/") / "index.html").read_text()
+    assert '<link rel="canonical" href="https://watchchooser.com' + ws[0]["p"] + '">' in page
+    lds = [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page)]
+    prod = next(x for x in lds if x["@type"] == "Product")
+    assert prod["offers"]["price"] == "450" and prod["brand"]["name"] == "Acme"
+    assert any(x["@type"] == "BreadcrumbList" for x in lds)
+    assert (tmp_path / "materials/titanium/index.html").exists()          # 16 watches, 4 brands -> published
+    assert not (tmp_path / "materials/bronze/index.html").exists()        # no data -> no thin page
+    robots = (tmp_path / "robots.txt").read_text()
+    assert "Disallow: /*?" in robots and "Sitemap: https://watchchooser.com/sitemap.xml" in robots
+    sm = (tmp_path / "sitemaps/watches-1.xml").read_text()
+    assert sm.count("<loc>") == 16
+    assert "Browse watches by specification" in (tmp_path / "index.html").read_text()
+    assert (tmp_path / "404.html").exists() and not (tmp_path / "_routes.json").exists()

@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Watch Picker</title>
+<title>Watch Chooser</title>
+<meta name="robots" content="noindex,follow">
 <script src="fields.js"></script>
 <style>
 :root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -46,7 +47,7 @@ a.maker:hover{text-decoration:underline}
 .legend{font:12px system-ui,sans-serif;color:var(--mut);margin-top:14px;line-height:1.6}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}@media(max-width:700px){.cols{grid-template-columns:1fr}}
 </style></head><body>
-<header><a class="back" href="index.html">← Back to all watches</a></header>
+<header><a class="back" href="/">← Back to all watches</a></header>
 <div id="app"></div>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -58,8 +59,8 @@ const vLabel=v=>v.name+(v.available===false?" · sold out":"");
 const row=(k,v)=>`<span>${k}</span><b>${v==null||v===""?"—":esc(v)}</b>`;
 const app=document.getElementById("app");
 function notFound(msg){
- document.title="Not found – Watch Picker";
- app.innerHTML=`<div class="none">${esc(msg)}<br><br><a class="back" href="index.html">← Back to all watches</a></div>`;
+ document.title="Not found – Watch Chooser";
+ app.innerHTML=`<div class="none">${esc(msg)}<br><br><a class="back" href="/">← Back to all watches</a></div>`;
 }
 function specSheet(w){
  const groups=[...new Set(WC.FIELDS.map(f=>f.group))];
@@ -67,7 +68,7 @@ function specSheet(w){
  return `<div class="cols"><div>${groups.slice(0,3).map(table).join("")}</div><div>${groups.slice(3).map(table).join("")}</div></div>`;
 }
 function renderWatch(w){
- document.title=w.brand+" "+w.name+" – Watch Picker";
+ document.title=w.brand+" "+w.name+" – Watch Chooser";
  const hasVariants=w.variants&&w.variants.length>0;
  const vlist=hasVariants?w.variants:[{name:w.name,image:w.image,image_url:w.image_url,price:w.price,available:w.us_verified!==false}];
  let active=0;
@@ -87,7 +88,7 @@ function renderWatch(w){
  const cb=document.getElementById("cmpBtn");
  const syncCmp=()=>{const on=WC.cmpGet().includes(w.id);cb.setAttribute("aria-pressed",on);cb.textContent=on?"✓ In compare list":"+ Add to compare"};
  syncCmp();document.addEventListener("compare-change",syncCmp);
- cb.onclick=()=>WC.cmpToggle(w.id);
+ cb.onclick=()=>WC.cmpToggle(w.id,w);
  document.getElementById("fixBtn").onclick=()=>WC.openCorrection(w);
  app.querySelectorAll(".ed").forEach(b=>b.onclick=()=>WC.openCorrection(w,b.dataset.k));
  if(hasVariants&&w.variants.length>1){
@@ -107,6 +108,7 @@ if(!id){
  WC.loadWatches().then(d=>{
    const w=d.find(x=>x.id===id)||d.find(x=>(x.url||"")===id);
    if(!w){notFound("Couldn't find that watch — it may have been removed from the registry.");return}
+   if(w.p){location.replace(w.p);return}   // this watch has its own page now
    renderWatch(w);WC.mountTray(d);
   }).catch(e=>notFound("Could not load watch data: "+e.message));
 }

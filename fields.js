@@ -76,11 +76,11 @@ const cmpKey = (w, k) => state(w, k) === "value" ? JSON.stringify(w[k]) : state(
 
 // ---- data ---------------------------------------------------------------------------------------------
 async function loadWatches(src) {
- src = src || new URLSearchParams(location.search).get("data") || "watches.json";
+ src = src || new URLSearchParams(location.search).get("data") || "/watches.json";   // root-relative: pages live at /, /watches/<brand>/<model>/ ...
  const r = await fetch(src);
  if (!r.ok) throw new Error(src + " was not found (HTTP " + r.status + ")");
  let d = await r.json();
- if (d && Array.isArray(d.parts)) d = (await Promise.all(d.parts.map(p => fetch(p).then(r => { if (!r.ok) throw new Error(p + " was not found (HTTP " + r.status + ")"); return r.json() })))).flat();
+ if (d && Array.isArray(d.parts)) d = (await Promise.all(d.parts.map(p => fetch(new URL(p, new URL(src, location.href)).href).then(r => { if (!r.ok) throw new Error(p + " was not found (HTTP " + r.status + ")"); return r.json() })))).flat();
  d.forEach(w => { if (!w.id) w.id = w.url });
  await applyOverrides(d);
  return d;
@@ -108,21 +108,25 @@ const CMP_KEY = "wc_compare", CMP_MAX = 4;
 function cmpGet() { try { return JSON.parse(localStorage.getItem(CMP_KEY) || "[]").slice(0, CMP_MAX) } catch (e) { return MEM } }
 let MEM = [];
 function cmpSet(ids) { MEM = ids.slice(0, CMP_MAX); try { localStorage.setItem(CMP_KEY, JSON.stringify(MEM)) } catch (e) {} document.dispatchEvent(new CustomEvent("compare-change")) }
-function cmpToggle(id) {
+const META_KEY = "wc_compare_meta";
+function cmpMeta() { try { return JSON.parse(localStorage.getItem(META_KEY) || "{}") } catch (e) { return {} } }
+function cmpToggle(id, w) {
+ if (w) { const m = cmpMeta(); m[id] = {id, brand: w.brand, name: w.name, image: w.image, image_url: w.image_url}; for (const k of Object.keys(m)) if (k !== id && !cmpGet().includes(k)) delete m[k]; try { localStorage.setItem(META_KEY, JSON.stringify(m)) } catch (e) {} }
  const ids = cmpGet();
  if (ids.includes(id)) { cmpSet(ids.filter(x => x !== id)); return true }
  if (ids.length >= CMP_MAX) { toast("You can compare up to 4 watches. Remove one first."); return false }
  cmpSet([...ids, id]); return true;
 }
-const compareURL = ids => "compare.html?ids=" + ids.map(encodeURIComponent).join(",");
+const compareURL = ids => "/compare.html?ids=" + ids.map(encodeURIComponent).join(",");
 function mountTray(watches) {
  const byId = new Map(watches.map(w => [w.id, w]));
  let tray = document.getElementById("cmpTray");
  if (!tray) { tray = document.createElement("div"); tray.id = "cmpTray"; tray.setAttribute("role", "region"); tray.setAttribute("aria-label", "Compare list"); document.body.appendChild(tray) }
  const draw = () => {
-  const ws = cmpGet().map(id => byId.get(id)).filter(Boolean);
+  const meta = cmpMeta();
+  const ws = cmpGet().map(id => byId.get(id) || meta[id]).filter(Boolean);
   tray.hidden = !ws.length;
-  tray.innerHTML = `<div class="tin">${ws.map(w => `<div class="tw"><div class="tpic">${w.image || w.image_url ? `<img src="${esc(w.image || w.image_url)}" alt="">` : ""}</div><span>${esc(w.brand)}<br><b>${esc(w.name)}</b></span><button type="button" class="tx" data-id="${esc(w.id)}" aria-label="Remove ${esc(w.name)} from compare">×</button></div>`).join("")}
+  tray.innerHTML = `<div class="tin">${ws.map(w => `<div class="tw"><div class="tpic">${w.image || w.image_url ? `<img src="${esc(w.image ? "/" + w.image.replace(/^\//, "") : w.image_url)}" alt="">` : ""}</div><span>${esc(w.brand)}<br><b>${esc(w.name)}</b></span><button type="button" class="tx" data-id="${esc(w.id)}" aria-label="Remove ${esc(w.name)} from compare">×</button></div>`).join("")}
    ${Array.from({length: CMP_MAX - ws.length}, () => `<div class="tw empty">Add a watch</div>`).join("")}
    <div class="tact"><a class="tgo${ws.length < 2 ? " dis" : ""}" href="${compareURL(ws.map(w => w.id))}">Compare ${ws.length}</a><button type="button" class="tclr">Clear</button></div></div>`;
  };
@@ -262,5 +266,5 @@ const st = document.createElement("style"); st.textContent = css; document.head.
 document.addEventListener("compare-change", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 document.addEventListener("DOMContentLoaded", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 
-window.WC = {FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
+window.WC = {FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
 })();

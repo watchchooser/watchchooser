@@ -1,0 +1,625 @@
+"""Static, crawlable HTML for search engines (called by build_site.py).
+
+The watch finder (index.html) is a JavaScript app that loads the whole catalogue. Search engines need real
+pages with their own URLs, so this module pre-renders:
+
+  /brands/                      A-Z brand index
+  /brands/<brand>/              one page per brand
+  /brands/<brand>/<model>/      one page per watch that passes the quality bar
+  /browse/                      hub of curated landing pages
+  /materials/... /movements/... curated landing pages from seo_landings.py (only when the data supports them)
+  /404.html /robots.txt /sitemap.xml /sitemaps/*.xml /_headers (/_routes.json once the site is public)
+
+Indexation rules (deliberate, so we never publish thousands of thin or duplicate pages):
+  * a watch gets a page only if it is a watch (not a strap, box or service), has a picture, and has at
+    least MIN_SCORE of the 10 key specs; exact duplicates (same brand + name + key specs) share one page
+  * Cloudflare Pages (free plan) allows 20,000 files per site, so the most complete watches win if there
+    are more candidates than room (FILE_LIMIT - HEADROOM)
+  * a landing page is published only with >= MIN_WATCHES watches from >= MIN_BRANDS brands
+  * brand pages with fewer than MIN_BRAND_WATCHES watch pages are noindex,follow
+Watches without a page stay in the finder, which links to watch.html?id=... (noindex, blocked in robots.txt).
+"""
+import bisect, collections, html, json, os, pathlib, re, statistics, unicodedata
+from urllib.parse import quote
+from seo_landings import LANDINGS
+
+SITE = "https://watchchooser.com"
+NAME = "Watch Chooser"
+FILE_LIMIT = 20000          # Cloudflare Pages free plan: max files per deployment
+HEADROOM = 300              # spare room for new static files without breaking deploys
+MIN_SCORE = 6               # of KEY specs
+MIN_WATCHES, MIN_BRANDS = 8, 3
+MIN_BRAND_WATCHES = 3
+LIST_N = 48                 # watches shown on a landing page
+KEY = ("size", "thick", "lug", "l2l", "mat", "wr", "mov", "mov_model", "country", "price")
+SIG = ("size", "thick", "lug", "l2l", "mat", "wr", "mov", "mov_model", "comps", "dial_color", "crystal", "bezel")   # same watch if these match (strap/price may differ)
+DIFF = ("dial_color", "size", "mat", "mov", "mov_model", "bezel", "comps", "thick", "wr", "lug", "l2l")           # what tells same-named watches apart
+
+esc = lambda s: html.escape(str(s if s is not None else ""), quote=True)
+
+# ------------------------------------------------------------------------------------------------ helpers
+def slug(s, maxlen=80):
+    s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower()
+    s = s.replace("&", " and ").replace("+", " plus ")
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    if len(s) > maxlen:
+        s = s[:maxlen].rsplit("-", 1)[0]
+    return s
+
+def has(w, k):
+    v = w.get(k)
+    return v not in (None, "", []) and k not in (w.get("na") or [])
+
+def num(v):
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return str(v)
+    return str(int(f)) if f.is_integer() else f"{f:.2f}".rstrip("0").rstrip(".")
+
+def load_fields(path="fields.js"):
+    """Single source of truth for labels/units: parse the FIELDS table in fields.js."""
+    src = pathlib.Path(path).read_text()
+    rows = re.findall(r'\["([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"(?:, "([^"]*)")?\]', src.split("const FIELDS", 1)[1].split("];", 1)[0])
+    return [dict(group=g, k=k, label=l, type=t, unit=u or None) for g, k, l, t, u in rows]
+
+FIELDS = load_fields() if pathlib.Path("fields.js").exists() else []
+BY_KEY = {f["k"]: f for f in FIELDS}
+
+def price_str(w, p=None):
+    p = w.get("price") if p is None else p
+    if p in (None, ""):
+        return ""
+    cur = w.get("currency")
+    return (cur + " " if cur and cur != "USD" else "$") + f"{float(p):,.0f}" if float(p).is_integer() else (cur + " " if cur and cur != "USD" else "$") + f"{float(p):,.2f}"
+
+def fmt(w, k):
+    """Python port of WC.fmt in fields.js (keep in step)."""
+    f, v = BY_KEY.get(k, {}), w.get(k)
+    if k == "price":
+        return price_str(w)
+    if f.get("type") == "bool":
+        return "Yes" if v is True else "No" if v is False else str(v)
+    if isinstance(v, list):
+        return ", ".join(map(str, v))
+    if k == "freq":
+        return f"{int(v):,} bph ({num(v / 7200) if v % 7200 else int(v / 7200)} Hz)"
+    if k == "battery":
+        return f"{num(v)} year" + ("" if float(v) == 1 else "s")
+    if f.get("unit") and f["unit"] != "$":
+        return f"{num(v)} {f['unit']}"
+    return num(v) if isinstance(v, (int, float)) else str(v)
+
+def src_note(w, k):
+    s = (w.get("src") or {}).get(k)
+    if not s:
+        return ""
+    label = ("From the published spec of calibre " + s[8:]) if s.startswith("calibre:") else "Corrected by the community" if s == "community" else "Source: " + s
+    mark = "c" if s.startswith("calibre:") else "✓" if s == "community" else "†"
+    if re.match(r"^https?://", s):
+        return f'<sup class="srcm" title="{esc(label)}"><a href="{esc(s)}" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:none">{mark}</a></sup>'
+    return f'<sup class="srcm" title="{esc(label)}">{mark}</sup>'
+
+def cell(w, k):
+    if k in (w.get("na") or []):
+        return '<span class="st-na" title="Not applicable to this watch">N/A</span>'
+    if not has(w, k):
+        return '<span class="st-unk" title="Not published by the maker, or not found yet">Unknown</span>'
+    return esc(fmt(w, k)) + src_note(w, k)
+
+def score(w):
+    return sum(1 for k in KEY if has(w, k))
+
+def img_of(w, v=None):
+    v = v or {}
+    local = v.get("image") or w.get("image")
+    if local:
+        return "/" + local.lstrip("/")
+    return v.get("image_url") or w.get("image_url") or ""
+
+def abs_url(u):
+    return u if not u or u.startswith("http") else SITE + u
+
+ACCESSORY = re.compile(r"\b(apple watch band|watch roll|watch box|watch case|gift ?card|gift box|travel (?:pouch|case)|watch pouch|"
+                       r"replacement strap|spring bars?|watch winder|winder|full service|servicing|polishing cloth|strap changing tool|deposit)\b", re.I)
+ACCESSORY_WEAK = re.compile(r"\b(strap|straps|band|bands|bracelet|buckle|clasp|tool|pouch|roll|cloth|sticker|hat|cap|shirt|hoodie|keychain|insurance|service)\b", re.I)
+
+def is_accessory(w):
+    n = w.get("name") or ""
+    if ACCESSORY.search(n):
+        return True
+    return bool(ACCESSORY_WEAK.search(n)) and not has(w, "size") and not has(w, "mov")
+
+BRAND_SUFFIX = re.compile(r"\s+(watch(es)?(\s+(co\.?|company|ltd\.?))?|timepieces)$", re.I)
+
+def brand_short(b):
+    """'Matthew Mercury Watches' -> 'Matthew Mercury' (reads better in titles: 'Matthew Mercury watches')."""
+    s = BRAND_SUFFIX.sub("", (b or "").strip())
+    return s if len(s) >= 2 else (b or "").strip()
+
+def model_name(w):
+    """The product name without a leading brand name ('Ocean Crawler Core Diver' -> 'Core Diver')."""
+    n = re.sub(r"\s+", " ", (w.get("name") or "").strip())
+    for b in sorted({(w.get("brand") or "").strip(), brand_short(w.get("brand")), (w.get("brand") or " ").split()[0]}, key=len, reverse=True):
+        if b and n.lower().startswith(b.lower() + " ") and len(n) > len(b) + 2:
+            return n[len(b):].strip(" -–:")
+    return n
+
+def display_name(w):
+    """'Brand Model', without repeating the brand when the maker's product name already starts with it."""
+    b, n = brand_short(w.get("brand")), (w.get("name") or "").strip()
+    first = b.split()[0].lower() if b else ""
+    return n if first and n.lower().startswith(first) else f"{b} {n}".strip()
+
+# ------------------------------------------------------------------------------------------------ planning
+def plan(watches, reserved_files):
+    """Choose which watches get a static page and give each a URL. Sets w['p'] (path) on every watch that
+    has (or shares) a page, so the finder can link straight to it."""
+    cands = [w for w in watches if w.get("brand") and w.get("name") and img_of(w) and not is_accessory(w) and score(w) >= MIN_SCORE]
+    # exact duplicates: same brand + name + key specs -> one page
+    groups = collections.defaultdict(list)
+    for w in cands:
+        groups[(w["brand"].strip().lower(), model_name(w).lower())].append(w)
+    primaries, dupes = [], []
+    for g in groups.values():
+        g.sort(key=lambda w: (-score(w), w["id"]))
+        seen = {}
+        for w in g:
+            sig = tuple(json.dumps(w.get(k), sort_keys=True) for k in SIG)
+            if sig in seen:
+                dupes.append((w, seen[sig]))
+            else:
+                seen[sig] = w
+                primaries.append(w)
+    budget = FILE_LIMIT - HEADROOM - reserved_files
+    primaries.sort(key=lambda w: (-score(w), w["id"]))
+    dropped = max(0, len(primaries) - budget)
+    pages = primaries[:budget]
+    keep = {w["id"] for w in pages}
+    # brand slugs (stable: sorted by name, later clash gets -2)
+    bslug, used = {}, set()
+    for b in sorted({w["brand"] for w in watches if w.get("brand")}):
+        s = slug(b) or "brand"
+        base, i = s, 2
+        while s in used:
+            s, i = f"{base}-{i}", i + 1
+        used.add(s); bslug[b] = s
+    # model slugs: clean name; an id suffix only where two pages of one brand would collide
+    by_slug = collections.defaultdict(list)
+    for w in pages:
+        by_slug[(bslug[w["brand"]], slug(model_name(w)) or w["id"][:6])].append(w)
+    merged = set()
+    for (b, s), ws in by_slug.items():
+        ws.sort(key=lambda w: (-score(w), w["id"]))
+        differ = [k for k in DIFF if len({json.dumps(w.get(k), sort_keys=True) for w in ws}) > 1][:4]
+        label = lambda w: ", ".join(fmt(w, k) for k in differ if has(w, k))
+        first_with = {}
+        for w in ws:                                  # same name and no visible difference -> one page
+            first_with.setdefault(label(w), w)
+        keepers = sorted(first_with.values(), key=lambda w: w["id"])
+        for i, w in enumerate(keepers):
+            w["p"] = f"/brands/{b}/{s if i == 0 else s + '-' + w['id'][:6]}/"
+            if len(keepers) > 1:
+                w["_twin"] = label(w) or w["id"][:6]
+        for w in ws:
+            if first_with[label(w)] is not w:
+                w["p"] = first_with[label(w)]["p"]; merged.add(w["id"])
+    pages = [w for w in pages if w["id"] not in merged]
+    for w, primary in dupes:
+        if primary["id"] in keep:
+            w["p"] = primary["p"]
+    return dict(pages=pages, bslug=bslug, dropped=dropped, dupes=len(dupes) + len(merged), candidates=len(cands))
+
+# ------------------------------------------------------------------------------------------------ page shell
+NAV = '<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Browse</a><a href="/brands/">Brands</a><a href="/compare.html">Compare</a></nav></header>'
+FOOT = ('<footer class="site"><p>Specs come from each maker\'s own product pages, the movement makers\' published specifications and open reference data, '
+        'with sources marked on every watch. <i>Unknown</i> means a spec hasn\'t been published or found yet. Always confirm details on the maker\'s site before buying.</p>'
+        '<p><a href="/">Watch finder</a> · <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a></p></footer>')
+
+def title_tag(t):
+    full = f"{t} | {NAME}"
+    return full if len(full) <= 70 else t
+
+def ld(obj):
+    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
+
+def crumbs_html(crumbs):
+    items = "".join(f'<li><a href="{esc(u)}">{esc(n)}</a></li>' if i < len(crumbs) - 1 else f'<li aria-current="page">{esc(n)}</li>' for i, (n, u) in enumerate(crumbs))
+    return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{items}</ol></nav>'
+
+def crumbs_ld(crumbs):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": abs_url(u)} for i, (n, u) in enumerate(crumbs)]}
+
+def page(path, title, desc, body, crumbs=None, jsonld=(), noindex=False, og_image=None, og_type="website", scripts=""):
+    canon = SITE + path
+    head = [f"<title>{esc(title_tag(title))}</title>", f'<meta name="description" content="{esc(desc)}">', f'<link rel="canonical" href="{esc(canon)}">']
+    if noindex:
+        head.append('<meta name="robots" content="noindex,follow">')
+    head += [f'<meta property="og:site_name" content="{NAME}">', f'<meta property="og:type" content="{og_type}">', f'<meta property="og:title" content="{esc(title)}">',
+             f'<meta property="og:description" content="{esc(desc)}">', f'<meta property="og:url" content="{esc(canon)}">',
+             f'<meta name="twitter:card" content="{"summary_large_image" if og_image else "summary"}">']
+    if og_image:
+        head.append(f'<meta property="og:image" content="{esc(abs_url(og_image))}">')
+    lds = list(jsonld) + ([crumbs_ld(crumbs)] if crumbs else [])
+    return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            + "\n".join(head) + '\n<link rel="stylesheet" href="/site.css">\n' + "".join(ld(x) for x in lds) + scripts + "</head><body>\n" + NAV
+            + (crumbs_html(crumbs) if crumbs else "") + "\n" + body + "\n" + FOOT + "\n</body></html>\n")
+
+def write(dist, path, text):
+    out = dist / path.strip("/") / "index.html" if path.endswith("/") else dist / path.lstrip("/")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text)
+
+# ------------------------------------------------------------------------------------------------ shared bits
+def card(w, eager=False):
+    specs = [(BY_KEY[k]["label"], fmt(w, k)) for k in ("size", "thick", "l2l", "mov") if has(w, k)]
+    pic = img_of(w)
+    img = (f'<img src="{esc(pic)}" alt="{esc(display_name(w))}" width="220" height="160" decoding="async"{" fetchpriority=\"high\"" if eager else " loading=\"lazy\""}>' if pic else "")
+    return (f'<article class="card"><a class="pic" href="{esc(w["p"])}" tabindex="-1" aria-hidden="true">{img}</a><div class="bd"><div class="br">{esc(w["brand"])}</div>'
+            f'<a class="nm" href="{esc(w["p"])}">{esc(w["name"])}</a><dl class="sp">' + "".join(f"<dt>{esc(a)}</dt><dd>{esc(b)}</dd>" for a, b in specs)
+            + "</dl>" + (f'<div class="price">{esc(price_str(w))}</div>' if has(w, "price") else "") + "</div></article>")
+
+def a_list(items):
+    return '<ul class="links">' + "".join(f'<li><a href="{esc(u)}">{esc(t)}</a>{f" <span>{esc(c)}</span>" if c else ""}</li>' for t, u, c in items) + "</ul>"
+
+def median(xs):
+    return statistics.median(xs) if xs else None
+
+def summary_stats(ws):
+    s = dict(n=len(ws), brands=len({w["brand"] for w in ws}))
+    for k in ("size", "thick", "l2l", "pr", "wr"):
+        xs = sorted(float(w[k]) for w in ws if has(w, k) and isinstance(w[k], (int, float)) and w[k] > 0)
+        s[k] = (xs[0], median(xs), xs[-1], len(xs)) if xs else None
+    usd = sorted(float(w["price"]) for w in ws if has(w, "price") and (w.get("currency") or "USD") == "USD" and w["price"] > 0)
+    s["usd"] = (usd[0], median(usd), usd[-1], len(usd)) if usd else None
+    for k in ("mov", "mat", "country", "mov_model"):
+        c = collections.Counter(w[k] for w in ws if has(w, k))
+        s[k] = c.most_common(4)
+    return s
+
+def glance(s):
+    rows = [("Watches", f"{s['n']:,}" + (f" from {s['brands']:,} brands" if s["brands"] > 1 else ""))]
+    if s["size"]:
+        lo, md, hi, _ = s["size"]; rows.append(("Case diameter", f"{num(lo)}–{num(hi)} mm (median {num(md)} mm)"))
+    if s["thick"]:
+        lo, md, hi, _ = s["thick"]; rows.append(("Thickness", f"{num(lo)}–{num(hi)} mm (median {num(md)} mm)"))
+    if s["l2l"]:
+        lo, md, hi, _ = s["l2l"]; rows.append(("Lug to lug", f"{num(lo)}–{num(hi)} mm (median {num(md)} mm)"))
+    if s["usd"]:
+        lo, md, hi, n = s["usd"]; rows.append(("List price (USD)", f"${lo:,.0f}–${hi:,.0f} (median ${md:,.0f}, {n:,} with a USD price)"))
+    if s["mov"]:
+        tot = sum(c for _, c in s["mov"]); rows.append(("Movements", ", ".join(f"{m} {round(100 * c / tot)}%" for m, c in s["mov"])))
+    if s["mat"]:
+        rows.append(("Most common case materials", ", ".join(m for m, _ in s["mat"])))
+    if s["mov_model"]:
+        rows.append(("Most common calibres", ", ".join(m for m, _ in s["mov_model"][:3])))
+    return '<dl class="glance">' + "".join(f"<dt>{esc(a)}</dt><dd>{esc(b)}</dd>" for a, b in rows) + "</dl>"
+
+def diverse(ws, n):
+    """Most complete first, but spread across brands so one big catalogue can't fill the page."""
+    ws = sorted(ws, key=lambda w: (-score(w), w["id"]))
+    out, per, cap = [], collections.Counter(), 2
+    while len(out) < n and len(out) < len(ws):
+        for w in ws:
+            if len(out) >= n: break
+            if w in out or per[w["brand"]] >= cap: continue
+            out.append(w); per[w["brand"]] += 1
+        cap += 2
+    return out
+
+# ------------------------------------------------------------------------------------------------ watch pages
+def mov_phrase(m):
+    return {"Automatic": "an automatic", "Manual": "a manual-wind", "Quartz": "a quartz", "Solar": "a solar-powered quartz",
+            "Meca-quartz": "a meca-quartz"}.get(m, "a")
+
+def describe(w):
+    """One factual paragraph assembled only from the watch's own data."""
+    core, parts = display_name(w), []
+    s = f"The {core} is {mov_phrase(w.get('mov')) if has(w, 'mov') else 'a'} watch from {w['brand']}"
+    s += f", a brand based in {w['country']}." if has(w, "country") else "."
+    parts.append(s)
+    case = []
+    if has(w, "size"): case.append(f"a {num(w['size'])} mm" + (f" {w['mat'].lower()}" if has(w, "mat") else "") + " case")
+    elif has(w, "mat"): case.append(f"a {w['mat'].lower()} case")
+    if case:
+        bits = []
+        if has(w, "thick"): bits.append(f"{num(w['thick'])} mm thick")
+        if has(w, "l2l"): bits.append(f"{num(w['l2l'])} mm from lug to lug")
+        s = "It has " + case[0] + (" that is " + " and ".join(bits) if bits else "")
+        if has(w, "lug"): s += f", with {num(w['lug'])} mm lugs"
+        if has(w, "wr"): s += f", and is water resistant to {num(w['wr'])} m"
+        parts.append(s + ".")
+    if has(w, "mov_model"):
+        s = "It uses the " + (f"{w['mov_maker']} " if has(w, "mov_maker") and w["mov_maker"].lower() not in w["mov_model"].lower() else "") + f"{w['mov_model']} calibre"
+        if has(w, "pr"): s += f" with a {num(w['pr'])}-hour power reserve"
+        parts.append(s + ".")
+    if w.get("comps"):
+        parts.append("Complications: " + ", ".join(w["comps"]).lower() + ".")
+    return " ".join(parts)
+
+class Insights:
+    """Data comparisons such as 'thinner than 82% of automatic watches we track'."""
+    def __init__(self, watches):
+        self.thick = collections.defaultdict(list); self.price = collections.defaultdict(list)
+        for w in watches:
+            if has(w, "mov") and has(w, "thick") and w["thick"] > 0: self.thick[w["mov"]].append(float(w["thick"]))
+            if has(w, "mov") and has(w, "price") and (w.get("currency") or "USD") == "USD" and w["price"] > 0: self.price[w["mov"]].append(float(w["price"]))
+        for d in (self.thick, self.price):
+            for v in d.values(): v.sort()
+    def lines(self, w):
+        out, m = [], w.get("mov")
+        label = {"Manual": "manual-wind"}.get(m, (m or "").lower())
+        xs = self.thick.get(m, [])
+        if has(w, "thick") and len(xs) >= 200:
+            below = bisect.bisect_left(xs, float(w["thick"])); above = len(xs) - bisect.bisect_right(xs, float(w["thick"]))
+            if above >= below: out.append(f"Thinner than {round(100 * above / len(xs))}% of the {len(xs):,} {label} watches with a published thickness that we track.")
+            else: out.append(f"Thicker than {round(100 * below / len(xs))}% of the {len(xs):,} {label} watches with a published thickness that we track.")
+        ps = self.price.get(m, [])
+        if has(w, "price") and (w.get("currency") or "USD") == "USD" and len(ps) >= 200:
+            below = bisect.bisect_left(ps, float(w["price"]))
+            out.append(f"Priced higher than {round(100 * below / len(ps))}% of the {len(ps):,} {label} watches with a US dollar list price.")
+        return out
+
+def similar(w, brand_pages, bucket):
+    same = [x for x in brand_pages.get(w["brand"], []) if x is not w]
+    key = lambda x: (x.get("mov") != w.get("mov"), x.get("mat") != w.get("mat"), abs((x.get("size") or 0) - (w.get("size") or 0)), x["id"])
+    same = sorted(same, key=key)[:6]
+    other, seen = [], {w["brand"]}
+    if has(w, "size"):
+        pool = []
+        for d in (0, -1, 1):
+            pool += bucket.get((w.get("mov"), w.get("mat"), round(w["size"]) + d), [])[:400]
+        def dist(x):
+            d = abs(x["size"] - w["size"]) + 0.5 * abs((x.get("thick") or 99) - (w.get("thick") or 99)) / 2
+            if has(w, "price") and has(x, "price") and x["price"] and w["price"]:
+                d += abs(x["price"] - w["price"]) / max(x["price"], w["price"])
+            return (d, x["id"])
+        for x in sorted(pool, key=dist):
+            if x["brand"] in seen: continue
+            other.append(x); seen.add(x["brand"])
+            if len(other) == 6: break
+    return same, other
+
+def watch_landings(w, published):
+    return [(l["h1"], l["path"]) for l in published if not l.get("parent") and l["f"](w)][:8]
+
+def watch_page(w, bslug, brand_pages, bucket, insights, published):
+    core = display_name(w)
+    twin = f" ({w['_twin']})" if w.get("_twin") else ""
+    facts = ", ".join(x for x in [f"{num(w['size'])}mm" if has(w, "size") else "", w.get("mat") if has(w, "mat") else "", w.get("mov") if has(w, "mov") else ""] if x)
+    if twin:
+        title = f"{core}{twin} Specs"
+    elif facts and len(core) + len(facts) <= 52:
+        title = f"{core} ({facts}) Specs"
+    elif len(core) <= 46:
+        title = f"{core}: Specs & Dimensions"
+    else:
+        title = f"{core} Specs"
+    d = [f"{num(w['size'])} mm" + (f" {w['mat'].lower()}" if has(w, "mat") else "") + " case" if has(w, "size") else ""]
+    d += [f"{num(w['thick'])} mm thick" if has(w, "thick") else "", f"{num(w['l2l'])} mm lug-to-lug" if has(w, "l2l") else "",
+          f"{num(w['lug'])} mm lugs" if has(w, "lug") else "", (w["mov"].lower() + (f" {w['mov_model']}" if has(w, "mov_model") else "") + " movement") if has(w, "mov") else "",
+          f"{num(w['wr'])} m water resistance" if has(w, "wr") else ""]
+    desc = f"{core}{twin} specs: " + ", ".join(x for x in d if x) + "."
+    if has(w, "price"): desc += f" List price {price_str(w)}."
+    if len(desc) < 140: desc += " Compare with similar watches."
+    desc = desc if len(desc) <= 160 else desc[:157].rsplit(" ", 1)[0] + "…"
+    bpath = f"/brands/{bslug[w['brand']]}/"
+    crumbs = [("Home", "/"), ("Brands", "/brands/"), (w["brand"], bpath), (w["name"], w["p"])]
+    variants = w.get("variants") or []
+    vlist = variants or [dict(name=w["name"], image=w.get("image"), image_url=w.get("image_url"), price=w.get("price"))]
+    main_img = img_of(w, vlist[0])
+    price0 = vlist[0].get("price") if vlist[0].get("price") is not None else w.get("price")
+    sw = ""
+    if len(variants) > 1:
+        label = (w.get("option_names") or ["Variants"])[0]
+        sw = (f'<div class="vc">{len(variants)} variants' + (" · " + esc(" / ".join(w["option_names"])) if w.get("option_names") else "") + "</div>"
+              f'<div class="vs" role="group" aria-label="{esc(label)}">' + "".join(
+                  f'<button type="button" class="sw{" on" if j == 0 else ""}" data-v="{j}" aria-pressed="{"true" if j == 0 else "false"}" title="{esc(v.get("name"))}">'
+                  + (f'<img src="{esc(img_of(w, v))}" alt="" loading="lazy" width="44" height="44">' if img_of(w, v) else esc(v.get("name"))) + "</button>" for j, v in enumerate(variants[:40]))
+              + "</div>" + f'<div class="vn" id="vn">{esc(variants[0].get("name"))}</div>')
+    key = "".join(f'<dt>{esc(BY_KEY[k]["label"])}</dt><dd>{cell(w, k)}</dd>' for k in ("country", "size", "l2l", "thick", "lug", "mat", "mov", "wr") if k in BY_KEY)
+    tags = "".join(f'<span>{esc(c)}</span>' for c in (w.get("comps") or []))
+    groups = list(dict.fromkeys(f["group"] for f in FIELDS))
+    def table(g):
+        rows = "".join(f'<tr><th scope="row">{esc(f["label"])}</th><td data-k="{f["k"]}">{cell(w, f["k"])}</td><td class="e"><button type="button" class="ed" data-k="{f["k"]}" hidden aria-label="Suggest a correction to {esc(f["label"])}" title="Suggest a correction">✎</button></td></tr>' for f in FIELDS if f["group"] == g)
+        return f"<h3>{esc(g)}</h3><table>{rows}</table>"
+    same, other = similar(w, brand_pages, bucket)
+    ins = insights.lines(w)
+    explore = watch_landings(w, published)
+    body = (f'<main class="watch"><header class="wh"><div class="br"><a href="{esc(bpath)}">{esc(w["brand"])}</a></div><h1>{esc(core)}{esc(twin)}</h1></header>'
+            f'<div class="wgrid"><div><div class="bigpic">' + (f'<img id="mainImg" src="{esc(main_img)}" alt="{esc(core)}" width="420" height="320" fetchpriority="high">' if main_img else "") + "</div>"
+            + sw + f'<div class="price" id="price">{esc(price_str(w, price0))}</div></div>'
+            f'<div><dl class="keyspec">{key}</dl>' + (f'<div class="tg">{tags}</div>' if tags else "")
+            + '<div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false" hidden>+ Add to compare</button><button type="button" id="fixBtn" hidden>Suggest a correction</button></div>'
+            f'<a class="maker" href="{esc(w["url"])}" target="_blank" rel="noopener">View on {esc(w["brand"])}\'s site →</a></div></div>'
+            f'<section class="about"><h2>About the {esc(core)}</h2><p>{esc(describe(w))}</p>' + "".join(f"<p>{esc(x)}</p>" for x in ins) + "</section>"
+            f'<section class="specs" aria-labelledby="fs"><h2 id="fs">Full specifications</h2><div class="cols"><div>' + "".join(table(g) for g in groups[:3]) + "</div><div>" + "".join(table(g) for g in groups[3:]) + "</div></div>"
+            '<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet · <span class="st-na">N/A</span> = doesn\'t apply to this watch · '
+            '<sup class="srcm">c</sup> from the movement calibre\'s published spec · <sup class="srcm">✓</sup> community-corrected · <sup class="srcm">†</sup> from a review or reference site</p></section>'
+            + (f'<section><h2>Explore similar watches</h2><p class="pills">' + "".join(f'<a href="{esc(u)}">{esc(t)}</a>' for t, u in explore) + "</p></section>" if explore else "")
+            + (f'<section><h2>More from {esc(w["brand"])}</h2><div class="grid">' + "".join(card(x) for x in same) + f'</div><p><a href="{esc(bpath)}">All {esc(w["brand"])} watches →</a></p></section>' if same else "")
+            + (f'<section><h2>Similar watches from other brands</h2><div class="grid">' + "".join(card(x) for x in other) + "</div></section>" if other else "")
+            + "</main>")
+    keep = ["id", "brand", "name", "url", "image", "image_url", "currency", "variants", "option_names", "na", "src", "us_verified"] + [f["k"] for f in FIELDS]
+    data = {k: w[k] for k in keep if k in w}
+    body += '\n<script type="application/json" id="wdata">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
+    props = [{"@type": "PropertyValue", "name": BY_KEY[k]["label"], "value": fmt(w, k)} for k in ("size", "thick", "l2l", "lug", "mat", "wr", "mov", "mov_model", "pr", "crystal", "country") if k in BY_KEY and has(w, k)]
+    prod = {"@context": "https://schema.org", "@type": "Product", "name": core, "url": SITE + w["p"], "description": describe(w),
+            "brand": {"@type": "Brand", "name": w["brand"]}, "additionalProperty": props}
+    if main_img: prod["image"] = abs_url(main_img)
+    if has(w, "price") and float(w["price"]) > 0:
+        offer = {"@type": "Offer", "price": num(w["price"]), "priceCurrency": w.get("currency") or "USD", "url": w["url"]}
+        if w.get("available") is True: offer["availability"] = "https://schema.org/InStock"
+        elif w.get("available") is False: offer["availability"] = "https://schema.org/OutOfStock"
+        prod["offers"] = offer
+    return page(w["p"], title, desc, body, crumbs, [prod], og_image=main_img, og_type="product",
+                scripts='<script src="/fields.js" defer></script><script src="/watch-page.js" defer></script>')
+
+# ------------------------------------------------------------------------------------------------ brand pages
+def brand_page(b, path, ws_pages, ws_all, site):
+    s = summary_stats(ws_all)
+    country = s["country"][0][0] if s["country"] else None
+    intro = f"{b} is a watch brand" + (f" based in {country}" if country else "") + "."
+    intro += f" We list {len(ws_all):,} {b} watch{'es' if len(ws_all) != 1 else ''}"
+    if s["size"]:
+        intro += f" with case diameters from {num(s['size'][0])} to {num(s['size'][2])} mm" if s["size"][0] != s["size"][2] else f" with a {num(s['size'][0])} mm case"
+    if s["mov"]:
+        intro += ", " + " and ".join(f"{c:,} {m.lower()}" for m, c in s["mov"][:2])
+    intro += "."
+    if s["usd"]:
+        intro += f" US list prices run from ${s['usd'][0]:,.0f} to ${s['usd'][2]:,.0f}."
+    top = diverse(ws_pages, 12)
+    rest = sorted([w for w in ws_pages if w not in top], key=lambda w: w["name"].lower())
+    table = ""
+    if rest:
+        table = ('<h2>All ' + esc(b) + ' watches</h2><table class="list"><thead><tr><th>Watch</th><th>Diameter</th><th>Thickness</th><th>Movement</th><th>Price</th></tr></thead><tbody>'
+                 + "".join(f'<tr><td><a href="{esc(w["p"])}">{esc(w["name"])}</a></td><td>{esc(fmt(w, "size")) if has(w, "size") else "–"}</td>'
+                           f'<td>{esc(fmt(w, "thick")) if has(w, "thick") else "–"}</td><td>{esc(w.get("mov") or "–")}</td><td>{esc(price_str(w)) or "–"}</td></tr>' for w in rest)
+                 + "</tbody></table>")
+    more = len(ws_all) - len(ws_pages)
+    bs = brand_short(b)
+    body = (f'<main class="list-page"><h1>{esc(bs)} watches</h1><p class="lede">{esc(intro)}</p>{glance(s)}'
+            + (f'<p><a class="maker" href="{esc(site)}" target="_blank" rel="noopener">{esc(b)} official website →</a></p>' if site else "")
+            + f'<div class="grid">{"".join(card(w, i < 4) for i, w in enumerate(top))}</div>{table}'
+            + (f'<p class="note">{more:,} more {esc(b)} listing{"s" if more != 1 else ""} with fewer published specs can be filtered in the <a href="/">watch finder</a>.</p>' if more > 0 else "")
+            + "</main>")
+    title = f"{bs} Watches: Specs, Sizes & Prices"
+    desc = f"Compare {len(ws_all):,} {bs} watches by case size, thickness, lug-to-lug, movement and price." + (f" {b} is based in {country}." if country else "")
+    crumbs = [("Home", "/"), ("Brands", "/brands/"), (b, path)]
+    coll = {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{bs} watches", "url": SITE + path, "about": {"@type": "Brand", "name": b}}
+    return page(path, title, desc[:160], body, crumbs, [coll], noindex=len(ws_pages) < MIN_BRAND_WATCHES, og_image=img_of(top[0]) if top else None)
+
+# ------------------------------------------------------------------------------------------------ landing pages
+def landing_page(l, matched_all, matched_pages, published, by_path):
+    s = summary_stats(matched_all)
+    n = len(matched_all)
+    show = diverse(matched_pages, LIST_N)
+    crumbs = [("Home", "/"), ("Browse", "/browse/")]
+    chain, p = [], l.get("parent")
+    while p and p in by_path:
+        chain.insert(0, by_path[p]); p = by_path[p].get("parent")
+    crumbs += [(x["h1"], x["path"]) for x in chain] + [(l["h1"], l["path"])]
+    children = [x for x in published if x.get("parent") == l["path"]]
+    siblings = [x for x in published if x["group"] == l["group"] and x["path"] != l["path"] and x not in children and not x.get("parent")][:10]
+    related = ([(x["h1"], x["path"], None) for x in chain] + [(x["h1"], x["path"], None) for x in children] + [(x["h1"], x["path"], None) for x in siblings])
+    body = (f'<main class="list-page"><h1>{esc(l["h1"])}</h1>' + "".join(f'<p class="lede">{esc(x)}</p>' for x in l["intro"])
+            + f'<h2>At a glance</h2>{glance(s)}'
+            + f'<h2>{esc(l["h1"])} to compare</h2><p class="note">The {len(show)} most completely specified of {n:,} matches, from {len({w["brand"] for w in show})} brands. '
+              f'Use the <a href="/">watch finder</a> to filter all {n:,} by more than 25 specs.</p>'
+            + f'<div class="grid">{"".join(card(w, i < 4) for i, w in enumerate(show))}</div>'
+            + "".join(f"<p>{esc(x)}</p>" for x in l.get("tips") or [])
+            + (f'<h2>Related</h2>{a_list(related)}' if related else "") + "</main>")
+    title = l["title"]
+    coll = {"@context": "https://schema.org", "@type": "CollectionPage", "name": l["h1"], "url": SITE + l["path"], "description": l["desc"].replace("{n}", f"{n:,}"),
+            "mainEntity": {"@type": "ItemList", "numberOfItems": len(show), "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": SITE + w["p"]} for i, w in enumerate(show)]}}
+    return page(l["path"], title, l["desc"].replace("{n}", f"{n:,}")[:160], body, crumbs, [coll], og_image=img_of(show[0]) if show else None)
+
+# ------------------------------------------------------------------------------------------------ main entry
+def browse_block(published, top_brands):
+    groups = collections.OrderedDict()
+    for l in published:
+        groups.setdefault(l["group"], []).append(l)
+    out = ['<section class="browse" aria-labelledby="browse-h"><h2 id="browse-h">Browse watches by specification</h2><div class="bgroups">']
+    for g, ls in groups.items():
+        out.append(f'<div><h3>{esc(g)}</h3><ul>' + "".join(f'<li><a href="{esc(l["path"])}">{esc(l["h1"])}</a></li>' for l in ls if not l.get("parent"))
+                   + "".join(f'<li><a href="{esc(l["path"])}">{esc(l["h1"])}</a></li>' for l in ls if l.get("parent")) + "</ul></div>")
+    out.append('</div><h3>Popular brands</h3><p class="bchips-static">' + " · ".join(f'<a href="{esc(u)}">{esc(b)}</a>' for b, u in top_brands)
+               + ' · <a href="/brands/"><b>All brands →</b></a></p></section>')
+    return "".join(out)
+
+def build(dist, watches, brands_json="brands.json"):
+    dist = pathlib.Path(dist)
+    pre = sum(1 for p in dist.rglob("*") if p.is_file())
+    nbrands = len({w["brand"] for w in watches if w.get("brand")})
+    reserved = pre + nbrands + len(LANDINGS) + 20      # brand pages, landings, hubs, sitemaps, robots, 404, css/js
+    info = plan(watches, reserved)
+    pages, bslug = info["pages"], info["bslug"]
+    sites = {}
+    if pathlib.Path(brands_json).exists():
+        for b in json.loads(pathlib.Path(brands_json).read_text()):
+            sites[b.get("name")] = b.get("website") or b.get("site")
+    brand_pages = collections.defaultdict(list)
+    for w in pages: brand_pages[w["brand"]].append(w)
+    brand_all = collections.defaultdict(list)
+    for w in watches:
+        if w.get("brand") and not is_accessory(w): brand_all[w["brand"]].append(w)
+    # landings: publish only those the data supports
+    published, by_path = [], {}
+    real = [w for w in watches if w.get("brand") and not is_accessory(w)]
+    matches = {}
+    for l in LANDINGS:
+        mp = [w for w in pages if l["f"](w)]
+        if len(mp) >= MIN_WATCHES and len({w["brand"] for w in mp}) >= MIN_BRANDS:
+            published.append(l); by_path[l["path"]] = l
+            matches[l["path"]] = ([w for w in real if l["f"](w)], mp)
+    for l in published:                                 # a child whose parent wasn't published hangs off /browse/
+        if l.get("parent") and l["parent"] not in by_path: l["parent"] = None
+    # watch pages
+    bucket = collections.defaultdict(list)
+    for w in sorted(pages, key=lambda w: (-score(w), w["id"])):
+        if has(w, "size"): bucket[(w.get("mov"), w.get("mat"), round(w["size"]))].append(w)
+    insights = Insights(real)
+    for w in pages:
+        write(dist, w["p"], watch_page(w, bslug, brand_pages, bucket, insights, published))
+    # brand pages + index
+    indexable_brands = []
+    for b, ws in brand_pages.items():
+        path = f"/brands/{bslug[b]}/"
+        write(dist, path, brand_page(b, path, ws, brand_all[b], sites.get(b)))
+        if len(ws) >= MIN_BRAND_WATCHES: indexable_brands.append(path)
+    letters = collections.OrderedDict()
+    for b in sorted(brand_pages, key=lambda b: slug(b)):
+        letters.setdefault((slug(b)[:1] or "#").upper() if slug(b)[:1].isalpha() else "#", []).append(b)
+    body = ('<main class="list-page"><h1>Watch brands A–Z</h1><p class="lede">' + f"{len(brand_pages):,} brands, from household names to independent microbrands. "
+            "Each brand page lists its watches with case size, thickness, movement and price.</p>"
+            + '<p class="az">' + " ".join(f'<a href="#l-{esc(k)}">{esc(k)}</a>' for k in letters) + "</p>"
+            + "".join(f'<h2 id="l-{esc(k)}">{esc(k)}</h2>' + a_list([(b, f"/brands/{bslug[b]}/", f"{len(brand_pages[b])} watch{'es' if len(brand_pages[b]) != 1 else ''}") for b in bs]) for k, bs in letters.items())
+            + "</main>")
+    write(dist, "/brands/", page("/brands/", "Watch Brands A–Z: Microbrands & Major Makers", f"Browse {len(brand_pages):,} watch brands and compare their watches by size, thickness, movement and price.",
+                                 body, [("Home", "/"), ("Brands", "/brands/")]))
+    for l in published:
+        write(dist, l["path"], landing_page(l, *matches[l["path"]], published, by_path))
+    # browse hub
+    groups = collections.OrderedDict()
+    for l in published: groups.setdefault(l["group"], []).append(l)
+    body = ('<main class="list-page"><h1>Browse watches by specification</h1><p class="lede">Curated collections built from the specs makers publish: case material, movement, '
+            "complications, size, thickness, water resistance, price and where the brand is based.</p>"
+            + "".join(f"<h2>{esc(g)}</h2>" + a_list([(l["h1"], l["path"], f"{len(matches[l['path']][0]):,}") for l in ls]) for g, ls in groups.items()) + "</main>")
+    write(dist, "/browse/", page("/browse/", "Browse Watches by Material, Movement, Size & Price", "Curated watch collections by case material, movement, complication, case size, thickness, water resistance, price and brand origin.",
+                                 body, [("Home", "/"), ("Browse", "/browse/")]))
+    # homepage: static browse links so crawlers can reach everything without running the app
+    top = sorted(brand_pages, key=lambda b: -len(brand_pages[b]))[:30]
+    idx = dist / "index.html"
+    if idx.exists():
+        t = idx.read_text()
+        t = t.replace("<!--SEO:BROWSE-->", browse_block(published, [(b, f"/brands/{bslug[b]}/") for b in sorted(top, key=str.lower)]))
+        idx.write_text(t)
+    # 404
+    (dist / "404.html").write_text(page("/404.html", "Page not found", "That page doesn't exist.", '<main class="list-page"><h1>Page not found</h1><p class="lede">That page doesn\'t exist, or the watch is no longer listed.</p>'
+                                        '<p><a href="/">Open the watch finder</a> · <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a></p></main>', noindex=True))
+    # sitemaps
+    sm = dist / "sitemaps"; sm.mkdir(exist_ok=True)
+    urlset = lambda urls: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{esc(SITE + u)}</loc></url>\n" for u in urls) + "</urlset>\n"
+    (sm / "pages.xml").write_text(urlset(["/", "/browse/", "/brands/"] + [l["path"] for l in published] + sorted(indexable_brands)))
+    wurls = sorted(w["p"] for w in pages)
+    names = []
+    for i in range(0, len(wurls), 40000):
+        names.append(f"watches-{i // 40000 + 1}.xml"); (sm / names[-1]).write_text(urlset(wurls[i:i + 40000]))
+    (dist / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                      + "".join(f"<sitemap><loc>{SITE}/sitemaps/{n}</loc></sitemap>\n" for n in ["pages.xml"] + names) + "</sitemapindex>\n")
+    (dist / "robots.txt").write_text("# https://watchchooser.com\nUser-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /*?\nDisallow: /*.json$\n\n"
+                                     f"Sitemap: {SITE}/sitemap.xml\n")
+    (dist / "_headers").write_text("/admin*\n  X-Robots-Tag: noindex\n/api/*\n  X-Robots-Tag: noindex\n/watch*\n  X-Robots-Tag: noindex\n/compare*\n  X-Robots-Tag: noindex\n"
+                                   "/site.css\n  Cache-Control: public, max-age=86400\n")
+    if os.environ.get("SITE_PUBLIC") == "1":
+        # once the preview login is gone, only admin + API need the Functions middleware; static pages are served
+        # directly (faster, and they no longer count against the free plan's daily Functions requests)
+        (dist / "_routes.json").write_text(json.dumps({"version": 1, "include": ["/admin", "/admin.html", "/admin/*", "/api/*"], "exclude": []}))
+    files = sum(1 for p in dist.rglob("*") if p.is_file())
+    report = dict(watch_pages=len(pages), candidates=info["candidates"], duplicates_merged=info["dupes"], over_budget=info["dropped"], brand_pages=len(brand_pages),
+                  indexable_brand_pages=len(indexable_brands), landings_published=len(published), landings_skipped=len(LANDINGS) - len(published), files=files)
+    print("SEO build:", json.dumps(report))
+    if files > FILE_LIMIT:
+        raise SystemExit(f"dist/ has {files} files; Cloudflare Pages allows {FILE_LIMIT}")
+    return report

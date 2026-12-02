@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Watch Picker</title>
+<title>Watch Chooser – Find Watches by Size, Material, Movement & Specs</title>
+<meta name="description" content="Search thousands of watches from hundreds of brands by case size, lug-to-lug, thickness, lug width, case material, movement, complications, water resistance and price. Compare up to 4 side by side.">
+<link rel="canonical" href="https://watchchooser.com/">
+<meta property="og:site_name" content="Watch Chooser"><meta property="og:type" content="website"><meta property="og:title" content="Watch Chooser – find watches by the specs that matter">
+<meta property="og:description" content="Filter thousands of watches by case size, lug-to-lug, thickness, material, movement and more."><meta property="og:url" content="https://watchchooser.com/"><meta name="twitter:card" content="summary">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebSite","name":"Watch Chooser","alternateName":"watchchooser.com","url":"https://watchchooser.com/"},{"@context":"https://schema.org","@type":"Organization","name":"Watch Chooser","url":"https://watchchooser.com/"}]</script>
 <script src="fields.js"></script>
 <style>
 :root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;--bad:#a8402a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -56,13 +61,16 @@ footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font:12
 .moreb[open] summary::after{content:" \25b4"}
 .moreb .inner{max-height:220px;overflow:auto;margin-top:6px;padding-right:2px}
 .xs .inner{max-height:none}.xs h3{margin-top:10px}.unk{margin-top:10px;color:var(--mut);font-size:12px;align-items:flex-start}
+.browse{max-width:1100px;margin:auto;padding:0 16px 24px;font:14px system-ui,sans-serif}.browse h2{font:600 20px Georgia,serif}.browse h3{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin:14px 0 6px}
+.bgroups{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 20px}.browse ul{list-style:none;margin:0;padding:0}.browse li{padding:2px 0}.browse a,header p a{color:var(--acc)}
 .bsearch{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;margin-bottom:6px}
 </style></head><body>
-<header><h1>Watch Picker</h1><p>Filter by case size, material, lug width, movement and more. Pick up to 4 watches to compare side by side.</p></header>
+<header><h1>Watch Chooser: find a watch by its specs</h1><p>Filter thousands of watches from hundreds of brands by case size, lug-to-lug, thickness, lug width, material, movement, complications and more. Pick up to 4 to compare side by side. <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a></p></header>
 <main>
 <aside id="f"></aside>
 <section><div class="bar"><span id="count"></span><select id="sort"><option value="name">Sort: Brand</option><option value="co">Sort: Country of origin</option><option value="sa">Case size: small to large</option><option value="sd">Case size: large to small</option><option value="pa">Price: low to high</option></select></div><div class="grid" id="grid"></div></section>
 </main>
+<!--SEO:BROWSE-->
 <footer>Specs were collected from each manufacturer's product pages and the Microbrand Atlas listing. <i>Unknown</i> means the maker hasn't published it or we haven't found it yet; <b>N/A</b> means the attribute doesn't apply to that watch (no battery in an automatic, for example). Spotted a mistake? Open any watch and choose “Suggest a correction”. Always confirm on the maker's site before buying.</footer>
 <script>
 let W=[];
@@ -197,7 +205,7 @@ const priceStr=(w,p)=>p==null?null:(w.currency&&w.currency!=="USD"?w.currency+" 
 const picHTML=(w,src)=>src?`<img src="${esc(src)}" alt="${esc(w.brand+" "+w.name)}" loading="lazy" onerror="this.outerHTML=this.dataset.f" data-f='${ART}'>`:art();
 const vLabel=v=>v.name+(v.available===false?" · sold out":"");
 const idOf=w=>encodeURIComponent(w.id||w.url||"");
-const linkFor=w=>"watch.html?id="+idOf(w);
+const linkFor=w=>w.p||"/watch.html?id="+idOf(w);   // w.p = the watch's own static page, when it has one
 const VMAX=5;
 const PAGE=60;let SHOW=PAGE;let SHOWN=[];
 function cardHTML(w,k){
