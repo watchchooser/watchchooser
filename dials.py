@@ -68,12 +68,11 @@ def model_refs(m):
     return {r for r in refs if len(r) >= 4}
 
 def model_url(m):
-    u = first(m, "url", "pageUrl", "link", "href")
-    if isinstance(u, str) and u.startswith("http"): return u
-    if isinstance(u, str) and u.startswith("/"): return SITE + u
-    b = first(m, "brandSlug") or first(m.get("brand") if isinstance(m.get("brand"), dict) else {}, "slug")
-    s = first(m, "slug")
-    return f"{SITE}/models/{b}/{s}" if b and s else None
+    """Public model page: https://dials.co/watches/{brand}/{series}/{model}"""
+    brand = (m.get("brand") or {}).get("slug") if isinstance(m.get("brand"), dict) else m.get("brandSlug")
+    series = (m.get("series") or {}).get("slug") if isinstance(m.get("series"), dict) else None
+    sl = m.get("slug")
+    return f"{SITE}/watches/{brand}/{series}/{sl}" if brand and series and sl else None
 
 def mapped(m):
     """A Dials model -> our attribute values (only clearly stated ones)."""
@@ -83,7 +82,7 @@ def mapped(m):
                                ("lug", ("lugWidth",), 6, 36)):
         v = num(first(m, *keys))
         if v and lo <= v <= hi: out[ours] = round(v, 2)
-    wr = num(first(m, "waterResistance", "waterResistanceMeters", "waterResistanceM"))
+    wr = num(first(m, "waterResistance",))
     if wr and 5 <= wr <= 5000: out["wr"] = int(wr)
     mats = names(first(m, "caseMaterials", "caseMaterial", "material"))
     if len(mats) == 1 and pick(MATERIALS, mats[0]): out["mat"] = pick(MATERIALS, mats[0])
@@ -140,7 +139,7 @@ def pick_model(w, token, models):
         mb = m.get("brand")
         mbs = slug(first(mb, "name", "slug") if isinstance(mb, dict) else (mb or m.get("brandSlug") or m.get("brandName")))
         if mbs and mbs != b and not (mbs in b or b in mbs): continue
-        if n in model_refs(m): hits.append(m)
+        if any(r == n or (len(n) >= 6 and r.startswith(n)) for r in model_refs(m)): hits.append(m)   # "126610LN" -> "126610LN-0001"
     return hits[0] if len(hits) == 1 else None
 
 def fetch(session, url, params=None):
@@ -194,6 +193,10 @@ def main():
             if m: found = m; break
         if not found:
             out[w["url"]] = {"_tried": True}; continue
+        try: detail = fetch(s, f"{API}/models/{found['brand']['slug']}/{found['slug']}")
+        except Exception as e: print(f"  {w['name']}: detail failed ({e})"); out[w["url"]] = {"_tried": True}; continue
+        used += 1
+        found = {**found, **detail}
         fill = {k: v for k, v in mapped(found).items() if unknown(w, k)}
         link = model_url(found)
         out[w["url"]] = {**fill, "_src": link} if fill and link else {"_tried": True}
