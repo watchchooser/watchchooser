@@ -39,6 +39,30 @@ DIFF = ("dial_color", "size", "mat", "mov", "mov_model", "bezel", "comps", "thic
 esc = lambda s: html.escape(str(s if s is not None else ""), quote=True)
 
 # ------------------------------------------------------------------------------------------------ helpers
+
+# Crawlers that take content for AI training, resale or bulk data and send no visitors back. robots.txt is honoured
+# only by well-behaved bots; real enforcement is Cloudflare's bot settings (see the deployment guide).
+BLOCKED_BOTS = [
+    # AI training / dataset builders
+    "GPTBot", "CCBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended", "Bytespider", "Meta-ExternalAgent",
+    "FacebookBot", "Amazonbot", "cohere-ai", "Diffbot", "ImagesiftBot", "Omgilibot", "Omgili", "PerplexityBot", "YouBot",
+    "Timpibot", "VelenBot", "Webzio-Extended", "Kangaroo Bot", "AI2Bot", "Ai2Bot-Dolma",
+    # SEO-tool and data-resale crawlers
+    "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "BLEXBot", "PetalBot", "DataForSeoBot", "SeekportBot", "serpstatbot",
+    "BrightEdge Crawler", "Barkrowler", "ZoominfoBot",
+]
+
+def robots_txt():
+    """Search engines (Google, Bing, DuckDuckGo, Yahoo, Apple, Yandex, ...) and AI *search* bots fall under `*` and may
+    crawl everything public; named training/scraper bots are refused entirely."""
+    groups = "".join(f"User-agent: {b}\nDisallow: /\n\n" for b in BLOCKED_BOTS)
+    return ("# https://watchchooser.com\n"
+            "# Search engines are welcome. AI-training, bulk-data and SEO-tool crawlers are not.\n"
+            "# The catalogue is a curated, hand-reviewed dataset; please do not copy it in bulk.\n\n"
+            + groups +
+            "User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /*?\nDisallow: /*.json$\n\n"
+            f"Sitemap: {SITE}/sitemap.xml\n")
+
 def slug(s, maxlen=80):
     s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower()
     s = s.replace("&", " and ").replace("+", " plus ")
@@ -623,8 +647,7 @@ def build(dist, watches, brands_json="brands.json"):
         names.append(f"watches-{i // 40000 + 1}.xml"); (sm / names[-1]).write_text(urlset(wurls[i:i + 40000]))
     (dist / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"<sitemap><loc>{SITE}/sitemaps/{n}</loc></sitemap>\n" for n in ["pages.xml"] + names) + "</sitemapindex>\n")
-    (dist / "robots.txt").write_text("# https://watchchooser.com\nUser-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /*?\nDisallow: /*.json$\n\n"
-                                     f"Sitemap: {SITE}/sitemap.xml\n")
+    (dist / "robots.txt").write_text(robots_txt())
     (dist / "_headers").write_text("/admin*\n  X-Robots-Tag: noindex\n/api/*\n  X-Robots-Tag: noindex\n/watch*\n  X-Robots-Tag: noindex\n/compare*\n  X-Robots-Tag: noindex\n"
                                    "/site.css\n  Cache-Control: public, max-age=86400\n")
     if os.environ.get("SITE_PUBLIC") == "1":

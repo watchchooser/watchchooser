@@ -64,3 +64,15 @@ def test_build_writes_crawlable_site(tmp_path):
     assert sm.count("<loc>") == 16
     assert "Browse watches by specification" in (tmp_path / "index.html").read_text()
     assert (tmp_path / "404.html").exists() and not (tmp_path / "_routes.json").exists()
+
+
+def test_robots_blocks_scrapers_but_not_search_engines():
+    import seo_build as B
+    from urllib.robotparser import RobotFileParser
+    rp = RobotFileParser(); rp.parse(B.robots_txt().splitlines())
+    for ok in ("Googlebot", "Googlebot-Image", "Bingbot", "DuckDuckBot", "Applebot", "YandexBot", "OAI-SearchBot", "Slurp"):
+        assert rp.can_fetch(ok, "https://watchchooser.com/brands/seiko/"), ok
+        assert not rp.can_fetch(ok, "https://watchchooser.com/admin"), ok
+    for bad in ("GPTBot", "CCBot", "ClaudeBot", "Google-Extended", "Bytespider", "AhrefsBot", "PerplexityBot"):
+        assert not rp.can_fetch(bad, "https://watchchooser.com/brands/seiko/"), bad
+    assert "Sitemap: https://watchchooser.com/sitemap.xml" in B.robots_txt()
