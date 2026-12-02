@@ -17,7 +17,7 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7]
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,14 +26,15 @@ jobs:
       - name: Install dependencies
         run: pip install requests beautifulsoup4 lxml
       - name: Run scraper (shard ${{ matrix.shard }}/8)
-        run: python3 scraper.py --registry brands.json --workers 16 --shard ${{ matrix.shard }}/8 ${{ github.event.inputs.extra_args || '--generic' }}
+        run: python3 scraper.py --registry brands.json --workers 16 --shard ${{ matrix.shard }}/8 --no-images --max-minutes 330 ${{ github.event.inputs.extra_args || '--generic' }}
       - name: Upload shard results
+        if: always()    # keep whatever was scraped even if the run timed out or crashed
         uses: actions/upload-artifact@v4
         with:
           name: shard-${{ matrix.shard }}
           path: |
             watches.json
-            images/
+            watches.json.partial
             skipped.txt
           if-no-files-found: ignore
           retention-days: 3
@@ -50,21 +51,19 @@ jobs:
       - name: Merge shards into one watches.json / images/ / skipped.txt
         run: |
           python3 - << 'PYEOF'
-          import json, pathlib, shutil
+          import json, pathlib
 
           shards = sorted(pathlib.Path("shards").glob("shard-*"))
-          watches, skipped_sections = [], []
-          images_out = pathlib.Path("images"); images_out.mkdir(exist_ok=True)
+          watches, skipped_sections, seen = [], [], set()
 
           for sd in shards:
               wj = sd / "watches.json"
+              if not wj.exists(): wj = sd / "watches.json.partial"   # shard was cut off: use what it saved
               if wj.exists():
-                  watches += json.loads(wj.read_text())
-              img = sd / "images"
-              if img.is_dir():
-                  for f in img.iterdir():
-                      dest = images_out / f.name
-                      if not dest.exists(): shutil.copy2(f, dest)
+                  for w in json.loads(wj.read_text()):
+                      key = w.get("url") or id(w)
+                      if key in seen: continue
+                      seen.add(key); watches.append(w)
               sk = sd / "skipped.txt"
               if sk.exists():
                   skipped_sections.append(f"=== {sd.name} ===\n" + sk.read_text())
@@ -77,6 +76,6 @@ jobs:
         run: |
           git config user.name "scraper-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add watches.json images/ skipped.txt
+          git add watches.json skipped.txt
           git commit -m "Scraped update $(date -u +%Y-%m-%dT%H:%M:%SZ)" || echo "nothing changed"
           git push

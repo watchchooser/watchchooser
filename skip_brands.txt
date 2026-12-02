@@ -1,0 +1,2 @@
+# brands to leave out of scraping, one per line (reseller shops that stock other brands' watches)
+Islander Dive Watches

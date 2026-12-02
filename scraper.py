@@ -21,6 +21,10 @@ DELAY = 1.0        # seconds between requests to one store's own pages
 IMG_DELAY = 0.15   # photos usually sit on a CDN, so they need far less spacing
 IMG_WORKERS = 4    # photos fetched at once per watch
 T0 = time.time()
+MAX_PER_BRAND = 1500   # one store can't eat a whole shard (resellers list thousands of items)
+DEADLINE = None        # epoch seconds; set by --max-minutes so a shard stops cleanly and saves
+def out_of_time():
+    return DEADLINE is not None and time.time() > DEADLINE
 _LOG = threading.Lock()
 def log(msg):
     """Progress line with elapsed time; safe to call from several worker threads."""
@@ -355,12 +359,17 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
         skipped.append(f"{label}: {base} is not Shopify (needs custom adapter, try --generic)"); return []
     watches = [p for p in products if is_watch(p)]
     if limit: watches = watches[:limit]
+    if len(watches) > MAX_PER_BRAND:
+        skipped.append(f"{label}: NOTE kept only the first {MAX_PER_BRAND} of {len(watches)} products (per-brand cap)")
+        watches = watches[:MAX_PER_BRAND]
     log(f"{label}: {len(products)} products listed, {len(watches)} to scrape" + (f" (sample of {limit})" if limit else ""))
     out, reused = [], 0
     for i, p in enumerate(watches, 1):
         old = (known or {}).get(f"{base}/products/{p['handle']}")
         if old is not None:                      # --resume: already in the output file, leave it alone
             out.append(old); reused += 1; continue
+        if out_of_time():
+            skipped.append(f"{label}: NOTE stopped at {i-1}/{len(watches)} watches (time budget reached)"); break
         log(f"{label}: watch {i}/{len(watches)}: {p.get('title','?')[:50]}")
         html = None
         quick = parse_specs(p.get("body_html"), p.get("title"))
@@ -380,7 +389,7 @@ def scrape_brand(slug, outdir, skipped, images=True, fetch_pages=True, generic=F
     return scrape_site(slug, name, site, outdir, skipped, images, fetch_pages, generic, max_pages, limit, known, country)
 
 def main():
-    global MAX_GALLERY, DELAY, IMG_DELAY
+    global MAX_GALLERY, DELAY, IMG_DELAY, MAX_PER_BRAND, DEADLINE
     from concurrent.futures import ThreadPoolExecutor
     ap = argparse.ArgumentParser()
     ap.add_argument("--brands", nargs="*", default=[], help="Atlas slugs, e.g. wasson blessington")
@@ -402,9 +411,17 @@ def main():
     ap.add_argument("--delay", type=float, default=DELAY, metavar="SEC", help=f"seconds between requests to one store (default {DELAY}); lower is faster but ruder")
     ap.add_argument("--img-delay", type=float, default=IMG_DELAY, metavar="SEC", help=f"the same, for photo downloads (default {IMG_DELAY})")
     ap.add_argument("--resume", action="store_true", help="keep the watches already in --out and only fetch the new ones")
+    ap.add_argument("--skip", nargs="*", default=[], help="brand names to leave out (also read from skip_brands.txt, one per line)")
+    ap.add_argument("--max-per-brand", type=int, default=MAX_PER_BRAND, help=f"cap watches taken from one brand (default {MAX_PER_BRAND})")
+    ap.add_argument("--max-minutes", type=float, help="stop starting new work after this many minutes, then save what was collected")
     ap.add_argument("--out", default="watches.json")
     a = ap.parse_args()
     MAX_GALLERY, DELAY, IMG_DELAY = max(0, a.gallery), a.delay, a.img_delay
+    MAX_PER_BRAND = a.max_per_brand
+    if a.max_minutes: DEADLINE = time.time() + a.max_minutes * 60
+    skip_file = pathlib.Path(__file__).with_name("skip_brands.txt")
+    skip = {x.strip().lower() for x in a.skip + (skip_file.read_text().splitlines() if skip_file.exists() else [])
+            if x.strip() and not x.strip().startswith("#")}
     known = {}
     if a.resume:
         try: known = {w["url"]: w for w in json.loads(pathlib.Path(a.out).read_text()) if w.get("url")}
@@ -417,6 +434,7 @@ def main():
         for r in json.loads(pathlib.Path(a.registry).read_text()):
             if a.tier != "all" and r["tier"] != a.tier: continue
             if not in_range(r.get("name")): continue
+            if (r.get("name") or "").lower() in skip: skipped.append(f"{r['name']}: NOTE skipped on purpose (skip list)"); continue
             if r.get("status") in ("Defunct",): continue
             if r.get("scrape") in ("needs-adapter", "unreachable") and a.generic and r.get("website"):
                 # "unreachable" only means the probe failed once; the site may well answer now
@@ -442,6 +460,8 @@ def main():
         + (f", sampling {a.per_brand} watch(es) per brand" if a.per_brand else ""))
     def run(j):
         label, name, site, kind, country = j; sk = []
+        if out_of_time():
+            sk.append(f"{label}: not started (time budget reached)"); return label, [], sk
         with lock: started[0] += 1; nth = started[0]
         log(f"[brand {nth}/{total}] {label}: starting")
         try:

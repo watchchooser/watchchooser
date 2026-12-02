@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 atlas_cache.json
+venv/
+images/
+watches.json.partial

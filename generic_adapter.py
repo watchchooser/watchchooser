@@ -341,6 +341,7 @@ def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages
     out, seen = [], set()
     for u, d in found:
         if limit and len(out) >= limit: break
+        if len(out) >= S.MAX_PER_BRAND or S.out_of_time(): break
         if S.SKIP_WORDS.search(d["name"]) and not re.search("watch", d["name"], re.I): continue
         rec = _record(name, u, d, country)
         if not rec["size"] and not rec["thick"]: continue          # not a watch we can describe
