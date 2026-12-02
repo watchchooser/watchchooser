@@ -43,12 +43,12 @@ footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font:12
 <header><h1>Watch Picker</h1><p>Filter by case size, material, lug width, movement and more. Data loaded from watches.json.</p></header>
 <main>
 <aside id="f"></aside>
-<section><div class="bar"><span id="count"></span><select id="sort"><option value="name">Sort: Brand</option><option value="sa">Case size: small to large</option><option value="sd">Case size: large to small</option><option value="pa">Price: low to high</option></select></div><div class="grid" id="grid"></div></section>
+<section><div class="bar"><span id="count"></span><select id="sort"><option value="name">Sort: Brand</option><option value="co">Sort: Country of origin</option><option value="sa">Case size: small to large</option><option value="sd">Case size: large to small</option><option value="pa">Price: low to high</option></select></div><div class="grid" id="grid"></div></section>
 </main>
 <footer>Specs were collected from each manufacturer's product pages and the Microbrand Atlas listing. “—” means the spec wasn't stated on the pages checked. Always confirm on the maker's site before buying.</footer>
 <script>
 let W=[];
-const S={brand:new Set(),mat:new Set(),mov:new Set(),lug:new Set(),comp:new Set(),min:36,max:48,l2l:56,wr:0,q:""};
+const S={brand:new Set(),mat:new Set(),mov:new Set(),lug:new Set(),comp:new Set(),country:new Set(),min:36,max:48,l2l:56,wr:0,q:""};
 const f=document.getElementById("f");
 const hay=w=>(w.brand+" "+w.name+" "+(w.variants||[]).map(v=>v.name).join(" ")).toLowerCase();
 const matOf=w=>w.mat?w.mat.split(/[ ,(]/)[0]==="Stainless"?"Stainless steel":w.mat:null;
@@ -65,7 +65,7 @@ bounds();
 const uniq=(k,fn)=>[...new Set(W.map(fn||(w=>w[k])).filter(Boolean))].sort((a,b)=>a>b?1:-1);
 const comps=[...new Set(W.flatMap(w=>w.comps))].sort();
 function chk(name,vals,set){return `<h3>${name}</h3>`+vals.map(v=>`<label class="o"><input type="checkbox" data-s="${set}" value="${v}"> ${v}${set==="lug"?" mm":""}</label>`).join("")}
-f.innerHTML=`<h3>Search</h3><input type="search" id="q" placeholder="Brand, model or color" aria-label="Search watches" style="width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit">`+chk("Brand",uniq("brand"),"brand")
+f.innerHTML=`<h3>Search</h3><input type="search" id="q" placeholder="Brand, model or color" aria-label="Search watches" style="width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit">`+chk("Brand",uniq("brand"),"brand")+chk("Country of origin",uniq("country"),"country")
 +`<h3>Case size (diameter)</h3><div class="row"><span>Min <b id="vmin">${SZ0}</b> mm</span><span>Max <b id="vmax">${SZ1}</b> mm</span></div><input type="range" id="min" min="${SZ0}" max="${SZ1}" step="0.5" value="${SZ0}"><input type="range" id="max" min="${SZ0}" max="${SZ1}" step="0.5" value="${SZ1}"><h3>Lug-to-lug (max)</h3><div class="row"><span>Up to <b id="vl2l">${LL1}</b> mm</span></div><input type="range" id="l2l" min="${LL0}" max="${LL1}" step="0.5" value="${LL1}">`
 +chk("Case material",uniq(0,matOf),"mat")+chk("Lug width",uniq(0,w=>w.lug).sort((a,b)=>a-b),"lug")
 +chk("Movement",uniq(0,movOf),"mov")+chk("Complications",comps,"comp")
@@ -80,9 +80,9 @@ f.addEventListener("input",e=>{const t=e.target;
  else if(t.id==="q")S.q=t.value.trim().toLowerCase();
  SHOW=PAGE;render()});
 $("sort").onchange=()=>{SHOW=PAGE;render()};
-f.addEventListener("click",e=>{if(e.target.id!=="reset")return;f.querySelectorAll("input[type=checkbox]").forEach(c=>c.checked=false);Object.assign(S,{min:SZ0,max:SZ1,l2l:LL1,wr:0});$("l2l").value=LL1;$("vl2l").textContent=LL1;["brand","mat","mov","lug","comp"].forEach(k=>S[k].clear());$("min").value=SZ0;$("max").value=SZ1;$("vmin").textContent=SZ0;$("vmax").textContent=SZ1;$("wr").value=0;S.q="";$("q").value="";SHOW=PAGE;render()});
+f.addEventListener("click",e=>{if(e.target.id!=="reset")return;f.querySelectorAll("input[type=checkbox]").forEach(c=>c.checked=false);Object.assign(S,{min:SZ0,max:SZ1,l2l:LL1,wr:0});$("l2l").value=LL1;$("vl2l").textContent=LL1;["brand","mat","mov","lug","comp","country"].forEach(k=>S[k].clear());$("min").value=SZ0;$("max").value=SZ1;$("vmin").textContent=SZ0;$("vmax").textContent=SZ1;$("wr").value=0;S.q="";$("q").value="";SHOW=PAGE;render()});
 // An unstated spec never matches an active filter on that spec.
-function ok(w){return(!S.brand.size||S.brand.has(w.brand))&&(!S.q||hay(w).includes(S.q))&&(S.l2l>=LL1||(w.l2l!=null&&w.l2l<=S.l2l))&&((S.min<=SZ0&&S.max>=SZ1)||(w.size!=null&&w.size>=S.min&&w.size<=S.max))
+function ok(w){return(!S.brand.size||S.brand.has(w.brand))&&(!S.country.size||S.country.has(w.country))&&(!S.q||hay(w).includes(S.q))&&(S.l2l>=LL1||(w.l2l!=null&&w.l2l<=S.l2l))&&((S.min<=SZ0&&S.max>=SZ1)||(w.size!=null&&w.size>=S.min&&w.size<=S.max))
 &&(!S.mat.size||S.mat.has(matOf(w)))&&(!S.lug.size||S.lug.has(String(w.lug)))&&(!S.mov.size||S.mov.has(movOf(w)))
 &&(!S.comp.size||[...S.comp].every(c=>w.comps.includes(c)))&&(!S.wr||(w.wr||0)>=S.wr)}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -99,10 +99,10 @@ function cardHTML(w,k){
   return `<button type="button" class="sw${j?"":" on"}" data-w="${k}" data-v="${j}" aria-pressed="${j?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div><div class="vn">${esc(vLabel(w.variants[0]))}</div>`:"";
  const first=vs?w.variants[0].price:null;
  return `<article class="card"><div class="pic">${picHTML(w,(vs&&(w.variants[0].image||w.variants[0].image_url))||w.image||w.image_url)}</div><div class="bd"><div class="br">${esc(w.brand)}</div><div class="nm">${esc(w.name)}</div>${sw}
-<div class="sp">${row("Case size",w.size&&w.size+" mm")}${row("Lug to lug",w.l2l&&w.l2l+" mm")}${row("Thickness",w.thick&&w.thick+" mm")}${row("Lug width",w.lug&&w.lug+" mm")}${row("Material",w.mat)}${row("Movement",w.mov)}${row("Water res.",w.wr&&w.wr+" m")}${row("Price",priceStr(w,first??w.price),"pv")}</div>
+<div class="sp">${row("Country",w.country)}${row("Case size",w.size&&w.size+" mm")}${row("Lug to lug",w.l2l&&w.l2l+" mm")}${row("Thickness",w.thick&&w.thick+" mm")}${row("Lug width",w.lug&&w.lug+" mm")}${row("Material",w.mat)}${row("Movement",w.mov)}${row("Water res.",w.wr&&w.wr+" m")}${row("Price",priceStr(w,first??w.price),"pv")}</div>
 <div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div><a href="${esc(w.url)}" target="_blank" rel="noopener">View on maker's site →</a></div></article>`}
 function render(){let r=W.filter(ok);const s=$("sort").value;
- r.sort((a,b)=>s==="sa"?(a.size??99)-(b.size??99):s==="sd"?(b.size??0)-(a.size??0):s==="pa"?(a.price??1e9)-(b.price??1e9):a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name));
+ r.sort((a,b)=>s==="sa"?(a.size??99)-(b.size??99):s==="sd"?(b.size??0)-(a.size??0):s==="pa"?(a.price??1e9)-(b.price??1e9):s==="co"?(a.country||"\uffff").localeCompare(b.country||"\uffff")||a.brand.localeCompare(b.brand):a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name));
  SHOWN=r.slice(0,SHOW);$("count").textContent=r.length+" of "+W.length+" watches"+(r.length>SHOW?" (showing the first "+SHOW+")":"");
  $("grid").innerHTML=r.length?SHOWN.map(cardHTML).join("")+(r.length>SHOW?`<div class="mo"><button type="button" id="moreBtn">Show ${Math.min(PAGE,r.length-SHOW)} more (${r.length-SHOW} left)</button></div>`:""):`<div class="none">No watches match. Try loosening a filter.</div>`}
 $("grid").addEventListener("click",e=>{if(e.target.id==="moreBtn"){SHOW+=PAGE;render();return}const b=e.target.closest(".sw");if(!b)return;

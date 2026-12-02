@@ -92,10 +92,16 @@ def probe(rec):
 def host(u): return urlparse(u).netloc.lower().removeprefix("www.") if u else ""
 
 def merge(micro, mainstream):
-    """One record per website host; a mainstream entry wins over an Atlas one."""
+    """One record per website host for microbrands (Atlas can list duplicates); every
+    mainstream brand is kept even when it shares a host with a sibling (Seiko/Credor,
+    Casio/G-Shock), since those are deliberately distinct catalogs on the same domain."""
+    main_hosts = {host(r["site"]) for r in mainstream if r.get("site")}
     by = {}
-    for r in micro: by[host(r["site"]) or r["slug"]] = r
-    for r in mainstream: by[host(r["site"])] = r
+    for r in micro:
+        h = host(r["site"])
+        if h in main_hosts: continue       # a curated mainstream record replaces it
+        by[h or r["slug"]] = r
+    for r in mainstream: by[r["name"]] = r
     return list(by.values())
 
 def main():

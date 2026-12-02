@@ -1,0 +1,530 @@
+[
+ {
+  "name": "Rolex",
+  "tier": "mainstream",
+  "site": "https://www.rolex.com/en-us",
+  "group": "Rolex",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Tudor",
+  "tier": "mainstream",
+  "site": "https://www.tudorwatch.com/en",
+  "group": "Rolex",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Patek Philippe",
+  "tier": "mainstream",
+  "site": "https://www.patek.com/en/home",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Audemars Piguet",
+  "tier": "mainstream",
+  "site": "https://www.audemarspiguet.com/com/en/home.html",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Richard Mille",
+  "tier": "mainstream",
+  "site": "https://www.richardmille.com",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Chopard",
+  "tier": "mainstream",
+  "site": "https://www.chopard.com/en-us",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Breitling",
+  "tier": "mainstream",
+  "site": "https://www.breitling.com/us-en",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Oris",
+  "tier": "mainstream",
+  "site": "https://www.oris.ch/us-en",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Nomos Glashütte",
+  "tier": "mainstream",
+  "site": "https://nomos-glashuette.com/en",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "Germany"
+ },
+ {
+  "name": "Sinn",
+  "tier": "mainstream",
+  "site": "https://www.sinn.de/en",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "Germany"
+ },
+ {
+  "name": "Junghans",
+  "tier": "mainstream",
+  "site": "https://www.junghans.de/en",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "Germany"
+ },
+ {
+  "name": "Bell & Ross",
+  "tier": "mainstream",
+  "site": "https://www.bellross.com/us-en",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "France"
+ },
+ {
+  "name": "Ball Watch",
+  "tier": "mainstream",
+  "site": "https://www.ballwatch.com",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Bremont",
+  "tier": "mainstream",
+  "site": "https://www.bremont.com/us",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "United Kingdom"
+ },
+ {
+  "name": "Montblanc",
+  "tier": "mainstream",
+  "site": "https://www.montblanc.com/en-us",
+  "group": "Richemont",
+  "url_verified": false,
+  "country": "Germany"
+ },
+ {
+  "name": "Vacheron Constantin",
+  "tier": "mainstream",
+  "site": "https://www.vacheron-constantin.com/us/en/home.html",
+  "group": "Richemont",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "A. Lange & Söhne",
+  "tier": "mainstream",
+  "site": "https://www.alange-soehne.com/us-en",
+  "group": "Richemont",
+  "url_verified": false,
+  "country": "Germany"
+ },
+ {
+  "name": "Jaeger-LeCoultre",
+  "tier": "mainstream",
+  "site": "https://www.jaeger-lecoultre.com/us-en",
+  "group": "Richemont",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "IWC",
+  "tier": "mainstream",
+  "site": "https://www.iwc.com/us/en/home.html",
+  "group": "Richemont",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Cartier",
+  "tier": "mainstream",
+  "site": "https://www.cartier.com/en-us",
+  "group": "Richemont",
+  "url_verified": false,
+  "country": "France"
+ },
+ {
+  "name": "Panerai",
+  "tier": "mainstream",
+  "site": "https://www.panerai.com/us/en/home.html",
+  "group": "Richemont",
+  "url_verified": false,
+  "country": "Italy"
+ },
+ {
+  "name": "Piaget",
+  "tier": "mainstream",
+  "site": "https://www.piaget.com/us-en",
+  "group": "Richemont",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Baume & Mercier",
+  "tier": "mainstream",
+  "site": "https://www.baume-et-mercier.com/us-en",
+  "group": "Richemont",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Roger Dubuis",
+  "tier": "mainstream",
+  "site": "https://www.rogerdubuis.com/en-us/home",
+  "group": "Richemont",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "TAG Heuer",
+  "tier": "mainstream",
+  "site": "https://www.tagheuer.com/us/en",
+  "group": "LVMH",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Hublot",
+  "tier": "mainstream",
+  "site": "https://www.hublot.com/en-us",
+  "group": "LVMH",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Zenith",
+  "tier": "mainstream",
+  "site": "https://www.zenith-watches.com/en_us/home",
+  "group": "LVMH",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Bulgari",
+  "tier": "mainstream",
+  "site": "https://www.bulgari.com/en-us",
+  "group": "LVMH",
+  "url_verified": false,
+  "country": "Italy"
+ },
+ {
+  "name": "Omega",
+  "tier": "mainstream",
+  "site": "https://www.omegawatches.com/en-us",
+  "group": "Swatch Group",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Longines",
+  "tier": "mainstream",
+  "site": "https://www.longines.com/en-us",
+  "group": "Swatch Group",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Tissot",
+  "tier": "mainstream",
+  "site": "https://www.tissotwatches.com/en-us",
+  "group": "Swatch Group",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Hamilton",
+  "tier": "mainstream",
+  "site": "https://www.hamiltonwatch.com/en-us",
+  "group": "Swatch Group",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Rado",
+  "tier": "mainstream",
+  "site": "https://www.rado.com/en_us",
+  "group": "Swatch Group",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Mido",
+  "tier": "mainstream",
+  "site": "https://www.midowatches.com/en-us",
+  "group": "Swatch Group",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Certina",
+  "tier": "mainstream",
+  "site": "https://www.certina.com/us",
+  "group": "Swatch Group",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Swatch",
+  "tier": "mainstream",
+  "site": "https://www.swatch.com/en-us",
+  "group": "Swatch Group",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Blancpain",
+  "tier": "mainstream",
+  "site": "https://www.blancpain.com/en",
+  "group": "Swatch Group",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Breguet",
+  "tier": "mainstream",
+  "site": "https://www.breguet.com/en",
+  "group": "Swatch Group",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Glashütte Original",
+  "tier": "mainstream",
+  "site": "https://www.glashuette-original.com/en",
+  "group": "Swatch Group",
+  "url_verified": false,
+  "country": "Germany"
+ },
+ {
+  "name": "Seiko",
+  "tier": "mainstream",
+  "site": "https://www.seikowatches.com/us-en",
+  "group": "Seiko",
+  "url_verified": false,
+  "country": "Japan"
+ },
+ {
+  "name": "Grand Seiko",
+  "tier": "mainstream",
+  "site": "https://www.grand-seiko.com/us-en",
+  "group": "Seiko",
+  "url_verified": false,
+  "country": "Japan"
+ },
+ {
+  "name": "Credor",
+  "tier": "mainstream",
+  "site": "https://www.seikowatches.com/us-en/products/credor",
+  "group": "Seiko",
+  "url_verified": false,
+  "country": "Japan"
+ },
+ {
+  "name": "Citizen",
+  "tier": "mainstream",
+  "site": "https://www.citizenwatch.com",
+  "group": "Citizen",
+  "url_verified": false,
+  "country": "Japan"
+ },
+ {
+  "name": "Bulova",
+  "tier": "mainstream",
+  "site": "https://www.bulova.com",
+  "group": "Citizen",
+  "url_verified": false,
+  "country": "United States"
+ },
+ {
+  "name": "Casio",
+  "tier": "mainstream",
+  "site": "https://www.casio.com/us/watches",
+  "group": "Casio",
+  "url_verified": false,
+  "country": "Japan"
+ },
+ {
+  "name": "G-Shock",
+  "tier": "mainstream",
+  "site": "https://www.casio.com/us/watches/gshock",
+  "group": "Casio",
+  "url_verified": false,
+  "country": "Japan"
+ },
+ {
+  "name": "Orient",
+  "tier": "mainstream",
+  "site": "https://www.orientwatchusa.com",
+  "group": "Seiko Epson",
+  "url_verified": false,
+  "country": "Japan"
+ },
+ {
+  "name": "Frederique Constant",
+  "tier": "mainstream",
+  "site": "https://frederiqueconstant.com/us",
+  "group": "Citizen",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Alpina",
+  "tier": "mainstream",
+  "site": "https://alpina-watches.com/us",
+  "group": "Citizen",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Maurice Lacroix",
+  "tier": "mainstream",
+  "site": "https://www.mauricelacroix.com/en-us",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Raymond Weil",
+  "tier": "mainstream",
+  "site": "https://www.raymond-weil.com/en-us",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Glycine",
+  "tier": "mainstream",
+  "site": "https://www.glycine-watch.ch/en",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Zodiac",
+  "tier": "mainstream",
+  "site": "https://www.zodiacwatches.com",
+  "group": "Fossil",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Fossil",
+  "tier": "mainstream",
+  "site": "https://www.fossil.com/en-us",
+  "group": "Fossil",
+  "url_verified": false,
+  "country": "United States"
+ },
+ {
+  "name": "Skagen",
+  "tier": "mainstream",
+  "site": "https://www.skagen.com",
+  "group": "Fossil",
+  "url_verified": false,
+  "country": "Denmark"
+ },
+ {
+  "name": "Timex",
+  "tier": "mainstream",
+  "site": "https://www.timex.com",
+  "group": "Timex",
+  "url_verified": false,
+  "country": "United States"
+ },
+ {
+  "name": "Movado",
+  "tier": "mainstream",
+  "site": "https://www.movado.com",
+  "group": "Movado",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Victorinox",
+  "tier": "mainstream",
+  "site": "https://www.victorinox.com/us/en",
+  "group": "Victorinox",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Luminox",
+  "tier": "mainstream",
+  "site": "https://www.luminox.com",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "United States"
+ },
+ {
+  "name": "Invicta",
+  "tier": "mainstream",
+  "site": "https://www.invictawatch.com",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "United States"
+ },
+ {
+  "name": "Nixon",
+  "tier": "mainstream",
+  "site": "https://www.nixon.com",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "United States"
+ },
+ {
+  "name": "Shinola",
+  "tier": "mainstream",
+  "site": "https://www.shinola.com",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "United States"
+ },
+ {
+  "name": "Doxa",
+  "tier": "mainstream",
+  "site": "https://www.doxawatches.com",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "Switzerland"
+ },
+ {
+  "name": "Armitron",
+  "tier": "mainstream",
+  "site": "https://www.armitron.com",
+  "group": "Independent",
+  "url_verified": false,
+  "country": "United States"
+ },
+ {
+  "name": "Garmin (smartwatch)",
+  "tier": "mainstream",
+  "site": "https://www.garmin.com/en-US",
+  "group": "Garmin",
+  "url_verified": false,
+  "country": "United States"
+ },
+ {
+  "name": "Apple Watch (smartwatch)",
+  "tier": "mainstream",
+  "site": "https://www.apple.com/watch",
+  "group": "Apple",
+  "url_verified": false,
+  "country": "United States"
+ }
+]

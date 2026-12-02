@@ -1,0 +1,377 @@
+"""Offline tests: fixtures use spec text copied from real product pages."""
+import scraper as S
+from unittest import mock
+
+WASSON = """<p>Built in the USA with Swiss movement.</p><p>Dimensions<br>Case Width: 42mm<br>Case Width Including Crown: 46mm
+<br>Lug-to-Lug Case Length: 50mm<br>Case Thickness: 13.5mm<br>Lug Width (Bracelet End Piece Width): 22mm</p>
+<p>Swiss (ETA) automatic movement. ETA 2824-2. 300m water resistance. Date window.</p>"""
+BLESS = "MOVEMENT RONDA 515 LUG WIDTH 20MM CASE MATERIAL 316L Stainless Steel BEZEL Tungsten CASE DIAMETER 42mm quartz"
+SEIKO = """Case Material
+Stainless steel
+Case Size
+Thickness : 13.4 mm
+Diameter : 45.0 mm
+Lug-to-lug : 52.6 mm
+Distance between lugs
+20 mm
+Movement Type
+Automatic with manual winding
+Functions
+- Date display
+Water Resistance
+200m / 660ft diver's"""
+
+def test_wasson():
+    s = S.parse_specs(WASSON)
+    assert (s["size"], s["l2l"], s["thick"], s["lug"]) == (42, 50, 13.5, 22)
+    assert s["mov"] == "Automatic" and s["mov_model"].startswith("ETA 2824") and s["wr"] == 300 and "Date" in s["comps"]
+
+def test_blessington():
+    s = S.parse_specs(BLESS)
+    assert s["size"] == 42 and s["lug"] == 20 and s["mat"] == "Stainless steel" and s["mov"] == "Quartz"
+
+def test_seiko_style():
+    s = S.parse_specs(SEIKO)
+    assert (s["size"], s["l2l"], s["thick"], s["lug"], s["wr"]) == (45.0, 52.6, 13.4, 20, 200) and "Date" in s["comps"]
+
+def test_unknown_stays_none():
+    s = S.parse_specs("A lovely watch.")
+    assert s["size"] is None and s["lug"] is None and s["mov"] is None and s["comps"] == []
+
+def test_is_watch_filters_accessories():
+    assert S.is_watch({"title": "Dominion Dive Watch", "body_html": WASSON})
+    assert not S.is_watch({"title": "Leather Strap 22mm", "body_html": "", "tags": []})
+
+def test_record_and_pagination():
+    prod = {"title": "Dominion", "handle": "dominion", "body_html": WASSON, "tags": [], "images": [{"src": "http://x/a.jpg"}],
+            "variants": [{"price": "1695.00", "available": True}]}
+    pages = [{"products": [prod]}, {"products": []}]
+    class R:
+        def __init__(s, j): s.j = j
+        def json(s): return s.j
+    with mock.patch.object(S, "get", side_effect=[R(p) for p in pages]):
+        got = list(S.shopify_products("https://wassonwatch.com"))
+    assert len(got) == 1
+    r = S.to_record("Wasson", "https://wassonwatch.com", got[0])
+    assert r["price"] == 1695.0 and r["url"].endswith("/products/dominion") and r["available"] and r["size"] == 42
+
+def test_atlas_website_parse():
+    page = '<h1>Wasson</h1><a href="https://wassonwatch.com/">Website</a><a href="/x">Other</a>'
+    class R: text = page
+    with mock.patch.object(S, "get", return_value=R()):
+        assert S.atlas_website("wasson") == ("Wasson", "https://wassonwatch.com")
+
+def test_non_shopify_skipped():
+    import requests
+    skipped = []
+    with mock.patch.object(S, "atlas_website", return_value=("Foo", "https://foo.com")), \
+         mock.patch.object(S, "shopify_products", side_effect=requests.HTTPError("404")):
+        assert S.scrape_brand("foo", "/tmp", skipped) == [] and "not Shopify" in skipped[0]
+
+def test_thickness_never_becomes_size():
+    # "Case size" label whose first number is the thickness (Seiko US layout)
+    s = S.parse_specs("Case Size Thickness : 12.9 mm")
+    assert s["size"] is None and s["thick"] == 12.9
+
+def test_size_from_title_and_l2l_variants():
+    s = S.parse_specs("Handsome diver. 49mm lug to lug. Thickness 11.5mm", title="Marlin 40mm Diver")
+    assert (s["size"], s["l2l"], s["thick"]) == (40.0, 49.0, 11.5)
+    assert S.parse_specs("L2L: 47.5mm Case Diameter: 38mm")["l2l"] == 47.5
+
+def test_us_rewrites():
+    assert S.us_url("https://www.seikowatches.com/nz-en/products/prospex/srpe99") == "https://www.seikowatches.com/us-en/products/prospex/srpe99"
+    assert S.us_url("https://wassonwatch.com") == "https://wassonwatch.com"
+
+def test_non_usd_store_flagged_not_verified():
+    p = {"title": "Dominion 42mm", "handle": "d", "body_html": "", "variants": [{"price": "1.0"}]}
+    assert S.to_record("W", "https://x.com", p, "EUR")["us_verified"] is False
+    assert S.to_record("W", "https://x.com", p, "USD")["us_verified"] is True
+
+def test_single_line_specs_dont_cross_labels():
+    s = S.parse_specs("Case Width: 42mm Lug-to-Lug: 50mm Case Thickness: 13.5mm Lug Width: 22mm")
+    assert (s["size"], s["l2l"], s["thick"], s["lug"]) == (42, 50, 13.5, 22)
+
+# ---------- Abingdon Amelia: specs only on the rendered page, 3 color variants ----------
+AMELIA_PAGE = """<html><body>
+<nav><a>Watches by Size</a><ul><li>33mm - 35mm</li><li>40mm - 41.5mm</li></ul><a>Bands by Width</a><li>16mm</li><li>20mm</li></nav>
+<h3>Amelia Watch</h3><div>Sale price $550.00</div><div>Color Cloud White</div>
+<h4>OFTEN PURCHASED WITH</h4><p>Pink Alligator / 20mm Silver Buckle</p><p>BAND - 20mm Alligator</p>
+<h4>Hear it from her</h4><p>Meet the Amelia, the original smart watch for female aviators. This GMT dual time zone piece features a date window.</p>
+<h1>THE DETAILS</h1>
+<h2>MOVEMENT</h2><p>Ronda 505.24H Swiss quartz<br>GMT<br>Date function<br>4 Hand</p>
+<h2>DIAL and CRYSTAL</h2><p>Painted brass dial<br>Sapphire crystal</p>
+<h2>CASE</h2><p>Case Size - 40mm<br>Case Size - 48mm lug to lug<br>Case Thickness - 12.50mm<br>Case Material - Stainless Steel case and crown<br>
+Water Resistance - 330ft (10 ATM)</p>
+<h2>Band</h2><p>20mm Genuine leather/stainless steel band<br>Diver's buckle (Steel)<br>Maximum inside circumference at first hole (Leather) = 9 inches</p>
+<h3>Crew Members Also Love</h3><h5>Katherine Watch</h5><p>Case Size - 35mm</p><p>Case Thickness - 9mm</p><p>BAND - 16mm Lizard</p>
+<script>var spec = "Case Size - 99mm"</script></body></html>"""
+AMELIA_DESC = "<p>Meet the Amelia, the original smart watch for female aviators. This GMT dual time zone piece features a date window.</p>"
+
+def _amelia_product():
+    base = "https://abingdonco.com/cdn/shop/files/"
+    imgs = [{"id": 11, "src": base + "Cloud_White_Leather.jpg?v=1", "alt": "Cloud White", "variant_ids": [101]},
+            {"id": 12, "src": base + "Cloud_White_Steel.jpg?v=2", "alt": "Cloud White steel", "variant_ids": []},
+            {"id": 13, "src": base + "Runway_Black.jpg?v=3", "alt": "Runway Black", "variant_ids": [103]}]
+    return {"title": "Amelia Watch", "handle": "amelia-watch", "body_html": AMELIA_DESC, "tags": [], "images": imgs,
+            "options": [{"name": "Color", "values": ["Cloud White", "Cloud White Stainless Steel Band", "Runway Black"]}],
+            "variants": [
+                {"id": 101, "title": "Cloud White", "option1": "Cloud White", "price": "550.00", "available": True, "sku": "AM-CW", "image_id": None},
+                {"id": 102, "title": "Cloud White Stainless Steel Band", "option1": "Cloud White Stainless Steel Band", "price": "580.00", "available": True, "sku": "AM-CWS", "image_id": 12},
+                {"id": 103, "title": "Runway Black", "option1": "Runway Black", "price": "550.00", "available": False, "sku": "AM-RB", "image_id": None}]}
+
+def test_spec_text_isolates_the_details_section():
+    txt = S.spec_text(AMELIA_PAGE)
+    assert "Case Thickness - 12.50mm" in txt and "Ronda 505.24H" in txt
+    assert "35mm" not in txt and "99mm" not in txt and "Alligator" not in txt   # related items, nav, scripts left out
+
+def test_amelia_details_parse_to_filterable_specs():
+    s = S.parse_specs(S.spec_text(AMELIA_PAGE), "Amelia Watch")
+    assert (s["size"], s["l2l"], s["thick"], s["lug"]) == (40.0, 48.0, 12.5, 20.0)
+    assert s["mat"] == "Stainless steel" and s["mov"] == "Quartz" and s["mov_model"] == "Ronda 505.24H"
+    assert s["wr"] == 100 and s["comps"] == ["Date", "GMT"]
+
+def test_description_alone_has_no_dimensions():
+    s = S.parse_specs(AMELIA_DESC, "Amelia Watch")
+    assert s["size"] is None and s["thick"] is None          # this is why the feed alone missed them
+
+def test_size_not_confused_with_lug_to_lug_line_order():
+    s = S.parse_specs("Case Size - 48mm lug to lug\nCase Size - 40mm\nCase Thickness - 12.50mm")
+    assert (s["size"], s["l2l"], s["thick"]) == (40.0, 48.0, 12.5)
+
+def test_water_resistance_units():
+    assert S.parse_specs("Water Resistance - 330ft")["wr"] == 100
+    assert S.parse_specs("Water Resistance - 10 ATM")["wr"] == 100
+    assert S.parse_specs("Water Resistance 200m / 660ft diver's")["wr"] == 200
+    assert S.parse_specs("5 bar")["wr"] == 50
+
+def test_variants_each_get_name_price_stock_and_image():
+    rec = S.to_record("Abingdon Co.", "https://abingdonco.com", _amelia_product(), "USD", AMELIA_PAGE)
+    v = rec["variants"]
+    assert [x["name"] for x in v] == ["Cloud White", "Cloud White Stainless Steel Band", "Runway Black"]
+    assert [x["price"] for x in v] == [550.0, 580.0, 550.0] and [x["available"] for x in v] == [True, True, False]
+    assert "Cloud_White_Leather" in v[0]["image_url"]        # via the image's variant_ids
+    assert "Cloud_White_Steel" in v[1]["image_url"]          # via the variant's image_id
+    assert "Runway_Black" in v[2]["image_url"]
+    assert all("width=900" in x["image_url"] for x in v)     # web-sized copies, not 2000px originals
+    assert rec["price"] == 550.0 and rec["option_names"] == ["Color"] and rec["spec_source"] == "page"
+    assert rec["size"] == 40.0 and rec["l2l"] == 48.0 and len(rec["images"]) == 3
+
+def test_single_default_variant_is_not_listed_as_a_variant():
+    p = {"title": "Plain 40mm", "handle": "p", "body_html": "", "images": [], "variants": [{"title": "Default Title", "price": "99.00", "available": True}]}
+    rec = S.to_record("B", "https://b.com", p)
+    assert rec["variants"] == [] and rec["price"] == 99.0
+
+def test_sized_cdn_url():
+    assert S.sized("https://x.com/cdn/shop/files/a.jpg?v=1") == "https://x.com/cdn/shop/files/a.jpg?v=1&width=900"
+    assert S.sized("https://cdn.shopify.com/a.jpg") == "https://cdn.shopify.com/a.jpg?width=900"
+    assert S.sized("https://other.com/a.jpg") == "https://other.com/a.jpg"
+
+def test_scrape_site_fetches_page_for_specs_and_downloads_variant_images(tmp_path):
+    prod = _amelia_product()
+    class R:
+        def __init__(s, j=None, text=""): s.j, s.text, s.content = j, text, b"\x89PNG-bytes"
+        def json(s): return s.j
+    def fake_get(url, **kw):
+        if url.endswith("/meta.json"): return R({"currency": "USD"})
+        if url.endswith("/products.json"): return R({"products": [prod] if kw.get("params", {}).get("page") == 1 else []})
+        if url.endswith("/products/amelia-watch"): return R(text=AMELIA_PAGE)
+        return R()                                           # image downloads
+    sk = []
+    with mock.patch.object(S, "get", side_effect=fake_get):
+        out = S.scrape_site("abingdon-co", "Abingdon Co.", "https://abingdonco.com", tmp_path, sk, images=True)
+    assert len(out) == 1 and not sk
+    r = out[0]
+    assert (r["size"], r["l2l"], r["thick"], r["lug"], r["mat"], r["wr"]) == (40.0, 48.0, 12.5, 20.0, "Stainless steel", 100)
+    assert len(r["variants"]) == 3 and all(v["image"] and v["image"].startswith("images/") for v in r["variants"])
+    assert len(list(tmp_path.iterdir())) == 3                # three distinct variant pictures saved
+
+def test_no_pages_flag_path_skips_page_fetch(tmp_path):
+    prod = _amelia_product()
+    class R:
+        def __init__(s, j=None): s.j, s.text = j, ""
+        def json(s): return s.j
+    calls = []
+    def fake_get(url, **kw):
+        calls.append(url)
+        if url.endswith("/meta.json"): return R({"currency": "USD"})
+        return R({"products": [prod] if kw.get("params", {}).get("page") == 1 else []})
+    with mock.patch.object(S, "get", side_effect=fake_get):
+        out = S.scrape_site("a", "A", "https://abingdonco.com", tmp_path, [], images=False, fetch_pages=False)
+    assert not any("/products/amelia-watch" in c for c in calls) and out[0]["size"] is None and out[0]["spec_source"] == "description"
+
+# ---------- captured from the live page in Chrome (2026-11-30): exact lines and IDs ----------
+LIVE_AMELIA_LINES = ["THE DETAILS", "MOVEMENT", "Ronda 505.24H Swiss quartz", "GMT", "Date function", "4 Hand",
+    "DIAL and CRYSTAL", "Painted brass dial", "Bi-Directional flight computer inner bezel", "Super-Luminova index and hands", "Sapphire crystal",
+    "CASE", "Case Size - 40mm", "Case Size - 48mm lug to lug", "Case Thickness - 12.50mm", "Case Material - Stainless Steel case and crown",
+    "Screw down stainless steel case back", "Water Resistance - 330ft (10 ATM)", "2 Non-Screw locked double gasket crowns",
+    "Band", "20mm Genuine leather/stainless steel band", "Diver's buckle (Steel)", "Maximum inside circumference at first hole (Leather) = 9 inches",
+    "Maximum inside circumference with closed clasp (Steel) = 9.5 inches", "16 Removable links (Steel)", "Quick release spring bars"]
+
+def test_live_amelia_page_specs():
+    html = "<html><body>" + "".join(f"<p>{l}</p>" for l in LIVE_AMELIA_LINES) + "<h3>Crew Members Also Love</h3><p>Case Size - 35mm</p></body></html>"
+    s = S.parse_specs(S.spec_text(html), "Amelia Watch")
+    assert (s["size"], s["l2l"], s["thick"], s["lug"], s["mat"], s["mov"], s["wr"]) == (40.0, 48.0, 12.5, 20.0, "Stainless steel", "Quartz", 100)
+    assert s["comps"] == ["Date", "GMT"] and s["mov_model"] == "Ronda 505.24H"
+
+def test_live_amelia_variants_images_linked_only_via_image_variant_ids():
+    # real feed: every variant has image_id null; each image lists the variant it belongs to
+    p = {"title": "Amelia Watch", "handle": "amelia-watch", "body_html": "<p>Meet the Amelia.</p>",
+         "options": [{"name": "Color"}],
+         "images": [{"id": 45492143718621, "src": "https://abingdonco.com/cdn/shop/files/cloud_white.jpg?v=1", "variant_ids": [37137773723811]},
+                    {"id": 45492192739549, "src": "https://abingdonco.com/cdn/shop/files/cloud_white_steel.jpg?v=2", "variant_ids": [37137773789347]},
+                    {"id": 45513776595165, "src": "https://abingdonco.com/cdn/shop/files/runway_black.jpg?v=3", "variant_ids": [37137773756579]}],
+         "variants": [{"id": 37137773723811, "title": "Cloud White", "option1": "Cloud White", "price": "550.00", "available": True, "image_id": None},
+                      {"id": 37137773789347, "title": "Cloud White Stainless Steel Band", "option1": "Cloud White Stainless Steel Band", "price": "580.00", "available": True, "image_id": None},
+                      {"id": 37137773756579, "title": "Runway Black", "option1": "Runway Black", "price": "550.00", "available": True, "image_id": None}]}
+    v = S.to_record("Abingdon Co.", "https://abingdonco.com", p, "USD")["variants"]
+    assert [x["name"] for x in v] == ["Cloud White", "Cloud White Stainless Steel Band", "Runway Black"]
+    assert ["cloud_white.jpg" in v[0]["image_url"], "cloud_white_steel.jpg" in v[1]["image_url"], "runway_black.jpg" in v[2]["image_url"]] == [True] * 3
+
+def test_automatic_with_manual_winding_is_automatic():
+    assert S.parse_specs("Movement Type\nAutomatic with manual winding")["mov"] == "Automatic"
+    assert S.parse_specs("Self-winding, hand-windable")["mov"] == "Automatic"
+    assert S.parse_specs("Hand-wound movement")["mov"] == "Manual"
+    assert S.parse_specs("Manual winding caliber")["mov"] == "Manual"
+    assert S.parse_specs("Swiss quartz")["mov"] == "Quartz"
+
+def test_caliber_label_becomes_movement_model():
+    assert S.parse_specs("Caliber Number\n6R35")["mov_model"] == "6R35"
+    assert S.parse_specs("Calibre: 8800")["mov_model"] == "8800"
+    assert S.parse_specs("Caliber: automatic")["mov_model"] is None
+
+
+def _fake_store(monkeypatch, n=6):
+    prods = [{"title": f"Model {i} Automatic Watch 40mm", "handle": f"m{i}", "vendor": "X", "product_type": "Watch",
+              "body_html": "<p>40mm case. 20mm lug width. Automatic.</p>", "variants": [{"id": i, "title": "Default Title", "price": "300.00", "available": True}],
+              "images": []} for i in range(n)]
+    class R:
+        def __init__(s, d): s.d = d; s.text = ""
+        def json(s): return s.d
+    calls = []
+    def fake_get(url, **kw):
+        calls.append(url)
+        if url.endswith("/meta.json"): return R({"currency": "USD"})
+        if url.endswith("/products.json"):
+            return R({"products": prods if kw.get("params", {}).get("page", 1) == 1 else []})
+        return R({})
+    monkeypatch.setattr(S, "get", fake_get)
+    return calls
+
+
+def test_sample_mode_limits_watches_and_logs_progress(monkeypatch, capsys):
+    calls = _fake_store(monkeypatch, n=260)
+    recs = S.scrape_site("fake", "Fake", "https://fake.example", __import__("pathlib").Path("/tmp"), [], images=False, fetch_pages=False, limit=2)
+    out = capsys.readouterr().out
+    assert len(recs) == 2
+    assert "2 to scrape (sample of 2)" in out and "watch 2/2" in out and out.startswith("[")
+    assert sum(u.endswith("/products.json") for u in calls) == 1     # only page 1 fetched
+
+
+def test_full_mode_scrapes_everything(monkeypatch):
+    _fake_store(monkeypatch)
+    recs = S.scrape_site("fake", "Fake", "https://fake.example", __import__("pathlib").Path("/tmp"), [], images=False, fetch_pages=False)
+    assert len(recs) == 6
+
+
+def test_letters_matcher():
+    m = S.letters_matcher("A")
+    assert m("Abingdon Co") and m("abingdon-co") and not m("Baltic")
+    m = S.letters_matcher("a-h")
+    assert all(map(m, ["Abingdon", "Baltic", "halios", "Farer"]))
+    assert not any(map(m, ["Islander", "Zelos", "1977"]))
+    m = S.letters_matcher("A-C,M,X-Z")
+    assert all(map(m, ["Aragon", "Brew", "Ciga", "Monta", "Xeric", "Zelos"]))
+    assert not any(map(m, ["Dan Henry", "Nodus", "Wasson"]))
+    assert S.letters_matcher("#")("1977") and not S.letters_matcher("#")("Nodus")
+    assert S.letters_matcher("0-9")("22 Studio")
+    assert S.letters_matcher("H-A")("Farer")          # reversed range still works
+    assert S.letters_matcher(None)("anything") and S.letters_matcher("")("anything")
+    assert not S.letters_matcher("A")("") and not S.letters_matcher("A")(None)
+
+
+def test_letters_rejects_junk():
+    import pytest
+    with pytest.raises(SystemExit): S.letters_matcher("A--H")
+    with pytest.raises(SystemExit): S.letters_matcher("abc")
+
+
+def test_photos_on_the_store_host_keep_the_full_delay(monkeypatch):
+    """A CDN photo may go fast; one served by the shop itself must not."""
+    waits = []
+    monkeypatch.setattr(S, "_space_out", lambda host, delay: waits.append((host, delay)))
+    monkeypatch.setattr(S.SESSION, "get", lambda u, **k: mock.Mock(status_code=200, raise_for_status=lambda: None))
+    monkeypatch.setattr(S, "DELAY", 1.0)
+    S.get("https://shop.example/products/x")                      # marks shop.example as a store
+    S.get("https://cdn.shopify.com/a.jpg", delay=0.15)            # someone else's CDN: quick
+    S.get("https://shop.example/img/a.jpg", delay=0.15)           # the shop's own box: full delay
+    assert waits == [("shop.example", 1.0), ("cdn.shopify.com", 0.15), ("shop.example", 1.0)]
+
+
+def test_space_out_keeps_requests_to_one_host_apart():
+    import time as _t
+    S._HOSTS.clear()
+    t0 = _t.monotonic()
+    S._space_out("h.example", 0.25)           # first ever request: must not wait at all
+    assert _t.monotonic() - t0 < 0.1, "the first request to a host should go straight through"
+    S._space_out("h.example", 0.25)           # second: waits out the gap
+    assert 0.2 <= _t.monotonic() - t0 < 0.9
+    t1 = _t.monotonic()
+    S._space_out("other.example", 0.25)       # a different host does not wait on the first
+    assert _t.monotonic() - t1 < 0.1
+
+
+def test_space_out_does_not_spin_on_a_fresh_host():
+    """The gap was once computed against a default derived from `now`, which left a
+    rounding crumb above zero and span forever instead of returning."""
+    import time as _t
+    for delay in (0.0, 0.15, 1.0, 0.3333333333):
+        S._HOSTS.clear()
+        t0 = _t.monotonic()
+        S._space_out("fresh.example", delay)
+        assert _t.monotonic() - t0 < 0.1, f"spun on a fresh host with delay={delay}"
+
+
+# ---- nulls in a Shopify feed ----
+
+def test_a_product_with_no_description_does_not_crash():
+    """Shopify sends null, not "", for an empty field. `"<" in None` used to raise."""
+    assert S.parse_specs(None)["size"] is None
+    assert S.parse_specs(None, None)["size"] is None
+    assert S.parse_specs("<p>Case size: 40mm</p>", None)["size"] == 40.0
+
+
+def test_is_watch_survives_null_fields():
+    assert S.is_watch({"title": "Diver 40mm Automatic", "tags": None, "body_html": None, "product_type": None})
+    assert S.is_watch({"title": None, "tags": ["watch"], "body_html": None}) is True
+    assert S.is_watch({"title": None, "tags": None, "body_html": None, "product_type": None}) is False
+
+
+def test_to_record_survives_null_fields():
+    p = {"title": None, "handle": "x", "body_html": None, "variants": [], "images": [], "options": []}
+    r = S.to_record("B", "https://b.example", p)
+    assert r["name"] == "" and r["url"] == "https://b.example/products/x" and r["price"] is None
+
+
+def test_scrape_site_keeps_going_past_a_null_description(monkeypatch, tmp_path):
+    good = {"title": "Ranger 40mm Automatic", "handle": "a", "body_html": "<p>Case size: 40mm. Lug width: 20mm.</p>",
+            "variants": [{"id": 1, "title": "Default Title", "price": "300.00", "available": True}], "images": [], "options": []}
+    null = {"title": "Scout 38mm Automatic", "handle": "b", "body_html": None, "tags": None,
+            "variants": [{"id": 2, "title": "Default Title", "price": "250.00", "available": True}], "images": [], "options": []}
+    class R:
+        def __init__(s, d): s._d = d; s.text = "<html></html>"
+        def json(s): return s._d
+    def fake(url, **kw):
+        if url.endswith("meta.json"): return R({"currency": "USD"})
+        if url.endswith("products.json"):
+            return R({"products": [good, null] if kw.get("params", {}).get("page", 1) == 1 else []})
+        return R({})
+    monkeypatch.setattr(S, "get", fake)
+    sk = []
+    out = S.scrape_site("b", "B", "https://b.example", tmp_path, sk, images=False)
+    assert [w["name"] for w in out] == ["Ranger 40mm Automatic", "Scout 38mm Automatic"]
+    assert not sk
+
+def test_to_record_carries_country():
+    p = {"title": "Field Watch", "handle": "field-watch", "images": [], "variants": [{"price": "100"}], "options": []}
+    rec = S.to_record("Acme", "https://acme.example", p, "USD", None, country="United States")
+    assert rec["country"] == "United States"

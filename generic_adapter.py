@@ -248,14 +248,14 @@ def wc_products(base):
                    "text": "\n".join([p.get("name", ""), BeautifulSoup(p.get("short_description", "") + p.get("description", ""), "html.parser").get_text("\n"), attrs])}
         page += 1
 
-def _record(brand, url, d):
+def _record(brand, url, d, country=None):
     specs = S.parse_specs(d["text"], d["name"])
     variants = d.get("variants") or []
     primary = d.get("image_url") or next((v["image_url"] for v in variants if v.get("image_url")), None)
     return {"brand": brand, "name": d["name"], "url": url, "price": d["price"], "available": d["available"],
             "currency": d["currency"], "us_verified": d["currency"] == "USD", "image_url": primary,
             "images": [{"url": u, "alt": None} for u in (d.get("images") or [])][:S.MAX_GALLERY], "variants": variants,
-            "option_names": [], "spec_source": "page", "source": "generic", **specs}
+            "option_names": [], "spec_source": "page", "source": "generic", "country": country, **specs}
 
 def shopify_json(base):
     """Some Shopify shops have a theme that never mentions Shopify, so the registry calls them
@@ -306,7 +306,7 @@ def squarespace_products(website):
         if out: break
     return out
 
-def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages=150, limit=None, known=None):
+def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages=150, limit=None, known=None, country=None):
     base = f"{urlparse(website).scheme}://{urlparse(website).netloc}"
     found = []
     for step, fn in (("Shopify feed", lambda: shopify_json(base)),
@@ -342,7 +342,7 @@ def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages
     for u, d in found:
         if limit and len(out) >= limit: break
         if S.SKIP_WORDS.search(d["name"]) and not re.search("watch", d["name"], re.I): continue
-        rec = _record(name, u, d)
+        rec = _record(name, u, d, country)
         if not rec["size"] and not rec["thick"]: continue          # not a watch we can describe
         key = (re.sub(r"\W+", "", rec["name"]).lower(), rec["size"], rec["thick"])
         if key in seen: continue                                   # same product at another URL

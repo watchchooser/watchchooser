@@ -270,7 +270,7 @@ def shopify_variants(p):
     if len(out) == 1 and out[0]["name"] in ("Default Title", ""): return []
     return out
 
-def to_record(brand, base, p, currency=None, page_html=None):
+def to_record(brand, base, p, currency=None, page_html=None, country=None):
     title = p.get("title") or ""
     body = parse_specs(p.get("body_html"), title)
     specs, source = body, "description"
@@ -286,7 +286,7 @@ def to_record(brand, base, p, currency=None, page_html=None):
             "currency": currency, "us_verified": currency == "USD",
             "image_url": primary, "images": gallery, "variants": variants,
             "option_names": [o.get("name") for o in p.get("options", []) if o.get("name")],
-            "spec_source": source, **specs}
+            "spec_source": source, "country": country, **specs}
 
 def download_images(rec, outdir):
     """Save the primary photo, every variant's photo and the first few gallery photos."""
@@ -333,7 +333,7 @@ def atlas_website(slug):
                   if a["href"].startswith("http") and not any(s in a["href"] for s in skip)), None)
     return name, (a["href"].rstrip("/") if a else None)
 
-def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=True, generic=False, max_pages=150, limit=None, known=None):
+def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=True, generic=False, max_pages=150, limit=None, known=None, country=None):
     """Scrape one brand's Shopify storefront. `site` is its (US) website."""
     if not site: skipped.append(f"{label}: no website listed"); return []
     site = us_url(site)
@@ -351,7 +351,7 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
         if generic:                      # products.json missing or blocked: read the product pages instead
             import generic_adapter
             log(f"{label}: not a Shopify feed, reading product pages instead")
-            return generic_adapter.scrape_generic(label, name, site, outdir, skipped, images, max_pages, limit)
+            return generic_adapter.scrape_generic(label, name, site, outdir, skipped, images, max_pages, limit, country=country)
         skipped.append(f"{label}: {base} is not Shopify (needs custom adapter, try --generic)"); return []
     watches = [p for p in products if is_watch(p)]
     if limit: watches = watches[:limit]
@@ -367,17 +367,17 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
         if fetch_pages and any(quick[k] is None for k in ("size", "l2l", "thick", "lug", "mat", "mov")):
             try: html = get(f"{base}/products/{p['handle']}").text    # specs often live only on the rendered page
             except requests.RequestException: html = None
-        rec = to_record(name, base, p, currency, html)
+        rec = to_record(name, base, p, currency, html, country)
         if images: download_images(rec, outdir)
         else: rec["image"] = None
         out.append(rec)
     if reused: log(f"{label}: reused {reused} watch(es) already in the output file")
     return out
 
-def scrape_brand(slug, outdir, skipped, images=True, fetch_pages=True, generic=False, max_pages=150, limit=None, known=None):
+def scrape_brand(slug, outdir, skipped, images=True, fetch_pages=True, generic=False, max_pages=150, limit=None, known=None, country=None):
     log(f"{slug}: looking up website on Atlas")
     name, site = atlas_website(slug)
-    return scrape_site(slug, name, site, outdir, skipped, images, fetch_pages, generic, max_pages, limit, known)
+    return scrape_site(slug, name, site, outdir, skipped, images, fetch_pages, generic, max_pages, limit, known, country)
 
 def main():
     global MAX_GALLERY, DELAY, IMG_DELAY
@@ -395,6 +395,8 @@ def main():
     ap.add_argument("--max-pages", type=int, default=150, help="generic mode: product pages per brand")
     ap.add_argument("--letters", metavar="SPEC", help="only brands whose name starts with these letters: A, or A-H, or A-C,M,X-Z (# for names starting with a digit)")
     ap.add_argument("--limit", type=int, help="scrape only the first N brands")
+    ap.add_argument("--shard", metavar="I/N", help="process only job i of n (0-indexed), e.g. 2/8 for the 3rd of 8 even slices; "
+                                                     "for splitting one run across several machines/runners")
     ap.add_argument("--per-brand", type=int, metavar="N", help="sample mode: scrape only N watches from each brand")
     ap.add_argument("--gallery", type=int, metavar="N", default=MAX_GALLERY, help=f"extra photos saved per watch (default {MAX_GALLERY}); 0 keeps just the main and variant shots")
     ap.add_argument("--delay", type=float, default=DELAY, metavar="SEC", help=f"seconds between requests to one store (default {DELAY}); lower is faster but ruder")
@@ -418,32 +420,36 @@ def main():
             if r.get("status") in ("Defunct",): continue
             if r.get("scrape") in ("needs-adapter", "unreachable") and a.generic and r.get("website"):
                 # "unreachable" only means the probe failed once; the site may well answer now
-                jobs.append((r["name"], r["name"], r["website"], "generic")); continue
+                jobs.append((r["name"], r["name"], r["website"], "generic", r.get("country"))); continue
             if r.get("scrape") != "shopify":
                 skipped.append(f"{r['name']}: {r.get('scrape') or 'unknown'} ({r.get('platform')}) needs a custom adapter (try --generic)"); continue
             if a.us_only and r.get("currency") not in (None, "USD"): continue
-            jobs.append((r["name"], r["name"], r.get("base") or r["website"], "shopify"))
+            jobs.append((r["name"], r["name"], r.get("base") or r["website"], "shopify", r.get("country")))
     else:
         slugs = [s for s in (atlas_brand_slugs() if a.all else a.brands) if in_range(s)]
-        jobs = [(s, None, None, "shopify") for s in slugs]
+        jobs = [(s, None, None, "shopify", None) for s in slugs]
+    if a.shard:
+        i, n = (int(x) for x in a.shard.split("/"))
+        jobs = [j for idx, j in enumerate(jobs) if idx % n == i]
     if a.limit: jobs = jobs[:a.limit]
     total, done, started, lock = len(jobs), [0], [0], threading.Lock()
     if not total:
         print("No brands to scrape" + (f" with --letters {a.letters}" if a.letters else "") + f"; {a.out} was NOT overwritten.")
         return
     log(f"Starting: {total} brand(s), {a.workers} at a time, {DELAY}s between requests"
+        + (f", shard {a.shard}" if a.shard else "")
         + (f", names starting {a.letters.upper()}" if a.letters else "")
         + (f", sampling {a.per_brand} watch(es) per brand" if a.per_brand else ""))
     def run(j):
-        label, name, site, kind = j; sk = []
+        label, name, site, kind, country = j; sk = []
         with lock: started[0] += 1; nth = started[0]
         log(f"[brand {nth}/{total}] {label}: starting")
         try:
             if kind == "generic":
                 import generic_adapter
-                recs = generic_adapter.scrape_generic(label, name, site, root / "images", sk, not a.no_images, a.max_pages, a.per_brand, known)
-            else: recs = (scrape_site(label, name, site, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known) if site
-                          else scrape_brand(label, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known))
+                recs = generic_adapter.scrape_generic(label, name, site, root / "images", sk, not a.no_images, a.max_pages, a.per_brand, known, country=country)
+            else: recs = (scrape_site(label, name, site, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country) if site
+                          else scrape_brand(label, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country))
         except Exception as e: sk.append(f"{label}: {e!r}"); recs = []
         with lock: done[0] += 1; n = done[0]
         log(f"[{n}/{total} brands done] {label}: {len(recs)} watches" + ("" if recs else "  <-- none, see the SKIPPED lines at the end"))

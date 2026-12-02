@@ -1,0 +1,79 @@
+37 brand(s) produced nothing
+==============================================
+A. Lange & Söhne: no product pages found in its sitemap or its links (needs a browser adapter)
+ARISTO: no product pages found in its sitemap or its links (needs a browser adapter)
+Abinger: no product pages found in its sitemap or its links (needs a browser adapter)
+Aenigma Watches: no product pages found in its sitemap or its links (needs a browser adapter)
+Aeroluft Watch Company: no product pages found in its sitemap or its links (needs a browser adapter)
+Aevig Watches: products found but no watch specs parsed
+Akmaev: no product pages found in its sitemap or its links (needs a browser adapter)
+Alain Silberstein: products found but no watch specs parsed
+Albany Watches: no product pages found in its sitemap or its links (needs a browser adapter)
+Albishorn: no product pages found in its sitemap or its links (needs a browser adapter)
+Alexander Dauvin: no product pages found in its sitemap or its links (needs a browser adapter)
+Alexander Shorokhoff: products found but no watch specs parsed
+Alison Moriarty Watches: no product pages found in its sitemap or its links (needs a browser adapter)
+Allemano Time: no product pages found in its sitemap or its links (needs a browser adapter)
+Aloha: no product pages found in its sitemap or its links (needs a browser adapter)
+Alpina: no product pages found in its sitemap or its links (needs a browser adapter)
+Ansley Watches: products found but no watch specs parsed
+Apiar Watches: no product pages found in its sitemap or its links (needs a browser adapter)
+Apose: products found but no watch specs parsed
+Apple Watch (smartwatch): pages carry no product data (JavaScript-rendered, needs a browser adapter)
+Aquadive: no product pages found in its sitemap or its links (needs a browser adapter)
+Aragon: no product pages found in its sitemap or its links (needs a browser adapter)
+Archimede Watches: no product pages found in its sitemap or its links (needs a browser adapter)
+Arethusa Watch Co: products found but no watch specs parsed
+Arion: products found but no watch specs parsed
+Arken Watch Co: products found but no watch specs parsed
+Armand Nicolet: products found but no watch specs parsed
+Armida: pages carry no product data (JavaScript-rendered, needs a browser adapter)
+Armin Strom: products found but no watch specs parsed
+Atelier Nossedh: no product pages found in its sitemap or its links (needs a browser adapter)
+Atlantic Watches: products found but no watch specs parsed
+Atomishine: no product pages found in its sitemap or its links (needs a browser adapter)
+Audemars Piguet: pages carry no product data (JavaScript-rendered, needs a browser adapter)
+Auricoste: products found but no watch specs parsed
+Autran & Viala: no product pages found in its sitemap or its links (needs a browser adapter)
+Avian Watches: no product pages found in its sitemap or its links (needs a browser adapter)
+AÃRK Collective: products found but no watch specs parsed
+
+37 note(s) — these brands WERE scraped
+==============================================
+ALANTI: NOTE kept, but prices are in CAD, not USD (no US storefront served). Tagged Verify on US site
+ALATO: NOTE kept, but prices are in SEK, not USD (no US storefront served). Tagged Verify on US site
+ALVION: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+AMIDA: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+ARC & Co.: NOTE kept, but prices are in JPY, not USD (no US storefront served). Tagged Verify on US site
+AV86: NOTE kept, but prices are in DKK, not USD (no US storefront served). Tagged Verify on US site
+Aegaon: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Aera Instruments: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Agavus: NOTE kept, but prices are in MXN, not USD (no US storefront served). Tagged Verify on US site
+Aision Watch Co: NOTE kept, but prices are in HKD, not USD (no US storefront served). Tagged Verify on US site
+Ajwain Watches: NOTE kept, but prices are in INR, not USD (no US storefront served). Tagged Verify on US site
+Akrone: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Albedo: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Alkin Watches: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Alpharo Watches: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Alsta: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Amaux Boze: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+Anders & Co: NOTE kept, but prices are in SEK, not USD (no US storefront served). Tagged Verify on US site
+AndoAndoAndo: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Anoma Watches: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Anonimo: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+Arach Watches: NOTE kept, but prices are in PLN, not USD (no US storefront served). Tagged Verify on US site
+Arcaido: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Arcanaut: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Arcange Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Argos Watch Corporation: NOTE kept, but prices are in PHP, not USD (no US storefront served). Tagged Verify on US site
+Argos Watches: NOTE kept, but prices are in INR, not USD (no US storefront served). Tagged Verify on US site
+Arsene Lippens: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+Artemis Time Art: NOTE kept, but prices are in SGD, not USD (no US storefront served). Tagged Verify on US site
+Aryon: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Atelier Caradant: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Atelier Holgur: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+Atelier Jalaper: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Atelier Wen: NOTE kept, but prices are in HKD, not USD (no US storefront served). Tagged Verify on US site
+Awake Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+a.b.art: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+anOrdain Watches: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
