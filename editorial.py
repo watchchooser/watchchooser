@@ -107,18 +107,22 @@ def main():
         out_path.write_text(json.dumps(out, indent=1, ensure_ascii=False))
     S.log(f"enrichment.json: {len(out)} watches have editorial values")
 
-def apply(watches, path="enrichment.json"):
-    """Fill unknown attributes from enrichment.json (used by build_site.py)."""
-    p = pathlib.Path(path)
-    if not p.exists(): return watches
-    data = json.loads(p.read_text())
-    for w in watches:
-        e = data.get(w.get("url"))
-        if not e: continue
-        for k, v in e.items():
-            if k.startswith("_") or not unknown(w, k): continue
-            w[k] = v
-            w.setdefault("src", {})[k] = e["_src"]
+ENRICHMENT_FILES = ("enrichment.json", "enrichment_tpp.json", "enrichment_dials.json")   # earlier file wins on a clash
+
+def apply(watches, paths=ENRICHMENT_FILES):
+    """Fill unknown attributes from the enrichment files (used by build_site.py). Entries without _src are ignored."""
+    if isinstance(paths, (str, pathlib.Path)): paths = (paths,)
+    for path in paths:
+        p = pathlib.Path(path)
+        if not p.exists(): continue
+        data = json.loads(p.read_text())
+        for w in watches:
+            e = data.get(w.get("url"))
+            if not e or not e.get("_src"): continue
+            for k, v in e.items():
+                if k.startswith("_") or not unknown(w, k): continue
+                w[k] = v
+                w.setdefault("src", {})[k] = e["_src"]
     return watches
 
 if __name__ == "__main__":

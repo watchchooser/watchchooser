@@ -82,7 +82,7 @@ function renderWatch(w){
 <div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false"></button><button type="button" id="fixBtn">Suggest a correction</button></div>
 <a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">View on maker's site →</a></div>
 <section class="specs" aria-label="Full specifications">${specSheet(w)}
-<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet &nbsp;·&nbsp; <span class="st-na">N/A</span> = doesn't apply to this watch &nbsp;·&nbsp; <sup class="srcm">c</sup> from the movement calibre's published spec &nbsp;·&nbsp; <sup class="srcm">✓</sup> community-corrected &nbsp;·&nbsp; <sup class="srcm">†</sup> from a review or reference site (hover for the source)</p></section>
+<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet &nbsp;·&nbsp; <span class="st-na">N/A</span> = doesn't apply to this watch &nbsp;·&nbsp; <sup class="srcm">c</sup> from the movement calibre's published spec &nbsp;·&nbsp; <sup class="srcm">✓</sup> community-corrected &nbsp;·&nbsp; <sup class="srcm">†</sup> from a review or reference site (hover for the source)</p>${WC.attribution(w)}</section>
 </main>`;
  const cb=document.getElementById("cmpBtn");
  const syncCmp=()=>{const on=WC.cmpGet().includes(w.id);cb.setAttribute("aria-pressed",on);cb.textContent=on?"✓ In compare list":"+ Add to compare"};
