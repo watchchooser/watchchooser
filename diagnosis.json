@@ -30,11 +30,11 @@
   "home_js_shell": false,
   "robots_disallow_all": false,
   "feeds": [],
-  "sitemap_urls": 22808,
-  "product_like_urls": 22680,
+  "sitemap_urls": 26788,
+  "product_like_urls": 26537,
   "samples": [
    {
-    "url": "https://www.apple.com.cn/shop/watch/accessories/chargers-adapters",
+    "url": "https://www.apple.com/ae/shop/watch/accessories/qpromo-bands",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -43,20 +43,20 @@
     "js_shell": false
    },
    {
-    "url": "https://www.apple.com.cn/shop/watch/accessories/qpromo-hermes",
+    "url": "https://www.apple.com/ae/shop/watch/accessories/headphones-speakers",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.apple.com/ae/shop/watch/accessories/qpromo-hermes",
     "status": 500
-   },
-   {
-    "url": "https://www.apple.com.cn/shop/watch/accessories/headphones-speakers",
-    "status": 200,
-    "jsonld_product": false,
-    "parsed": false,
-    "has_size_or_thickness": false,
-    "spec_fields": [],
-    "js_shell": false
    }
   ],
-  "verdict": "product-pages-not-parsable"
+  "verdict": "parsable-but-no-size-or-thickness"
  },
  {
   "name": "Audemars Piguet",
@@ -115,9 +115,37 @@
   "feeds": [],
   "sitemap_urls": 0,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 17,
+  "samples": [
+   {
+    "url": "https://www.ballwatch.com/en/mission",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.ballwatch.com/en/online-exclusives",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.ballwatch.com/en/accessories",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Baume & Mercier",
@@ -148,9 +176,42 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 2424,
+  "product_like_urls": 190,
+  "samples": [
+   {
+    "url": "https://www.blancpain.com/en/blancpainxswatch",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.blancpain.com/fr/blancpainxswatch",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.blancpain.com/de/blancpainxswatch",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Bulgari",
@@ -176,7 +237,7 @@
   "feeds": [],
   "sitemap_urls": 0,
   "product_like_urls": 0,
-  "crawl_product_urls": 167,
+  "crawl_product_urls": 165,
   "samples": [
    {
     "url": "https://www.bulova.com/us/en/product/B7800",
@@ -219,8 +280,8 @@
   "home_js_shell": false,
   "robots_disallow_all": false,
   "feeds": [],
-  "sitemap_urls": 101994,
-  "product_like_urls": 12299,
+  "sitemap_urls": 90838,
+  "product_like_urls": 11054,
   "samples": [
    {
     "url": "https://www.cartier.com/en-hk/collections/high-Jewellery/iconic-panthere/panthere-tropicale-watch-bracelet-2020",
@@ -381,9 +442,42 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 40359,
+  "product_like_urls": 20772,
+  "samples": [
+   {
+    "url": "https://www.hamiltonwatch.com/zht-tw/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.hamiltonwatch.com/zht-sg/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.hamiltonwatch.com/zht-hk/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Hublot",
@@ -568,10 +662,56 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 1860,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 1050,
+  "samples": [
+   {
+    "url": "https://www.movado.com/us/en/shop-watches/bold-evolution-2.0-3601083.html",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "dial_color",
+     "mat",
+     "mov",
+     "size",
+     "strap",
+     "wr"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.movado.com/us/en/shop-watches/bold-quest-mini-3601290.html",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "dial_color",
+     "mat",
+     "mov",
+     "strap",
+     "wr"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.movado.com/us/en/shop-watches/bold-verso-3601439.html",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "dial_color",
+     "mat",
+     "mov",
+     "strap",
+     "wr"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Nomos Glashütte",
@@ -580,9 +720,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "Oris",
@@ -619,10 +760,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 6424,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 1174,
+  "samples": [
+   {
+    "url": "https://www.patek.com/en/collection/pocket-watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.patek.com/en/collection/watch-finder",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.patek.com/en/collection/aquanaut/all-watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Rado",
@@ -631,9 +799,42 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 18210,
+  "product_like_urls": 20,
+  "samples": [
+   {
+    "url": "https://www.rado.com/en_us/watches/all-watches/collaborations.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.rado.com/en_us/watches/all-watches/engravable-watches.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.rado.com/en_us/watches/all-watches/essentials.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Richard Mille",
@@ -647,10 +848,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 2393,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 1539,
+  "samples": [
+   {
+    "url": "http://www.richardmille.com/page/the-pink-watch",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "http://www.richardmille.com/page/watchcase",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.richardmille.com/page/the-pink-watch",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Roger Dubuis",
@@ -680,8 +908,8 @@
   "platform": null,
   "registry_scrape": "unreachable",
   "home_status": 403,
-  "server": "BunnyCDN-CLT1-1088",
-  "challenge": false,
+  "server": "BunnyCDN-ASB1-925",
+  "challenge": true,
   "home_js_shell": null,
   "verdict": "blocked-by-bot-protection"
  },
@@ -703,9 +931,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "TAG Heuer",
@@ -725,9 +954,65 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 18791,
+  "product_like_urls": 9515,
+  "samples": [
+   {
+    "url": "https://www.tissotwatches.com/en-us/T41118333.html",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "comps",
+     "crystal",
+     "lug",
+     "markers",
+     "mat",
+     "mov",
+     "strap",
+     "wr"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.tissotwatches.com/en-ca/T41118333.html",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "comps",
+     "crystal",
+     "dial_color",
+     "lug",
+     "markers",
+     "mat",
+     "mov",
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.tissotwatches.com/fr-ca/T41118333.html",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "comps",
+     "mov",
+     "strap",
+     "wr"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "parsable-but-no-size-or-thickness"
  },
  {
   "name": "Tudor",
@@ -838,10 +1123,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 698,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 302,
+  "samples": [
+   {
+    "url": "https://www.montres1977.com/en/our-watches.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.montres1977.com/en/our-watches.html?p=2",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.montres1977.com/en/our-watches.html?p=3",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "85RETRO",
@@ -946,10 +1258,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 11,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 8,
+  "samples": [
+   {
+    "url": "https://www.abingerwatches.com/home",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.abingerwatches.com/nimrod",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   },
+   {
+    "url": "https://www.abingerwatches.com/terms",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable(js-shell)"
  },
  {
   "name": "Aenigma Watches",
@@ -964,9 +1303,37 @@
   "feeds": [],
   "sitemap_urls": 212,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 25,
+  "samples": [
+   {
+    "url": "https://www.aenigma.world/index.php?id_category=11&controller=category",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.aenigma.world/index.php?id_category=22&controller=category",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.aenigma.world/index.php",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Aeroluft Watch Company",
@@ -974,16 +1341,16 @@
   "platform": "prestashop",
   "registry_scrape": "needs-adapter",
   "home_status": 200,
-  "server": "nginx",
+  "server": "openresty/1.31.1.1",
   "challenge": false,
-  "home_js_shell": false,
+  "home_js_shell": true,
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 0,
   "product_like_urls": 0,
   "crawl_product_urls": 0,
   "samples": [],
-  "verdict": "no-product-urls-found"
+  "verdict": "no-product-urls-found(js-shell-home)"
  },
  {
   "name": "Aerotec Watches",
@@ -1090,7 +1457,7 @@
    "woocommerce"
   ],
   "sitemap_urls": 89,
-  "product_like_urls": 2,
+  "product_like_urls": 32,
   "samples": [
    {
     "url": "https://www.alainsilberstein.ch/shop/",
@@ -1103,6 +1470,15 @@
    },
    {
     "url": "https://www.alainsilberstein.ch/ja/shop/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.alainsilberstein.ch/the-designer/",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -1137,21 +1513,54 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 76,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 44,
+  "samples": [
+   {
+    "url": "https://albishorn-watches.ch/fr/actualites/first-look-the-albishorn-x-massena-lab-maxigraph-is-a-regatta-chronograph-from-a-newly-created-brand",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://albishorn-watches.ch/fr/actualites/hands-on-the-albishorn-x-massena-lab-maxigraph",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://albishorn-watches.ch/fr/actualites/albishorn-debuts-with-the-maxigraph",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Alexander Dauvin",
   "site": "https://www.alexanderdauvin.com/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 403,
+  "home_status": 202,
   "server": "nginx",
   "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Alexander Shorokhoff",
@@ -1167,9 +1576,36 @@
    "woocommerce"
   ],
   "sitemap_urls": 1946,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
+  "product_like_urls": 235,
+  "samples": [
+   {
+    "url": "https://alexander-shorokhoff.com/awarded-watches/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://alexander-shorokhoff.com/en/awarded-watches/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   },
+   {
+    "url": "https://alexander-shorokhoff.com/en/watch-manufactory/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   }
+  ],
   "verdict": "feed-available:woocommerce"
  },
  {
@@ -1179,26 +1615,24 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Squarespace",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 8,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Allemano Time",
   "site": "https://www.allemanotime.it/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 200,
-  "server": "LiteSpeed",
-  "challenge": false,
-  "home_js_shell": true,
-  "robots_disallow_all": false,
-  "feeds": [],
-  "sitemap_urls": 210,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found(js-shell-home)"
+  "home_status": null,
+  "verdict": "unreachable",
+  "error": "ConnectTimeout: HTTPSConnectionPool(host='www.allemanotime.it', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.allemanotime.it', port=443) at 0x7"
  },
  {
   "name": "Aloha",
@@ -1290,9 +1724,15 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Apache",
-  "challenge": true,
-  "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "challenge": false,
+  "home_js_shell": true,
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found(js-shell-home)"
  },
  {
   "name": "Apiar Watches",
@@ -1306,21 +1746,54 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 23,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 10,
+  "samples": [
+   {
+    "url": "https://apiar.co.uk/collections",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://apiar.co.uk/manufacturing",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://apiar.co.uk/makeros",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Aquadive",
   "site": "https://aquadive.com/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 403,
+  "home_status": 202,
   "server": "nginx",
   "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Aragon",
@@ -1341,9 +1814,50 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Apache",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 2181,
+  "product_like_urls": 1788,
+  "samples": [
+   {
+    "url": "https://www.archimede-watches.com/newsletter/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.archimede-watches.com/Leather-strap-Pilot-dark-brown-22mm",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "comps",
+     "lug",
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.archimede-watches.com/Leather-strap-Pilot-light-brown-22mm",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "comps",
+     "lug",
+     "strap"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "parsable-but-no-size-or-thickness"
  },
  {
   "name": "Ardio Watches",
@@ -1426,9 +1940,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": true,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "Arion",
@@ -1437,9 +1952,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": true,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "ARISTO",
@@ -1453,10 +1969,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 18,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 14,
+  "samples": [
+   {
+    "url": "https://www.aristo-uhren.de/impressum",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.aristo-uhren.de/anfahrt",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.aristo-uhren.de/damen",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Arken Watch Co",
@@ -1470,28 +2013,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 17,
-  "product_like_urls": 1,
+  "product_like_urls": 11,
   "samples": [
    {
-    "url": "https://arken.uk/watches/p/arkenalterum1122",
+    "url": "https://arken.uk/watches",
     "status": 200,
-    "jsonld_product": true,
-    "parsed": true,
-    "has_size_or_thickness": true,
-    "spec_fields": [
-     "crystal",
-     "crystal_shape",
-     "freq",
-     "l2l",
-     "mat",
-     "mov",
-     "mov_model",
-     "pr"
-    ],
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://arken.uk/aftercare",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://arken.uk/features",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
     "js_shell": false
    }
   ],
-  "verdict": "looks-scrapable-now"
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Armand Nicolet",
@@ -1500,9 +2052,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": true,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "Armida",
@@ -1862,23 +2415,40 @@
   "challenge": false,
   "home_js_shell": false,
   "robots_disallow_all": false,
-  "feeds": [
-   "woocommerce"
-  ],
-  "sitemap_urls": 29,
-  "product_like_urls": 1,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 8,
   "samples": [
    {
-    "url": "https://www.ateliernossedh.com/shop/",
+    "url": "https://www.ateliernossedh.com/faqs",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
     "has_size_or_thickness": false,
     "spec_fields": [],
-    "js_shell": false
+    "js_shell": true
+   },
+   {
+    "url": "https://www.ateliernossedh.com/an-01-gold-bundle",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   },
+   {
+    "url": "https://www.ateliernossedh.com/an-01-salmon-bundle",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
    }
   ],
-  "verdict": "feed-available:woocommerce"
+  "verdict": "product-pages-not-parsable(js-shell)"
  },
  {
   "name": "Audaz",
@@ -1968,10 +2538,28 @@
    "woocommerce"
   ],
   "sitemap_urls": 282,
-  "product_like_urls": 1,
+  "product_like_urls": 189,
   "samples": [
    {
+    "url": "https://auricoste.com/en/on-board-watch-auricoste-type-36-9-circa-1960/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
     "url": "https://auricoste.com/en/shop/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://auricoste.com/page-d-exemple/",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -1989,9 +2577,51 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Apache",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 292,
+  "product_like_urls": 12,
+  "samples": [
+   {
+    "url": "https://www.autran-viala.com/en/CARTOUCHE/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "comps",
+     "crystal",
+     "date_fn",
+     "mat",
+     "mov",
+     "mov_model",
+     "size",
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.autran-viala.com/en/EREMITAGE/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.autran-viala.com/en/BANDS/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "AVI-8 Watches",
@@ -2120,10 +2750,10 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 36,
-  "product_like_urls": 3,
+  "product_like_urls": 29,
   "samples": [
    {
-    "url": "https://www.barrelhand.com/products/anom-42",
+    "url": "https://www.barrelhand.com/post/www-barrelhand-com-post-t-00-barrelhand-launches-monolith-a-next-generation-tool-watch-for-the-space-age",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -2132,7 +2762,7 @@
     "js_shell": false
    },
    {
-    "url": "https://www.barrelhand.com/products/arecibo-message-patch",
+    "url": "https://www.barrelhand.com/mission",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -2141,7 +2771,7 @@
     "js_shell": false
    },
    {
-    "url": "https://www.barrelhand.com/products/t-shirt-project-one",
+    "url": "https://www.barrelhand.com/privacy-policy",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -2231,10 +2861,10 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 750,
-  "product_like_urls": 3,
+  "product_like_urls": 60,
   "samples": [
    {
-    "url": "https://behrenswatches.com/en/watches/",
+    "url": "https://www.behrenswatches.com/en/history/",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -2243,7 +2873,7 @@
     "js_shell": false
    },
    {
-    "url": "https://behrenswatches.com/watches/",
+    "url": "https://www.behrenswatches.com/en/watchmaking/",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -2269,16 +2899,16 @@
   "platform": "custom",
   "registry_scrape": "needs-adapter",
   "home_status": 200,
-  "server": "Craft CMS, SEOmatic",
+  "server": "openresty/1.31.1.1",
   "challenge": false,
-  "home_js_shell": false,
+  "home_js_shell": true,
   "robots_disallow_all": false,
   "feeds": [],
-  "sitemap_urls": 88,
+  "sitemap_urls": 0,
   "product_like_urls": 0,
   "crawl_product_urls": 0,
   "samples": [],
-  "verdict": "no-product-urls-found"
+  "verdict": "no-product-urls-found(js-shell-home)"
  },
  {
   "name": "Belhamel Watches",
@@ -2292,10 +2922,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 15,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 8,
+  "samples": [
+   {
+    "url": "https://www.belhamel.com/collections/contra-a39-charcoal-blue",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.belhamel.com/collections/contra-a39-raisin-black",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.belhamel.com/collections/contra-a39-forest-green",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   }
+  ],
+  "verdict": "product-pages-not-parsable(js-shell)"
  },
  {
   "name": "Bellecour",
@@ -2310,9 +2967,37 @@
   "feeds": [],
   "sitemap_urls": 0,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 11,
+  "samples": [
+   {
+    "url": "https://www.montres-bellecour.fr/collection/tourbillon",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.montres-bellecour.fr/collection/saphir",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.montres-bellecour.fr/collection/meteorite",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Belvans",
@@ -2472,11 +3157,17 @@
   "site": "https://www.bespokewatchprojects.com/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 403,
+  "home_status": 202,
   "server": "nginx",
   "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Biatec",
@@ -2670,10 +3361,28 @@
    "woocommerce"
   ],
   "sitemap_urls": 130,
-  "product_like_urls": 1,
+  "product_like_urls": 94,
   "samples": [
    {
+    "url": "https://www.bobwellson.com/shop-2/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
     "url": "https://www.bobwellson.com/shop/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.bobwellson.com/checkout/",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -2691,9 +3400,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": true,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "Borgward",
@@ -2702,9 +3412,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Pepyaka",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": true,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "Boschett Timepieces",
@@ -2964,11 +3675,17 @@
   "site": "https://bryanlaurent.com/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 403,
+  "home_status": 202,
   "server": "nginx",
   "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Buser Freres",
@@ -2983,9 +3700,37 @@
   "feeds": [],
   "sitemap_urls": 0,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 25,
+  "samples": [
+   {
+    "url": "https://buserfreres.com/history",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://buserfreres.com/collection",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://buserfreres.com/index.php?route=blog/latest",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   }
+  ],
+  "verdict": "product-pages-not-parsable(js-shell)"
  },
  {
   "name": "Buyalov",
@@ -2999,10 +3744,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 15,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 12,
+  "samples": [
+   {
+    "url": "https://buyalov.com/details/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://buyalov.com/compressor/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://buyalov.com/modster/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Bühlmann Watches",
@@ -3016,10 +3788,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 39,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 34,
+  "samples": [
+   {
+    "url": "https://buhlmannwatches.com/stores",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://buhlmannwatches.com/privacy",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://buhlmannwatches.com/termsconditions",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Błonie",
@@ -3034,9 +3833,32 @@
   "feeds": [],
   "sitemap_urls": 0,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 31,
+  "samples": [
+   {
+    "url": "https://zegarkiblonie.com/en/craftsman-watch.html",
+    "status": 404
+   },
+   {
+    "url": "https://zegarkiblonie.com/sklep.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://zegarkiblonie.com/blonie-obecnie.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Bōken",
@@ -3162,10 +3984,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 48,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 13,
+  "samples": [
+   {
+    "url": "https://www.ceonwatches.com/declaration-of-intent/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.ceonwatches.com/pt/declaracao/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.ceonwatches.com/pt/termo-de-servico/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Chesapeake Watch Co.",
@@ -3343,11 +4192,17 @@
   "site": "https://chronodivers.co.uk/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 403,
+  "home_status": 202,
   "server": "nginx",
   "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Cincinnati Watch Company",
@@ -3422,9 +4277,42 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Apache",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 229,
+  "product_like_urls": 27,
+  "samples": [
+   {
+    "url": "https://circulawatches.com/de/Uhrenarmbaender",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://circulawatches.com/de/magazin/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://circulawatches.com/de/kontakt/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "CJR Watches",
@@ -3484,9 +4372,42 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Squarespace",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 56,
+  "product_like_urls": 47,
+  "samples": [
+   {
+    "url": "https://collinswatch.com/products",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://collinswatch.com/new-gallery",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://collinswatch.com/huntington-gallery",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Colomer & Sons",
@@ -3502,61 +4423,40 @@
    "woocommerce"
   ],
   "sitemap_urls": 287,
-  "product_like_urls": 0,
-  "crawl_product_urls": 52,
+  "product_like_urls": 198,
   "samples": [
    {
-    "url": "https://colomerandsons.com/en/product/official-watch-of-the-steel-navy",
+    "url": "https://colomerandsons.com/producto/watch-winder-carbono/",
     "status": 200,
     "jsonld_product": false,
-    "parsed": true,
-    "has_size_or_thickness": true,
-    "spec_fields": [
-     "caseback",
-     "caseback_screw",
-     "comps",
-     "crystal",
-     "crystal_shape",
-     "date_fn",
-     "freq",
-     "mat"
-    ],
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
     "js_shell": false
    },
    {
-    "url": "https://colomerandsons.com/en/product/reserva-official-marine-corps-watch-copia",
+    "url": "https://colomerandsons.com/producto/padel-watch-pro/",
     "status": 200,
     "jsonld_product": false,
     "parsed": true,
-    "has_size_or_thickness": true,
+    "has_size_or_thickness": false,
     "spec_fields": [
-     "bezel",
-     "caseback_screw",
-     "comps",
-     "crystal",
-     "date_fn",
-     "freq",
-     "mat",
-     "mov"
-    ],
-    "js_shell": false
-   },
-   {
-    "url": "https://colomerandsons.com/en/product/reserve-holy-trinity-watch",
-    "status": 200,
-    "jsonld_product": false,
-    "parsed": true,
-    "has_size_or_thickness": true,
-    "spec_fields": [
-     "bezel",
-     "caseback_screw",
-     "crystal",
-     "freq",
+     "l2l",
+     "markers",
      "mat",
      "mov",
      "mov_model",
-     "screw_crown"
+     "wr"
     ],
+    "js_shell": false
+   },
+   {
+    "url": "https://colomerandsons.com/producto/papel-de-regalo-2/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
     "js_shell": false
    }
   ],
@@ -3590,11 +4490,38 @@
   "home_js_shell": false,
   "robots_disallow_all": false,
   "feeds": [],
-  "sitemap_urls": 654,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "sitemap_urls": 659,
+  "product_like_urls": 523,
+  "samples": [
+   {
+    "url": "https://cornehl-watches.com/presse/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://cornehl-watches.com/newsletter/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://cornehl-watches.com/allgemeine-geschaeftsbedingungen2/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Cornell Watch Co",
@@ -3717,48 +4644,37 @@
    "shopify"
   ],
   "sitemap_urls": 37,
-  "product_like_urls": 3,
+  "product_like_urls": 24,
   "samples": [
    {
-    "url": "https://corsowatches.com.br/en/products/classico",
+    "url": "https://corsowatches.com.br/pages/corso-lista-de-espera",
     "status": 200,
-    "jsonld_product": true,
-    "parsed": true,
+    "jsonld_product": false,
+    "parsed": false,
     "has_size_or_thickness": false,
-    "spec_fields": [
-     "crystal",
-     "mat"
-    ],
+    "spec_fields": [],
     "js_shell": false
    },
    {
-    "url": "https://corsowatches.com.br/en/products/pulseira",
+    "url": "https://corsowatches.com.br/pages/corso-pre-venda",
     "status": 200,
-    "jsonld_product": true,
+    "jsonld_product": false,
     "parsed": true,
     "has_size_or_thickness": false,
     "spec_fields": [
-     "comps",
-     "strap"
-    ],
-    "js_shell": false
-   },
-   {
-    "url": "https://corsowatches.com.br/en/products/corso-crono",
-    "status": 200,
-    "jsonld_product": true,
-    "parsed": true,
-    "has_size_or_thickness": true,
-    "spec_fields": [
-     "comps",
-     "crystal",
-     "crystal_shape",
      "l2l",
-     "mat",
      "mov",
-     "mov_model",
-     "size"
+     "wr"
     ],
+    "js_shell": false
+   },
+   {
+    "url": "https://corsowatches.com.br/pages/pesquisa-clientes-corso",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
     "js_shell": false
    }
   ],
@@ -3769,11 +4685,9 @@
   "site": "https://www.crepaswatches.com/en",
   "platform": null,
   "registry_scrape": "unreachable",
-  "home_status": 404,
-  "server": "Apache",
-  "challenge": false,
-  "home_js_shell": null,
-  "verdict": "http-404"
+  "home_status": null,
+  "verdict": "unreachable",
+  "error": "ConnectTimeout: HTTPSConnectionPool(host='www.crepaswatches.com', port=443): Max retries exceeded with url: /en (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.crepaswatches.com', port=443) "
  },
  {
   "name": "Crudo Carattere",
@@ -3789,9 +4703,43 @@
    "woocommerce"
   ],
   "sitemap_urls": 80,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
+  "product_like_urls": 37,
+  "samples": [
+   {
+    "url": "https://www.crudocarattere.pl/sklep/zegarek-crudo-carattere-stal/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "l2l",
+     "mat",
+     "mov_model"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.crudocarattere.pl/sklep/zegarek-crudo-carattere-braz/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "l2l",
+     "mov_model"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.crudocarattere.pl/sklep/paski-akcesoryjne-do-zegarkow/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
   "verdict": "feed-available:woocommerce"
  },
  {
@@ -3801,9 +4749,57 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "nginx",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 913,
+  "product_like_urls": 324,
+  "samples": [
+   {
+    "url": "https://www.damasko-watches.com/DC87-SI-Control-Spring/SW10266.3",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "comps",
+     "lug",
+     "mov_model",
+     "wr"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.damasko-watches.com/DC87-SI-Control-Spring/SW10266.4",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "comps",
+     "lug",
+     "mov_model",
+     "wr"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.damasko-watches.com/DC87-SI-Control-Spring/SW10266.7",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "comps",
+     "lug",
+     "mov_model",
+     "wr"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "parsable-but-no-size-or-thickness"
  },
  {
   "name": "Dave Berghold",
@@ -3817,10 +4813,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 54,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 18,
+  "samples": [
+   {
+    "url": "https://www.lastwindup.com/new-wristwatches.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.lastwindup.com/watch-straps.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.lastwindup.com/vintage-wristwatches.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   }
+  ],
+  "verdict": "product-pages-not-parsable(js-shell)"
  },
  {
   "name": "De Rijke & Co",
@@ -3829,9 +4852,42 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Squarespace",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 23,
+  "product_like_urls": 17,
+  "samples": [
+   {
+    "url": "https://derijkeandco.com/candice-whitman",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   },
+   {
+    "url": "https://derijkeandco.com/welcome-1",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://derijkeandco.com/welcome",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   }
+  ],
+  "verdict": "product-pages-not-parsable(js-shell)"
  },
  {
   "name": "Decima",
@@ -3952,19 +5008,64 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 684,
-  "product_like_urls": 1,
+  "product_like_urls": 118,
   "samples": [
    {
-    "url": "https://deklawatches.com/en/watches/",
+    "url": "https://deklawatches.com/en/deckwatch/deckwatch40_arabic",
     "status": 200,
     "jsonld_product": false,
-    "parsed": false,
-    "has_size_or_thickness": false,
-    "spec_fields": [],
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "caseback_screw",
+     "crystal",
+     "crystal_shape",
+     "hand_wind",
+     "l2l",
+     "lug",
+     "markers",
+     "mat"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://deklawatches.com/en/deckwatch/deckwatch40_arabic_bronze",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "caseback_screw",
+     "crystal",
+     "crystal_shape",
+     "hand_wind",
+     "l2l",
+     "lug",
+     "markers",
+     "mat"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://deklawatches.com/en/deckwatch/deckwatch40_roman",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "caseback_screw",
+     "crystal",
+     "crystal_shape",
+     "hand_wind",
+     "l2l",
+     "lug",
+     "markers",
+     "mat"
+    ],
     "js_shell": false
    }
   ],
-  "verdict": "product-pages-not-parsable"
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Delft Watch Works",
@@ -3978,10 +5079,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 21,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 13,
+  "samples": [
+   {
+    "url": "https://www.delftwatchworks.com/producten/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.delftwatchworks.com/over-ons/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.delftwatchworks.com/contacteer-ons/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Detroit Mint",
@@ -4034,9 +5162,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "Dievas Watches",
@@ -4100,11 +5229,17 @@
   "site": "https://direnzowatches.com/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 403,
+  "home_status": 202,
   "server": "nginx",
   "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Dogleg",
@@ -4245,10 +5380,10 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 310,
-  "product_like_urls": 2,
+  "product_like_urls": 129,
   "samples": [
    {
-    "url": "https://double-ve.ch/shop/",
+    "url": "https://double-ve.ch/page-d-exemple/",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -4257,7 +5392,16 @@
     "js_shell": false
    },
    {
-    "url": "https://double-ve.ch/elements/products/",
+    "url": "https://double-ve.ch/homepage-extended/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://double-ve.ch/accessoires/",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -4280,10 +5424,46 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 11,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 8,
+  "samples": [
+   {
+    "url": "https://draytonwatches.com/dv-02-forest-green",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "crystal_shape",
+     "l2l",
+     "lug",
+     "micro_adj",
+     "screw_crown",
+     "size",
+     "strap",
+     "thick"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://draytonwatches.com/photo-gallery",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://draytonwatches.com/privacy-policy",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "DUFA",
@@ -4551,9 +5731,37 @@
   "feeds": [],
   "sitemap_urls": 131,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 10,
+  "samples": [
+   {
+    "url": "https://montres-eho.fr/content/6-le-concept",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://montres-eho.fr/content/28-l-horlogerie-upcyclee",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://montres-eho.fr/content/11-personnalisation-montres-bijoux-eho",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "EK Watch Co.",
@@ -4561,59 +5769,16 @@
   "platform": "woocommerce",
   "registry_scrape": "needs-adapter",
   "home_status": 200,
-  "server": "LiteSpeed",
+  "server": "openresty/1.31.1.1",
   "challenge": false,
-  "home_js_shell": false,
+  "home_js_shell": true,
   "robots_disallow_all": false,
-  "feeds": [
-   "woocommerce"
-  ],
-  "sitemap_urls": 137,
-  "product_like_urls": 102,
-  "samples": [
-   {
-    "url": "https://ekwatchcompany.com/product/1954-postage-silver/",
-    "status": 200,
-    "jsonld_product": true,
-    "parsed": true,
-    "has_size_or_thickness": false,
-    "spec_fields": [
-     "mat",
-     "mov",
-     "wr"
-    ],
-    "js_shell": false
-   },
-   {
-    "url": "https://ekwatchcompany.com/product/ek-edition-brown/",
-    "status": 200,
-    "jsonld_product": true,
-    "parsed": true,
-    "has_size_or_thickness": false,
-    "spec_fields": [
-     "lug",
-     "mat",
-     "mov",
-     "strap",
-     "wr"
-    ],
-    "js_shell": false
-   },
-   {
-    "url": "https://ekwatchcompany.com/product/ek-edition-golden/",
-    "status": 200,
-    "jsonld_product": true,
-    "parsed": true,
-    "has_size_or_thickness": false,
-    "spec_fields": [
-     "mat",
-     "mov",
-     "wr"
-    ],
-    "js_shell": false
-   }
-  ],
-  "verdict": "feed-available:woocommerce"
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found(js-shell-home)"
  },
  {
   "name": "elegantsis",
@@ -4672,38 +5837,46 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 454,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found(js-shell-home)"
+  "product_like_urls": 154,
+  "samples": [
+   {
+    "url": "https://www.elkawatch.ch/watches-straps/d-series",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   },
+   {
+    "url": "https://www.elkawatch.ch/watches-straps/n-series",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   },
+   {
+    "url": "https://www.elkawatch.ch/watches-straps/r-series",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   }
+  ],
+  "verdict": "product-pages-not-parsable(js-shell)"
  },
  {
   "name": "Elmà",
   "site": "https://elmawatches.it/?v=058f38ac9331",
   "platform": "woocommerce",
   "registry_scrape": "needs-adapter",
-  "home_status": 200,
-  "server": "LiteSpeed",
-  "challenge": false,
-  "home_js_shell": false,
-  "robots_disallow_all": false,
-  "feeds": [
-   "woocommerce"
-  ],
-  "sitemap_urls": 25,
-  "product_like_urls": 1,
-  "samples": [
-   {
-    "url": "https://elmawatches.it/shop/",
-    "status": 200,
-    "jsonld_product": true,
-    "parsed": true,
-    "has_size_or_thickness": false,
-    "spec_fields": [],
-    "js_shell": false
-   }
-  ],
-  "verdict": "feed-available:woocommerce"
+  "home_status": null,
+  "verdict": "unreachable",
+  "error": "SSLError: HTTPSConnectionPool(host='elmawatches.it', port=443): Max retries exceeded with url: /?v=058f38ac9331 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certif"
  },
  {
   "name": "Ember Watch Co",
@@ -4777,10 +5950,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 359,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 338,
+  "samples": [
+   {
+    "url": "https://www.ennebi.eu/alessandro_watches-3/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.ennebi.eu/en/history/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.ennebi.eu/en/disclaimer/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Eoniq",
@@ -4789,9 +5989,15 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": true,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 6,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found(js-shell-home)"
  },
  {
   "name": "Ercigoj",
@@ -4815,17 +6021,9 @@
   "site": "https://esotericwatches.com/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 200,
-  "server": "Apache",
-  "challenge": false,
-  "home_js_shell": true,
-  "robots_disallow_all": false,
-  "feeds": [],
-  "sitemap_urls": 0,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found(js-shell-home)"
+  "home_status": null,
+  "verdict": "unreachable",
+  "error": "ConnectTimeout: HTTPSConnectionPool(host='esotericwatches.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='esotericwatches.com', port=443) at 0x7"
  },
  {
   "name": "Evant",
@@ -4834,7 +6032,7 @@
   "registry_scrape": "unreachable",
   "home_status": 403,
   "server": "Apache",
-  "challenge": false,
+  "challenge": true,
   "home_js_shell": null,
   "verdict": "blocked-by-bot-protection"
  },
@@ -4971,10 +6169,46 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 63,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 22,
+  "samples": [
+   {
+    "url": "https://ezawatches.com/shop",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://ezawatches.com/compose",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "crystal",
+     "crystal_shape",
+     "freq",
+     "hand_wind",
+     "l2l",
+     "lug",
+     "mat",
+     "mov"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://ezawatches.com/process",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "FA1TH Watch Co.",
@@ -5025,10 +6259,22 @@
   ],
   "sitemap_urls": 0,
   "product_like_urls": 0,
-  "crawl_product_urls": 25,
+  "crawl_product_urls": 27,
   "samples": [
    {
-    "url": "https://fieldstand.com/product/mohinora-advanced-display-marine-iii",
+    "url": "https://fieldstand.com/product/mohinora-case-aluminium",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "mat",
+     "mov"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://fieldstand.com/product/mohinora-display-track-ii-2",
     "status": 200,
     "jsonld_product": true,
     "parsed": true,
@@ -5039,25 +6285,13 @@
     "js_shell": false
    },
    {
-    "url": "https://fieldstand.com/product/mohinora-legacy-display-heritage-i",
+    "url": "https://fieldstand.com/product/field-strap-green",
     "status": 200,
     "jsonld_product": true,
     "parsed": true,
     "has_size_or_thickness": false,
     "spec_fields": [
-     "crystal",
-     "mat"
-    ],
-    "js_shell": false
-   },
-   {
-    "url": "https://fieldstand.com/product/mohinora-advanced-display-track-i",
-    "status": 200,
-    "jsonld_product": true,
-    "parsed": true,
-    "has_size_or_thickness": false,
-    "spec_fields": [
-     "mat"
+     "strap"
     ],
     "js_shell": false
    }
@@ -5147,10 +6381,10 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 105,
-  "product_like_urls": 2,
+  "product_like_urls": 86,
   "samples": [
    {
-    "url": "https://vonrieste.com/watches/",
+    "url": "https://vonrieste.com/heirloom-watches/",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -5159,7 +6393,16 @@
     "js_shell": false
    },
    {
-    "url": "https://vonrieste.com/shop/",
+    "url": "https://vonrieste.com/grandpas-watch/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://vonrieste.com/american-assembly-watches/",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -5236,34 +6479,18 @@
   "site": "https://www.gagamilano.com/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 200,
-  "server": "LiteSpeed",
-  "challenge": false,
-  "home_js_shell": true,
-  "robots_disallow_all": false,
-  "feeds": [],
-  "sitemap_urls": 524,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found(js-shell-home)"
+  "home_status": null,
+  "verdict": "unreachable",
+  "error": "SSLError: HTTPSConnectionPool(host='www.gagamilano.com', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verif"
  },
  {
   "name": "Gagà Laboratorio",
   "site": "https://gagalaboratorio.com/en/home",
   "platform": "woocommerce",
   "registry_scrape": "needs-adapter",
-  "home_status": 200,
-  "server": "LiteSpeed",
-  "challenge": false,
-  "home_js_shell": false,
-  "robots_disallow_all": false,
-  "feeds": [],
-  "sitemap_urls": 66,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "home_status": null,
+  "verdict": "unreachable",
+  "error": "SSLError: HTTPSConnectionPool(host='gagalaboratorio.com', port=443): Max retries exceeded with url: /en/home (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certifica"
  },
  {
   "name": "Gambrell Rénard",
@@ -5395,10 +6622,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 30,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 18,
+  "samples": [
+   {
+    "url": "https://www.genesis-uhren.de/seminare/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.genesis-uhren.de/christine-genesis/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.genesis-uhren.de/bestellen/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Genius Watches",
@@ -5413,9 +6667,37 @@
   "feeds": [],
   "sitemap_urls": 0,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 38,
+  "samples": [
+   {
+    "url": "https://www.geniusxgenius.com/en/content/11-register-a-watch",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.geniusxgenius.com/en/content/8-store-locator",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.geniusxgenius.com/en/content/16-ed-sheeran",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "GhostTown",
@@ -5439,11 +6721,17 @@
   "site": "https://ginault.com/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 403,
+  "home_status": 202,
   "server": "cloudflare",
   "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Gloriousdays",
@@ -5459,9 +6747,44 @@
    "woocommerce"
   ],
   "sitemap_urls": 67,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
+  "product_like_urls": 56,
+  "samples": [
+   {
+    "url": "https://enjoygloriousdays.com/what-affects-fit-of-wrist-watch/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "comps",
+     "l2l",
+     "lug",
+     "mov",
+     "shape",
+     "size",
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://enjoygloriousdays.com/complications-and-features-in-watch/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://enjoygloriousdays.com/is-it-safe-to-buy-pre-order-watches-on-kickstarter/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
   "verdict": "feed-available:woocommerce"
  },
  {
@@ -5521,26 +6844,66 @@
   "feeds": [],
   "sitemap_urls": 0,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 35,
+  "samples": [
+   {
+    "url": "https://www.goswatches.com/collections",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.goswatches.com/sarek-frost",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "crystal",
+     "crystal_shape",
+     "l2l",
+     "lug",
+     "mat",
+     "size",
+     "strap",
+     "wr"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.goswatches.com/sarek-rissa",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "crystal",
+     "crystal_shape",
+     "l2l",
+     "lug",
+     "mat",
+     "size",
+     "strap",
+     "wr"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Greg Stevens Design",
   "site": "https://www.gregstevensdesign.com/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 200,
+  "home_status": 429,
   "server": "cloudflare",
-  "challenge": false,
-  "home_js_shell": false,
-  "robots_disallow_all": false,
-  "feeds": [],
-  "sitemap_urls": 29,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "challenge": true,
+  "home_js_shell": null,
+  "verdict": "blocked-by-bot-protection"
  },
  {
   "name": "Grimoldi Milano",
@@ -5554,10 +6917,22 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 6833,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 6824,
+  "samples": [
+   {
+    "url": "https://www.grimoldiwatches.com//orologi-uomo/",
+    "status": 403
+   },
+   {
+    "url": "https://www.grimoldiwatches.com//orologi-grimoldi-art-time/",
+    "status": 403
+   },
+   {
+    "url": "https://www.grimoldiwatches.com//alessandro-busci/",
+    "status": 403
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Grönefeld",
@@ -5571,10 +6946,22 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 387,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 217,
+  "samples": [
+   {
+    "url": "https://www.gronefeld.com/downloads/1941-remontoire-for-only-watch-back-only-watch-188",
+    "status": 404
+   },
+   {
+    "url": "https://www.gronefeld.com/downloads/1941-remontoire-for-only-watch-compilation-only-watch-189",
+    "status": 404
+   },
+   {
+    "url": "https://www.gronefeld.com/downloads/1941-remontoire-for-only-watch-front-only-watch-187",
+    "status": 404
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "H2O",
@@ -5588,11 +6975,10 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 243,
-  "product_like_urls": 0,
-  "crawl_product_urls": 9,
+  "product_like_urls": 208,
   "samples": [
    {
-    "url": "https://www.h2o-watch.com/catalog/seo_sitemap/product",
+    "url": "https://www.h2o-watch.com/helberg-uhren.html",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -5601,7 +6987,7 @@
     "js_shell": false
    },
    {
-    "url": "https://www.h2o-watch.com/catalog/product_compare/add/product/869/uenc/aHR0cHM6Ly93d3cuaDJvLXdhdGNoLmNvbS8,/form_key/Ej7xL5KxjiZ26w3w",
+    "url": "https://www.h2o-watch.com/h2o-uhren.html",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -5610,7 +6996,7 @@
     "js_shell": false
    },
    {
-    "url": "https://www.h2o-watch.com/catalog/product_compare/add/product/872/uenc/aHR0cHM6Ly93d3cuaDJvLXdhdGNoLmNvbS8,/form_key/Ej7xL5KxjiZ26w3w",
+    "url": "https://www.h2o-watch.com/armbander-verschlusse.html",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -5628,7 +7014,7 @@
   "registry_scrape": "unreachable",
   "home_status": 403,
   "server": "Apache",
-  "challenge": false,
+  "challenge": true,
   "home_js_shell": null,
   "verdict": "blocked-by-bot-protection"
  },
@@ -5644,10 +7030,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 81,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 21,
+  "samples": [
+   {
+    "url": "https://www.havidnagan.com/hn00",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.havidnagan.com/havid-nagan",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.havidnagan.com/inquire",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Heitis Watch Company",
@@ -5656,9 +7069,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": true,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "Helfer",
@@ -5689,10 +7103,46 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 80,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 69,
+  "samples": [
+   {
+    "url": "https://helmwatches.com/vanuatu-v1.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "bezel",
+     "caseback_screw",
+     "comps",
+     "crystal",
+     "crystal_shape",
+     "date_fn",
+     "dial_color",
+     "hand_wind"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://helmwatches.com/screw-pins.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://helmwatches.com/glossary.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Helson",
@@ -5751,9 +7201,42 @@
   "feeds": [],
   "sitemap_urls": 0,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 9,
+  "samples": [
+   {
+    "url": "https://hentschel-hamburg.com/watches.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "hand_wind",
+     "mat",
+     "mov",
+     "size"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://hentschel-hamburg.com/watchmaker-tradition.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://hentschel-hamburg.com/newsletter",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Hitori",
@@ -5857,10 +7340,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 92,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 70,
+  "samples": [
+   {
+    "url": "https://www.horage.com/watchmaking",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.horage.com/time-and-tide-horage-just-invented-a-new-way-to-regulate-your-own-watch",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.horage.com/horage-revolution-3-microreg-will-revolutionise-watchmaking",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Horizon Timepiece",
@@ -5869,9 +7379,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "Horpa Watches",
@@ -5971,10 +7482,53 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 161,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 102,
+  "samples": [
+   {
+    "url": "https://www.humbert-droz.fr/produit/hd-rea-chrono-dobby",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "comps",
+     "lug",
+     "mov",
+     "mov_model",
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.humbert-droz.fr/produit/hd-rea-chrono-hedwige",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "comps",
+     "lug",
+     "mov",
+     "mov_model",
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.humbert-droz.fr/produit/hdm-anniversaire",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "comps",
+     "lug",
+     "strap"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "parsable-but-no-size-or-thickness"
  },
  {
   "name": "ID Geneve",
@@ -5988,10 +7542,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 92,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 41,
+  "samples": [
+   {
+    "url": "https://www.idwatch.ch/general-conditions-of-use",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.idwatch.ch/recyclingfacility",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.idwatch.ch/localproduction",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Ikigai Watches",
@@ -6057,10 +7638,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 117,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 73,
+  "samples": [
+   {
+    "url": "https://indiewatch.com/relojes",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://indiewatch.com/correas",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://indiewatch.com/colecciones",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "INERCY",
@@ -6273,11 +7881,17 @@
   "site": "https://www.itay-noy.com/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 403,
+  "home_status": 202,
   "server": "cloudflare",
   "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Jean Marcel",
@@ -6291,10 +7905,43 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 372,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 54,
+  "samples": [
+   {
+    "url": "http://jeanmarcel.com/de/kollektion/maris-ti500/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "http://jeanmarcel.com/en/kollektion/maris-ti500/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "bezel",
+     "screw_crown",
+     "size",
+     "strap",
+     "wr"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "http://jeanmarcel.com/de/kollektion/stealth/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Jochen Benzinger",
@@ -6325,21 +7972,54 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 457,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 177,
+  "samples": [
+   {
+    "url": "https://www.jswatch.com/fall-lookbook",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.jswatch.com/ambassadors-gallery",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.jswatch.com/workshop",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Justiniani",
   "site": "https://justinianiwatches.com/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 403,
+  "home_status": 202,
   "server": "nginx",
   "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "JWalker Watch Co.",
@@ -6353,10 +8033,46 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 32,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 13,
+  "samples": [
+   {
+    "url": "https://jwalkerwatch.com/the-new-deco",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "crystal",
+     "l2l",
+     "lug",
+     "mat",
+     "mov",
+     "mov_model",
+     "size",
+     "wr"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://jwalkerwatch.com/shop",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://jwalkerwatch.com/our-story",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Keaton Myrick",
@@ -6365,9 +8081,43 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Squarespace",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 14,
+  "product_like_urls": 0,
+  "crawl_product_urls": 14,
+  "samples": [
+   {
+    "url": "https://www.keatonmyrick.com/atelier",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.keatonmyrick.com/caliber2930",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.keatonmyrick.com/videos",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Kent Hall & Co.",
@@ -6510,20 +8260,45 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "nginx",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 73,
+  "samples": [
+   {
+    "url": "https://konstantinchaykin.com/collections/watches/wristmons/santa-2027",
+    "status": 404
+   },
+   {
+    "url": "https://konstantinchaykin.com/collections/watches/wristmons/seneka-2",
+    "status": 404
+   },
+   {
+    "url": "https://konstantinchaykin.com/collections/watches/accessories/master-of-days",
+    "status": 404
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Krayon",
   "site": "https://www.krayon.ch/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 403,
+  "home_status": 202,
   "server": "nginx",
   "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Kronaby Hybrid Watches",
@@ -6532,7 +8307,7 @@
   "registry_scrape": "needs-adapter",
   "home_status": 429,
   "server": "Vercel",
-  "challenge": false,
+  "challenge": true,
   "home_js_shell": null,
   "verdict": "blocked-by-bot-protection"
  },
@@ -6595,9 +8370,36 @@
    "shopify"
   ],
   "sitemap_urls": 83,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
+  "product_like_urls": 70,
+  "samples": [
+   {
+    "url": "https://kuronotokyo.com/pages/additional-handling-steps",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://kuronotokyo.com/pages/tamenuri-collectors-box",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://kuronotokyo.com/pages/kurono-provenance-extract",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
   "verdict": "feed-available:shopify"
  },
  {
@@ -6697,10 +8499,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 542,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found(js-shell-home)"
+  "product_like_urls": 205,
+  "samples": [
+   {
+    "url": "https://www.lang-und-heyne.de/fachhandel/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   },
+   {
+    "url": "https://www.lang-und-heyne.de/karriere/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   },
+   {
+    "url": "https://www.lang-und-heyne.de/impressum/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   }
+  ],
+  "verdict": "product-pages-not-parsable(js-shell)"
  },
  {
   "name": "Le Forban Sécurité Mer",
@@ -6716,18 +8545,42 @@
    "woocommerce"
   ],
   "sitemap_urls": 46,
-  "product_like_urls": 1,
+  "product_like_urls": 18,
   "samples": [
    {
-    "url": "https://leforbansecuritemer.com/en/shop/",
+    "url": "https://leforbansecuritemer.com/en/posts-page/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://leforbansecuritemer.com/en/la-malouine/",
     "status": 200,
     "jsonld_product": true,
     "parsed": true,
-    "has_size_or_thickness": false,
+    "has_size_or_thickness": true,
     "spec_fields": [
+     "bezel",
+     "caseback_screw",
      "comps",
-     "strap"
+     "crystal",
+     "crystal_shape",
+     "l2l",
+     "lug",
+     "mat"
     ],
+    "js_shell": false
+   },
+   {
+    "url": "https://leforbansecuritemer.com/en/terms-and-conditions/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
     "js_shell": false
    }
   ],
@@ -6874,10 +8727,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 11,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 9,
+  "samples": [
+   {
+    "url": "https://libertaswatchco.com/do-quartzo-ao-mecanico-os-tipos-de-movimento",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://libertaswatchco.com/a-historia-por-tras-do-nome-libertas",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://libertaswatchco.com/por-que-ainda-usamos-relogios",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Ligure",
@@ -6903,21 +8783,54 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 70,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 11,
+  "samples": [
+   {
+    "url": "https://www.limes-watches.com/shipping-costs",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.limes-watches.com/imprint",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.limes-watches.com/gtct",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Linde Werdelin",
   "site": "https://lindewerdelin.com/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 403,
+  "home_status": 202,
   "server": "nginx",
   "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "LIP",
@@ -6932,9 +8845,37 @@
   "feeds": [],
   "sitemap_urls": 1062,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 65,
+  "samples": [
+   {
+    "url": "https://lip.fr/en/12-mens-watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://lip.fr/en/228-quartz-watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://lip.fr/en/229-women-automatic-watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "LOBOR",
@@ -7080,14 +9021,14 @@
   "home_status": 200,
   "server": "Apache",
   "challenge": false,
-  "home_js_shell": false,
+  "home_js_shell": true,
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 0,
   "product_like_urls": 0,
   "crawl_product_urls": 0,
   "samples": [],
-  "verdict": "no-product-urls-found"
+  "verdict": "no-product-urls-found(js-shell-home)"
  },
  {
   "name": "M. Laurent",
@@ -7102,9 +9043,37 @@
   "feeds": [],
   "sitemap_urls": 0,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 8,
+  "samples": [
+   {
+    "url": "https://mlaurent.com/en/pages/the-craft",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://mlaurent.com/en/pages/colors-materials",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://mlaurent.com/en/pages/configurator",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Maison Amahle",
@@ -7113,9 +9082,42 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Squarespace",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 10,
+  "product_like_urls": 9,
+  "samples": [
+   {
+    "url": "https://www.maison-amahle.com/home",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.maison-amahle.com/privacy-policy",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.maison-amahle.com/error-404",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Maison Boanton",
@@ -7396,10 +9398,45 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 14,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 9,
+  "samples": [
+   {
+    "url": "https://marcu-geneve.ch/en/initial-watch/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "caseback_screw",
+     "crystal",
+     "freq",
+     "hand_wind",
+     "mov",
+     "pr",
+     "size"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://marcu-geneve.ch/en/collection-watch/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://marcu-geneve.ch/bonjour-tout-le-monde/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Marin Instruments",
@@ -7408,9 +9445,67 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Squarespace",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 37,
+  "product_like_urls": 15,
+  "samples": [
+   {
+    "url": "https://www.marininstruments.com/shop/p/s2t1n5xogszyem84yre96lzatzrvsu",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "bezel",
+     "l2l",
+     "lug",
+     "mat",
+     "strap",
+     "thick"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.marininstruments.com/shop/p/marin-instruments-alpine-skin-diver",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "bezel",
+     "crystal",
+     "dial_color",
+     "l2l",
+     "lug",
+     "mat",
+     "mov_model",
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.marininstruments.com/shop/p/steel-skin-diver-taupe",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "bezel",
+     "crystal",
+     "l2l",
+     "lug",
+     "mat",
+     "mov_model",
+     "strap",
+     "thick"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Marnaut",
@@ -7424,10 +9519,42 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 39,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 27,
+  "samples": [
+   {
+    "url": "https://www.marnaut.com/watches-doN8r",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.marnaut.com/watches-doN8r/p/marnaut-stainless-steel-mesh-bracelet",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "mat",
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.marnaut.com/watches-doN8r/p/marnaut-stainless-steel-mesh-bracelet-z4kpx",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "strap"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "parsable-but-no-size-or-thickness"
  },
  {
   "name": "MAS",
@@ -7435,16 +9562,43 @@
   "platform": "custom",
   "registry_scrape": "needs-adapter",
   "home_status": 200,
-  "server": "",
+  "server": "Caddy",
   "challenge": false,
   "home_js_shell": false,
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 30,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 24,
+  "samples": [
+   {
+    "url": "https://www.maswatch.com/shop-1/dive",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.maswatch.com/shop-1/dress",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.maswatch.com/shop-1/field",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Mason Watch Collection",
@@ -7453,9 +9607,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "Massena LAB",
@@ -7464,7 +9619,7 @@
   "registry_scrape": "unreachable",
   "home_status": null,
   "verdict": "unreachable",
-  "error": "ConnectTimeout: HTTPSConnectionPool(host='massena-lab.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='massena-lab.com', port=443) at 0x76c0df66d"
+  "error": "ConnectTimeout: HTTPSConnectionPool(host='massena-lab.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='massena-lab.com', port=443) at 0x7407c7257"
  },
  {
   "name": "Maughan Jones",
@@ -7489,9 +9644,36 @@
    "woocommerce"
   ],
   "sitemap_urls": 798,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
+  "product_like_urls": 566,
+  "samples": [
+   {
+    "url": "https://mdm-uhren.ch/p/stan-smith-signature-watch/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://mdm-uhren.ch/p/stan-smith-signature-watch-blue/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://mdm-uhren.ch/p/stan-smith-signature-watch-red/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
   "verdict": "feed-available:woocommerce"
  },
  {
@@ -7759,10 +9941,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 314,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 261,
+  "samples": [
+   {
+    "url": "https://www.ming.watch/in-the-media/a-first-look-at-the-ming-20-11-mosaic-watch-powered-by-a-schwarz-etienne-movement",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.ming.watch/in-the-media/delivering-a-punch-the-new-ming-22-01-gmt-takes-the-road-less-travelled",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.ming.watch/in-the-media/featured-in-fortune-magazine",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Minor Watches",
@@ -7778,9 +9987,36 @@
    "woocommerce"
   ],
   "sitemap_urls": 107,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
+  "product_like_urls": 85,
+  "samples": [
+   {
+    "url": "https://minorwatches.com/reloj-lujo-hombre-y-su-evolucion-despues-de-2020/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://minorwatches.com/relojeria-lujo-y-evolucion-desde-los-anos-70/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://minorwatches.com/relojes-suizos-de-marca-y-el-renacer-de-la-excelencia/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
   "verdict": "feed-available:woocommerce"
  },
  {
@@ -7835,9 +10071,52 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Squarespace",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 118,
+  "product_like_urls": 34,
+  "samples": [
+   {
+    "url": "https://moelsandco.com/shop/p/staib-mesh-1",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "lug",
+     "mat",
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://moelsandco.com/shop/p/369-leather-strap-white",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "mat",
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://moelsandco.com/shop/p/369-leather-strap-red",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "mat",
+     "strap"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "parsable-but-no-size-or-thickness"
  },
  {
   "name": "Monarte Watches",
@@ -7845,18 +10124,16 @@
   "platform": "wordpress",
   "registry_scrape": "needs-adapter",
   "home_status": 200,
-  "server": "LiteSpeed",
+  "server": "openresty/1.31.1.1",
   "challenge": false,
-  "home_js_shell": false,
+  "home_js_shell": true,
   "robots_disallow_all": false,
-  "feeds": [
-   "woocommerce"
-  ],
-  "sitemap_urls": 37,
+  "feeds": [],
+  "sitemap_urls": 0,
   "product_like_urls": 0,
   "crawl_product_urls": 0,
   "samples": [],
-  "verdict": "feed-available:woocommerce"
+  "verdict": "no-product-urls-found(js-shell-home)"
  },
  {
   "name": "Monserrate Atelier",
@@ -8018,10 +10295,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 57,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 45,
+  "samples": [
+   {
+    "url": "https://movaswatches.com/movas-show/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://movaswatches.com/movas-friends/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://movaswatches.com/movasincognito/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "MTK Watches",
@@ -8475,9 +10779,37 @@
   "feeds": [],
   "sitemap_urls": 46,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 40,
+  "samples": [
+   {
+    "url": "https://www.neuhaus.com/en/en/id-14-does-my-watch-run-at-all.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.neuhaus.com/en/en/id-10-superior-as-dress-watch.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.neuhaus.com/en/en/how-to-purchase-a-watch.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Neumann",
@@ -8532,9 +10864,15 @@
   "registry_scrape": "needs-adapter",
   "home_status": 202,
   "server": "nginx",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Nicholas Hacko Watchmaker",
@@ -8543,9 +10881,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "NIMA Watches",
@@ -8628,9 +10967,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "No-Watch",
@@ -8645,9 +10985,37 @@
   "feeds": [],
   "sitemap_urls": 88,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 41,
+  "samples": [
+   {
+    "url": "https://www.no-watch.co.uk/pages/about_No-Watch.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.no-watch.co.uk/pages/where_to_buy_No-Watch_watches.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.no-watch.co.uk/pages/check_your_watch.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Noble Timepieces",
@@ -8727,9 +11095,42 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Squarespace",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 102,
+  "product_like_urls": 58,
+  "samples": [
+   {
+    "url": "https://www.noduswatches.com/home",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.noduswatches.com/mission",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.noduswatches.com/future-releases",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Nubeo",
@@ -8860,60 +11261,27 @@
   "platform": "woocommerce",
   "registry_scrape": "needs-adapter",
   "home_status": 200,
-  "server": "LiteSpeed",
+  "server": "openresty/1.31.1.1",
   "challenge": false,
-  "home_js_shell": false,
+  "home_js_shell": true,
   "robots_disallow_all": false,
   "feeds": [],
-  "sitemap_urls": 81,
-  "product_like_urls": 39,
-  "samples": [
-   {
-    "url": "http://objest.com/products/test-inspired-1-2/",
-    "status": 200,
-    "jsonld_product": false,
-    "parsed": false,
-    "has_size_or_thickness": false,
-    "spec_fields": [],
-    "js_shell": false
-   },
-   {
-    "url": "http://objest.com/products/quartz-test1/",
-    "status": 200,
-    "jsonld_product": false,
-    "parsed": false,
-    "has_size_or_thickness": false,
-    "spec_fields": [],
-    "js_shell": true
-   },
-   {
-    "url": "http://objest.com/products/quartz-test-2/",
-    "status": 200,
-    "jsonld_product": false,
-    "parsed": false,
-    "has_size_or_thickness": false,
-    "spec_fields": [],
-    "js_shell": true
-   }
-  ],
-  "verdict": "product-pages-not-parsable(js-shell)"
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found(js-shell-home)"
  },
  {
   "name": "Oceanica Watch Co.",
   "site": "https://www.oceanicawatches.com/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 200,
+  "home_status": 429,
   "server": "cloudflare",
-  "challenge": false,
-  "home_js_shell": false,
-  "robots_disallow_all": false,
-  "feeds": [],
-  "sitemap_urls": 29,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "challenge": true,
+  "home_js_shell": null,
+  "verdict": "blocked-by-bot-protection"
  },
  {
   "name": "Ochs und Junior",
@@ -8957,10 +11325,10 @@
    "woocommerce"
   ],
   "sitemap_urls": 34,
-  "product_like_urls": 2,
+  "product_like_urls": 8,
   "samples": [
    {
-    "url": "https://oligowatches.com/shop/",
+    "url": "https://oligowatches.com/politique-de-confidentialite/",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -8969,7 +11337,16 @@
     "js_shell": true
    },
    {
-    "url": "https://oligowatches.com/portfolio-category/watch/",
+    "url": "https://oligowatches.com/panier/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   },
+   {
+    "url": "https://oligowatches.com/commander/",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -8992,19 +11369,57 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 141,
-  "product_like_urls": 1,
+  "product_like_urls": 82,
   "samples": [
    {
-    "url": "https://montres-oj.fr/en/product-category/watches/",
+    "url": "https://montres-oj.fr/en/produit/black-capitaine/",
     "status": 200,
-    "jsonld_product": false,
-    "parsed": false,
+    "jsonld_product": true,
+    "parsed": true,
     "has_size_or_thickness": false,
-    "spec_fields": [],
+    "spec_fields": [
+     "caseback",
+     "crystal",
+     "crystal_shape",
+     "dial_color",
+     "hand_wind",
+     "lug",
+     "mat",
+     "mov"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://montres-oj.fr/en/produit/steel-capitaine/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "caseback",
+     "crystal",
+     "crystal_shape",
+     "dial_color",
+     "hand_wind",
+     "lug",
+     "mat",
+     "mov"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://montres-oj.fr/en/produit/brown-richelieu-shoes-style-strap-2/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "strap"
+    ],
     "js_shell": false
    }
   ],
-  "verdict": "product-pages-not-parsable"
+  "verdict": "parsable-but-no-size-or-thickness"
  },
  {
   "name": "Omnis",
@@ -9262,9 +11677,15 @@
   "registry_scrape": "needs-adapter",
   "home_status": 202,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Otsuka Lotec",
@@ -9295,10 +11716,63 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 299,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 38,
+  "samples": [
+   {
+    "url": "https://outlinewatches.tokyo/collection/diver1960",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "comps",
+     "date_fn",
+     "freq",
+     "mov",
+     "mov_model",
+     "pr",
+     "size",
+     "thick"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://outlinewatches.tokyo/collection/type1940",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "freq",
+     "mov",
+     "mov_model",
+     "pr",
+     "size",
+     "thick",
+     "wr"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://outlinewatches.tokyo/collection/pertner1",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "comps",
+     "date_fn",
+     "freq",
+     "mat",
+     "mov",
+     "mov_model",
+     "pr",
+     "size"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Ovsky Watches",
@@ -9324,10 +11798,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 89,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 60,
+  "samples": [
+   {
+    "url": "https://www.paceracer.co/bespoke-watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.paceracer.co/sangfroid-watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.paceracer.co/videos",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "PALMOS",
@@ -9410,9 +11911,42 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Squarespace",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 22,
+  "product_like_urls": 14,
+  "samples": [
+   {
+    "url": "https://www.paparwatchco.com/gallery",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.paparwatchco.com/policies",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.paparwatchco.com/privacy-policy",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Paradisi Watches",
@@ -9443,10 +11977,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 39,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 11,
+  "samples": [
+   {
+    "url": "https://www.pedral.eu/collections",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.pedral.eu/bespoke-pieces",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.pedral.eu/archive",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Peren",
@@ -9498,16 +12059,16 @@
   "platform": "custom",
   "registry_scrape": "needs-adapter",
   "home_status": 200,
-  "server": "LiteSpeed",
+  "server": "openresty/1.31.1.1",
   "challenge": false,
-  "home_js_shell": false,
+  "home_js_shell": true,
   "robots_disallow_all": false,
   "feeds": [],
-  "sitemap_urls": 20,
+  "sitemap_urls": 0,
   "product_like_urls": 0,
   "crawl_product_urls": 0,
   "samples": [],
-  "verdict": "no-product-urls-found"
+  "verdict": "no-product-urls-found(js-shell-home)"
  },
  {
   "name": "Pinion",
@@ -9516,9 +12077,15 @@
   "registry_scrape": "needs-adapter",
   "home_status": 202,
   "server": "nginx",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Pitzmann Watches",
@@ -9585,9 +12152,54 @@
   "feeds": [],
   "sitemap_urls": 0,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 15,
+  "samples": [
+   {
+    "url": "https://www.polpora.com/manufaktura/chrobry",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "freq",
+     "l2l",
+     "mov_model",
+     "wr"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.polpora.com/manufaktura/polpora-emalie-diament",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "freq",
+     "l2l",
+     "mov_model",
+     "strap",
+     "wr"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.polpora.com/manufaktura/polpora-emalie-ametyst",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "freq",
+     "l2l",
+     "mov_model",
+     "strap",
+     "wr"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "parsable-but-no-size-or-thickness"
  },
  {
   "name": "Pragma",
@@ -9601,10 +12213,42 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 18,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 9,
+  "samples": [
+   {
+    "url": "https://pragma.watch/collection",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://pragma.watch/watchmaking",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "mov",
+     "mov_model",
+     "size",
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://pragma.watch/design",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Prim",
@@ -9618,10 +12262,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 14555,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found(js-shell-home)"
+  "product_like_urls": 1074,
+  "samples": [
+   {
+    "url": "https://prim.cz/eshop/produkt-box-1-watch-1",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   },
+   {
+    "url": "https://prim.cz/eshop/produkt-box-2-watch",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   },
+   {
+    "url": "https://prim.cz/eshop/produkt-box-3-watch-35244",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   }
+  ],
+  "verdict": "product-pages-not-parsable(js-shell)"
  },
  {
   "name": "Proxima",
@@ -9636,9 +12307,37 @@
   "feeds": [],
   "sitemap_urls": 0,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 42,
+  "samples": [
+   {
+    "url": "https://www.proximawatches.com/index.php?route=information/information&information_id=4",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.proximawatches.com/index.php?route=common/home",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.proximawatches.com/index.php?route=information/information&information_id=8",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Quasar",
@@ -9778,10 +12477,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 84,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 42,
+  "samples": [
+   {
+    "url": "https://www.renaudtixier.com/la-maison/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.renaudtixier.com/en/the-maison/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.renaudtixier.com/ja/%e5%ae%b6/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Reservoir",
@@ -9790,7 +12516,7 @@
   "registry_scrape": "unreachable",
   "home_status": 403,
   "server": "cloudflare",
-  "challenge": false,
+  "challenge": true,
   "home_js_shell": null,
   "verdict": "blocked-by-bot-protection"
  },
@@ -9869,9 +12595,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "Reverie",
@@ -9944,9 +12671,42 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Squarespace",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": true,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 461,
+  "product_like_urls": 90,
+  "samples": [
+   {
+    "url": "https://www.rgmwatches.com/801-coe-gallery-1",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   },
+   {
+    "url": "https://www.rgmwatches.com/ps-801-e-gallery",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   },
+   {
+    "url": "https://www.rgmwatches.com/watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable(js-shell)"
  },
  {
   "name": "RGMT",
@@ -10025,9 +12785,42 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Apache",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 415,
+  "product_like_urls": 4,
+  "samples": [
+   {
+    "url": "https://riskers-watches.com/shop/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://riskers-watches.com/products/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://riskers-watches.com/product-tag/watch/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Robotfigs",
@@ -10093,30 +12886,15 @@
   "samples": [
    {
     "url": "https://www.rolf-cremer.de/en/watches/alvo",
-    "status": 200,
-    "jsonld_product": false,
-    "parsed": false,
-    "has_size_or_thickness": false,
-    "spec_fields": [],
-    "js_shell": false
+    "status": null
    },
    {
     "url": "https://www.rolf-cremer.de/en/watches/arch",
-    "status": 200,
-    "jsonld_product": false,
-    "parsed": false,
-    "has_size_or_thickness": false,
-    "spec_fields": [],
-    "js_shell": false
+    "status": null
    },
    {
     "url": "https://www.rolf-cremer.de/en/watches/big-corner",
-    "status": 200,
-    "jsonld_product": false,
-    "parsed": false,
-    "has_size_or_thickness": false,
-    "spec_fields": [],
-    "js_shell": false
+    "status": null
    }
   ],
   "verdict": "product-pages-not-parsable"
@@ -10360,9 +13138,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": true,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "RVLVR",
@@ -10376,10 +13155,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 17,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 12,
+  "samples": [
+   {
+    "url": "https://rvlvr.com/index.php/shop-online/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": true
+   },
+   {
+    "url": "https://rvlvr.com/index.php/introduction-to-the-rvlvr-ad5/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://rvlvr.com/index.php/the-r88/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable(js-shell)"
  },
  {
   "name": "RVNDSGN",
@@ -10517,11 +13323,67 @@
   "site": "https://www.satoriwatches.com",
   "platform": null,
   "registry_scrape": "unreachable",
-  "home_status": 403,
+  "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
-  "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "challenge": false,
+  "home_js_shell": false,
+  "robots_disallow_all": false,
+  "feeds": [
+   "woocommerce"
+  ],
+  "sitemap_urls": 24,
+  "product_like_urls": 9,
+  "samples": [
+   {
+    "url": "https://www.satoriwatches.com/product/covert-black-companion/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "comps",
+     "crystal",
+     "dial_color",
+     "freq",
+     "l2l",
+     "lug",
+     "mat",
+     "mov"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.satoriwatches.com/product/forest-green-companion/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "comps",
+     "crystal",
+     "dial_color",
+     "freq",
+     "l2l",
+     "lug",
+     "mat",
+     "mov"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.satoriwatches.com/product/stainless-steel-bracelet/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "mat",
+     "strap"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "feed-available:woocommerce"
  },
  {
   "name": "Saturn Watches",
@@ -10755,16 +13617,16 @@
   "platform": "wordpress",
   "registry_scrape": "needs-adapter",
   "home_status": 200,
-  "server": "LiteSpeed",
+  "server": "openresty/1.31.1.1",
   "challenge": false,
-  "home_js_shell": false,
+  "home_js_shell": true,
   "robots_disallow_all": false,
   "feeds": [],
-  "sitemap_urls": 11,
+  "sitemap_urls": 0,
   "product_like_urls": 0,
   "crawl_product_urls": 0,
   "samples": [],
-  "verdict": "no-product-urls-found"
+  "verdict": "no-product-urls-found(js-shell-home)"
  },
  {
   "name": "Sherpa Watches",
@@ -10778,27 +13640,48 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 44,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 26,
+  "samples": [
+   {
+    "url": "https://sherpawatches.com/privacy-statement/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://sherpawatches.com/impressum/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://sherpawatches.com/imprint/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Shoreham",
   "site": "https://www.shorehamwatches.com/",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 200,
+  "home_status": 429,
   "server": "cloudflare",
-  "challenge": false,
-  "home_js_shell": false,
-  "robots_disallow_all": false,
-  "feeds": [],
-  "sitemap_urls": 51,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "challenge": true,
+  "home_js_shell": null,
+  "verdict": "blocked-by-bot-protection"
  },
  {
   "name": "Sidereus Watches",
@@ -10824,9 +13707,15 @@
   "registry_scrape": "needs-adapter",
   "home_status": 202,
   "server": "nginx",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "SLOMO",
@@ -10910,65 +13799,14 @@
   "home_status": 200,
   "server": "nginx",
   "challenge": false,
-  "home_js_shell": false,
+  "home_js_shell": true,
   "robots_disallow_all": false,
-  "feeds": [
-   "woocommerce"
-  ],
-  "sitemap_urls": 1745,
-  "product_like_urls": 649,
-  "samples": [
-   {
-    "url": "https://www.slow-watches.com/ko/product/slow-jo-25/",
-    "status": 200,
-    "jsonld_product": true,
-    "parsed": true,
-    "has_size_or_thickness": true,
-    "spec_fields": [
-     "crystal",
-     "l2l",
-     "mat",
-     "mov",
-     "mov_model",
-     "size",
-     "strap",
-     "thick"
-    ],
-    "js_shell": false
-   },
-   {
-    "url": "https://www.slow-watches.com/ko/product/slow-jo-26/",
-    "status": 200,
-    "jsonld_product": true,
-    "parsed": true,
-    "has_size_or_thickness": true,
-    "spec_fields": [
-     "crystal",
-     "dial_color",
-     "l2l",
-     "mat",
-     "mov",
-     "mov_model",
-     "size",
-     "strap"
-    ],
-    "js_shell": false
-   },
-   {
-    "url": "https://www.slow-watches.com/product/slim-band-2001/",
-    "status": 200,
-    "jsonld_product": true,
-    "parsed": true,
-    "has_size_or_thickness": false,
-    "spec_fields": [
-     "mat",
-     "mov",
-     "strap"
-    ],
-    "js_shell": false
-   }
-  ],
-  "verdict": "feed-available:woocommerce"
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found(js-shell-home)"
  },
  {
   "name": "SNGLRTY Watch",
@@ -10977,9 +13815,15 @@
   "registry_scrape": "needs-adapter",
   "home_status": 202,
   "server": "nginx",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Spinnaker",
@@ -11132,10 +13976,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 1088,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 1072,
+  "samples": [
+   {
+    "url": "https://www.squale.ch/it/squale-watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.squale.ch/en/squale-watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.squale.ch/fr/squale-watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "STAALBLOCK",
@@ -11149,11 +14020,10 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 16,
-  "product_like_urls": 0,
-  "crawl_product_urls": 56,
+  "product_like_urls": 14,
   "samples": [
    {
-    "url": "https://www.staalblock.de/shop/Next-Gen-c183683017",
+    "url": "https://www.staalblock.de/parts",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -11162,7 +14032,7 @@
     "js_shell": false
    },
    {
-    "url": "https://www.staalblock.de/shop/STAALBLOCK-No-1-c166860637",
+    "url": "https://www.staalblock.de/super-size-evo",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -11171,7 +14041,7 @@
     "js_shell": false
    },
    {
-    "url": "https://www.staalblock.de/shop/No-1-c166860637",
+    "url": "https://www.staalblock.de/no-1",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -11354,22 +14224,60 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 4713,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 4701,
+  "samples": [
+   {
+    "url": "https://www.stowa.de/movement-maintenance-three-hand-watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.stowa.de/fieldwatch-terra-desert",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "comps",
+     "mov",
+     "size",
+     "strap",
+     "wr"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.stowa.de/fieldwatch-terra-desert_1",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "comps",
+     "mov",
+     "size",
+     "strap",
+     "wr"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Sunrex",
   "site": "https://www.instagram.com/sunrexwatches",
   "platform": "custom",
   "registry_scrape": "needs-adapter",
-  "home_status": 200,
+  "home_status": 429,
   "server": "",
-  "challenge": false,
-  "home_js_shell": true,
-  "robots_disallow_all": true,
-  "verdict": "robots-disallows-us"
+  "challenge": true,
+  "home_js_shell": null,
+  "verdict": "blocked-by-bot-protection"
  },
  {
   "name": "Svalbard",
@@ -11383,10 +14291,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 194,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 190,
+  "samples": [
+   {
+    "url": "https://svalbard.watch/pages/about_company.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://svalbard.watch/pages/about_svalbard.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://svalbard.watch/pages/Svalbard_all_watches.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Szanto",
@@ -11437,29 +14372,9 @@
   "site": "https://www.tacs-watch.com/en/",
   "platform": "prestashop",
   "registry_scrape": "needs-adapter",
-  "home_status": 200,
-  "server": "nginx",
-  "challenge": false,
-  "home_js_shell": false,
-  "robots_disallow_all": false,
-  "feeds": [],
-  "sitemap_urls": 220,
-  "product_like_urls": 17,
-  "samples": [
-   {
-    "url": "<![CDATA[https://www.tacs-watch.com/en/timepiece/2-day-night-lumin-black-ts1602g.html]]>",
-    "status": null
-   },
-   {
-    "url": "<![CDATA[https://www.tacs-watch.com/en/timepiece/3-day-night-lumin-brown-ts1602f.html]]>",
-    "status": null
-   },
-   {
-    "url": "<![CDATA[https://www.tacs-watch.com/en/timepiece/8-timeglass-black-ts1801a.html]]>",
-    "status": null
-   }
-  ],
-  "verdict": "product-pages-not-parsable"
+  "home_status": null,
+  "verdict": "unreachable",
+  "error": "ConnectTimeout: HTTPSConnectionPool(host='www.tacs-watch.com', port=443): Max retries exceeded with url: /en/ (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.tacs-watch.com', port=443) at 0x"
  },
  {
   "name": "Tactum Solis",
@@ -11537,9 +14452,45 @@
    "woocommerce"
   ],
   "sitemap_urls": 101,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
+  "product_like_urls": 92,
+  "samples": [
+   {
+    "url": "https://temporelux.com/producto/nuevo-brazalete-milanesa-tempore-lux-de-acero/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://temporelux.com/producto/racing-one-correa-de-piel-a-medida/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://temporelux.com/producto/racing-one-chrono-mechanical-01/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "comps",
+     "crystal",
+     "crystal_shape",
+     "date_fn",
+     "freq",
+     "hand_wind",
+     "l2l",
+     "lug"
+    ],
+    "js_shell": false
+   }
+  ],
   "verdict": "feed-available:woocommerce"
  },
  {
@@ -11554,10 +14505,43 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 45,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 33,
+  "samples": [
+   {
+    "url": "https://www.terranovawatches.com/produtos/pulseira-tropic-laranja-1/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.terranovawatches.com/produtos/pulseira-esportiva-borracha-fkm-cinza-copia/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.terranovawatches.com/produtos/pulseira-tropic-azul-marinho-copia/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "strap"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "parsable-but-no-size-or-thickness"
  },
  {
   "name": "Theorema",
@@ -11633,51 +14617,16 @@
   "platform": "woocommerce",
   "registry_scrape": "needs-adapter",
   "home_status": 200,
-  "server": "Apache/2",
+  "server": "openresty/1.31.1.1",
   "challenge": false,
-  "home_js_shell": false,
+  "home_js_shell": true,
   "robots_disallow_all": false,
-  "feeds": [
-   "woocommerce"
-  ],
-  "sitemap_urls": 49,
-  "product_like_urls": 21,
-  "samples": [
-   {
-    "url": "https://timeless-watch.ch/fr/watch/",
-    "status": 200,
-    "jsonld_product": false,
-    "parsed": false,
-    "has_size_or_thickness": false,
-    "spec_fields": [],
-    "js_shell": false
-   },
-   {
-    "url": "https://timeless-watch.ch/fr/product/br-a-bl/",
-    "status": 200,
-    "jsonld_product": true,
-    "parsed": true,
-    "has_size_or_thickness": false,
-    "spec_fields": [
-     "comps",
-     "strap"
-    ],
-    "js_shell": false
-   },
-   {
-    "url": "https://timeless-watch.ch/fr/product/bl-a-bl/",
-    "status": 200,
-    "jsonld_product": true,
-    "parsed": true,
-    "has_size_or_thickness": false,
-    "spec_fields": [
-     "comps",
-     "strap"
-    ],
-    "js_shell": false
-   }
-  ],
-  "verdict": "feed-available:woocommerce"
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found(js-shell-home)"
  },
  {
   "name": "Treehut",
@@ -11693,7 +14642,7 @@
   "feeds": [
    "shopify"
   ],
-  "sitemap_urls": 27494,
+  "sitemap_urls": 27496,
   "product_like_urls": 21314,
   "samples": [
    {
@@ -11745,9 +14694,53 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Squarespace",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 50,
+  "product_like_urls": 33,
+  "samples": [
+   {
+    "url": "https://www.treibertimepieces.com/shop/p/treiber-gift-card",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.treibertimepieces.com/shop/p/t54sl",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "caseback",
+     "comps",
+     "date_fn",
+     "dial_color",
+     "hand_wind",
+     "l2l",
+     "lug",
+     "mat"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.treibertimepieces.com/shop/p/5adt07fh9yje728ep53d6zi90hpfiz",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "strap"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Trilobe",
@@ -11837,9 +14830,36 @@
    "woocommerce"
   ],
   "sitemap_urls": 35,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
+  "product_like_urls": 27,
+  "samples": [
+   {
+    "url": "https://tritonwatch.ch/coming-soon/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://tritonwatch.ch/mon-compte/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://tritonwatch.ch/mentions-legales/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
   "verdict": "feed-available:woocommerce"
  },
  {
@@ -11855,9 +14875,46 @@
   "feeds": [],
   "sitemap_urls": 0,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 43,
+  "samples": [
+   {
+    "url": "https://tsikolia.com/home/en/usd/Watches~6",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "comps",
+     "crystal",
+     "date_fn",
+     "dial_mat",
+     "mov",
+     "mov_model",
+     "shape",
+     "size"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://tsikolia.com/home/en/usd/basket",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://tsikolia.com/home/en/usd/checkout",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Tsovet",
@@ -12008,9 +15065,15 @@
   "registry_scrape": "needs-adapter",
   "home_status": 202,
   "server": "nginx",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Typsim",
@@ -12019,9 +15082,42 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Squarespace",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 57,
+  "product_like_urls": 50,
+  "samples": [
+   {
+    "url": "https://www.typsim.com/watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.typsim.com/watchrepairs",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.typsim.com/privacy-policy",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Törner Labs",
@@ -12101,10 +15197,46 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 18,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 11,
+  "samples": [
+   {
+    "url": "https://www.unbranded.watch/negozio/Azure-p831734283/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "mat",
+     "mov_model"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.unbranded.watch/negozio/Golden-Stars-p831711845/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "freq",
+     "mat",
+     "mov_model"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.unbranded.watch/negozio/Abalone-Marquetry-Dial-p822561884/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "freq"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "parsable-but-no-size-or-thickness"
  },
  {
   "name": "UniDesign Watch Co.",
@@ -12281,9 +15413,15 @@
   "registry_scrape": "needs-adapter",
   "home_status": 202,
   "server": "nginx",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Vannin Watches",
@@ -12297,20 +15435,46 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 233,
-  "product_like_urls": 0,
-  "crawl_product_urls": 1,
+  "product_like_urls": 155,
   "samples": [
    {
-    "url": "https://vanninwatches.com/watches/dive",
+    "url": "https://vanninwatches.com/watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "crystal",
+     "crystal_shape",
+     "mat",
+     "mov",
+     "mov_model",
+     "pr",
+     "size",
+     "wr"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://vanninwatches.com/ja/watches",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
     "has_size_or_thickness": false,
     "spec_fields": [],
-    "js_shell": true
+    "js_shell": false
+   },
+   {
+    "url": "https://vanninwatches.com/de/watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
    }
   ],
-  "verdict": "product-pages-not-parsable(js-shell)"
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "VDB",
@@ -12319,9 +15483,43 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Apache",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 8,
+  "samples": [
+   {
+    "url": "https://vintage-vdb.com/de/serial-watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://vintage-vdb.com/de/custom-watches",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://vintage-vdb.com/de/microline",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "VeriWatch",
@@ -12329,11 +15527,16 @@
   "platform": "woocommerce",
   "registry_scrape": "needs-adapter",
   "home_status": 200,
-  "server": "PHP/8.4.28",
+  "server": "openresty/1.31.1.1",
   "challenge": false,
-  "home_js_shell": false,
-  "robots_disallow_all": true,
-  "verdict": "robots-disallows-us"
+  "home_js_shell": true,
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found(js-shell-home)"
  },
  {
   "name": "Version Watches",
@@ -12425,9 +15628,15 @@
   "registry_scrape": "needs-adapter",
   "home_status": 202,
   "server": "nginx",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": null,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 0,
+  "product_like_urls": 0,
+  "crawl_product_urls": 0,
+  "samples": [],
+  "verdict": "no-product-urls-found"
  },
  {
   "name": "Viribus Unitis",
@@ -12443,15 +15652,43 @@
    "woocommerce"
   ],
   "sitemap_urls": 220,
-  "product_like_urls": 1,
+  "product_like_urls": 166,
   "samples": [
    {
-    "url": "https://www.viribusunitis-watches.com/shop/",
+    "url": "https://www.viribusunitis-watches.com/en/produkt/watch-strap-canvas-sand/",
     "status": 200,
-    "jsonld_product": false,
-    "parsed": false,
+    "jsonld_product": true,
+    "parsed": true,
     "has_size_or_thickness": false,
-    "spec_fields": [],
+    "spec_fields": [
+     "comps",
+     "lug",
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.viribusunitis-watches.com/produkt/uhrband-leather-brown/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.viribusunitis-watches.com/en/produkt/watch-strap-leather-brown/",
+    "status": 200,
+    "jsonld_product": true,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "comps",
+     "lug",
+     "strap"
+    ],
     "js_shell": false
    }
   ],
@@ -12508,9 +15745,42 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "Squarespace",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": false,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": false,
+  "feeds": [],
+  "sitemap_urls": 25,
+  "product_like_urls": 12,
+  "samples": [
+   {
+    "url": "https://www.visitorwatchco.com/events",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.visitorwatchco.com/duneshore-reviews",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.visitorwatchco.com/duneshore-shallows-reviews",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Visser",
@@ -12638,7 +15908,7 @@
   "registry_scrape": "shopify",
   "home_status": null,
   "verdict": "unreachable",
-  "error": "ConnectTimeout: HTTPSConnectionPool(host='vostradesigns.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='vostradesigns.com', port=443) at 0x76c0d"
+  "error": "ConnectTimeout: HTTPSConnectionPool(host='vostradesigns.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='vostradesigns.com', port=443) at 0x7407c"
  },
  {
   "name": "VPC Watch",
@@ -12666,10 +15936,35 @@
    "woocommerce"
   ],
   "sitemap_urls": 177,
-  "product_like_urls": 1,
+  "product_like_urls": 146,
   "samples": [
    {
-    "url": "https://vratislavia-watches.com/shop/",
+    "url": "https://vratislavia-watches.com/projekty-zakonczone/heritage-chrono-s-14/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "l2l",
+     "mov"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://vratislavia-watches.com/projekty-zakonczone/klingert-1797-sz-automatic/",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": false,
+    "spec_fields": [
+     "l2l",
+     "mov",
+     "wr"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://vratislavia-watches.com/projekty-zakonczone/retrosport-01-automatic/",
     "status": 200,
     "jsonld_product": false,
     "parsed": false,
@@ -12965,10 +16260,55 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 166,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 160,
+  "samples": [
+   {
+    "url": "https://www.wickedwatch.ch/42-damascus-diver",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "comps",
+     "crystal",
+     "mat",
+     "mov",
+     "mov_model",
+     "size",
+     "strap",
+     "wr"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.wickedwatch.ch/wic006---zeitreise-gmt",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.wickedwatch.ch/new-damascus-diver-42-mm",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "bezel",
+     "caseback_screw",
+     "comps",
+     "crystal",
+     "crystal_shape",
+     "date_fn",
+     "dial_mat",
+     "freq"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Wilk WatchWorks",
@@ -12982,10 +16322,37 @@
   "robots_disallow_all": false,
   "feeds": [],
   "sitemap_urls": 216,
-  "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "product_like_urls": 41,
+  "samples": [
+   {
+    "url": "https://www.wilkwatchworks.com/dial-materials-and-colours.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.wilkwatchworks.com/wholesale-purchasing.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://www.wilkwatchworks.com/winding-and-setting-your-watch.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   }
+  ],
+  "verdict": "product-pages-not-parsable"
  },
  {
   "name": "Wolfpoint",
@@ -13053,9 +16420,10 @@
   "registry_scrape": "needs-adapter",
   "home_status": 200,
   "server": "cloudflare",
-  "challenge": true,
+  "challenge": false,
   "home_js_shell": true,
-  "verdict": "blocked-by-bot-protection"
+  "robots_disallow_all": true,
+  "verdict": "robots-disallows-us"
  },
  {
   "name": "Xicorr Watches",
@@ -13070,9 +16438,55 @@
   "feeds": [],
   "sitemap_urls": 0,
   "product_like_urls": 0,
-  "crawl_product_urls": 0,
-  "samples": [],
-  "verdict": "no-product-urls-found"
+  "crawl_product_urls": 12,
+  "samples": [
+   {
+    "url": "https://shop.xicorr.com/en/mistral-bky.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "crystal",
+     "freq",
+     "l2l",
+     "mat",
+     "mov",
+     "screw_crown",
+     "size",
+     "strap"
+    ],
+    "js_shell": false
+   },
+   {
+    "url": "https://shop.xicorr.com/en/137.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": false,
+    "has_size_or_thickness": false,
+    "spec_fields": [],
+    "js_shell": false
+   },
+   {
+    "url": "https://shop.xicorr.com/en/mistral-bko.html",
+    "status": 200,
+    "jsonld_product": false,
+    "parsed": true,
+    "has_size_or_thickness": true,
+    "spec_fields": [
+     "crystal",
+     "freq",
+     "l2l",
+     "mat",
+     "mov",
+     "screw_crown",
+     "size",
+     "strap"
+    ],
+    "js_shell": false
+   }
+  ],
+  "verdict": "looks-scrapable-now"
  },
  {
   "name": "Yelang Watches",
