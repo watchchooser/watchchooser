@@ -1,0 +1,22 @@
+# Seed pages for discover_brands.py: pages that link out to watch brands' own websites.
+# One per line:  URL  [follow=PATH-PART]
+#   follow= opens the page's own links whose path contains PATH-PART once (for directories whose
+#   entries are their own pages, e.g. a magazine's /brands/xyz page that then links to the brand).
+# Add any list, forum thread or directory you come across. Pages that fail are skipped.
+
+# "best microbrands" guides and lists
+https://thecalibratedwrist.com/2026/09/13/microbrand-watches-guide/
+https://www.watchpatrol.net/discover/top-microbrands/
+https://www.fashionbeans.com/article/best-microbrand-watches/
+https://hiconsumption.com/watches/best-microbrand-watches/
+https://teddybaldassarre.com/blogs/watches/microbrand-watches-complete-guide
+https://www.insidehook.com/article/watches/guide-excellent-watch-microbrands
+https://manofmany.com/fashion/watches/best-watch-microbrands-boutique-and-independent-brands
+https://twobrokewatchsnobs.com/microbrand-watches/
+https://en.wikipedia.org/wiki/Microbrand_watches
+
+# community lists
+https://www.watchcrunch.com/yani365/posts/definitive-list-of-microbrands-329669
+
+# magazine brand directories (entries are the magazine's own pages)
+https://timeandtidewatches.com/brands  follow=/brands/

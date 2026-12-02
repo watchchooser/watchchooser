@@ -62,3 +62,27 @@ def test_merge_keeps_mainstream_siblings_sharing_a_host():
 def test_mainstream_seed_has_country():
     seeds = json.load(open("brands_mainstream.json"))
     assert all(s.get("country") for s in seeds), [s["name"] for s in seeds if not s.get("country")]
+
+
+def test_merge_adds_hand_listed_brands_and_replaces_atlas_duplicates():
+    micro = [{"slug": "merkur-old", "name": "Merkur", "tier": "microbrand", "site": "https://old-merkur.example"},
+             {"slug": "dup", "name": "Something", "tier": "microbrand", "site": "https://watchmerkur.com"},
+             {"slug": "keep", "name": "Keeper", "tier": "microbrand", "site": "https://keeper.example"}]
+    extra = [{"name": "Merkur", "site": "https://watchmerkur.com", "vendor": "Merkur"},
+             {"name": "Seizenn", "site": "https://watchmerkur.com", "vendor": "Seizenn"}]
+    out = {r["name"]: r for r in B.merge(micro, [], extra)}
+    assert set(out) == {"Merkur", "Seizenn", "Keeper"}            # same-name and same-host Atlas rows replaced
+    assert out["Merkur"]["tier"] == "microbrand" and out["Merkur"]["source"] == "manual"
+    assert out["Merkur"]["vendor"] == "Merkur"
+
+
+def test_mainstream_wins_over_extra_with_same_name():
+    out = B.merge([], [{"name": "Seiko", "tier": "mainstream", "site": "https://seiko.example"}],
+                  [{"name": "Seiko", "site": "https://other.example"}])
+    assert len(out) == 1 and out[0]["tier"] == "mainstream"
+
+
+def test_brands_extra_file_is_valid():
+    extra = json.load(open("brands_extra.json"))
+    assert all(r.get("name") and r.get("site", "").startswith("http") for r in extra)
+    assert len({r["name"] for r in extra}) == len(extra)
