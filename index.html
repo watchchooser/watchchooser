@@ -18,6 +18,7 @@ input[type=range]{width:100%}.row{display:flex;justify-content:space-between;col
 button{font:inherit;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;width:100%;margin-top:14px}
 .bar{display:flex;justify-content:space-between;align-items:center;font:13px system-ui,sans-serif;color:var(--mut);margin-bottom:10px}
 select{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px}
+aside select{width:100%}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .pic{background:var(--chip);height:170px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
@@ -63,7 +64,7 @@ footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font:12
 <footer>Specs were collected from each manufacturer's product pages and the Microbrand Atlas listing. "—" means the spec wasn't stated on the pages checked. Always confirm on the maker's site before buying.</footer>
 <script>
 let W=[];
-const S={brand:new Set(),brandEx:new Set(),mat:new Set(),mov:new Set(),lug:new Set(),comp:new Set(),country:new Set(),sizeb:new Set(),min:36,max:48,l2l:56,wr:0,q:""};
+const S={brand:new Set(),brandEx:new Set(),mat:new Set(),sizeb:new Set(),country:"",lug:"",mov:"",comp:"",min:36,max:48,l2l:56,wr:0,q:""};
 const f=document.getElementById("f");
 const hay=w=>(w.brand+" "+w.name+" "+(w.variants||[]).map(v=>v.name).join(" ")).toLowerCase();
 const matOf=w=>w.mat?w.mat.split(/[ ,(]/)[0]==="Stainless"?"Stainless steel":w.mat:null;
@@ -89,16 +90,17 @@ function buildFilters(){
 bounds();
 const uniq=(k,fn)=>[...new Set(W.map(fn||(w=>w[k])).filter(Boolean))].sort((a,b)=>a>b?1:-1);
 const comps=[...new Set(W.flatMap(w=>w.comps))].sort();
-function chk(name,vals,set){return `<h3>${name}</h3>`+vals.map(v=>`<label class="o"><input type="checkbox" data-s="${set}" value="${v}"> ${v}${set==="lug"?" mm":""}</label>`).join("")}
+function chk(name,vals,set){return `<h3>${name}</h3>`+vals.map(v=>`<label class="o"><input type="checkbox" data-s="${set}" value="${v}"> ${v}</label>`).join("")}
+function sel(name,id,vals,unit){return `<h3>${name}</h3><select id="${id}"><option value="">Any</option>${vals.map(v=>`<option value="${esc(v)}">${esc(v)}${unit?" "+unit:""}</option>`).join("")}</select>`}
 const bucketsPresent=SIZE_BUCKETS.map(b=>b[2]).filter(lbl=>W.some(w=>sizeBucketOf(w)===lbl));
 f.innerHTML=`<h3>Search</h3><input type="search" id="q" placeholder="Brand, model or color" aria-label="Search watches" style="width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit">`
 +brandSection()
-+chk("Country of origin",uniq("country"),"country")
++sel("Country of origin","countrySel",uniq("country"))
 +chk("Case size",bucketsPresent,"sizeb")
 +`<h3>Case size (diameter)</h3><div class="row"><span>Min <b id="vmin">${SZ0}</b> mm</span><span>Max <b id="vmax">${SZ1}</b> mm</span></div><input type="range" id="min" min="${SZ0}" max="${SZ1}" step="0.5" value="${SZ0}"><input type="range" id="max" min="${SZ0}" max="${SZ1}" step="0.5" value="${SZ1}">`
 +`<h3>Lug-to-lug (max)</h3><div class="row"><span>Up to <b id="vl2l">${LL1}</b> mm</span></div><input type="range" id="l2l" min="${LL0}" max="${LL1}" step="0.5" value="${LL1}">`
-+chk("Case material",uniq(0,matOf),"mat")+chk("Lug width",uniq(0,w=>w.lug).sort((a,b)=>a-b),"lug")
-+chk("Movement",uniq(0,movOf),"mov")+chk("Complications",comps,"comp")
++chk("Case material",uniq(0,matOf),"mat")+sel("Lug width","lugSel",uniq(0,w=>w.lug).sort((a,b)=>a-b),"mm")
++sel("Movement","movSel",uniq(0,movOf))+sel("Complications","compSel",comps)
 +`<h3>Water resistance</h3><select id="wr"><option value="0">Any</option><option value="100">100 m+</option><option value="200">200 m+</option><option value="300">300 m+</option></select><button id="reset">Reset filters</button>`;
 }
 const $=id=>document.getElementById(id);
@@ -122,6 +124,10 @@ f.addEventListener("input",e=>{const t=e.target;
  else if(t.id==="min"||t.id==="max"){S[t.id]=+t.value;if(S.min>S.max){S[t.id==="min"?"max":"min"]=S[t.id];$(t.id==="min"?"max":"min").value=S[t.id]}$("vmin").textContent=S.min;$("vmax").textContent=S.max}
  else if(t.id==="l2l"){S.l2l=+t.value;$("vl2l").textContent=S.l2l}
  else if(t.id==="wr")S.wr=+t.value;
+ else if(t.id==="countrySel")S.country=t.value;
+ else if(t.id==="lugSel")S.lug=t.value;
+ else if(t.id==="movSel")S.mov=t.value;
+ else if(t.id==="compSel")S.comp=t.value;
  else if(t.id==="q")S.q=t.value.trim().toLowerCase();
  SHOW=PAGE;render()});
 $("sort").onchange=()=>{SHOW=PAGE;render()};
@@ -133,15 +139,17 @@ f.addEventListener("click",e=>{
  Object.assign(S,{min:SZ0,max:SZ1,l2l:LL1,wr:0});
  $("min").value=SZ0;$("max").value=SZ1;$("vmin").textContent=SZ0;$("vmax").textContent=SZ1;
  $("l2l").value=LL1;$("vl2l").textContent=LL1;
- ["brand","brandEx","mat","mov","lug","comp","country","sizeb"].forEach(k=>S[k].clear());
+ ["brand","brandEx","mat","sizeb"].forEach(k=>S[k].clear());
  refreshBrandChips();
+ S.country="";S.lug="";S.mov="";S.comp="";
+ $("countrySel").value="";$("lugSel").value="";$("movSel").value="";$("compSel").value="";
  $("wr").value=0;S.q="";$("q").value="";SHOW=PAGE;render();
 });
 // An unstated spec never matches an active filter on that spec.
-function ok(w){return(!S.brand.size||S.brand.has(w.brand))&&!S.brandEx.has(w.brand)&&(!S.country.size||S.country.has(w.country))&&(!S.q||hay(w).includes(S.q))&&(S.l2l>=LL1||(w.l2l!=null&&w.l2l<=S.l2l))&&(!S.sizeb.size||S.sizeb.has(sizeBucketOf(w)))
+function ok(w){return(!S.brand.size||S.brand.has(w.brand))&&!S.brandEx.has(w.brand)&&(!S.country||w.country===S.country)&&(!S.q||hay(w).includes(S.q))&&(S.l2l>=LL1||(w.l2l!=null&&w.l2l<=S.l2l))&&(!S.sizeb.size||S.sizeb.has(sizeBucketOf(w)))
 &&((S.min<=SZ0&&S.max>=SZ1)||(w.size!=null&&w.size>=S.min&&w.size<=S.max))
-&&(!S.mat.size||S.mat.has(matOf(w)))&&(!S.lug.size||S.lug.has(String(w.lug)))&&(!S.mov.size||S.mov.has(movOf(w)))
-&&(!S.comp.size||[...S.comp].every(c=>w.comps.includes(c)))&&(!S.wr||(w.wr||0)>=S.wr)}
+&&(!S.mat.size||S.mat.has(matOf(w)))&&(!S.lug||String(w.lug)===S.lug)&&(!S.mov||movOf(w)===S.mov)
+&&(!S.comp||(w.comps||[]).includes(S.comp))&&(!S.wr||(w.wr||0)>=S.wr)}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const row=(k,v,cls)=>`<span>${k}</span><b${cls?` class="${cls}"`:""}>${v==null||v===""?"—":esc(v)}</b>`;
 function art(){return `<svg viewBox="0 0 120 150" width="110" height="136" aria-hidden="true"><rect x="40" y="0" width="40" height="150" rx="8" fill="var(--line)"/><circle cx="60" cy="75" r="38" fill="var(--card)" stroke="var(--acc)" stroke-width="5"/><circle cx="60" cy="75" r="28" fill="var(--chip)"/><path d="M60 75V55M60 75l12 8" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>`}
