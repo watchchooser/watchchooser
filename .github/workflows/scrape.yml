@@ -78,10 +78,15 @@ jobs:
           pathlib.Path("skipped.txt").write_text("\n\n".join(skipped_sections) + "\n")
           print(f"Merged {len(watches)} watches from {len(shards)} shard(s) into watches.json")
           PYEOF
+      - name: Split watches.json into size-limited parts
+        # Cloudflare Pages rejects any single file over 25 MiB; split_watches.py rewrites
+        # watches.json as a small {"parts": [...]} manifest plus watches-N.json chunks,
+        # which index.html already knows how to fetch and concatenate.
+        run: python3 split_watches.py
       - name: Commit results
         run: |
           git config user.name "scraper-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add watches.json images/ skipped.txt
+          git add -A -- watches.json 'watches-*.json' images/ skipped.txt
           git commit -m "Scraped update $(date -u +%Y-%m-%dT%H:%M:%SZ)" || echo "nothing changed"
           git push
