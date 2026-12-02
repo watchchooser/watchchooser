@@ -19,6 +19,7 @@ Fields
   f       filter: watch dict -> bool
   parent  path of the broader landing (used for breadcrumbs and related links)
 """
+import re
 
 def _v(w, k):
     v = w.get(k)
@@ -30,11 +31,13 @@ def comp(c):     return lambda w: c in (w.get("comps") or [])
 def size_in(a, b): return lambda w: _v(w, "size") is not None and a <= w["size"] < b
 def thick_lt(x): return lambda w: _v(w, "thick") is not None and 0 < w["thick"] < x
 def wr_ge(x):    return lambda w: _v(w, "wr") is not None and w["wr"] >= x
-def usd_lt(x):   return lambda w: _v(w, "price") is not None and (w.get("currency") or "USD") == "USD" and 0 < w["price"] < x
+def usd_lt(x):   return lambda w: _v(w, "price") is not None and (w.get("currency") or "USD") == "USD" and 0 < w["price"] < x and not w.get("_price_bad")
 def lug_eq(x):   return lambda w: _v(w, "lug") is not None and abs(w["lug"] - x) < 0.25
 def l2l_lt(x):   return lambda w: _v(w, "l2l") is not None and 0 < w["l2l"] < x
 def country(c):  return lambda w: _v(w, "country") == c
 def all_of(*fs): return lambda w: all(f(w) for f in fs)
+def tier(t):     return lambda w: w.get("_tier") == t            # set by seo_build from brands.json (microbrand / mainstream)
+def calibre(rx): return lambda w: bool(re.search(rx, w.get("mov_model") or "", re.I))
 
 MECHANICAL = ("Automatic", "Manual")
 
@@ -142,6 +145,9 @@ add("/movements/meca-quartz/", G, "Meca-Quartz Chronograph Watches", "Meca-quart
 add("/movements/automatic/under-200/", G, "Automatic Watches Under $200", "Automatic watches under $200",
     "{n} automatic watches with a list price under $200, compared by size, thickness, calibre and water resistance.", AUTOMATIC[:1] + PRICE,
     all_of(mov("Automatic"), usd_lt(200)), parent="/movements/automatic/")
+add("/movements/automatic/under-300/", G, "Automatic Watches Under $300", "Automatic watches under $300",
+    "{n} automatic watches with a list price under $300, compared by size, thickness, calibre and water resistance.", AUTOMATIC[:1] + PRICE,
+    all_of(mov("Automatic"), usd_lt(300)), parent="/movements/automatic/")
 add("/movements/automatic/under-500/", G, "Automatic Watches Under $500", "Automatic watches under $500",
     "{n} automatic watches under $500 compared by case size, thickness, lug-to-lug, calibre and power reserve.", AUTOMATIC + PRICE,
     all_of(mov("Automatic"), usd_lt(500)), parent="/movements/automatic/")
@@ -171,6 +177,12 @@ add("/complications/gmt/automatic/", G, "Automatic GMT Watches Compared", "Autom
 add("/complications/gmt/under-1000/", G, "GMT Watches Under $1,000", "GMT watches under $1,000",
     "{n} GMT watches under $1,000 compared by movement, size, thickness and water resistance.", GMT + PRICE,
     all_of(comp("GMT"), usd_lt(1000)), parent="/complications/gmt/")
+add("/complications/gmt/under-500/", G, "GMT Watches Under $500", "GMT watches under $500",
+    "{n} GMT watches under $500 compared by movement, size, thickness and water resistance.", GMT[:1] + PRICE,
+    all_of(comp("GMT"), usd_lt(500)), parent="/complications/gmt/")
+add("/complications/gmt/under-40mm/", G, "GMT Watches Under 40mm", "GMT watches under 40 mm",
+    "Compare {n} GMT watches with a case under 40 mm by lug-to-lug, thickness, movement and price.", GMT[:1] + L2L[:1],
+    all_of(comp("GMT"), size_in(0.1, 40)), parent="/complications/gmt/")
 add("/complications/chronograph/mechanical/", G, "Mechanical Chronograph Watches", "Mechanical chronographs",
     "Compare {n} automatic and hand-wound chronographs by size, thickness, calibre and price.", CHRONO[:1],
     all_of(comp("Chronograph"), mov(*MECHANICAL)), parent="/complications/chronograph/")
@@ -207,6 +219,12 @@ add("/thickness/under-12mm/automatic/", G, "Thin Automatic Watches Under 12mm", 
 add("/thickness/under-10mm/automatic/", G, "Thin Automatic Watches Under 10mm", "Automatic watches under 10 mm thick",
     "Compare {n} automatic watches under 10 mm thick by diameter, lug-to-lug, calibre and price.", THIN + AUTOMATIC[:1],
     all_of(thick_lt(10), mov("Automatic")), parent="/thickness/under-10mm/")
+add("/thickness/under-12mm/automatic/under-1000/", G, "Thin Automatic Watches Under $1,000", "Automatic watches under 12 mm thick, under $1,000",
+    "{n} automatic watches under 12 mm thick with a list price under $1,000, compared by diameter, lug-to-lug and calibre.", THIN + PRICE,
+    all_of(thick_lt(12), mov("Automatic"), usd_lt(1000)), parent="/thickness/under-12mm/automatic/")
+add("/thickness/under-12mm/automatic/under-500/", G, "Thin Automatic Watches Under $500", "Automatic watches under 12 mm thick, under $500",
+    "{n} automatic watches under 12 mm thick with a list price under $500, compared by diameter, lug-to-lug and calibre.", THIN + PRICE,
+    all_of(thick_lt(12), mov("Automatic"), usd_lt(500)), parent="/thickness/under-12mm/automatic/")
 add("/lug-to-lug/under-46mm/", G, "Watches With Short Lug-to-Lug (Under 46mm)", "Watches with a lug-to-lug under 46 mm",
     "Compare {n} watches with a lug-to-lug under 46 mm, ideal for smaller wrists, by diameter, thickness and movement.", L2L, l2l_lt(46))
 add("/lug-to-lug/under-48mm/", G, "Watches With Lug-to-Lug Under 48mm", "Watches with a lug-to-lug under 48 mm",
@@ -225,6 +243,12 @@ add("/water-resistance/300m/", G, "Watches With 300m Water Resistance or More", 
 add("/water-resistance/200m/automatic/", G, "Automatic Watches With 200m+ Water Resistance", "Automatic watches with 200 m+ water resistance",
     "Compare {n} automatic watches rated to 200 m or more by size, thickness, calibre and price.", WR[:1] + AUTOMATIC[:1],
     all_of(wr_ge(200), mov("Automatic")), parent="/water-resistance/200m/")
+add("/water-resistance/200m/under-40mm/", G, "Small Dive-Ready Watches: 200m+ Under 40mm", "Watches with 200 m+ water resistance under 40 mm",
+    "Compare {n} watches rated to 200 m or more with a case under 40 mm, by lug-to-lug, thickness, movement and price.", WR[:1] + L2L[:1],
+    all_of(wr_ge(200), size_in(0.1, 40)), parent="/water-resistance/200m/")
+add("/water-resistance/200m/under-500/", G, "200m Water-Resistant Watches Under $500", "Watches with 200 m+ water resistance under $500",
+    "{n} watches rated to 200 m or more with a list price under $500, compared by size, thickness and movement.", WR[:1] + PRICE,
+    all_of(wr_ge(200), usd_lt(500)), parent="/water-resistance/200m/")
 add("/water-resistance/200m/automatic/under-1000/", G, "200m Automatic Watches Under $1,000", "Automatic watches with 200 m+ water resistance under $1,000",
     "{n} automatic watches rated to 200 m or more with a list price under $1,000, compared by size, thickness and calibre.", WR[:1] + PRICE,
     all_of(wr_ge(200), mov("Automatic"), usd_lt(1000)), parent="/water-resistance/200m/automatic/")
@@ -251,5 +275,42 @@ add("/origin/switzerland/automatic/", G, "Swiss Automatic Watches Compared", "Au
 add("/origin/japan/automatic/", G, "Japanese Automatic Watches Compared", "Automatic watches from Japanese brands",
     "Compare {n} automatic watches from Japanese brands by size, thickness, calibre and price.", country_copy("Japan", "Japanese")[:1] + AUTOMATIC[:1],
     all_of(country("Japan"), mov("Automatic")), parent="/origin/japan/")
+
+MICRO = ["Microbrands are small, independent watch companies, often founded by enthusiasts, that sell mostly online and in limited runs. Many build on proven movements from Seiko, Miyota or Sellita and compete on design, materials and value for money.",
+         "We count a brand as a microbrand when it is listed by Microbrand Atlas and is not one of the major watch groups or long-established mainstream makers."]
+
+G = "Microbrands"
+add("/microbrands/", G, "Microbrand Watches: Compare Specs & Prices", "Microbrand watches",
+    "Compare {n} watches from independent microbrands by case size, thickness, lug-to-lug, movement and price.", MICRO, tier("microbrand"))
+add("/microbrands/under-500/", G, "Microbrand Watches Under $500", "Microbrand watches under $500",
+    "{n} microbrand watches with a list price under $500, compared by size, thickness, movement and water resistance.", MICRO[:1] + PRICE,
+    all_of(tier("microbrand"), usd_lt(500)), parent="/microbrands/")
+add("/microbrands/under-1000/", G, "Microbrand Watches Under $1,000", "Microbrand watches under $1,000",
+    "{n} microbrand watches with a list price under $1,000, compared by size, thickness, movement and water resistance.", MICRO[:1] + PRICE,
+    all_of(tier("microbrand"), usd_lt(1000)), parent="/microbrands/")
+add("/microbrands/automatic/under-1000/", G, "Microbrand Automatic Watches Under $1,000", "Microbrand automatic watches under $1,000",
+    "{n} automatic watches from microbrands under $1,000, compared by size, thickness, calibre and power reserve.", MICRO[:1] + AUTOMATIC[:1],
+    all_of(tier("microbrand"), mov("Automatic"), usd_lt(1000)), parent="/microbrands/under-1000/")
+
+G = "By calibre"
+CAL_NOTE = "Movement details on each watch page come from the maker's listing or the calibre's published specification, and the source is marked."
+for slug, name, rx, parent, copy in [
+    ("seiko-nh35", "Seiko NH35", r"\bNH35A?\b", "/movements/automatic/", "The Seiko NH35 is an automatic movement with a date, hand-winding and hacking seconds, sold by Seiko to other brands. It is the most common movement in affordable microbrand watches because it is robust, inexpensive and easy to service."),
+    ("seiko-nh34", "Seiko NH34", r"\bNH34A?\b", "/complications/gmt/", "The Seiko NH34 adds a 24-hour GMT hand to the NH35 platform. The GMT hand is set on its own, the \"caller\" style of GMT, which makes it an affordable way into a mechanical GMT."),
+    ("miyota-9015", "Miyota 9015", r"\b9015\b", "/movements/automatic/", "The Miyota 9015, from Citizen's movement maker Miyota, is a thinner, higher-beat automatic than Miyota's 8-series. It is a popular step up from the NH35 in microbrand watches, below Swiss movements in price."),
+    ("miyota-9039", "Miyota 9039", r"\b9039\b", "/movements/automatic/", "The Miyota 9039 is the no-date version of the Miyota 9015, chosen when a brand wants a clean dial without a date window."),
+    ("miyota-9075", "Miyota 9075", r"\b9075\b", "/complications/gmt/", "The Miyota 9075 is the GMT version of Miyota's 9-series, with a local hour hand that jumps on its own, the \"flyer\" style of GMT preferred by travelers."),
+    ("miyota-8215", "Miyota 8215", r"\b8215\b", "/movements/automatic/", "The Miyota 8215 is Miyota's long-running entry-level automatic, found in many inexpensive mechanical watches."),
+    ("sellita-sw200", "Sellita SW200", r"\bSW\s?-?200", "/movements/automatic/", "The Sellita SW200 is a Swiss automatic developed as a drop-in alternative to the ETA 2824-2, with the same dimensions. It is common in Swiss-made watches and in higher-priced microbrands."),
+    ("sellita-sw500", "Sellita SW500", r"\bSW\s?-?500\b", "/complications/chronograph/", "The Sellita SW500 is Sellita's Swiss automatic chronograph, built on the architecture of the Valjoux 7750."),
+    ("eta-2824", "ETA 2824", r"\b2824", "/movements/automatic/", "The ETA 2824 is the Swiss automatic workhorse produced for decades by ETA; the 2824-2 is the reference that the Sellita SW200 was built to match."),
+    ("soprod-p024", "Soprod P024", r"\bP024\b", "/movements/automatic/", "The Soprod P024 is a Swiss automatic from Soprod, an alternative to ETA and Sellita movements in the same size class."),
+    ("miyota-2035", "Miyota 2035", r"\b2035\b", "/movements/quartz/", "The Miyota 2035 is a basic three-hand quartz movement from Miyota, used in many inexpensive watches."),
+    ("seiko-vh31", "Seiko VH31", r"\bVH31\b", "/movements/quartz/", "The Seiko VH31 is a quartz movement whose seconds hand moves in small steps several times a second, giving a near-sweeping look on a quartz watch."),
+    ("ronda-515", "Ronda 515", r"Ronda\s+515", "/movements/quartz/", "The Ronda 515 is a Swiss quartz movement from Ronda, common in Swiss-made quartz watches."),
+    ("seiko-vk-mecaquartz", "Seiko VK meca-quartz", r"\bVK6\d", "/movements/meca-quartz/", "Seiko's VK-series movements are meca-quartz chronographs: quartz timekeeping with a mechanical chronograph module, so the pushers feel crisp and the hands snap back to zero."),
+]:
+    add(f"/movements/calibre/{slug}/", G, f"Watches With the {name} Movement", f"Watches with the {name} movement",
+        "Compare {n} watches powered by the %s by case size, thickness, lug-to-lug, brand and price." % name, [copy, CAL_NOTE], calibre(rx), parent=parent)
 
 LANDINGS = L

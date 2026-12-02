@@ -121,12 +121,21 @@ def abs_url(u):
     return u if not u or u.startswith("http") else SITE + u
 
 ACCESSORY = re.compile(r"\b(apple watch band|watch roll|watch box|watch case|gift ?card|gift box|travel (?:pouch|case)|watch pouch|"
-                       r"replacement strap|spring bars?|watch winder|winder|full service|servicing|polishing cloth|strap changing tool|deposit)\b", re.I)
+                       r"replacement strap|spring bars?|watch winder|winder|full service|servicing|polishing cloth|strap changing tool|deposit|"
+                       r"battery (?:change|replacement)|change kit|crown upgrade|engraving|return shipping)\b", re.I)
 ACCESSORY_WEAK = re.compile(r"\b(strap|straps|band|bands|bracelet|buckle|clasp|tool|pouch|roll|cloth|sticker|hat|cap|shirt|hoodie|keychain|insurance|service)\b", re.I)
+ACC_NOUN = re.compile(r"\bwatch\s+(straps?|bands?|bracelets?|rolls?|case|kit|box|pouch|tool|winder|buckle)\b", re.I)
 
 def is_accessory(w):
+    """Straps, rolls, boxes, kits and services that brand shops list next to their watches."""
     n = w.get("name") or ""
     if ACCESSORY.search(n):
+        return True
+    # 'Tropic Watch Strap', 'Watch Bracelet 20mm for 1769 Series', '3 Watch Case' -- but not
+    # 'Dress Watch on Harris Tweed Watch Strap' (a watch whose name mentions its strap)
+    if len(re.findall(r"\bwatch\b", n, re.I)) == 1 and ACC_NOUN.search(n):
+        return True
+    if re.match(r"^\s*\d{2}\s?mm\b", n) and re.search(r"\b(strap|band|bracelet)\b", n, re.I):
         return True
     return bool(ACCESSORY_WEAK.search(n)) and not has(w, "size") and not has(w, "mov")
 
@@ -271,7 +280,7 @@ def summary_stats(ws):
     for k in ("size", "thick", "l2l", "pr", "wr"):
         xs = sorted(float(w[k]) for w in ws if has(w, k) and isinstance(w[k], (int, float)) and w[k] > 0)
         s[k] = (xs[0], median(xs), xs[-1], len(xs)) if xs else None
-    usd = sorted(float(w["price"]) for w in ws if has(w, "price") and (w.get("currency") or "USD") == "USD" and w["price"] > 0)
+    usd = sorted(float(w["price"]) for w in ws if has(w, "price") and (w.get("currency") or "USD") == "USD" and w["price"] > 0 and not w.get("_price_bad"))
     s["usd"] = (usd[0], median(usd), usd[-1], len(usd)) if usd else None
     for k in ("mov", "mat", "country", "mov_model"):
         c = collections.Counter(w[k] for w in ws if has(w, k))
@@ -292,6 +301,8 @@ def glance(s):
         tot = sum(c for _, c in s["mov"]); rows.append(("Movements", ", ".join(f"{m} {round(100 * c / tot)}%" for m, c in s["mov"])))
     if s["mat"]:
         rows.append(("Most common case materials", ", ".join(m for m, _ in s["mat"])))
+    if s["pr"] and s["pr"][3] >= 5:
+        lo, md, hi, _ = s["pr"]; rows.append(("Power reserve", f"{num(lo)}–{num(hi)} h (median {num(md)} h)"))
     if s["mov_model"]:
         rows.append(("Most common calibres", ", ".join(m for m, _ in s["mov_model"][:3])))
     return '<dl class="glance">' + "".join(f"<dt>{esc(a)}</dt><dd>{esc(b)}</dd>" for a, b in rows) + "</dl>"
@@ -344,7 +355,7 @@ class Insights:
         self.thick = collections.defaultdict(list); self.price = collections.defaultdict(list)
         for w in watches:
             if has(w, "mov") and has(w, "thick") and w["thick"] > 0: self.thick[w["mov"]].append(float(w["thick"]))
-            if has(w, "mov") and has(w, "price") and (w.get("currency") or "USD") == "USD" and w["price"] > 0: self.price[w["mov"]].append(float(w["price"]))
+            if has(w, "mov") and has(w, "price") and (w.get("currency") or "USD") == "USD" and w["price"] > 0 and not w.get("_price_bad"): self.price[w["mov"]].append(float(w["price"]))
         for d in (self.thick, self.price):
             for v in d.values(): v.sort()
     def lines(self, w):
@@ -356,7 +367,7 @@ class Insights:
             if above >= below: out.append(f"Thinner than {round(100 * above / len(xs))}% of the {len(xs):,} {label} watches with a published thickness that we track.")
             else: out.append(f"Thicker than {round(100 * below / len(xs))}% of the {len(xs):,} {label} watches with a published thickness that we track.")
         ps = self.price.get(m, [])
-        if has(w, "price") and (w.get("currency") or "USD") == "USD" and len(ps) >= 200:
+        if has(w, "price") and (w.get("currency") or "USD") == "USD" and not w.get("_price_bad") and len(ps) >= 200:
             below = bisect.bisect_left(ps, float(w["price"]))
             out.append(f"Priced higher than {round(100 * below / len(ps))}% of the {len(ps):,} {label} watches with a US dollar list price.")
         return out
@@ -448,7 +459,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
     prod = {"@context": "https://schema.org", "@type": "Product", "name": core, "url": SITE + w["p"], "description": describe(w),
             "brand": {"@type": "Brand", "name": w["brand"]}, "additionalProperty": props}
     if main_img: prod["image"] = abs_url(main_img)
-    if has(w, "price") and float(w["price"]) > 0:
+    if has(w, "price") and float(w["price"]) > 0 and not w.get("_price_bad"):
         offer = {"@type": "Offer", "price": num(w["price"]), "priceCurrency": w.get("currency") or "USD", "url": w["url"]}
         if w.get("available") is True: offer["availability"] = "https://schema.org/InStock"
         elif w.get("available") is False: offer["availability"] = "https://schema.org/OutOfStock"
@@ -528,6 +539,20 @@ def browse_block(published, top_brands):
                + ' · <a href="/brands/"><b>All brands →</b></a></p></section>')
     return "".join(out)
 
+def flag_prices(watches):
+    """A US price far below the brand's typical price is usually a strap or a part, not the watch:
+    keep it on the watch page, but leave it out of price collections, price statistics and schema."""
+    by = collections.defaultdict(list)
+    for w in watches:
+        if has(w, "price") and (w.get("currency") or "USD") == "USD" and w["price"] > 0: by[w.get("brand")].append(float(w["price"]))
+    med = {b: statistics.median(v) for b, v in by.items() if len(v) >= 5}
+    n = 0
+    for w in watches:
+        m = med.get(w.get("brand"))
+        if m and has(w, "price") and (w.get("currency") or "USD") == "USD" and float(w["price"]) < 0.2 * m:
+            w["_price_bad"] = True; n += 1
+    return n
+
 def build(dist, watches, brands_json="brands.json"):
     dist = pathlib.Path(dist)
     pre = sum(1 for p in dist.rglob("*") if p.is_file())
@@ -535,10 +560,14 @@ def build(dist, watches, brands_json="brands.json"):
     reserved = pre + nbrands + len(LANDINGS) + 20      # brand pages, landings, hubs, sitemaps, robots, 404, css/js
     info = plan(watches, reserved)
     pages, bslug = info["pages"], info["bslug"]
-    sites = {}
+    sites, tiers = {}, {}
     if pathlib.Path(brands_json).exists():
         for b in json.loads(pathlib.Path(brands_json).read_text()):
             sites[b.get("name")] = b.get("website") or b.get("site")
+            tiers[b.get("name")] = b.get("tier")
+    for w in watches:
+        if tiers.get(w.get("brand")): w["_tier"] = tiers[w["brand"]]
+    price_flags = flag_prices(watches)
     brand_pages = collections.defaultdict(list)
     for w in pages: brand_pages[w["brand"]].append(w)
     brand_all = collections.defaultdict(list)
@@ -617,7 +646,7 @@ def build(dist, watches, brands_json="brands.json"):
         # directly (faster, and they no longer count against the free plan's daily Functions requests)
         (dist / "_routes.json").write_text(json.dumps({"version": 1, "include": ["/admin", "/admin.html", "/admin/*", "/api/*"], "exclude": []}))
     files = sum(1 for p in dist.rglob("*") if p.is_file())
-    report = dict(watch_pages=len(pages), candidates=info["candidates"], duplicates_merged=info["dupes"], over_budget=info["dropped"], brand_pages=len(brand_pages),
+    report = dict(price_outliers=price_flags, watch_pages=len(pages), candidates=info["candidates"], duplicates_merged=info["dupes"], over_budget=info["dropped"], brand_pages=len(brand_pages),
                   indexable_brand_pages=len(indexable_brands), landings_published=len(published), landings_skipped=len(LANDINGS) - len(published), files=files)
     print("SEO build:", json.dumps(report))
     if files > FILE_LIMIT:

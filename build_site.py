@@ -51,7 +51,8 @@ def main(dist="dist"):
         if pathlib.Path(page).exists(): shutil.copy(page, dist / page)
     if pathlib.Path("images").is_dir(): shutil.copytree("images", dist / "images")
     seo_build.build(dist, watches)                    # static pages; also sets w["p"], the watch's own page
-    for w in watches: w.pop("_twin", None)
+    for w in watches:                                  # build-only helper keys never reach the data files
+        for k in [k for k in w if k.startswith("_")]: del w[k]
     data = json.dumps(watches, ensure_ascii=False, separators=(",", ":"))
     size = len(data.encode())
     if size <= LIMIT:
