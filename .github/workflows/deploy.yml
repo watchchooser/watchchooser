@@ -11,7 +11,7 @@ on:
       - build_site.py
       - .github/workflows/deploy.yml
   workflow_run:
-    workflows: ["Scrape watches", "Recover scrape artifacts"]
+    workflows: ["Scrape watches", "Recover scrape artifacts", "Publish scrape results"]
     types: [completed]
   workflow_dispatch:
 

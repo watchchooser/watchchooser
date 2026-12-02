@@ -1,0 +1,31 @@
+name: Publish scrape results
+# Re-publishes the shard artifacts of an earlier "Scrape watches" run without scraping again,
+# e.g. when that run's final push failed. Artifacts are kept for 3 days after the run.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Id of the Scrape watches run (the number in its URL)'
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: shards
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - run: python3 merge_shards.py shards
+      - run: python3 split_watches.py
+      - run: ./commit_data.sh "Scraped update from run ${{ inputs.run_id }}"

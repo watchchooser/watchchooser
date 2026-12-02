@@ -50,43 +50,11 @@ jobs:
         with:
           path: shards
       - name: Merge shards into one watches.json / images/ / skipped.txt
-        run: |
-          python3 - << 'PYEOF'
-          import json, pathlib, shutil
-
-          shards = sorted(pathlib.Path("shards").glob("shard-*"))
-          watches, skipped_sections, seen = [], [], set()
-          images_out = pathlib.Path("images"); images_out.mkdir(exist_ok=True)
-
-          for sd in shards:
-              wj = sd / "watches.json"
-              if not wj.exists(): wj = sd / "watches.json.partial"   # shard was cut off: use what it saved
-              if wj.exists():
-                  for w in json.loads(wj.read_text()):
-                      key = w.get("url") or id(w)
-                      if key in seen: continue
-                      seen.add(key); watches.append(w)
-              img = sd / "images"
-              if img.is_dir():
-                  for f in img.iterdir():
-                      if not (images_out / f.name).exists(): shutil.copy2(f, images_out / f.name)
-              sk = sd / "skipped.txt"
-              if sk.exists():
-                  skipped_sections.append(f"=== {sd.name} ===\n" + sk.read_text())
-
-          pathlib.Path("watches.json").write_text(json.dumps(watches, indent=1, ensure_ascii=False))
-          pathlib.Path("skipped.txt").write_text("\n\n".join(skipped_sections) + "\n")
-          print(f"Merged {len(watches)} watches from {len(shards)} shard(s) into watches.json")
-          PYEOF
+        run: python3 merge_shards.py shards
       - name: Split watches.json into size-limited parts
         # Cloudflare Pages rejects any single file over 25 MiB; split_watches.py rewrites
         # watches.json as a small {"parts": [...]} manifest plus watches-N.json chunks,
         # which index.html already knows how to fetch and concatenate.
         run: python3 split_watches.py
       - name: Commit results
-        run: |
-          git config user.name "scraper-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add -A -- watches.json 'watches-*.json' images/ skipped.txt
-          git commit -m "Scraped update $(date -u +%Y-%m-%dT%H:%M:%SZ)" || echo "nothing changed"
-          git push
+        run: ./commit_data.sh "Scraped update $(date -u +%Y-%m-%dT%H:%M:%SZ)"
