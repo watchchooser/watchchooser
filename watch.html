@@ -4,6 +4,7 @@
 <title>Watch Chooser</title>
 <meta name="robots" content="noindex,follow">
 <script src="fields.js"></script>
+<script src="monetize.js"></script>
 <style>
 :root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141311;--card:#1e1c19;--ink:#f1ede4;--mut:#a29c8f;--line:#322f2a;--acc:#d9a45b;--chip:#2a2723}}
@@ -82,10 +83,10 @@ function renderWatch(w){
 <div><div class="sp">${["country","size","l2l","thick","lug","mat","mov","wr"].map(k=>`<span>${WC.BY_KEY[k].label}</span><b>${WC.cell(w,k)}</b>`).join("")}</div>
 <div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div>
 <div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false"></button><button type="button" id="fixBtn">Suggest a correction</button></div>
-<a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">View on maker's site →</a></div>
+<a class="maker" ${window.WCM?WCM.makerAttrs(w):`href="${esc(w.url)}" target="_blank" rel="noopener"`}>View on maker's site →</a>${window.WCM?WCM.buyBlock(w):""}</div>
 <section class="specs" aria-label="Full specifications">${specSheet(w)}
-<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet &nbsp;·&nbsp; <span class="st-na">N/A</span> = doesn't apply to this watch &nbsp;·&nbsp; <sup class="srcm">c</sup> from the movement calibre's published spec &nbsp;·&nbsp; <sup class="srcm">✓</sup> community-corrected &nbsp;·&nbsp; <sup class="srcm">†</sup> from a review or reference site (hover for the source)</p>${WC.attribution(w)}</section>
-</main>`;
+<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet &nbsp;·&nbsp; <span class="st-na">N/A</span> = doesn't apply to this watch &nbsp;·&nbsp; <sup class="srcm">c</sup> from the movement calibre's published spec &nbsp;·&nbsp; <sup class="srcm">✓</sup> community-corrected &nbsp;·&nbsp; <sup class="srcm">†</sup> from a review or reference site (hover for the source)</p>${WC.attribution(w)}${window.WCM?WCM.adHTML("watch"):""}</section>
+</main>`;if(window.WCM)WCM.fillAds();
  const cb=document.getElementById("cmpBtn");
  const syncCmp=()=>{const on=WC.cmpGet().includes(w.id);cb.setAttribute("aria-pressed",on);cb.textContent=on?"✓ In compare list":"+ Add to compare"};
  syncCmp();document.addEventListener("compare-change",syncCmp);

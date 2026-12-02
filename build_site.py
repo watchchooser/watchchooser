@@ -10,6 +10,7 @@ from specs_ext import enrich_record
 import editorial
 import seo_build
 import nonwatch
+import monetize_build
 
 DROP_WATCH = {"images", "source", "spec_source"}   # gallery photos etc. aren't shown on the site
 DROP_VARIANT = {"sku"}
@@ -54,6 +55,7 @@ def main(dist="dist"):
         if pathlib.Path(page).exists(): shutil.copy(page, dist / page)
     if pathlib.Path("images").is_dir(): shutil.copytree("images", dist / "images")
     seo_build.build(dist, watches)                    # static pages; also sets w["p"], the watch's own page
+    monetize_build.build(dist, watches)               # monetize.js (+ config), ads.txt, /advertise/, /privacy/
     for w in watches:                                  # build-only helper keys never reach the data files
         for k in [k for k in w if k.startswith("_")]: del w[k]
     data = json.dumps(watches, ensure_ascii=False, separators=(",", ":"))

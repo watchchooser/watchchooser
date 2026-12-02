@@ -233,7 +233,10 @@ def plan(watches, reserved_files):
 NAV = '<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Browse</a><a href="/brands/">Brands</a><a href="/compare.html">Compare</a></nav></header>'
 FOOT = ('<footer class="site"><p>Specs come from each maker\'s own product pages, the movement makers\' published specifications and open reference data, '
         'with sources marked on every watch. <i>Unknown</i> means a spec hasn\'t been published or found yet. Always confirm details on the maker\'s site before buying.</p>'
-        '<p><a href="/">Watch finder</a> · <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a> · <a href="/feedback/">Feedback</a></p></footer>')
+        '<p><a href="/">Watch finder</a> · <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a> · <a href="/feedback/">Feedback</a> · '
+        '<a href="/advertise/">Advertise</a> · <a href="/privacy/">Privacy &amp; disclosures</a></p></footer>')
+MONETIZE_JS = '<script src="/monetize.js" defer></script>'   # sponsored brands, affiliate links, ad slots (monetize_build.py)
+AD_SLOT = '<div data-wcm-ad="{}"></div>'                      # monetize.js swaps these for an ad, or removes them
 
 # Where the Feedback page's email goes. Kept out of the HTML as one string (the page assembles it in the browser)
 # so address-harvesting bots that read raw HTML don't pick it up.
@@ -271,7 +274,7 @@ def feedback_page():
               'const t=document.getElementById("fb-topic").value;const b=m.value.trim()+(pg.value.trim()?"\\n\\nPage: "+pg.value.trim():"");'
               'location.href="mailto:"+a+"?subject="+encodeURIComponent("Watch Chooser: "+t)+"&body="+encodeURIComponent(b)})})()</script>')
     return page("/feedback/", "Feedback and contact", "Send feedback, questions, missing brands or ideas to the Watch Chooser team.",
-                body + script, [("Home", "/"), ("Feedback", "/feedback/")])
+                body + script, [("Home", "/"), ("Feedback", "/feedback/")], ad="")
 
 def title_tag(t):
     full = f"{t} | {NAME}"
@@ -288,7 +291,7 @@ def crumbs_ld(crumbs):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": abs_url(u)} for i, (n, u) in enumerate(crumbs)]}
 
-def page(path, title, desc, body, crumbs=None, jsonld=(), noindex=False, og_image=None, og_type="website", scripts=""):
+def page(path, title, desc, body, crumbs=None, jsonld=(), noindex=False, og_image=None, og_type="website", scripts="", ad="list"):
     canon = SITE + path
     head = [f"<title>{esc(title_tag(title))}</title>", f'<meta name="description" content="{esc(desc)}">', f'<link rel="canonical" href="{esc(canon)}">']
     if noindex:
@@ -300,8 +303,8 @@ def page(path, title, desc, body, crumbs=None, jsonld=(), noindex=False, og_imag
         head.append(f'<meta property="og:image" content="{esc(abs_url(og_image))}">')
     lds = list(jsonld) + ([crumbs_ld(crumbs)] if crumbs else [])
     return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            + "\n".join(head) + '\n<link rel="stylesheet" href="/site.css">\n' + "".join(ld(x) for x in lds) + scripts + "</head><body>\n" + NAV
-            + (crumbs_html(crumbs) if crumbs else "") + "\n" + body + "\n" + FOOT + "\n</body></html>\n")
+            + "\n".join(head) + '\n<link rel="stylesheet" href="/site.css">\n' + "".join(ld(x) for x in lds) + scripts + MONETIZE_JS + "</head><body>\n" + NAV
+            + (crumbs_html(crumbs) if crumbs else "") + "\n" + body + "\n" + (AD_SLOT.format(ad) if ad and not noindex else "") + FOOT + "\n</body></html>\n")
 
 def write(dist, path, text):
     out = dist / path.strip("/") / "index.html" if path.endswith("/") else dist / path.lstrip("/")
@@ -496,6 +499,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
             f'<section class="specs" aria-labelledby="fs"><h2 id="fs">Full specifications</h2><div class="cols"><div>' + "".join(table(g) for g in groups[:3]) + "</div><div>" + "".join(table(g) for g in groups[3:]) + "</div></div>"
             '<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet · <span class="st-na">N/A</span> = doesn\'t apply to this watch · '
             '<sup class="srcm">c</sup> from the movement calibre\'s published spec · <sup class="srcm">✓</sup> community-corrected · <sup class="srcm">†</sup> from a review or reference site</p></section>'
+            + AD_SLOT.format("watch")
             + (f'<section><h2>Explore similar watches</h2><p class="pills">' + "".join(f'<a href="{esc(u)}">{esc(t)}</a>' for t, u in explore) + "</p></section>" if explore else "")
             + (f'<section><h2>More from {esc(w["brand"])}</h2><div class="grid">' + "".join(card(x) for x in same) + f'</div><p><a href="{esc(bpath)}">All {esc(w["brand"])} watches →</a></p></section>' if same else "")
             + (f'<section><h2>Similar watches from other brands</h2><div class="grid">' + "".join(card(x) for x in other) + "</div></section>" if other else "")
@@ -513,7 +517,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
         elif w.get("available") is False: offer["availability"] = "https://schema.org/OutOfStock"
         prod["offers"] = offer
     return page(w["p"], title, desc, body, crumbs, [prod], og_image=main_img, og_type="product",
-                scripts='<script src="/fields.js" defer></script><script src="/watch-page.js" defer></script>')
+                scripts='<script src="/fields.js" defer></script><script src="/watch-page.js" defer></script>', ad="")
 
 # ------------------------------------------------------------------------------------------------ brand pages
 def brand_page(b, path, ws_pages, ws_all, site):

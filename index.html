@@ -8,6 +8,7 @@
 <meta property="og:description" content="Filter thousands of watches by case size, lug-to-lug, thickness, material, movement and more."><meta property="og:url" content="https://watchchooser.com/"><meta name="twitter:card" content="summary">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebSite","name":"Watch Chooser","alternateName":"watchchooser.com","url":"https://watchchooser.com/"},{"@context":"https://schema.org","@type":"Organization","name":"Watch Chooser","url":"https://watchchooser.com/"}]</script>
 <script src="fields.js"></script>
+<script src="monetize.js"></script>
 <style>
 :root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;--bad:#a8402a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141311;--card:#1e1c19;--ink:#f1ede4;--mut:#a29c8f;--line:#322f2a;--acc:#d9a45b;--chip:#2a2723;--bad:#e2795a}}
@@ -17,7 +18,7 @@ header{padding:20px 16px 8px;max-width:1100px;margin:auto}
 h1{margin:0;font-size:26px;letter-spacing:.3px}header p{margin:4px 0 0;color:var(--mut);font:13px system-ui,sans-serif}
 main{display:grid;grid-template-columns:230px 1fr;gap:16px;max-width:1100px;margin:auto;padding:8px 16px 40px}
 @media(max-width:760px){main{grid-template-columns:1fr}}
-aside{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font:13px system-ui,sans-serif;align-self:start}
+.side{align-self:start}aside{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font:13px system-ui,sans-serif}
 aside h3{margin:14px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--mut)}aside h3:first-child{margin-top:0}
 label.o{display:flex;gap:8px;align-items:center;padding:2px 0}
 input[type=range]{width:100%}.row{display:flex;justify-content:space-between;color:var(--mut)}
@@ -67,13 +68,14 @@ footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font:12
 </style></head><body>
 <header><h1>Watch Chooser: find a watch by its specs</h1><p>Filter thousands of watches from hundreds of brands by case size, lug-to-lug, thickness, lug width, material, movement, complications and more. Pick up to 4 to compare side by side. <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a></p></header>
 <main>
-<aside id="f"></aside>
-<section><div class="bar"><span id="count"></span><select id="sort"><option value="name">Sort: Brand</option><option value="co">Sort: Country of origin</option><option value="sa">Case size: small to large</option><option value="sd">Case size: large to small</option><option value="pa">Price: low to high</option></select></div><div class="grid" id="grid"></div></section>
+<div class="side"><aside id="f"></aside><div data-wcm-ad="sidebar"></div></div>
+<section><div class="bar"><span id="count"></span><select id="sort"><option value="name">Sort: Brand</option><option value="co">Sort: Country of origin</option><option value="sa">Case size: small to large</option><option value="sd">Case size: large to small</option><option value="pa">Price: low to high</option></select></div><div id="feat"></div><div class="grid" id="grid"></div></section>
 </main>
 <!--SEO:BROWSE-->
-<footer>Specs were collected from each manufacturer's product pages and the Microbrand Atlas listing. <i>Unknown</i> means the maker hasn't published it or we haven't found it yet; <b>N/A</b> means the attribute doesn't apply to that watch (no battery in an automatic, for example). Spotted a mistake? Open any watch and choose “Suggest a correction”. Always confirm on the maker's site before buying. Questions, ideas or a missing brand? <a href="/feedback/">Send us feedback</a>.</footer>
+<footer>Specs were collected from each manufacturer's product pages and the Microbrand Atlas listing. <i>Unknown</i> means the maker hasn't published it or we haven't found it yet; <b>N/A</b> means the attribute doesn't apply to that watch (no battery in an automatic, for example). Spotted a mistake? Open any watch and choose “Suggest a correction”. Always confirm on the maker's site before buying. Questions, ideas or a missing brand? <a href="/feedback/">Send us feedback</a>.<br><a href="/advertise/" style="color:var(--acc)">Advertise / feature your brand</a> · <a href="/privacy/" style="color:var(--acc)">Privacy &amp; disclosures</a></footer>
 <script>
 let W=[];
+const M=window.WCM||null;   // monetize.js: sponsored brands, affiliate links, ads
 const X={};  // extended filters: key -> Set | value
 const XF=[
  {k:"dial_color",kind:"multi"},{k:"mov_maker",kind:"sel"},{k:"crystal",kind:"sel"},{k:"caseback",kind:"sel"},
@@ -215,13 +217,15 @@ function cardHTML(w,k){
  const sw=vsAll?`<div class="vc">${w.variants.length} variants${w.option_names&&w.option_names.length?" · "+esc(w.option_names.join(" / ")):""}</div><div class="vs" role="group" aria-label="${esc((w.option_names&&w.option_names[0])||"Variants")}">${vshow.map((v,j)=>{const src=v.image||v.image_url;
   return `<button type="button" class="sw${j?"":" on"}" data-w="${k}" data-v="${j}" aria-pressed="${j?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div>${extra>0?`<a class="vmore" href="${esc(linkFor(w))}">+${extra} more variant${extra>1?"s":""} — view all →</a>`:""}<div class="vn">${esc(vLabel(w.variants[0]))}</div>`:"";
  const first=vsAll?w.variants[0].price:null;
- return `<article class="card"><a class="pic" href="${esc(linkFor(w))}" aria-label="View details for ${esc(w.brand+" "+w.name)}">${picHTML(w,(vsAll&&(w.variants[0].image||w.variants[0].image_url))||w.image||w.image_url)}</a><div class="bd"><div class="br">${esc(w.brand)}</div><a class="nm" href="${esc(linkFor(w))}">${esc(w.name)}</a>${sw}
+ return `<article class="card"><a class="pic" href="${esc(linkFor(w))}" aria-label="View details for ${esc(w.brand+" "+w.name)}">${picHTML(w,(vsAll&&(w.variants[0].image||w.variants[0].image_url))||w.image||w.image_url)}</a><div class="bd"><div class="br">${esc(w.brand)}${M?M.badge(w.brand):""}</div><a class="nm" href="${esc(linkFor(w))}">${esc(w.name)}</a>${sw}
 <div class="sp">${srow(w,"country","Country")}${srow(w,"size","Case size")}${srow(w,"l2l","Lug to lug")}${srow(w,"thick","Thickness")}${srow(w,"lug","Lug width")}${srow(w,"mat","Material")}${srow(w,"mov","Movement")}${srow(w,"wr","Water res.")}${row("Price",priceStr(w,first??w.price),"pv")}</div>
-<div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div><div class="cact"><button type="button" class="cmpb" data-cmp="${esc(w.id)}" aria-pressed="${WC.cmpGet().includes(w.id)}">${WC.cmpGet().includes(w.id)?"✓ Comparing":"+ Compare"}</button><a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">Maker's site →</a></div></div></article>`}
+<div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div><div class="cact"><button type="button" class="cmpb" data-cmp="${esc(w.id)}" aria-pressed="${WC.cmpGet().includes(w.id)}">${WC.cmpGet().includes(w.id)?"✓ Comparing":"+ Compare"}</button><a class="maker" ${M?M.makerAttrs(w):`href="${esc(w.url)}" target="_blank" rel="noopener"`}>Maker's site →</a></div></div></article>`}
 function render(){let r=W.filter(ok);const s=$("sort").value;
  r.sort((a,b)=>s==="sa"?(a.size??99)-(b.size??99):s==="sd"?(b.size??0)-(a.size??0):s==="pa"?(a.price??1e9)-(b.price??1e9):s==="co"?(a.country||"￿").localeCompare(b.country||"￿")||a.brand.localeCompare(b.brand):a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name));
  SHOWN=r.slice(0,SHOW);$("count").textContent=r.length+" of "+W.length+" watches"+(r.length>SHOW?" (showing the first "+SHOW+")":"");
- $("grid").innerHTML=r.length?SHOWN.map(cardHTML).join("")+(r.length>SHOW?`<div class="mo"><button type="button" id="moreBtn">Show ${Math.min(PAGE,r.length-SHOW)} more (${r.length-SHOW} left)</button></div>`:""):`<div class="none">No watches match. Try loosening a filter.</div>`}
+ const AE=M&&M.slotOn("grid")?M.gridEvery:0,adAt=k=>AE&&(k+1)%AE===0&&(k+1)/AE<=3&&k<SHOWN.length-1;
+ $("feat").innerHTML=M?M.featuredStrip(W,r):"";
+ $("grid").innerHTML=r.length?SHOWN.map((w,k)=>cardHTML(w,k)+(adAt(k)?M.adHTML("grid","row"):"")).join("")+(r.length>SHOW?`<div class="mo"><button type="button" id="moreBtn">Show ${Math.min(PAGE,r.length-SHOW)} more (${r.length-SHOW} left)</button></div>`:""):`<div class="none">No watches match. Try loosening a filter.</div>`;if(M)M.fillAds()}
 function syncCmpButtons(){const ids=WC.cmpGet();document.querySelectorAll(".cmpb").forEach(b=>{const on=ids.includes(b.dataset.cmp);b.setAttribute("aria-pressed",on);b.textContent=on?"✓ Comparing":"+ Compare"})}
 document.addEventListener("compare-change",syncCmpButtons);
 $("grid").addEventListener("click",e=>{if(e.target.id==="moreBtn"){SHOW+=PAGE;render();return}const cb=e.target.closest(".cmpb");if(cb){WC.cmpToggle(cb.dataset.cmp);return}const b=e.target.closest(".sw");if(!b)return;

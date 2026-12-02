@@ -1,0 +1,42 @@
+{
+  "_help": "Monetization settings for watchchooser.com. build_site.py bakes this file into /monetize.js (and /ads.txt). Every section is off until it has real values, so the site looks unchanged until you fill something in. Add ?wcmdemo=1 to any page URL to preview every slot with placeholders (?wcmdemo=0 turns the preview off). See MONETIZATION.md.",
+
+  "contact_email": "advertise@watchchooser.com",
+
+  "featured": {
+    "_help": "Paid placements. Each brand name must match the site's brand name exactly. 'until' is the last day it shows (YYYY-MM-DD); after that it switches itself off. 'tagline' is optional and shows on the sponsored strip.",
+    "slots": 3,
+    "pricing": [
+      {"name": "Featured brand", "price": "$49 / month", "what": "Your watches in the Sponsored strip above the watch finder results whenever they match the visitor's filters, plus a Featured badge on your cards."},
+      {"name": "Launch spotlight", "price": "$99 / 2 weeks", "what": "Your new model pinned first in the Sponsored strip for every visitor for two weeks, with your tagline."}
+    ],
+    "brands": [
+      {"brand": "Example Brand", "until": "2000-01-01", "tagline": "Delete this example entry and add real sponsors"}
+    ]
+  },
+
+  "affiliate": {
+    "_help": "brands: a brand's own affiliate/referral program (Shopify Collabs, UpPromote, Refersion, GoAffPro, ...). Use 'params' to add query parameters to the maker link, or 'template' to send the click through a tracking URL. Placeholders in a template: {url} (the product URL), {url_enc} (URL-encoded), {path} (path part only). retailers: extra 'Also at' buttons on watch pages. 'search' builds a search link from {q} (brand + model); 'wrap' optionally sends that link through your affiliate network's deep link ({url_enc}). 'brands' lists which brands the retailer carries, or [\"*\"] for all. Leave 'enabled' false until you are approved.",
+    "disclosure": "Some links are affiliate links: if you buy through them we may earn a commission, at no extra cost to you.",
+    "brands": {
+      "Example Brand": {"params": {"ref": "watchchooser"}}
+    },
+    "retailers": [
+      {"name": "Jomashop", "enabled": false, "search": "https://www.jomashop.com/search?q={q}", "wrap": "", "brands": ["*"]},
+      {"name": "Amazon", "enabled": false, "search": "https://www.amazon.com/s?k={q}&i=fashion-mens-watches&tag=YOURTAG-20", "wrap": "", "brands": ["Casio", "Seiko", "Citizen", "Timex", "Orient", "Bulova", "Hamilton", "Tissot", "G-Shock", "Invicta", "Fossil"]}
+    ]
+  },
+
+  "ads": {
+    "_help": "Google AdSense. 'client' is your publisher id (ca-pub-...). Create one display ad unit per slot in AdSense and paste its slot id; a slot left empty shows nothing. grid_every = put an ad row after every N watch cards in the finder.",
+    "provider": "adsense",
+    "client": "",
+    "grid_every": 12,
+    "slots": {
+      "grid": "",
+      "sidebar": "",
+      "watch": "",
+      "list": ""
+    }
+  }
+}
