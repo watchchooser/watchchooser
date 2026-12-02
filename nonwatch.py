@@ -1,0 +1,114 @@
+"""Decide whether a scraped product is actually a watch.
+
+Brand shops list straps, watch rolls, boxes, replacement dials and hands, tools, apparel, gift cards and
+services next to their watches. Those must never reach the catalogue. Used by the scraper (skip at scrape
+time), merge_shards.py (clean a merged run), build_site.py (never publish one) and seo_build.py.
+
+    reason(w)            -> a short reason string if the record is not a watch, else None
+    filter_watches(ws)   -> (kept, removed) where removed is a list of (record, reason)
+
+Rules are deliberately name-based and conservative: a watch whose name mentions its strap
+("Field Watch MkII - Nylon Strap", "Dress Watch on Harris Tweed Watch Strap") is kept.
+"""
+import re, statistics, collections
+
+# Anywhere in the name: these products are never watches.
+NEVER = re.compile(r"\b("
+    r"gift ?cards?|e-?gift|gift vouchers?|vouchers?|gift box(?:es)?|"
+    r"insurance|warranty extension|extended warranty|full service|servicing|service package|repair service|"
+    r"battery (?:change|replacement)|change kit|engraving|return shipping|shipping protection|membership|choose your (?:movement|strap|dial|bezel)|"
+    r"watch winders?|winders?|watch rolls?|watch box(?:es)?|watch pouch(?:es)?|watch cases? for|travel (?:pouch|case|roll)|storage (?:case|box)|display (?:case|box|stand)|watch stand|"
+    r"apple watch bands?|apple watch straps?|for apple watch|for galaxy watch|for garmin|for casio|"
+    r"strap changing tool|spring bar tool|spring bars?|quick release pins?|strap tool|"
+    r"bezel inserts?|replacement (?:dial|crystal|bezel|strap|band|bracelet|crown|hands?)|seconds hand|minute hand|hour hand|hands set|"
+    r"crown upgrade|watch head replacement|crystal protector|screen protector|polishing cloth|cleaning (?:kit|cloth)|"
+    r"sweatshirt|hoodie|t-?shirt|tee shirt|polo shirt|beanie|socks|jacket|cufflinks?|keychains?|key ?rings?|lanyards?|wallets?|"
+    r"mugs?|stickers?|decals?|posters?|art prints?|tote bags?|backpacks?|sunglasses|pocket knife|"
+    r"loupe|tool kit|case opener|movement holder"
+    r")\b", re.I)
+
+# The product is the accessory when the accessory noun directly follows the only "watch" in the name:
+# 'Tropic Watch Strap', 'Watch Bracelet 20mm for 1769 Series', '3 Watch Case'.
+WATCH_NOUN = re.compile(r"\bwatch\s+(straps?|bands?|bracelets?|rolls?|case|kit|box|pouch|tool|winder|buckle|clasp|stand|tray|pillow|cushion)\b", re.I)
+
+# Strap/band products named by size or material, with no watch word at all:
+# '22mm Red FKM Rubber Tropic Strap', '20mm Rubber Black', 'Pilot's Brown Italian Grain Leather | 23mm'.
+STRAP_WORDS = re.compile(r"\b(straps?|bands?|nato|zulu|perlon|rubber|silicone|fkm|leather|canvas|cordura|suede|nylon|mesh|bracelets?|buckles?|clasps?|deployants?|end ?links?)\b", re.I)
+SIZE_TAG = re.compile(r"(^|\W)(1[2-9]|2[0-6])(\.\d+)?\s?mm\b", re.I)   # strap widths, not case sizes (28 mm and up)
+WATCHISH = re.compile(r"\b(watch(es)?|automatic|quartz|chronograph|diver|gmt|mechanical|hand-?wound|solar|field|pilot|dress|skeleton|tourbillon|moonphase|limited edition)\b", re.I)
+
+# A watch part sold on its own: 'Time Teller Dial - Silver Sunray', 'The Dial for AD2518', '51-30 Seconds Hand - Orange'.
+PART = re.compile(r"\b(dial|hands?|bezel|crown|crystal|movement|caseback|case back|insert|rotor)\s*(?:[-–|:]|for\b|$)", re.I)
+
+HARDWARE = re.compile(r"\b(buckles?|clasps?|deployants?|end ?links?|strap adapters?)\b", re.I)
+FOR_MODEL = re.compile(r"\(for\b|\bfor (?:the )?[\w.-]+(?:[ -][\w.-]+)? (?:series|models?|collection)\b|\bcompatible\b", re.I)
+# Terms that can appear in a real watch's name ('GMT ... Bundle with Travel Case', 'Dial / Bezel Insert Aged',
+# 'VH31 seconds hand'): they only mark a non-watch when nothing in the name says watch type or dial.
+CONTEXTUAL = {"seconds hand", "minute hand", "hour hand", "bezel insert", "bezel inserts", "travel case", "travel pouch", "travel roll",
+              "gift box", "gift boxes", "engraving", "pocket knife", "warranty extension", "extended warranty"}
+WATCH_TYPE = re.compile(r"\b(automatic|quartz|chronograph|diver|gmt|mechanical|hand-?wound|hand winding|solar|pilot|skeleton|tourbillon|moonphase|"
+                        r"limited edition|pocket watch|dial|sapphire|swiss|movement)\b", re.I)
+PART_FOR = re.compile(r"\b(dial|hands?|bezel|crown|crystal|movement|case ?back|insert|rotor)\s+for\b", re.I)
+PART_HEAD = re.compile(r"\b(dial|hands?|bezel|crown|crystal|case ?back|insert|rotor)\s*(?:[-–|]|$)", re.I)
+# a name made only of strap words, colors and finishes: 'Grey nato', 'Black & White Oxford Leather', 'Locman Silicone'
+FILLER = set("""black white grey gray blue navy green olive khaki brown tan cognac camel red orange yellow pink purple lilac teal beige cream sand
+desert gold silver rose bronze steel stainless light dark vintage oxford bamboo genuine italian premium suede washed waxed distressed quick release
+and with & / - | x the in on of vegan cotton heritage classic original sport padded tapered slim new old""".split())
+
+def _only_strap_words(n, brand):
+    words = re.findall(r"[a-z]+", n.lower())
+    brand_words = set(re.findall(r"[a-z]+", (brand or "").lower()))
+    rest = [x for x in words if x not in FILLER and x not in brand_words and not STRAP_WORDS.fullmatch(x)]
+    return bool(words) and not rest
+
+def reason(w, price_low=False):
+    """price_low: the record's US price is far below its brand's typical price (filter_watches works it out)."""
+    n = re.sub(r"\s+", " ", (w.get("name") or "")).strip()
+    if not n:
+        return None
+    m = NEVER.search(n)
+    if m and not (m.group(0).lower() in CONTEXTUAL and WATCH_TYPE.search(n)):
+        return "accessory, service or merchandise: " + m.group(0).lower()
+    watch_words = len(re.findall(r"\bwatch(es)?\b", n, re.I))
+    if watch_words == 1 and WATCH_NOUN.search(n):
+        return "accessory: " + WATCH_NOUN.search(n).group(0).lower()
+    if watch_words or WATCHISH.search(n) or w.get("size"):
+        return None                                   # names a watch, or has a case size: keep
+    # no watch word and no case size from here on
+    if PART_FOR.search(n):
+        return "watch part: " + PART_FOR.search(n).group(1).lower()
+    if PART_HEAD.search(n) and (price_low or not w.get("price")):
+        return "watch part: " + PART_HEAD.search(n).group(1).lower()
+    if HARDWARE.search(n) or (STRAP_WORDS.search(n) and FOR_MODEL.search(n)):
+        return "strap or bracelet"
+    if STRAP_WORDS.search(n) and " on " not in f" {n.lower()} " and (SIZE_TAG.search(n) or price_low or _only_strap_words(n, w.get("brand"))):
+        return "strap or bracelet"
+    return None
+
+def _usd(w):
+    p = w.get("price")
+    return float(p) if p and (w.get("currency") or "USD") == "USD" and float(p) > 0 else None
+
+def filter_watches(watches):
+    """Records that are watches, plus (record, reason) for those that are not."""
+    by = collections.defaultdict(list)
+    for w in watches:
+        if _usd(w): by[w.get("brand")].append(_usd(w))
+    med = {b: statistics.median(v) for b, v in by.items() if len(v) >= 5}
+    kept, removed = [], []
+    for w in watches:
+        m, p = med.get(w.get("brand")), _usd(w)
+        r = reason(w, price_low=bool(m and p and p < 0.25 * m))
+        (removed.append((w, r)) if r else kept.append(w))
+    return kept, removed
+
+if __name__ == "__main__":
+    # python3 nonwatch.py watches.json -> report of what would be removed
+    import json, pathlib, sys
+    raw = json.loads(pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "watches.json").read_text())
+    if isinstance(raw, dict) and "parts" in raw:
+        raw = [w for p in raw["parts"] for w in json.loads(pathlib.Path(p).read_text())]
+    kept, removed = filter_watches(raw)
+    print(f"{len(raw)} records: {len(kept)} watches, {len(removed)} not watches")
+    for (w, r), c in collections.Counter((None, r.split(":")[0]) for w, r in removed).most_common():
+        print(f"  {c:5}  {r}")

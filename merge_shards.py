@@ -4,6 +4,7 @@ Used by the "Scrape watches" merge job and by "Publish scrape results" (which re
 earlier run's shards when its final push failed).  Usage: python3 merge_shards.py [shards_dir]
 """
 import json, pathlib, shutil, sys
+import nonwatch
 
 def main(root="shards"):
     shards = sorted(pathlib.Path(root).glob("shard-*"))
@@ -24,6 +25,8 @@ def main(root="shards"):
                 if not (images_out / f.name).exists(): shutil.copy2(f, images_out / f.name)
         sk = sd / "skipped.txt"
         if sk.exists(): skipped_sections.append(f"=== {sd.name} ===\n" + sk.read_text())
+    watches, removed = nonwatch.filter_watches(watches)          # straps, rolls, parts, services
+    if removed: skipped_sections.append(f"=== not watches ===\n{len(removed)} products dropped by nonwatch.py")
     if len(watches) < 1000:      # a broken run must not wipe the catalogue
         sys.exit(f"only {len(watches)} watches in {len(shards)} shard(s); refusing to replace watches.json")
     pathlib.Path("watches.json").write_text(json.dumps(watches, indent=1, ensure_ascii=False))

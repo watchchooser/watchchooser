@@ -9,6 +9,7 @@ import hashlib, json, pathlib, shutil, sys
 from specs_ext import enrich_record
 import editorial
 import seo_build
+import nonwatch
 
 DROP_WATCH = {"images", "source", "spec_source"}   # gallery photos etc. aren't shown on the site
 DROP_VARIANT = {"sku"}
@@ -46,7 +47,9 @@ def main(dist="dist"):
     dist = pathlib.Path(dist)
     if dist.exists(): shutil.rmtree(dist)
     dist.mkdir(parents=True)
-    watches = slim(editorial.apply(load_watches()))   # review values first, so calibre rules can use them
+    watches, removed = nonwatch.filter_watches(load_watches())   # straps, rolls, parts, services: never published
+    if removed: print(f"left out {len(removed)} products that are not watches (see nonwatch.py)")
+    watches = slim(editorial.apply(watches))           # review values first, so calibre rules can use them
     for page in PAGES:
         if pathlib.Path(page).exists(): shutil.copy(page, dist / page)
     if pathlib.Path("images").is_dir(): shutil.copytree("images", dist / "images")

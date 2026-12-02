@@ -23,6 +23,7 @@ on:
       - build_site.py
       - seo_build.py
       - seo_landings.py
+      - nonwatch.py
       - site.css
       - watch-page.js
       - .github/workflows/deploy.yml

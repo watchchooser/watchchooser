@@ -22,6 +22,7 @@ Watches without a page stay in the finder, which links to watch.html?id=... (noi
 import bisect, collections, html, json, os, pathlib, re, statistics, unicodedata
 from urllib.parse import quote
 from seo_landings import LANDINGS
+import nonwatch
 
 SITE = "https://watchchooser.com"
 NAME = "Watch Chooser"
@@ -120,24 +121,9 @@ def img_of(w, v=None):
 def abs_url(u):
     return u if not u or u.startswith("http") else SITE + u
 
-ACCESSORY = re.compile(r"\b(apple watch band|watch roll|watch box|watch case|gift ?card|gift box|travel (?:pouch|case)|watch pouch|"
-                       r"replacement strap|spring bars?|watch winder|winder|full service|servicing|polishing cloth|strap changing tool|deposit|"
-                       r"battery (?:change|replacement)|change kit|crown upgrade|engraving|return shipping)\b", re.I)
-ACCESSORY_WEAK = re.compile(r"\b(strap|straps|band|bands|bracelet|buckle|clasp|tool|pouch|roll|cloth|sticker|hat|cap|shirt|hoodie|keychain|insurance|service)\b", re.I)
-ACC_NOUN = re.compile(r"\bwatch\s+(straps?|bands?|bracelets?|rolls?|case|kit|box|pouch|tool|winder|buckle)\b", re.I)
-
 def is_accessory(w):
-    """Straps, rolls, boxes, kits and services that brand shops list next to their watches."""
-    n = w.get("name") or ""
-    if ACCESSORY.search(n):
-        return True
-    # 'Tropic Watch Strap', 'Watch Bracelet 20mm for 1769 Series', '3 Watch Case' -- but not
-    # 'Dress Watch on Harris Tweed Watch Strap' (a watch whose name mentions its strap)
-    if len(re.findall(r"\bwatch\b", n, re.I)) == 1 and ACC_NOUN.search(n):
-        return True
-    if re.match(r"^\s*\d{2}\s?mm\b", n) and re.search(r"\b(strap|band|bracelet)\b", n, re.I):
-        return True
-    return bool(ACCESSORY_WEAK.search(n)) and not has(w, "size") and not has(w, "mov")
+    """Not a watch (strap, roll, box, part, service, merchandise): see nonwatch.py."""
+    return bool(nonwatch.reason(w))
 
 BRAND_SUFFIX = re.compile(r"\s+(watch(es)?(\s+(co\.?|company|ltd\.?))?|timepieces)$", re.I)
 

@@ -13,6 +13,7 @@ Non-Shopify sites are logged to skipped.txt for a per-brand adapter later.
 import argparse, hashlib, json, re, time, pathlib, html, itertools, threading
 import requests
 from specs_ext import parse_extra, enrich_record, LIST_FIELDS
+import nonwatch
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse
 
@@ -431,7 +432,7 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
         skipped.append(f"{label}: NOTE kept only the first {MAX_PER_BRAND} of {len(watches)} products (per-brand cap)")
         watches = watches[:MAX_PER_BRAND]
     log(f"{label}: {len(products)} products listed, {len(watches)} to scrape" + (f" (sample of {limit})" if limit else ""))
-    out, reused = [], 0
+    out, reused, not_watches = [], 0, 0
     for i, p in enumerate(watches, 1):
         old = (known or {}).get(f"{base}/products/{p['handle']}")
         if old is not None:                      # --resume: already in the output file, leave it alone
@@ -445,10 +446,14 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
             try: html = get(f"{base}/products/{p['handle']}").text    # specs often live only on the rendered page
             except requests.RequestException: html = None
         rec = to_record(name, base, p, currency, html, country)
+        why = nonwatch.reason(rec)
+        if why:                                  # a strap, roll, part, service or T-shirt, not a watch
+            not_watches += 1; continue
         if images: download_images(rec, outdir)
         else: rec["image"] = None
         out.append(rec)
     if reused: log(f"{label}: reused {reused} watch(es) already in the output file")
+    if not_watches: skipped.append(f"{label}: NOTE left out {not_watches} product(s) that are not watches (straps, parts, accessories)")
     return out
 
 def scrape_brand(slug, outdir, skipped, images=True, fetch_pages=True, generic=False, max_pages=150, limit=None, known=None, country=None):
