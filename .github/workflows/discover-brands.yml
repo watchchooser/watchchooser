@@ -1,0 +1,44 @@
+name: Discover new brands
+# Finds watch brands that Microbrand Atlas (and so brands.json) doesn't list, by following the links on
+# the seed pages in discovery_sources.txt and checking each new site. Writes brand_candidates.csv for review;
+# nothing is added to the registry automatically (copy good rows into brands_extra.json). Run by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: 'Extra seed pages for this run (space-separated URLs; discovery_sources.txt is always read)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests beautifulsoup4 lxml
+      - name: Find and check candidate brands
+        env:
+          EXTRA: ${{ inputs.sources }}
+        run: |
+          args=()
+          for u in $EXTRA; do args+=(--source "$u"); done
+          python3 discover_brands.py "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brand-candidates
+          path: brand_candidates.csv
+      - name: Commit brand_candidates.csv
+        run: |
+          git config user.name "scraper-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add brand_candidates.csv
+          git commit -m "Brand discovery $(date -u +%Y-%m-%dT%H:%M:%SZ)" || { echo "nothing changed"; exit 0; }
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase origin main; done
+          exit 1

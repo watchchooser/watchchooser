@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build the brand registry: every Microbrand Atlas brand + the mainstream list.
+"""Build the brand registry: every Microbrand Atlas brand + the mainstream list
++ hand-added brands the Atlas misses (brands_extra.json).
 
 For each brand it finds the website, switches it to the US storefront where it
 can, checks the site is reachable, and detects the platform (Shopify, Woo, ...)
@@ -91,16 +92,23 @@ def probe(rec):
 
 def host(u): return urlparse(u).netloc.lower().removeprefix("www.") if u else ""
 
-def merge(micro, mainstream):
+def merge(micro, mainstream, extra=()):
     """One record per website host for microbrands (Atlas can list duplicates); every
     mainstream brand is kept even when it shares a host with a sibling (Seiko/Credor,
-    Casio/G-Shock), since those are deliberately distinct catalogs on the same domain."""
-    main_hosts = {host(r["site"]) for r in mainstream if r.get("site")}
+    Casio/G-Shock), since those are deliberately distinct catalogs on the same domain.
+
+    `extra` holds hand-added brands the Atlas doesn't list (brands_extra.json). Like the
+    mainstream list they are curated, so they replace an Atlas record with the same website
+    or the same name, and several may share one store (told apart by their Shopify `vendor`)."""
+    curated = list(extra) + list(mainstream)
+    cur_hosts = {host(r["site"]) for r in curated if r.get("site")}
+    cur_names = {r["name"].strip().lower() for r in curated}
     by = {}
     for r in micro:
         h = host(r["site"])
-        if h in main_hosts: continue       # a curated mainstream record replaces it
+        if h in cur_hosts or r["name"].strip().lower() in cur_names: continue   # a curated record replaces it
         by[h or r["slug"]] = r
+    for r in extra: by[r["name"]] = {"tier": "microbrand", "source": "manual", **r}
     for r in mainstream: by[r["name"]] = r
     return list(by.values())
 
@@ -108,12 +116,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int); ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--out", default="brands.json"); ap.add_argument("--mainstream", default="brands_mainstream.json")
+    ap.add_argument("--extra", default="brands_extra.json", help="hand-added brands the Atlas does not list")
     a = ap.parse_args()
     root = pathlib.Path(a.out).resolve().parent
     atlas = crawl_atlas(root / "atlas_cache.json", a.limit)
     micro = [{"slug": s, "tier": "microbrand", **m} for s, m in atlas.items() if m.get("status") != "Defunct"]
     main_ = json.loads(pathlib.Path(a.mainstream).read_text())
-    recs = merge(micro, main_)
+    xp = pathlib.Path(a.extra)
+    extra = [r for r in json.loads(xp.read_text()) if not r.get("name", "").startswith("_")] if xp.exists() else []
+    if extra: print(f"Adding {len(extra)} hand-listed brand(s) from {xp.name}")
+    recs = merge(micro, main_, extra)
     print(f"Probing {len(recs)} websites ({a.workers} at a time)...")
     with ThreadPoolExecutor(a.workers) as ex: recs = list(ex.map(probe, recs))
     recs.sort(key=lambda r: (r["tier"], r["name"].lower()))

@@ -443,8 +443,9 @@ def atlas_website(slug):
                   if a["href"].startswith("http") and not any(s in a["href"] for s in skip)), None)
     return name, (a["href"].rstrip("/") if a else None)
 
-def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=True, generic=False, max_pages=150, limit=None, known=None, country=None):
-    """Scrape one brand's Shopify storefront. `site` is its (US) website."""
+def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=True, generic=False, max_pages=150, limit=None, known=None, country=None, vendor=None):
+    """Scrape one brand's Shopify storefront. `site` is its (US) website.
+    `vendor`: keep only products whose Shopify vendor is this brand (for a store shared by sister brands)."""
     if not site: skipped.append(f"{label}: no website listed"); return []
     site = us_url(site)
     base = f"{urlparse(site).scheme}://{urlparse(site).netloc}"
@@ -463,6 +464,11 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
             log(f"{label}: not a Shopify feed, reading product pages instead")
             return generic_adapter.scrape_generic(label, name, site, outdir, skipped, images, max_pages, limit, country=country)
         skipped.append(f"{label}: {base} is not Shopify (needs custom adapter, try --generic)"); return []
+    if vendor:
+        want = vendor.strip().lower()
+        products = [p for p in products if (p.get("vendor") or "").strip().lower() == want]
+        if not products:
+            skipped.append(f"{label}: no products with vendor {vendor!r} on {base} (check the vendor name in brands_extra.json)"); return []
     resold = aggregator_vendors(products, own=name or label)
     if resold:
         skipped.append(f"{label}: reseller/aggregator, skipped on purpose (sells {len(resold)}+ other brands: {', '.join(resold[:6])})")
@@ -557,14 +563,14 @@ def main():
             if r.get("status") in ("Defunct",): continue
             if r.get("scrape") in ("needs-adapter", "unreachable") and a.generic and r.get("website"):
                 # "unreachable" only means the probe failed once; the site may well answer now
-                jobs.append((r["name"], r["name"], r["website"], "generic", r.get("country"))); continue
+                jobs.append((r["name"], r["name"], r["website"], "generic", r.get("country"), r.get("vendor"))); continue
             if r.get("scrape") != "shopify":
                 skipped.append(f"{r['name']}: {r.get('scrape') or 'unknown'} ({r.get('platform')}) needs a custom adapter (try --generic)"); continue
             if a.us_only and r.get("currency") not in (None, "USD"): continue
-            jobs.append((r["name"], r["name"], r.get("base") or r["website"], "shopify", r.get("country")))
+            jobs.append((r["name"], r["name"], r.get("base") or r["website"], "shopify", r.get("country"), r.get("vendor")))
     else:
         slugs = [s for s in (atlas_brand_slugs() if a.all else a.brands) if in_range(s)]
-        jobs = [(s, None, None, "shopify", None) for s in slugs]
+        jobs = [(s, None, None, "shopify", None, None) for s in slugs]
     if a.shard:
         i, n = (int(x) for x in a.shard.split("/"))
         jobs = [j for idx, j in enumerate(jobs) if idx % n == i]
@@ -578,7 +584,7 @@ def main():
         + (f", names starting {a.letters.upper()}" if a.letters else "")
         + (f", sampling {a.per_brand} watch(es) per brand" if a.per_brand else ""))
     def run(j):
-        label, name, site, kind, country = j; sk = []
+        label, name, site, kind, country, vendor = j; sk = []
         if out_of_time():
             sk.append(f"{label}: not started (time budget reached)"); return label, [], sk
         with lock: started[0] += 1; nth = started[0]
@@ -587,7 +593,7 @@ def main():
             if kind == "generic":
                 import generic_adapter
                 recs = generic_adapter.scrape_generic(label, name, site, root / "images", sk, not a.no_images, a.max_pages, a.per_brand, known, country=country)
-            else: recs = (scrape_site(label, name, site, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country) if site
+            else: recs = (scrape_site(label, name, site, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country, vendor) if site
                           else scrape_brand(label, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country))
         except Exception as e: sk.append(f"{label}: {e!r}"); recs = []
         with lock: done[0] += 1; n = done[0]

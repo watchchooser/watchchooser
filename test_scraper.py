@@ -484,3 +484,26 @@ def test_address_variants():
     v = G.address_variants("https://www.bellross.com/us")
     assert v[0] == "https://www.bellross.com/us" and "https://www.bellross.com" in v and "https://bellross.com" in v
     assert G.address_variants("alohawatch.com")[1].startswith("https://alohawatch.com")
+
+
+def test_vendor_filter_keeps_only_that_brand_on_a_shared_store(monkeypatch):
+    prods = [{"title": f"{v} Model {i} Automatic Watch 40mm", "handle": f"{v}{i}", "vendor": v, "product_type": "Watch",
+              "body_html": "<p>40mm case. 20mm lug width. Automatic.</p>",
+              "variants": [{"id": i, "title": "Default Title", "price": "120.00", "available": True}], "images": []}
+             for v in ("MERKUR", "SEIZENN", "PIERRE PAULIN", "Other") for i in range(4)]
+    class R:
+        def __init__(s, d): s.d = d; s.text = ""
+        def json(s): return s.d
+    def fake_get(url, **kw):
+        if url.endswith("/meta.json"): return R({"currency": "USD"})
+        if url.endswith("/products.json"): return R({"products": prods if kw.get("params", {}).get("page", 1) == 1 else []})
+        return R({})
+    monkeypatch.setattr(S, "get", fake_get)
+    # without a vendor every maker's watches would be published under the store's brand name
+    allrecs = S.scrape_site("m", "Merkur", "https://watchmerkur.example", __import__("pathlib").Path("/tmp"), [], images=False, fetch_pages=False)
+    assert len(allrecs) == 16
+    recs = S.scrape_site("m", "Merkur", "https://watchmerkur.example", __import__("pathlib").Path("/tmp"), [], images=False, fetch_pages=False, vendor="Merkur")
+    assert len(recs) == 4 and all(r["brand"] == "Merkur" for r in recs)
+    sk = []
+    assert S.scrape_site("m", "Nope", "https://watchmerkur.example", __import__("pathlib").Path("/tmp"), sk, images=False, fetch_pages=False, vendor="Nope") == []
+    assert "no products with vendor" in sk[-1]
