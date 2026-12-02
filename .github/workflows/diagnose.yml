@@ -8,6 +8,10 @@ on:
         description: 'Only these brands (comma-separated, blank = every brand with no watches)'
         required: false
         default: ''
+      mode:
+        description: 'all = why brands are empty; feeds = for brands with a working feed, why products were dropped (needs diagnosis.json)'
+        required: false
+        default: 'all'
       workers:
         description: 'Brands checked at the same time'
         required: false
@@ -26,12 +30,16 @@ jobs:
           python-version: '3.12'
       - run: pip install requests beautifulsoup4 lxml pillow
       - name: Diagnose
+        if: ${{ inputs.mode != 'feeds' }}
         run: python3 diagnose.py --brands "${{ inputs.brands }}" --workers "${{ inputs.workers }}"
+      - name: Diagnose feed brands (why were their products dropped?)
+        if: ${{ inputs.mode == 'feeds' }}
+        run: python3 diagnose_feeds.py --workers "${{ inputs.workers }}"
       - name: Commit diagnosis.json
         run: |
           git config user.name "scraper-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add diagnosis.json
+          git add diagnosis.json diagnosis_feeds.json 2>/dev/null || true
           git commit -m "Diagnosis of empty brands $(date -u +%Y-%m-%dT%H:%M:%SZ)" || { echo "nothing changed"; exit 0; }
           for i in 1 2 3 4 5; do git push origin HEAD:main && exit 0; git fetch origin main; git rebase -X theirs origin/main; sleep $((i*5)); done
           exit 1
