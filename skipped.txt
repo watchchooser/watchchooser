@@ -77,3 +77,7 @@ Atelier Wen: NOTE kept, but prices are in HKD, not USD (no US storefront served)
 Awake Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 a.b.art: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 anOrdain Watches: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+
+
+=== recovery from earlier run: reseller brands dropped ===
+
