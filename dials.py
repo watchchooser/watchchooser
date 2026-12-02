@@ -164,6 +164,8 @@ def main():
     import requests
     s = requests.Session(); s.headers["User-Agent"] = UA
     if a.probe:
+        if a.probe.startswith("detail:"):               # e.g. detail:rolex/126610ln-0001
+            print("RAW:", json.dumps(fetch(s, f"{API}/models/{a.probe[7:]}"), indent=1)[:7000]); return
         raw = fetch(s, f"{API}/models", {"q": a.probe, "pageSize": 3})
         print("RAW:", json.dumps(raw, indent=1)[:5000])
         res = results(raw)
