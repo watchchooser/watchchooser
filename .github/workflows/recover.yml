@@ -60,8 +60,9 @@ jobs:
               dropped.update(json.loads((d / "dropped.json").read_text()))
               for w in json.loads((d / "watches.json").read_text()):
                   new[w.get("url") or id(w)] = w
-              for f in (d / "images").iterdir():
-                  if not (img_out / f.name).exists(): shutil.copy2(f, img_out / f.name)
+              if (d / "images").is_dir():          # a shard with no thumbnails uploads no images/ folder
+                  for f in (d / "images").iterdir():
+                      if not (img_out / f.name).exists(): shutil.copy2(f, img_out / f.name)
           old = pathlib.Path("watches.json")
           existing = json.loads(old.read_text()) if old.exists() else []
           merged = {w.get("url") or id(w): w for w in existing if (w.get("brand") or "") not in dropped}
