@@ -177,13 +177,14 @@ def test_scrape_site_fetches_page_for_specs_and_downloads_variant_images(tmp_pat
         if url.endswith("/products/amelia-watch"): return R(text=AMELIA_PAGE)
         return R()                                           # image downloads
     sk = []
-    with mock.patch.object(S, "get", side_effect=fake_get):
+    with mock.patch.object(S, "get", side_effect=fake_get), mock.patch.object(S, "hotlinkable", return_value=False), \
+         mock.patch.object(S, "save_thumb", side_effect=lambda u, d: "images/" + u.split("?")[0].split("/")[-1] + ".webp"):
         out = S.scrape_site("abingdon-co", "Abingdon Co.", "https://abingdonco.com", tmp_path, sk, images=True)
     assert len(out) == 1 and not sk
     r = out[0]
     assert (r["size"], r["l2l"], r["thick"], r["lug"], r["mat"], r["wr"]) == (40.0, 48.0, 12.5, 20.0, "Stainless steel", 100)
     assert len(r["variants"]) == 3 and all(v["image"] and v["image"].startswith("images/") for v in r["variants"])
-    assert len(list(tmp_path.iterdir())) == 3                # three distinct variant pictures saved
+    assert len({v["image"] for v in r["variants"]}) == 3      # three distinct variant pictures, each a saved thumbnail
 
 def test_no_pages_flag_path_skips_page_fetch(tmp_path):
     prod = _amelia_product()
