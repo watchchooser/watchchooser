@@ -394,3 +394,34 @@ def test_other_brands_in_titles():
              "Timex Marlin", "Timex Weekender", "Bulova Lunar", "Bulova Precisionist"]
     assert len(S.other_brands_in(names, "Some Reseller")) >= 4
     assert S.other_brands_in(["Seiko Mod Alpha", "Seiko Mod Beta"], "Seiko Mod Co") == []
+
+
+def _resp(status=200, ctype="image/jpeg", **h):
+    return mock.Mock(status_code=status, headers={"content-type": ctype, **h}, close=mock.Mock())
+
+def test_hotlinkable_per_host_and_blocked_cases():
+    S._HOTLINK.clear()
+    with mock.patch.object(S, "SESSION") as ses, mock.patch.object(S, "_space_out"):
+        ses.get.return_value = _resp()
+        assert S.hotlinkable("https://cdn.ok.com/a.jpg") is True
+        ses.get.return_value = _resp(403)
+        assert S.hotlinkable("https://cdn.blocked.com/a.jpg") is False
+        ses.get.return_value = _resp(**{"cross-origin-resource-policy": "same-origin"})
+        assert S.hotlinkable("https://cdn.corp.com/a.jpg") is False
+        assert S.hotlinkable("http://plain.com/a.jpg") is False          # http can't load on an https page
+        n = ses.get.call_count
+        assert S.hotlinkable("https://cdn.ok.com/b.jpg") is True         # cached per host
+        assert ses.get.call_count == n
+
+def test_blocked_hosts_get_thumbnails_and_open_hosts_keep_links(tmp_path):
+    from io import BytesIO
+    from PIL import Image
+    buf = BytesIO(); Image.new("RGB", (2000, 1500), "red").save(buf, "JPEG")
+    S._HOTLINK.clear(); S._HOTLINK.update({"open.com": True, "closed.com": False})
+    rec = {"image_url": "https://closed.com/a.jpg", "variants": [{"image_url": "https://open.com/b.jpg"}], "images": [{"url": "https://closed.com/g.jpg"}]}
+    with mock.patch.object(S, "get", return_value=mock.Mock(content=buf.getvalue())):
+        S.download_images(rec, tmp_path)
+    assert rec["image"].startswith("images/") and rec["image"].endswith(".webp")
+    assert rec["variants"][0]["image"] is None                           # linked directly
+    assert rec["images"][0]["local"] is None                             # gallery is not downloaded
+    thumb = Image.open(tmp_path / rec["image"].split("/")[1]); assert max(thumb.size) == 400

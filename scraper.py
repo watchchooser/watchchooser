@@ -316,15 +316,54 @@ def to_record(brand, base, p, currency=None, page_html=None, country=None):
             "option_names": [o.get("name") for o in p.get("options", []) if o.get("name")],
             "spec_source": source, "country": country, **specs}
 
+SITE_ORIGIN = "https://watchchooser.com/"   # what a visitor's browser sends as Referer when it loads a photo
+THUMB_PX = 400                               # thumbnails fit inside a 400x400 box
+_HOTLINK, _HOTLINK_LOCK = {}, threading.Lock()
+
+def hotlinkable(url):
+    """Can a visitor's browser on our site show this photo straight from the brand's server?
+    Tested once per host, sending our Referer. Blocked hosts (hotlink protection, http-only,
+    same-origin policy) get a thumbnail saved in the repo instead."""
+    u = urlparse(url)
+    if u.scheme != "https": return False                      # an https page won't show http photos
+    host = u.netloc.lower()
+    with _HOTLINK_LOCK:
+        if host in _HOTLINK: return _HOTLINK[host]
+    ok = False
+    try:
+        _space_out(host, IMG_DELAY)
+        r = SESSION.get(url, timeout=20, headers={"Referer": SITE_ORIGIN}, stream=True)
+        ctype = r.headers.get("content-type", "").lower()
+        policy = r.headers.get("cross-origin-resource-policy", "").lower()
+        ok = r.status_code == 200 and ctype.startswith("image/") and policy not in ("same-origin", "same-site")
+        r.close()
+    except requests.RequestException:
+        ok = False
+    with _HOTLINK_LOCK: _HOTLINK[host] = ok
+    return ok
+
+def save_thumb(url, outdir):
+    """Download a photo, shrink it to a small WebP and save it under images/."""
+    from io import BytesIO
+    from PIL import Image
+    fn = hashlib.sha1(url.encode()).hexdigest()[:12] + ".webp"
+    path = pathlib.Path(outdir) / fn
+    if not path.exists():
+        im = Image.open(BytesIO(get(url, delay=IMG_DELAY).content)); im.load()
+        im.thumbnail((THUMB_PX, THUMB_PX))
+        im.convert("RGBA" if "A" in im.getbands() else "RGB").save(path, "WEBP", quality=70, method=6)
+    return f"images/{fn}"
+
 def download_images(rec, outdir):
-    """Save the primary photo, every variant's photo and the first few gallery photos."""
+    """Photos that can't be linked to from our site are saved as small thumbnails.
+    Only the main photo and each variant's photo are shown on the site, so the gallery is left as links."""
     from concurrent.futures import ThreadPoolExecutor
-    urls = [rec.get("image_url")] + [v.get("image_url") for v in rec.get("variants", [])] \
-         + [im["url"] for im in rec.get("images", [])]
+    urls = [rec.get("image_url")] + [v.get("image_url") for v in rec.get("variants", [])]
     urls = list(dict.fromkeys(u for u in urls if u))      # unique, order kept
     def grab(u):
-        try: return save_image(u, outdir)
-        except requests.RequestException: return None
+        if hotlinkable(u): return None                    # the site loads it from the brand directly
+        try: return save_thumb(u, outdir)
+        except Exception: return None                     # bad download or unreadable image: fall back to the link
     if len(urls) > 1:
         with ThreadPoolExecutor(min(IMG_WORKERS, len(urls))) as ex:
             cache = dict(zip(urls, ex.map(grab, urls)))
@@ -332,17 +371,8 @@ def download_images(rec, outdir):
         cache = {u: grab(u) for u in urls}
     rec["image"] = cache.get(rec.get("image_url"))
     for v in rec.get("variants", []): v["image"] = cache.get(v.get("image_url"))
-    for im in rec.get("images", []): im["local"] = cache.get(im["url"])
+    for im in rec.get("images", []): im["local"] = None
     return rec
-
-def save_image(url, outdir):
-    if not url: return None
-    ext = pathlib.Path(urlparse(url).path).suffix or ".jpg"
-    fn = hashlib.sha1(url.encode()).hexdigest()[:12] + ext
-    path = pathlib.Path(outdir) / fn
-    if not path.exists():
-        path.write_bytes(get(url, delay=IMG_DELAY).content)
-    return f"images/{fn}"
 
 # ---- Microbrand Atlas ----
 def atlas_brand_slugs():
