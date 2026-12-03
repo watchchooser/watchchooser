@@ -33,3 +33,25 @@ def test_price_far_below_brand_marks_bare_strap_names():
     ws = [W(f"Model {i}", brand="Pricey", price=800.0, size=40.0) for i in range(6)] + [W("Black Rubber Adventure", brand="Pricey", price=90.0)]
     kept, removed = N.filter_watches(ws)
     assert [w["name"] for w, _ in removed] == ["Black Rubber Adventure"] and len(kept) == 6
+
+
+def test_lifestyle_goods_are_not_watches():
+    from nonwatch import reason
+    for n in ["1 1/2\" Canfield Belt - Bourbon", "Belle Clutch - Sapphire", ".25 Carat Diamond Coin Edge Stud Earrings",
+              "Runwell Watch Pendant Necklace - White", "8 Slot Watch Collector's Box - Oak / Tan", "Watch Garage 10 Slot Watch Case",
+              "Large Hard Ruled Journal", "Hotel 8oz Scented Candle", "14\" Runwell Clock", "Canfield ID Card Holder - Black",
+              "Detroit Graphic T Shirt", "Octagonal Inlay Signet Ring Petoskey", "Bixby Phone Crossbody - Merlot", "2 Port Power Supply - Sapphire"]:
+        assert reason({"name": n, "brand": "Shinola", "mov": "Quartz"}), n
+    for n in ["Runabout Watch - Emerald", "Bike Lock Watch - Silver", "Gilda Radner Runabout Watch - Red Jasper",
+              "Bedrock Chronograph Watch", "Mad 2 O'Clock", "Montre N°3 Douz - Noir Mat", "Melting Clock - ABS Gold Color Case - White Dial",
+              "Bourbon Charm", "Diamond Derby Watch - Silver + Gold Bracelet", "Pocket Watch with Chain"]:
+        assert reason({"name": n, "brand": "X", "price": 89.0}) is None, n
+
+
+def test_store_category():
+    from nonwatch import reason
+    assert reason({"name": "Canfield Classic", "product_type": "Leather Goods"})
+    assert reason({"name": "Coin Edge Hoop", "product_type": "Jewelry"})
+    assert reason({"name": "Runwell 41mm", "product_type": "Watches"}) is None
+    assert reason({"name": "Runwell", "product_type": "Bags", "size": 41}) is None     # a case size wins
+    assert reason({"name": "Runwell", "product_type": "Watch Straps"}) is None          # left to the name rules

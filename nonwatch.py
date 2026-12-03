@@ -22,9 +22,23 @@ NEVER = re.compile(r"\b("
     r"strap changing tool|spring bar tool|spring bars?|quick release pins?|strap tool|"
     r"bezel inserts?|replacement (?:dial|crystal|bezel|strap|band|bracelet|crown|hands?)|seconds hand|minute hand|hour hand|hands set|"
     r"crown upgrade|watch head replacement|crystal protector|screen protector|polishing cloth|cleaning (?:kit|cloth)|"
-    r"sweatshirt|hoodie|t-?shirt|tee shirt|polo shirt|beanie|socks|jacket|cufflinks?|keychains?|key ?rings?|lanyards?|wallets?|"
+    r"sweatshirt|hoodie|t[- ]?shirt|tee shirt|polo shirt|beanie|socks|jacket|cufflinks?|keychains?|key ?rings?|lanyards?|wallets?|"
     r"mugs?|stickers?|decals?|posters?|art prints?|tote bags?|backpacks?|sunglasses|pocket knife|"
-    r"loupe|tool kit|case opener|movement holder"
+    r"loupe|tool kit|case opener|movement holder|"
+    # lifestyle shops (Shinola, Filson, ...): even with "watch" in the name these are not watches
+    r"watch garage|\d+ slot|collector'?s box|watch pendant|necklaces?|earrings?|belts?|(?:wall|table|desk|mantle|alarm|station) clocks?"
+    r")\b", re.I)
+
+# Jewelry, leather goods and home goods sold by lifestyle brands. Only applied when the name has no watch word
+# and no case size, so 'Pocket Watch with Chain' or 'Signet Ring Watch 38mm' stay.
+LIFESTYLE = re.compile(r"\b("
+    r"rings?|signet|hoops|studs|huggies|cuffs?|cuff links|chains?|pendants?|bangles?|brooch|"
+    r"bags?|crossbody|satchels?|totes?|duffle?s?|briefcases?|zip brief|computer brief|clutch|wristlet|"
+    r"card (?:case|holder)s?|money clip|bifold|billfold|passport (?:holder|cover)|travel kit|cosmetic case|jewelry case|tech case|"
+    r"journals?|journal cover|(?:hard|soft|plain|ruled|grid) sketchbook|planners?|notebooks?|pens?|pen holder|pencils?|"
+    r"candles?|blankets?|throws?|pillows?|dog beds?|leash|comfort mat|chess|poker|dominoes|matchbox|playing cards|"
+    r"(?<!o')clocks?|speakers?|headphones|turntables?|power supply|chargers?|charger cable|"
+    r"caps?(?! ferrat)|hats?|gloves|robes?|umbrellas?|flasks?|leather football|shoe (?:cream|polish)|factory tours?"
     r")\b", re.I)
 
 # The product is the accessory when the accessory noun directly follows the only "watch" in the name:
@@ -44,10 +58,18 @@ HARDWARE = re.compile(r"\b(buckles?|clasps?|deployants?|end ?links?|strap adapte
 FOR_MODEL = re.compile(r"\(for\b|\bfor (?:the )?[\w.-]+(?:[ -][\w.-]+)? (?:series|models?|collection)\b|\bcompatible\b", re.I)
 # Terms that can appear in a real watch's name ('GMT ... Bundle with Travel Case', 'Dial / Bezel Insert Aged',
 # 'VH31 seconds hand'): they only mark a non-watch when nothing in the name says watch type or dial.
-CONTEXTUAL = {"seconds hand", "minute hand", "hour hand", "bezel insert", "bezel inserts", "travel case", "travel pouch", "travel roll",
+CONTEXTUAL = {"necklace", "necklaces", "seconds hand", "minute hand", "hour hand", "bezel insert", "bezel inserts", "travel case", "travel pouch", "travel roll",
               "gift box", "gift boxes", "engraving", "pocket knife", "warranty extension", "extended warranty"}
 WATCH_TYPE = re.compile(r"\b(automatic|quartz|chronograph|diver|gmt|mechanical|hand-?wound|hand winding|solar|pilot|skeleton|tourbillon|moonphase|"
-                        r"limited edition|pocket watch|dial|sapphire|swiss|movement)\b", re.I)
+                        r"limited edition|pocket watch|pendant watch|dial|sapphire|swiss|movement)\b", re.I)
+# watch evidence that can't be a product color ("Belle Clutch - Sapphire" is a bag)
+NOT_LIFESTYLE = re.compile(r"\b(automatic|quartz|chronograph|diver|gmt|mechanical|hand-?wound|solar|pilot|skeleton|tourbillon|moonphase|"
+                           r"pocket watch|pendant watch|dial|movement|wristwatch)\b", re.I)
+# The store's own category (Shopify product_type) for things that are never watches. Categories that mention
+# watches ("Watches", "Watch Straps", "Watch Accessories") are left to the name rules.
+STORE_CATEGORY = re.compile(r"\b(belts?|bags?|leather goods|small leather|wallets?|jewel(?:le)?ry|rings?|necklaces?|earrings?|bracelets? \(jewel|"
+                            r"apparel|clothing|t-?shirts?|hats?|caps?|home|candles?|stationery|journals?|notebooks?|pens?|audio|speakers?|"
+                            r"bicycles?|bikes?|gift ?cards?|pet|dog)\b", re.I)
 PART_FOR = re.compile(r"\b(dial|hands?|bezel|crown|crystal|movement|case ?back|insert|rotor)\s+for\b", re.I)
 PART_HEAD = re.compile(r"\b(dial|hands?|bezel|crown|crystal|case ?back|insert|rotor)\s*(?:[-–|]|$)", re.I)
 # a name made only of strap words, colors and finishes: 'Grey nato', 'Black & White Oxford Leather', 'Locman Silicone'
@@ -64,6 +86,9 @@ def _only_strap_words(n, brand):
 def reason(w, price_low=False):
     """price_low: the record's US price is far below its brand's typical price (filter_watches works it out)."""
     n = re.sub(r"\s+", " ", (w.get("name") or "")).strip()
+    pt = (w.get("product_type") or "").strip()
+    if pt and not re.search(r"\bwatch", pt, re.I) and STORE_CATEGORY.search(pt) and not w.get("size"):
+        return "store category: " + pt.lower()
     if not n:
         return None
     m = NEVER.search(n)
@@ -75,6 +100,9 @@ def reason(w, price_low=False):
     if watch_words or WATCHISH.search(n) or w.get("size"):
         return None                                   # names a watch, or has a case size: keep
     # no watch word and no case size from here on
+    m = LIFESTYLE.search(n)
+    if m and not NOT_LIFESTYLE.search(n):         # 'Melting Clock - Gold Case - White Dial' is a watch
+        return "lifestyle product: " + m.group(0).lower()
     if PART_FOR.search(n):
         return "watch part: " + PART_FOR.search(n).group(1).lower()
     if PART_HEAD.search(n) and (price_low or not w.get("price")):
