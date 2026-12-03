@@ -4,8 +4,49 @@
   "tier": "microbrand",
   "site": "https://watchmerkur.com",
   "vendor": "Merkur",
+  "title_not": [
+   "Seizenn",
+   "Pierre Paulin",
+   "Sugess"
+  ],
   "country": "China",
   "added": "2026-12-02",
-  "note": "Not on Microbrand Atlas. The store also sells sister brands Seizenn and Pierre Paulin, so only products whose Shopify vendor is Merkur are kept."
+  "note": "Not on Microbrand Atlas. The store also sells sister brands Seizenn, Pierre Paulin and Sugess (listed separately); watches whose title names one of them are left to that brand."
+ },
+ {
+  "name": "Seizenn",
+  "tier": "microbrand",
+  "site": "https://watchmerkur.com",
+  "vendor": "Seizenn",
+  "title_has": [
+   "Seizenn"
+  ],
+  "country": "China",
+  "added": "2026-12-02",
+  "note": "Sold on watchmerkur.com alongside Merkur. The store tags most of these products with vendor MERKUR, so they are picked by the brand name in the product title."
+ },
+ {
+  "name": "Pierre Paulin",
+  "tier": "microbrand",
+  "site": "https://watchmerkur.com",
+  "vendor": "Pierre Paulin",
+  "title_has": [
+   "Pierre Paulin"
+  ],
+  "country": "China",
+  "added": "2026-12-02",
+  "note": "Sold on watchmerkur.com alongside Merkur. The store tags most of these products with vendor MERKUR, so they are picked by the brand name in the product title."
+ },
+ {
+  "name": "Sugess",
+  "tier": "microbrand",
+  "site": "https://watchmerkur.com",
+  "vendor": "Sugess",
+  "title_has": [
+   "Sugess"
+  ],
+  "country": "China",
+  "added": "2026-12-02",
+  "note": "Sold on watchmerkur.com alongside Merkur. The store tags most of these products with vendor MERKUR, so they are picked by the brand name in the product title."
  }
 ]

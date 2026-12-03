@@ -443,9 +443,37 @@ def atlas_website(slug):
                   if a["href"].startswith("http") and not any(s in a["href"] for s in skip)), None)
     return name, (a["href"].rstrip("/") if a else None)
 
+def pick_of(r):
+    """The product filter for a brand that shares one store with sister brands (brands_extra.json fields
+    `vendor`, `title_has`, `title_not`), or None for a normal one-brand store."""
+    f = {k: r.get(k) for k in ("vendor", "title_has", "title_not") if r.get(k)}
+    for k in ("title_has", "title_not"):
+        if isinstance(f.get(k), str): f[k] = [f[k]]
+    return f or None
+
+def pick_products(products, pick):
+    """Keep a store's products that belong to one of its brands. A product is kept when its Shopify vendor matches
+    `vendor` OR its title contains any `title_has` text; then any product whose title contains a `title_not` text is
+    dropped. Matching ignores case. Some stores label every product with the house brand's vendor (watchmerkur.com
+    tags Seizenn and Pierre Paulin watches "MERKUR"), so titles are the reliable signal there."""
+    if not pick: return products
+    if isinstance(pick, str): pick = {"vendor": pick}
+    want = (pick.get("vendor") or "").strip().lower()
+    has = [s.lower() for s in pick.get("title_has") or []]
+    nots = [s.lower() for s in pick.get("title_not") or []]
+    out = []
+    for p in products:
+        title = (p.get("title") or "").lower()
+        if want or has:
+            if not ((want and (p.get("vendor") or "").strip().lower() == want) or any(s in title for s in has)): continue
+        if any(s in title for s in nots): continue
+        out.append(p)
+    return out
+
 def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=True, generic=False, max_pages=150, limit=None, known=None, country=None, vendor=None):
     """Scrape one brand's Shopify storefront. `site` is its (US) website.
-    `vendor`: keep only products whose Shopify vendor is this brand (for a store shared by sister brands)."""
+    `vendor`: for a store shared by sister brands, which products are this brand's: a vendor name, or a
+    pick_of() dict ({"vendor", "title_has", "title_not"}); see pick_products()."""
     if not site: skipped.append(f"{label}: no website listed"); return []
     site = us_url(site)
     base = f"{urlparse(site).scheme}://{urlparse(site).netloc}"
@@ -465,10 +493,9 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
             return generic_adapter.scrape_generic(label, name, site, outdir, skipped, images, max_pages, limit, country=country)
         skipped.append(f"{label}: {base} is not Shopify (needs custom adapter, try --generic)"); return []
     if vendor:
-        want = vendor.strip().lower()
-        products = [p for p in products if (p.get("vendor") or "").strip().lower() == want]
+        products = pick_products(products, vendor)
         if not products:
-            skipped.append(f"{label}: no products with vendor {vendor!r} on {base} (check the vendor name in brands_extra.json)"); return []
+            skipped.append(f"{label}: no products with vendor/title matching {vendor!r} on {base} (check vendor / title_has in brands_extra.json)"); return []
     resold = aggregator_vendors(products, own=name or label)
     if resold:
         skipped.append(f"{label}: reseller/aggregator, skipped on purpose (sells {len(resold)}+ other brands: {', '.join(resold[:6])})")
@@ -563,11 +590,11 @@ def main():
             if r.get("status") in ("Defunct",): continue
             if r.get("scrape") in ("needs-adapter", "unreachable") and a.generic and r.get("website"):
                 # "unreachable" only means the probe failed once; the site may well answer now
-                jobs.append((r["name"], r["name"], r["website"], "generic", r.get("country"), r.get("vendor"))); continue
+                jobs.append((r["name"], r["name"], r["website"], "generic", r.get("country"), pick_of(r))); continue
             if r.get("scrape") != "shopify":
                 skipped.append(f"{r['name']}: {r.get('scrape') or 'unknown'} ({r.get('platform')}) needs a custom adapter (try --generic)"); continue
             if a.us_only and r.get("currency") not in (None, "USD"): continue
-            jobs.append((r["name"], r["name"], r.get("base") or r["website"], "shopify", r.get("country"), r.get("vendor")))
+            jobs.append((r["name"], r["name"], r.get("base") or r["website"], "shopify", r.get("country"), pick_of(r)))
     else:
         slugs = [s for s in (atlas_brand_slugs() if a.all else a.brands) if in_range(s)]
         jobs = [(s, None, None, "shopify", None, None) for s in slugs]
