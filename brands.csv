@@ -4,7 +4,7 @@ Alpina,mainstream,Switzerland,,Citizen,https://alpina-watches.com/us,,,,False,un
 Apple Watch (smartwatch),mainstream,United States,,Apple,https://www.apple.com/watch/,custom,,,True,needs-adapter
 Armitron,mainstream,United States,,Independent,https://www.armitron.com/,shopify,USD,True,True,shopify
 Audemars Piguet,mainstream,Switzerland,,Independent,https://www.audemarspiguet.com/us/en/home,custom,,,True,needs-adapter
-Ball Watch,mainstream,Switzerland,,Independent,https://www.ballwatch.com/en/,custom,,,True,needs-adapter
+Ball Watch,mainstream,Switzerland,,Independent,https://www.ballwatch.com,,,,False,unreachable
 Baume & Mercier,mainstream,Switzerland,,Richemont,https://www.baume-et-mercier.com/us-en,,,,False,unreachable
 Bell & Ross,mainstream,France,,Independent,https://www.bellross.com/us-en,,,,False,unreachable
 Blancpain,mainstream,Switzerland,,Swatch Group,https://www.blancpain.com/en,custom,,,True,needs-adapter
@@ -168,7 +168,7 @@ Atelier Caradant,microbrand,France,,,https://ateliercaradant.com/en,shopify,EUR,
 Atelier Holgur,microbrand,Singapore,,,https://atelier-holgur.com/,shopify,CHF,False,True,shopify
 Atelier Jalaper,microbrand,Belgium,,,https://atelierjalaper.com/,shopify,EUR,False,True,shopify
 Atelier Nossedh,microbrand,Sweden,,,https://www.ateliernossedh.com/,woocommerce,,,True,needs-adapter
-Atelier Wen,microbrand,Hong Kong,,,https://us.atelierwen.com/?shpxid=f65469f7-ccfe-4e0f-aab3-30f2c02be20d,shopify,HKD,False,True,shopify
+Atelier Wen,microbrand,Hong Kong,,,https://us.atelierwen.com/?shpxid=e748bde4-6003-4316-92c3-1c25600d3bea,shopify,HKD,False,True,shopify
 Atlantic Watches,microbrand,Switzerland,,,https://atlanticwatches.ch/,woocommerce,,,True,needs-adapter
 Atomishine,microbrand,United States,,,https://atomishine.com/,shopify,USD,True,True,shopify
 ATOWAK,microbrand,Indonesia,,,https://atowak.com/,shopify,USD,True,True,shopify
@@ -246,7 +246,7 @@ BOTTA Design,microbrand,Germany,,,https://www.botta-design.de/en,shopify,EUR,Fal
 BOVARO,microbrand,United Kingdom,,,https://bovarowatches.com/,woocommerce,,,True,needs-adapter
 Bovou,microbrand,Sweden,,,https://bovou.com/,shopify,SEK,False,True,shopify
 Bower,microbrand,Australia,,,https://bowerwatches.shop/,shopify,AUD,False,True,shopify
-Bragdur,microbrand,Norway,,,https://bragdur.no,,,,False,unreachable
+Bragdur,microbrand,Norway,,,https://bragdur.no/,custom,,,True,needs-adapter
 Bramier,microbrand,Italy,,,https://www.bramier.com/en-us,shopify,EUR,False,True,shopify
 Branch Horology,microbrand,Canada,,,https://branchhorology.com/,shopify,,,True,shopify
 Bravur Watches,microbrand,Sweden,,,https://bravurwatches.com/,shopify,USD,True,True,shopify
@@ -289,7 +289,7 @@ Castor Watches,microbrand,Chile,,,https://castor-watches.com/,woocommerce,,,True
 Caught Watches,microbrand,Hong Kong,,,https://www.caughtwatches.com/,shopify,HKD,False,True,shopify
 Cauny,microbrand,Portugal,,,https://www.cauny.com/,shopify,EUR,False,True,shopify
 Caveman Watches,microbrand,Ghana,,,https://cavemanwatches.com/,woocommerce,,,True,needs-adapter
-Celegin,microbrand,Sweden,,,https://www.celegin.se,,,,False,unreachable
+Celegin,microbrand,Sweden,,,https://www.celegin.se/,woocommerce,,,True,needs-adapter
 Celeste Watch Co,microbrand,United States,,,https://celestewatch.com/,shopify,USD,True,True,shopify
 Centric Instruments,microbrand,United States,,,https://www.centricinstruments.com/,shopify,USD,True,True,shopify
 CEON Watch Co.,microbrand,Brazil,,,https://www.ceonwatches.com/,woocommerce,,,True,needs-adapter
@@ -344,7 +344,7 @@ De Rijke & Co,microbrand,Netherlands,,,https://derijkeandco.com/,squarespace,,,T
 Decima,microbrand,Albania,,,https://decima-watches.com/,shopify,USD,True,True,shopify
 DEDEGUMO,microbrand,Japan,,,https://www.dedegumo.jp,,,,False,unreachable
 Defakto,microbrand,Germany,,,https://www.defakto-watches.com/,custom,,,True,needs-adapter
-Dekla,microbrand,Germany,,,https://deklawatches.com/en,,,,False,unreachable
+Dekla,microbrand,Germany,,,https://deklawatches.com/en,custom,,,True,needs-adapter
 Delft Watch Works,microbrand,Netherlands,,,https://www.delftwatchworks.com/en/,custom,,,True,needs-adapter
 Delhi Watch Company,microbrand,India,,,https://delhiwatchcompany.com/,shopify,INR,False,True,shopify
 Delma,microbrand,Switzerland,,,https://www.delmawatches.com/,shopify,USD,True,True,shopify
@@ -371,7 +371,7 @@ Draken,microbrand,New Zealand,,,https://www.drakenwatches.com/,woocommerce,,,Tru
 Drayton Watches,microbrand,United Kingdom,,,https://draytonwatches.com/,custom,,,True,needs-adapter
 DriftElement,microbrand,Germany,,,https://www.driftelement.com/,shopify,EUR,False,True,shopify
 Dryden Watch Company,microbrand,United States,,,https://drydenwatchco.com/,shopify,USD,True,True,shopify
-Duckworth Prestex,microbrand,United Kingdom,,,https://www.prestex.com/?shpxid=543f88e1-0aa4-409f-8c1c-00d425be10db,shopify,GBP,False,True,shopify
+Duckworth Prestex,microbrand,United Kingdom,,,https://www.prestex.com/?shpxid=0f62bf9d-81bf-48a2-968c-cea0b35fb80f,shopify,GBP,False,True,shopify
 DUFA,microbrand,Germany,,,https://www.deutsche-uhrenfabrik.de/,shopify,EUR,False,True,shopify
 DuFrane Watches,microbrand,United States,,,https://www.dufranewatches.com/,shopify,USD,True,True,shopify
 DUG Glashuette,microbrand,Germany,,,https://dug-glashuette.com/,shopify,EUR,False,True,shopify
@@ -492,7 +492,7 @@ H992,microbrand,Switzerland,,,https://h992.swiss/,woocommerce,,,True,needs-adapt
 Habring2,microbrand,Austria,,,https://www.habring2.com,,,,False,unreachable
 Hadley Rille,microbrand,United States,,,https://hadleyrille.com/,shopify,USD,True,True,shopify
 Hager Watches,microbrand,United States,,,https://www.hagerwatches.com/,squarespace,,,True,needs-adapter
-Hagley West,microbrand,United Kingdom,,,https://www.us-hagleywest.com/?shpxid=1048b2c5-d971-461e-b399-fd486e368af5,shopify,GBP,False,True,shopify
+Hagley West,microbrand,United Kingdom,,,https://www.us-hagleywest.com/?shpxid=33d833e7-e430-4f21-a825-0ddec2578a6c,shopify,GBP,False,True,shopify
 Haigh & Hastings,microbrand,Australia,,,https://www.haighandhastings.com/,shopify,AUD,False,True,shopify
 Haim Watch Company,microbrand,United States,,,https://haimwatchco.com/,shopify,USD,True,True,shopify
 Halchimy,microbrand,France,,,https://halchimy.com/,shopify,USD,True,True,shopify
@@ -652,7 +652,7 @@ MAEN Watches,microbrand,Sweden,,,https://www.maenwatches.com/,shopify,EUR,False,
 Magrette,microbrand,New Zealand,,,https://magrette.com/,shopify,,,True,shopify
 Maison Amahle,microbrand,Botswana,,,https://www.maison-amahle.com/,squarespace,,,True,needs-adapter
 Maison Boanton,microbrand,France,,,https://www.maisonboanton.com/en,shopify,EUR,False,True,shopify
-Maison Evrard,microbrand,Netherlands,,,https://maison-evrard.com,,,,False,unreachable
+Maison Evrard,microbrand,Netherlands,,,https://maison-evrard.com/,custom,,,True,needs-adapter
 Majestic Craftsmen,microbrand,India,,,https://majesticcraftsmen.com/,woocommerce,,,True,needs-adapter
 Majira Watches,microbrand,Kenya,,,https://majirawatches.com/,custom,,,True,needs-adapter
 Makara Watches,microbrand,Canada,,,https://www.makarawatches.com/,shopify,USD,True,True,shopify
@@ -704,7 +704,7 @@ Melbourne Watch Company,microbrand,Australia,,,https://www.melbournewatch.com.au
 Memphis Belle,microbrand,Italy,,,https://memphisbellewatches.shop/,woocommerce,,,True,needs-adapter
 Mercer Watch Co,microbrand,United States,,,https://mercerwatch.co/,shopify,USD,True,True,shopify
 Meridiano Watches,microbrand,France,,,https://www.meridiano.fr/,shopify,EUR,False,True,shopify
-Merkur,microbrand,China,,,https://watchmerkur.com/,shopify,USD,True,True,shopify
+Merkur,microbrand,China,,,https://www.merkurwatch.com,,,,False,unreachable
 Metrical,microbrand,Hong Kong,,,https://metrical.watch/,shopify,,,True,shopify
 Mezei Watch Company,microbrand,United Kingdom,,,https://mezeiwatchcompany.com/,custom,,,True,needs-adapter
 MHD Watches,microbrand,United Kingdom,,,https://www.mhdwatches.com/,shopify,GBP,False,True,shopify
@@ -756,20 +756,20 @@ Nauticfish,microbrand,Germany,,,https://www.nauticfish.com/,custom,,,True,needs-
 Nazareno Rossetti,microbrand,Italy,,,https://nazarenorossetti.com/,shopify,EUR,False,True,shopify
 NEAT Watches,microbrand,United States,,,https://theneatwatches.com/,shopify,USD,True,True,shopify
 Neminus Lab,microbrand,Singapore,Dormant,,https://www.neminuslab.com/,wix,,,True,needs-adapter
-Neode,microbrand,United Kingdom,,,https://www.neodewatches.com,,,,False,unreachable
+Neode,microbrand,United Kingdom,,,https://www.neodewatches.com/,squarespace,,,True,needs-adapter
 NEOTYPE,microbrand,France,,,https://neotypewatches.com/en,shopify,EUR,False,True,shopify
 Nepro,microbrand,Switzerland,,,https://www.neprowatch.com/,woocommerce,,,True,needs-adapter
 Nepto,microbrand,France,,,https://nepto.net/,woocommerce,,,True,needs-adapter
 Neuhaus,microbrand,Germany,,,https://www.neuhaus.com/en/Startingpage.html,custom,,,True,needs-adapter
-Neumann,microbrand,Sweden,,,https://neumannklockor.se,,,,False,unreachable
+Neumann,microbrand,Sweden,,,https://www.neumannklockor.se/,woocommerce,,,True,needs-adapter
 Newmark Watch Co,microbrand,United Kingdom,,,https://newmarkwatchcompany.com/,shopify,GBP,False,True,shopify
-Nezumi Studios,microbrand,Sweden,,,https://www.nezumistudios.com/,custom,,,True,needs-adapter
+Nezumi Studios,microbrand,Sweden,,,https://www.nezumistudios.com,,,,False,unreachable
 NFW,microbrand,United States,,,https://nfwonline.com/,shopify,USD,True,True,shopify
 Nicholas Hacko Watchmaker,microbrand,Australia,,,https://www.nicholashacko.com.au/,wix,,,True,needs-adapter
 NIMA Watches,microbrand,Italy,,,https://www.nimawatches.com/en,shopify,EUR,False,True,shopify
 Nine Four Watches,microbrand,United States,,,https://www.ninefourwatches.com/,shopify,USD,True,True,shopify
 Ninov,microbrand,Bulgaria,,,https://ninov.watch/,shopify,EUR,False,True,shopify
-Nite Watches,microbrand,United Kingdom,,,https://us.nitewatches.com/?shpxid=44f17385-67b9-499a-887b-94e2401e5ba4,shopify,GBP,False,True,shopify
+Nite Watches,microbrand,United Kingdom,,,https://us.nitewatches.com/?shpxid=443e994e-f9b4-40d5-bb54-9aef51374d7d,shopify,GBP,False,True,shopify
 Nivada Grenchen,microbrand,Switzerland,,,https://nivadagrenchenofficial.com/,shopify,USD,True,True,shopify
 Nivrel,microbrand,Germany,,,https://www.nivrel.com/,custom,,,True,needs-adapter
 Nixoid,microbrand,Ukraine,,,https://nixoid.store/,shopify,USD,True,True,shopify
@@ -817,7 +817,7 @@ Orion Watches,microbrand,United States,,,https://orionwatch.com/,squarespace,,,T
 Oriorwaith J. Sarnowski,microbrand,United Kingdom,,,https://sarnowski.cymru/,custom,,,True,needs-adapter
 Orologi Calamai,microbrand,Italy,,,https://www.orologicalamai.com/,woocommerce,,,True,needs-adapter
 Orphic,microbrand,Hong Kong,,,https://orphicwatches.com/,shopify,USD,True,True,shopify
-OSS Time & Co,microbrand,United Kingdom,,,https://www.osstime.uk/,custom,,,True,needs-adapter
+OSS Time & Co,microbrand,United Kingdom,,,https://www.osstime.uk,,,,False,unreachable
 Otsuka Lotec,microbrand,Japan,,,https://otsuka-lotec.com/,wordpress,,,True,needs-adapter
 Out of Order,microbrand,Italy,,,https://outoforderwatches.com/,shopify,EUR,False,True,shopify
 Outline,microbrand,Japan,,,https://outlinewatches.tokyo/,wordpress,,,True,needs-adapter
@@ -845,7 +845,7 @@ Phorcydes,microbrand,China,,,https://phorcydes.net/,custom,,,True,needs-adapter
 Pierre Paulin,microbrand,China,,,https://watchmerkur.com/,shopify,USD,True,True,shopify
 Pilo & Co,microbrand,Switzerland,,,https://pilo-watches.com/,shopify,CHF,False,True,shopify
 Pinchbeck,microbrand,United Kingdom,,,https://www.pinchbeckwatches.co.uk/,wix,,,True,needs-adapter
-Pinion,microbrand,United Kingdom,,,https://www.pinionwatches.com/,custom,,,True,needs-adapter
+Pinion,microbrand,United Kingdom,,,https://www.pinionwatches.com,,,,False,unreachable
 Pitzmann Watches,microbrand,South Korea,,,https://www.pitzmann.com/,squarespace,,,True,needs-adapter
 POLPORA,microbrand,Poland,,,https://www.polpora.com/manufaktura/,wordpress,,,True,needs-adapter
 Pompeak,microbrand,United Kingdom,,,https://pompeak.com/,shopify,GBP,False,True,shopify
@@ -915,7 +915,7 @@ RVNDSGN,microbrand,United States,,,https://www.rvndsgn.com/,squarespace,,,True,n
 RZE Watches,microbrand,Singapore,,,https://rzewatches.com/,shopify,USD,True,True,shopify
 S.U.F Helsinki,microbrand,Finland,,,https://sufhelsinki.com/en-us,shopify,EUR,False,True,shopify
 Sablier,microbrand,United States,,,https://www.sablierwatches.com/,shopify,USD,True,True,shopify
-San Martin,microbrand,China,,,https://sanmartin-watch.com/,custom,,,True,needs-adapter
+San Martin,microbrand,China,,,https://sanmartin-watch.com,,,,False,unreachable
 Sangamon Watches,microbrand,United States,,,https://sangamonwatches.com/,shopify,USD,True,True,shopify
 Sangin Instruments,microbrand,United States,,,https://sangininstruments.com/,shopify,USD,True,True,shopify
 Sans Arrêt,microbrand,United States,,,https://sansarretwatch.com/,shopify,USD,True,True,shopify
@@ -931,6 +931,7 @@ Seaborne Watches,microbrand,United States,,,https://seabornewatch.com/,shopify,U
 Seaholm,microbrand,United States,,,https://seaholmautomatic.com/,shopify,USD,True,True,shopify
 Seals Watch Company,microbrand,United States,,,https://seals-watches.com/,shopify,USD,True,True,shopify
 Second Hour Watches,microbrand,Australia,,,https://www.secondhour.com.au/,squarespace,,,True,needs-adapter
+Seestern,microbrand,China,,,https://www.sugessofficial.com/,shopify,USD,True,True,shopify
 Seizenn,microbrand,China,,,https://watchmerkur.com/,shopify,USD,True,True,shopify
 Selten,microbrand,Bulgaria,,,https://seltenwatch.com/,shopify,USD,True,True,shopify
 Semper & Adhuc,microbrand,France,,,https://semperadhuc.fr/en/,prestashop,,,True,needs-adapter
@@ -948,13 +949,13 @@ Shield Watches,microbrand,United States,,,https://shieldwatches.com/,shopify,EUR
 Shiro Kara,microbrand,United States,,,https://shirokarawatches.com/,shopify,USD,True,True,shopify
 Shoreham,microbrand,United Kingdom,,,https://www.shorehamwatches.com/,custom,,,True,needs-adapter
 Sidereus Watches,microbrand,Ireland,,,https://www.sidereus.com/,woocommerce,,,True,needs-adapter
-Siduna,microbrand,Sweden,,,https://store.siduna.watch/,custom,,,True,needs-adapter
+Siduna,microbrand,Sweden,,,https://store.siduna.watch,,,,False,unreachable
 Signum,microbrand,Poland,,,https://www.signumwatches.com/,shopify,USD,True,True,shopify
 Sjöö Sandström,microbrand,Sweden,,,https://www.sjoosandstrom.com/,shopify,SEK,False,True,shopify
 SLOMO,microbrand,Canada,,,https://slomowatches.com/,shopify,CAD,False,True,shopify
 Slow Watches,microbrand,Germany,,,https://www.slow-watches.com/,woocommerce,,,True,needs-adapter
 Smith & Bradley,microbrand,United States,,,https://smithandbradley.com/,shopify,USD,True,True,shopify
-SNGLRTY Watch,microbrand,Switzerland,,,https://www.snglrtywatch.com/,custom,,,True,needs-adapter
+SNGLRTY Watch,microbrand,Switzerland,,,https://www.snglrtywatch.com,,,,False,unreachable
 Solios,microbrand,Canada,,,https://www.solioswatches.com/,shopify,CAD,False,True,shopify
 Soner,microbrand,Sweden,,,https://sonerwatches.com/,shopify,USD,True,True,shopify
 Sopwith Watch Company,microbrand,United States,,,https://sopwithwatch.com/,woocommerce,,,True,needs-adapter
@@ -978,10 +979,10 @@ Straum,microbrand,Norway,,,https://straum.co/,shopify,USD,True,True,shopify
 Strond,microbrand,United Kingdom,,,https://www.stronduk.com/,wix,,,True,needs-adapter
 Studio Sarpaneva,microbrand,Finland,,,https://studiosarpaneva.com/,shopify,EUR,False,True,shopify
 Studio Underd0g,microbrand,United Kingdom,,,https://underd0g.com/,shopify,GBP,False,True,shopify
-Sugess,microbrand,China,,,https://watchmerkur.com/,shopify,USD,True,True,shopify
+Sugess,microbrand,China,,,https://www.sugessofficial.com/,shopify,USD,True,True,shopify
 Sugess Watches,microbrand,China,,,https://sugesswatch.com/,shopify,USD,True,True,shopify
 Sundays Watch Club,microbrand,United States,Dormant,,https://www.sundayswatchclub.com/,shopify,USD,True,True,shopify
-Sunrex,microbrand,Hong Kong,,,https://www.instagram.com/accounts/login/?next=https%3A%2F%2Fwww.instagram.com%2Fsunrexwatches&is_from_rle,custom,,,True,needs-adapter
+Sunrex,microbrand,Hong Kong,,,https://www.instagram.com/sunrexwatches,,,,False,unreachable
 Svalbard,microbrand,Hong Kong,,,https://svalbard.watch/,custom,,,True,needs-adapter
 Swan and Edgar Watches,microbrand,United Kingdom,,,https://swanandedgar.com/,shopify,GBP,False,True,shopify
 Swiss Watch Company,microbrand,United States,,,https://swcusa.com/,shopify,USD,True,True,shopify
@@ -1044,7 +1045,7 @@ Tsovet,microbrand,United States,,,https://www.tsovet.com/,shopify,USD,True,True,
 Ttanti Watches,microbrand,Chile,,,https://ttantiwatches.com/,woocommerce,,,True,needs-adapter
 Tuseno,microbrand,Sweden,,,https://tuseno.com/en-us,shopify,SEK,False,True,shopify
 TUUL,microbrand,United States,,,https://tuulwatches.com/,shopify,USD,True,True,shopify
-TWCO Technical Watches,microbrand,Netherlands,,,https://www.twcowatches.com/,custom,,,True,needs-adapter
+TWCO Technical Watches,microbrand,Netherlands,,,https://www.twcowatches.com,,,,False,unreachable
 Typsim,microbrand,United States,,,https://www.typsim.com/,squarespace,,,True,needs-adapter
 Törner Labs,microbrand,United States,,,https://toorner.com/,shopify,USD,True,True,shopify
 U-Boat Watches,microbrand,Italy,,,https://www.uboatwatch.com/,woocommerce,,,True,needs-adapter
@@ -1059,7 +1060,7 @@ Unimatic,microbrand,Italy,,,https://www.unimaticwatches.com/,shopify,EUR,False,T
 UWO,microbrand,Poland,,,https://uwowatches.com/,custom,,,True,needs-adapter
 Vaer Watches,microbrand,United States,,,https://www.vaerwatches.com/,shopify,USD,True,True,shopify
 Valhalla of Norway,microbrand,Norway,,,https://www.valhallaofnorway.no/,shopify,NOK,False,True,shopify
-VALIMOR,microbrand,Hong Kong,,,https://www.valimor.com/,custom,,,True,needs-adapter
+VALIMOR,microbrand,Hong Kong,,,https://www.valimor.com,,,,False,unreachable
 Valour Watches,microbrand,United States,,,https://valourwatch.com/,woocommerce,,,True,needs-adapter
 VanBanner,microbrand,Canada,,,https://vanbannerwatches.com/,shopify,CAD,False,True,shopify
 Vancouver Watch Co,microbrand,Canada,,,https://vancouverwatchco.com/,shopify,USD,True,True,shopify
@@ -1086,7 +1087,7 @@ Vesuviate Watches,microbrand,Singapore,,,https://vesuviate.com/,woocommerce,,,Tr
 VIANI,microbrand,United States,,,https://www.vianiwatches.com/,shopify,USD,True,True,shopify
 VICENTERRA,microbrand,Switzerland,,,https://www.vicenterra.ch,,,,False,unreachable
 VIIS,microbrand,Austria,,,https://viiswatch.com/,shopify,EUR,False,True,shopify
-Viqueria,microbrand,Italy,,,https://www.viqueriawatches.com/,custom,,,True,needs-adapter
+Viqueria,microbrand,Italy,,,https://www.viqueriawatches.com,,,,False,unreachable
 Viribus Unitis,microbrand,Austria,,,https://www.viribusunitis-watches.com/en/,woocommerce,,,True,needs-adapter
 Visconti,microbrand,Italy,Dormant,,https://www.visconti.it/en/,custom,,,True,needs-adapter
 Visitor Watch Co,microbrand,United States,,,https://www.visitorwatchco.com/,squarespace,,,True,needs-adapter
