@@ -20,7 +20,7 @@ def main():
 
     parts = []
     chunk = []
-    chunk_bytes = 2  # "[]"
+    chunk_bytes = 4  # "[\n" ... "\n]"
     idx = 0
 
     def flush():
@@ -28,7 +28,9 @@ def main():
         if not chunk:
             return
         fname = f"watches-{idx}.json"
-        pathlib.Path(fname).write_text(json.dumps(chunk, ensure_ascii=False, separators=(",", ":")))
+        # one watch per line: still plain JSON, but git can store the next scrape as a small change
+        # (line deltas) instead of a whole new 18 MB blob per part
+        pathlib.Path(fname).write_text("[\n" + ",\n".join(json.dumps(w, ensure_ascii=False, separators=(",", ":")) for w in chunk) + "\n]\n")
         parts.append(fname)
         idx += 1
         chunk = []

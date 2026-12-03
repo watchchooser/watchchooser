@@ -553,6 +553,7 @@ def test_reseller_offers(monkeypatch):
            {"title": "Seestern S435-2 Diver Green Dial Rubber", "handle": "s435-r", "vendor": "Sugess", "variants": [{"price": "249.00"}]},
            {"title": "Sugess S999 Moonphase", "handle": "s999", "vendor": "Sugess", "variants": [{"price": "0.00"}]}]
     monkeypatch.setattr(S, "shopify_products", lambda base: iter(res))
+    S._FEEDS.clear()
     monkeypatch.setattr(S, "store_currency", lambda base: "USD")
     recs = [{"name": "Sugess S481.P", "dial_color": ["Purple"]}, {"name": "Sugess S481.X"}, {"name": "Sugess S777.A"}, {"name": "Sugess S999"}]
     pick = {"vendor": "Sugess", "title_not": ["Seestern"]}
@@ -565,3 +566,36 @@ def test_reseller_offers(monkeypatch):
     assert sea[0]["offers"][0]["store"] == "sugesswatch.com" and sea[0]["offers"][0]["from"] and sea[0]["offers"][0]["price"] == 249.0
     S.reseller_offers(recs, {"name": "sugesswatch.com", "site": "https://www.sugesswatch.com"}, pick, [])
     assert len(recs[0]["offers"]) == 1                                 # re-running replaces, never duplicates
+
+
+def test_unchanged_products_are_reused_without_requests(monkeypatch, tmp_path):
+    prods = [{"title": "Field Watch 40mm Automatic", "handle": "fw", "vendor": "B", "product_type": "Watch", "updated_at": "2026-12-01T00:00:00Z",
+              "body_html": "<p>40mm case. 20mm lug width. Automatic.</p>",
+              "variants": [{"id": 1, "title": "Default Title", "price": "150.00", "available": False}], "images": []}]
+    calls = []
+    class R:
+        def __init__(s, d): s.d = d; s.text = ""
+        def json(s): return s.d
+    def fake_get(url, **kw):
+        calls.append(url)
+        if url.endswith("/meta.json"): return R({"currency": "USD"})
+        if url.endswith("/products.json"): return R({"products": prods if kw.get("params", {}).get("page", 1) == 1 else []})
+        return R({})
+    monkeypatch.setattr(S, "get", fake_get)
+    prev = {"https://b.example/products/fw": {"brand": "B", "name": "Field Watch", "url": "https://b.example/products/fw", "price": 120.0,
+            "available": True, "updated_at": "2026-12-01T00:00:00Z", "parser": S.PARSER_VERSION, "size": 40, "image": None}}
+    recs = S.scrape_site("b", "B", "https://b.example", tmp_path / "images", [], images=False, previous=prev)
+    assert len(recs) == 1 and recs[0]["size"] == 40 and recs[0]["price"] == 150.0 and recs[0]["available"] is False
+    assert not any("/products/fw" in c for c in calls)            # no product page request
+    prev["https://b.example/products/fw"]["updated_at"] = "older"
+    S._FEEDS.clear()
+    recs = S.scrape_site("b", "B", "https://b.example", tmp_path / "images", [], images=False, previous=prev)
+    assert recs[0]["updated_at"] == "2026-12-01T00:00:00Z" and recs[0]["parser"] == S.PARSER_VERSION
+
+
+def test_load_previous_reads_manifest(tmp_path):
+    import json
+    (tmp_path / "watches-0.json").write_text(json.dumps([{"url": "u1"}, {"url": "u2"}]))
+    (tmp_path / "watches.json").write_text(json.dumps({"parts": ["watches-0.json"]}))
+    assert set(S.load_previous(tmp_path / "watches.json")) == {"u1", "u2"}
+    assert S.load_previous(tmp_path / "missing.json") == {}

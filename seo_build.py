@@ -19,7 +19,7 @@ Indexation rules (deliberate, so we never publish thousands of thin or duplicate
   * brand pages with fewer than MIN_BRAND_WATCHES watch pages are noindex,follow
 Watches without a page stay in the finder, which links to watch.html?id=... (noindex, blocked in robots.txt).
 """
-import bisect, collections, html, json, os, pathlib, re, statistics, unicodedata
+import heapq, bisect, collections, html, json, os, pathlib, re, statistics, unicodedata
 from urllib.parse import quote
 from seo_landings import LANDINGS
 import nonwatch
@@ -421,23 +421,29 @@ class Insights:
         return out
 
 def similar(w, brand_pages, bucket):
-    same = [x for x in brand_pages.get(w["brand"], []) if x is not w]
+    """Six close watches from the same brand and six from other brands (one per brand).
+    heapq picks the few nearest instead of sorting every candidate for each of ~18k pages; ties break on id,
+    so the result is exactly what sorting would give."""
     key = lambda x: (x.get("mov") != w.get("mov"), x.get("mat") != w.get("mat"), abs((x.get("size") or 0) - (w.get("size") or 0)), x["id"])
-    same = sorted(same, key=key)[:6]
+    same = heapq.nsmallest(6, (x for x in brand_pages.get(w["brand"], []) if x is not w), key=key)
     other, seen = [], {w["brand"]}
     if has(w, "size"):
         pool = []
         for d in (0, -1, 1):
             pool += bucket.get((w.get("mov"), w.get("mat"), round(w["size"]) + d), [])[:400]
+        size, thick = w["size"], (w.get("thick") or 99)
+        wp = w["price"] if has(w, "price") and w["price"] else None
         def dist(x):
-            d = abs(x["size"] - w["size"]) + 0.5 * abs((x.get("thick") or 99) - (w.get("thick") or 99)) / 2
-            if has(w, "price") and has(x, "price") and x["price"] and w["price"]:
-                d += abs(x["price"] - w["price"]) / max(x["price"], w["price"])
+            d = abs(x["size"] - size) + 0.5 * abs((x.get("thick") or 99) - thick) / 2
+            if wp is not None and has(x, "price") and x["price"]:
+                d += abs(x["price"] - wp) / max(x["price"], wp)
             return (d, x["id"])
-        for x in sorted(pool, key=dist):
+        heap = [(dist(x), i, x) for i, x in enumerate(pool)]
+        heapq.heapify(heap)
+        while heap and len(other) < 6:
+            _, _, x = heapq.heappop(heap)
             if x["brand"] in seen: continue
             other.append(x); seen.add(x["brand"])
-            if len(other) == 6: break
     return same, other
 
 def watch_landings(w, published):
