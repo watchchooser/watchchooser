@@ -1,0 +1,44 @@
+verdict,name,website,platform,watches,vendor,found_on,first_seen_on,note
+likely-brand,Farer,https://farer.com,shopify,42,Farer,2,https://thecalibratedwrist.com/2026/09/13/microbrand-watches-guide/,"several vendors (sister brands?): Farer (39), farer-online (3)"
+likely-brand,Anchor Strap Co.,https://anchorstrapco.com,shopify,82,Anchor Strap Co.,1,https://thecalibratedwrist.com/2026/09/13/microbrand-watches-guide/,
+likely-brand,Massena LAB,https://massenalab.com,shopify,54,Massena LAB,1,https://teddybaldassarre.com/blogs/watches/microbrand-watches-complete-guide,
+likely-brand,ow-watch,https://ow-watch.com,shopify,23,ow-watch,1,https://teddybaldassarre.com/blogs/watches/microbrand-watches-complete-guide,"several vendors (sister brands?): ow-watch (14), OLLECH AND WAJS (4), 1968 (2), 1982 (1)"
+likely-brand,Sunrex,https://sunrexwatches.com,shopify,12,Sunrex,1,https://teddybaldassarre.com/blogs/watches/microbrand-watches-complete-guide,
+likely-brand,Gorilla Watches,https://gorilla-watches.com,shopify,5,Gorilla Watches,1,https://manofmany.com/fashion/watches/best-watch-microbrands-boutique-and-independent-brands,
+likely-brand,Buci Paris,https://www.buci-paris.com,shopify,2,Buci Paris,1,https://thecalibratedwrist.com/2026/09/13/microbrand-watches-guide/,
+review,British GQ,https://www.gq-magazine.co.uk,custom,0,,1,https://en.wikipedia.org/wiki/Microbrand_watches,not Shopify; 20 watch word(s) on the home page
+review,Carl F. Bucherer,https://www.carl-f-bucherer.com,custom,0,,1,https://manofmany.com/fashion/watches/best-watch-microbrands-boutique-and-independent-brands,not Shopify; 17 watch word(s) on the home page
+review,Creux Automatiq,https://creuxautomatiq.com,shopify,0,,1,https://manofmany.com/fashion/watches/best-watch-microbrands-boutique-and-independent-brands,not Shopify; 12 watch word(s) on the home page
+review,De Bethune,https://www.debethune.ch,wordpress,0,,1,https://manofmany.com/fashion/watches/best-watch-microbrands-boutique-and-independent-brands,not Shopify; 8 watch word(s) on the home page
+review,H. Moser & Cie.,https://h-moser.com,custom,0,,1,https://manofmany.com/fashion/watches/best-watch-microbrands-boutique-and-independent-brands,not Shopify; 3 watch word(s) on the home page
+review,Hoops HQ,https://www.hoopshq.com,wordpress,0,,1,https://www.insidehook.com/article/watches/guide-excellent-watch-microbrands,not Shopify; 4 watch word(s) on the home page
+review,Parmigiani Fleurier,https://www.parmigiani.com,woocommerce,0,,1,https://manofmany.com/fashion/watches/best-watch-microbrands-boutique-and-independent-brands,not Shopify; 35 watch word(s) on the home page
+review,SJX Watches,https://watchesbysjx.com,wordpress,0,,1,https://en.wikipedia.org/wiki/Microbrand_watches,not Shopify; 13 watch word(s) on the home page
+review,SēL Instrument,https://selinstrument.com,woocommerce,0,,1,https://thecalibratedwrist.com/2026/09/13/microbrand-watches-guide/,not Shopify; 17 watch word(s) on the home page
+review,Timepieces for Explorers // Swiss made,https://laventure.swiss,custom,0,,1,https://teddybaldassarre.com/blogs/watches/microbrand-watches-complete-guide,not Shopify; 3 watch word(s) on the home page
+review,Watch Advice,https://www.watchadvice.com.au,woocommerce,0,,1,https://en.wikipedia.org/wiki/Microbrand_watches,not Shopify; 53 watch word(s) on the home page
+review,Watchoso,https://watchoso.com,wordpress,0,,1,https://teddybaldassarre.com/blogs/watches/microbrand-watches-complete-guide,not Shopify; 9 watch word(s) on the home page
+reseller,Windup Watch Shop,https://windupwatchshop.com,shopify,204,Laco,1,https://www.insidehook.com/article/watches/guide-excellent-watch-microbrands,"sells Laco, Islander, Timex, Wolbrook, Bulova, Spinnaker"
+reseller,Exquisite Timepieces,https://www.exquisitetimepieces.com,shopify,73,Montblanc,1,https://www.insidehook.com/article/watches/guide-excellent-watch-microbrands,"sells Montblanc, Chronoswiss, Carl Suchy & Söhne, Seiko Prospex, Schaumburg Watch, IWC"
+not-watches,Learn More: Pelton,https://peltonusa.com,custom,0,,2,https://hiconsumption.com/watches/best-microbrand-watches/,not Shopify; 0 watch word(s) on the home page
+not-watches,Bluesky Social,https://bsky.app,custom,0,,1,https://manofmany.com/fashion/watches/best-watch-microbrands-boutique-and-independent-brands,not Shopify; 0 watch word(s) on the home page
+not-watches,Greubel Forsey,https://greubelforsey.com,custom,0,,1,https://manofmany.com/fashion/watches/best-watch-microbrands-boutique-and-independent-brands,not Shopify; 1 watch word(s) on the home page
+not-watches,MediaWiki,https://www.mediawiki.org,custom,0,,1,https://en.wikipedia.org/wiki/Microbrand_watches,not Shopify; 0 watch word(s) on the home page
+not-watches,PICHI DESIGN,https://pichi.ca,shopify,0,,1,https://thecalibratedwrist.com/2026/09/13/microbrand-watches-guide/,
+not-watches,Pinterest,https://ca.pinterest.com,custom,0,,1,https://thecalibratedwrist.com/2026/09/13/microbrand-watches-guide/,not Shopify; 0 watch word(s) on the home page
+not-watches,Playwire,https://www.playwire.com,custom,0,,1,https://twobrokewatchsnobs.com/microbrand-watches/,not Shopify; 0 watch word(s) on the home page
+not-watches,SoundCloud,https://soundcloud.com,custom,0,,1,https://twobrokewatchsnobs.com/microbrand-watches/,not Shopify; 0 watch word(s) on the home page
+not-watches,Tech.co,https://tech.co,wordpress,0,,1,https://en.wikipedia.org/wiki/Microbrand_watches,not Shopify; 0 watch word(s) on the home page
+not-watches,Teddy Baldassarre,https://teddybaldassarre.applytojob.com,custom,0,,1,https://teddybaldassarre.com/blogs/watches/microbrand-watches-complete-guide,not Shopify; 1 watch word(s) on the home page
+not-watches,Turnstone Press,https://turnstonepress.com,custom,0,,1,https://thecalibratedwrist.com/2026/09/13/microbrand-watches-guide/,not Shopify; 0 watch word(s) on the home page
+not-watches,Wikimedia Foundation,https://wikimediafoundation.org,wordpress,0,,1,https://en.wikipedia.org/wiki/Microbrand_watches,not Shopify; 1 watch word(s) on the home page
+unreachable,,https://kaplans.se,,0,,1,https://thecalibratedwrist.com/2026/09/13/microbrand-watches-guide/,HTTPError('403 Client Error: Forbidden for url: https://www.kaplans.se/')
+unreachable,"""Opinion: Are watch microbrands the future of luxury watches or just a passing f",https://tatlerasia.com,,0,,1,https://en.wikipedia.org/wiki/Microbrand_watches,HTTPError('403 Client Error: Forbidden for url: https://tatlerasia.com/')
+unreachable,"""Two pivotal changes that enabled the micro-brands boom""",https://blog.watchprojects.com,,0,,1,https://en.wikipedia.org/wiki/Microbrand_watches,HTTPError('403 Client Error: Forbidden for url: https://blog.watchprojects.com/')
+unreachable,4.9 ★,https://trustpilot.com,,0,,1,https://teddybaldassarre.com/blogs/watches/microbrand-watches-complete-guide,HTTPError('403 Client Error: Forbidden for url: https://www.trustpilot.com/')
+unreachable,Christophe Claret,https://nchc-ureca.com,,0,,1,https://manofmany.com/fashion/watches/best-watch-microbrands-boutique-and-independent-brands,HTTPError('403 Client Error: Forbidden for url: https://nchc-ureca.com/')
+unreachable,Privacy Policy,https://attnl.tv,,0,,1,https://teddybaldassarre.com/blogs/watches/microbrand-watches-complete-guide,HTTPError('404 Client Error: Not Found for url: https://attnl.tv/')
+unreachable,Read more about these purposes,https://cookiedatabase.org,,0,,1,https://hiconsumption.com/watches/best-microbrand-watches/,HTTPError('403 Client Error: Forbidden for url: https://cookiedatabase.org/')
+unreachable,See more about the brand here.,https://waldanwatches.com,,0,,1,https://teddybaldassarre.com/blogs/watches/microbrand-watches-complete-guide,HTTPError('404 Client Error: Not Found for url: https://waldanwatches.com/')
+unreachable,Shop Christophe Claret watches,https://christopheclaret.com,,0,,1,https://manofmany.com/fashion/watches/best-watch-microbrands-boutique-and-independent-brands,HTTPError('404 Client Error: Not Found for url: https://christopheclaret.com/')
+unreachable,sixty clicks media,https://60clicks.com,,0,,1,https://www.watchpatrol.net/discover/top-microbrands/,HTTPError('403 Client Error: Forbidden for url: https://60clicks.com/')
