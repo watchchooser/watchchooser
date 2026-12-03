@@ -506,4 +506,28 @@ def test_vendor_filter_keeps_only_that_brand_on_a_shared_store(monkeypatch):
     assert len(recs) == 4 and all(r["brand"] == "Merkur" for r in recs)
     sk = []
     assert S.scrape_site("m", "Nope", "https://watchmerkur.example", __import__("pathlib").Path("/tmp"), sk, images=False, fetch_pages=False, vendor="Nope") == []
-    assert "no products with vendor" in sk[-1]
+    assert "no products with vendor/title matching" in sk[-1]
+
+
+def test_pick_products_splits_a_store_whose_vendor_field_is_wrong():
+    # watchmerkur.com tags its sister brands' watches with the house vendor, so titles decide
+    prods = [{"title": t, "vendor": v} for t, v in [
+        ("Merkur Field Watch", "MERKUR"), ("MERKUR Jump Hour", "merkur"), ("Seizenn W10 A", "merkur"),
+        ("42mm PIERRE PAULIN Jumping Hour Watch", "MERKUR"), ("Sugess Chronograph Watch", "Sugess"), ("Crossline", "Sugess")]]
+    sis = ["Seizenn", "Pierre Paulin", "Sugess"]
+    names = lambda pick: [p["title"] for p in S.pick_products(prods, pick)]
+    assert names(S.pick_of({"vendor": "Merkur", "title_not": sis})) == ["Merkur Field Watch", "MERKUR Jump Hour"]
+    assert names(S.pick_of({"vendor": "Seizenn", "title_has": "Seizenn"})) == ["Seizenn W10 A"]
+    assert names(S.pick_of({"vendor": "Pierre Paulin", "title_has": ["Pierre Paulin"]})) == ["42mm PIERRE PAULIN Jumping Hour Watch"]
+    assert names(S.pick_of({"vendor": "Sugess", "title_has": ["Sugess"]})) == ["Sugess Chronograph Watch", "Crossline"]
+    assert S.pick_of({"name": "Plain"}) is None and S.pick_products(prods, None) == prods
+    assert names("Sugess") == ["Sugess Chronograph Watch", "Crossline"]      # a bare vendor string still works
+
+
+def test_brands_extra_sister_brands_cover_every_merkur_store_watch():
+    import json
+    extra = [r for r in json.load(open("brands_extra.json")) if r["site"] == "https://watchmerkur.com"]
+    assert {r["name"] for r in extra} == {"Merkur", "Seizenn", "Pierre Paulin", "Sugess"}
+    titles = ["Merkur Salmon Watch", "Seizenn California Blue", "Pierre Paulin Panda White", "Sugess Chronograph Watch"]
+    owners = {t: [r["name"] for r in extra if S.pick_products([{"title": t, "vendor": "MERKUR"}], S.pick_of(r))] for t in titles}
+    assert all(len(o) == 1 for o in owners.values()), owners       # each watch lands in exactly one brand
