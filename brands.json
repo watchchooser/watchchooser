@@ -77,11 +77,11 @@
   "group": "Independent",
   "url_verified": false,
   "country": "Switzerland",
-  "website": "https://www.ballwatch.com",
-  "reachable": false,
-  "platform": null,
-  "error": "ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='www.ballwatch.com', port=443): Read timed out. (read timeout=20)",
-  "scrape": "unreachable",
+  "website": "https://www.ballwatch.com/en/",
+  "reachable": true,
+  "base": "https://www.ballwatch.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -2441,7 +2441,7 @@
   "country": "Hong Kong",
   "status": "",
   "site": "https://atelierwen.com",
-  "website": "https://us.atelierwen.com/?shpxid=e748bde4-6003-4316-92c3-1c25600d3bea",
+  "website": "https://us.atelierwen.com/?shpxid=80f1f96e-7a57-4628-86de-c6ff8d3c73c5",
   "reachable": true,
   "base": "https://us.atelierwen.com",
   "platform": "shopify",
@@ -3581,11 +3581,11 @@
   "country": "Norway",
   "status": "",
   "site": "https://bragdur.no",
-  "website": "https://bragdur.no/",
-  "reachable": true,
-  "base": "https://bragdur.no",
-  "platform": "custom",
-  "scrape": "needs-adapter",
+  "website": "https://bragdur.no",
+  "reachable": false,
+  "platform": null,
+  "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'bragdur.no\\', port=443): Max retries exceeded with url: / (Cau",
+  "scrape": "unreachable",
   "us_store": null
  },
  {
@@ -4012,6 +4012,26 @@
   "us_store": false
  },
  {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Cadisen",
+  "site": "https://tandoriowatch.com",
+  "vendor": "Cadisen",
+  "title_has": [
+   "Cadisen"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from tandoriowatch.com (Tandorio's store), a multi-brand store, keeping only products named Cadisen.",
+  "website": "https://tandoriowatch.com/",
+  "reachable": true,
+  "base": "https://tandoriowatch.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
   "slug": "call-sign",
   "tier": "microbrand",
   "name": "Call Sign",
@@ -4209,11 +4229,11 @@
   "country": "Sweden",
   "status": "",
   "site": "https://www.celegin.se",
-  "website": "https://www.celegin.se/",
-  "reachable": true,
-  "base": "https://www.celegin.se",
-  "platform": "woocommerce",
-  "scrape": "needs-adapter",
+  "website": "https://www.celegin.se",
+  "reachable": false,
+  "platform": null,
+  "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'www.celegin.se\\', port=443): Max retries exceeded with url: / ",
+  "scrape": "unreachable",
   "us_store": null
  },
  {
@@ -4589,7 +4609,7 @@
   "website": "https://concentric-watch.com/",
   "reachable": true,
   "base": "https://concentric-watch.com",
-  "platform": "custom",
+  "platform": "woocommerce",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -4647,6 +4667,26 @@
   "website": "https://www.coretimepieces.com/",
   "reachable": true,
   "base": "https://www.coretimepieces.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Corgeut",
+  "site": "https://tandoriowatch.com",
+  "vendor": "Corgeut",
+  "title_has": [
+   "Corgeut"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from tandoriowatch.com (Tandorio's store), a multi-brand store, keeping only products named Corgeut.",
+  "website": "https://tandoriowatch.com/",
+  "reachable": true,
+  "base": "https://tandoriowatch.com",
   "platform": "shopify",
   "currency": "USD",
   "scrape": "shopify",
@@ -5007,10 +5047,10 @@
   "status": "",
   "site": "https://deklawatches.com/en",
   "website": "https://deklawatches.com/en",
-  "reachable": true,
-  "base": "https://deklawatches.com",
-  "platform": "custom",
-  "scrape": "needs-adapter",
+  "reachable": false,
+  "platform": null,
+  "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'deklawatches.com\\', port=443): Max retries exceeded with url: ",
+  "scrape": "unreachable",
   "us_store": null
  },
  {
@@ -5399,7 +5439,7 @@
   "country": "United Kingdom",
   "status": "",
   "site": "https://duckworthprestex.com",
-  "website": "https://www.prestex.com/?shpxid=0f62bf9d-81bf-48a2-968c-cea0b35fb80f",
+  "website": "https://www.prestex.com/?shpxid=c6306fcf-7a6e-4493-9e0c-223254d77572",
   "reachable": true,
   "base": "https://www.prestex.com",
   "platform": "shopify",
@@ -6239,6 +6279,21 @@
   "us_store": false
  },
  {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Feice",
+  "site": "https://feicewatch.com",
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "Brand's own store.",
+  "website": "https://feicewatch.com/",
+  "reachable": true,
+  "base": "https://feicewatch.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
+  "us_store": null
+ },
+ {
   "slug": "ferro-company",
   "tier": "microbrand",
   "name": "Ferro & Company",
@@ -6841,11 +6896,11 @@
   "country": "United States",
   "status": "",
   "site": "https://ginault.com",
-  "website": "https://ginault.com",
-  "reachable": false,
-  "platform": null,
-  "error": "HTTPError('520 Server Error: <none> for url: https://ginault.com/')",
-  "scrape": "unreachable",
+  "website": "https://ginault.com/",
+  "reachable": true,
+  "base": "https://ginault.com",
+  "platform": "woocommerce",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -7157,7 +7212,7 @@
   "country": "United Kingdom",
   "status": "",
   "site": "https://www.hagleywest.com",
-  "website": "https://www.us-hagleywest.com/?shpxid=33d833e7-e430-4f21-a825-0ddec2578a6c",
+  "website": "https://www.us-hagleywest.com/?shpxid=9ab75cc1-64dd-4226-b583-28c1273600ac",
   "reachable": true,
   "base": "https://www.us-hagleywest.com",
   "platform": "shopify",
@@ -7356,6 +7411,26 @@
   "currency": "EUR",
   "scrape": "shopify",
   "us_store": false
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Heimdallr",
+  "site": "https://watchdives.com",
+  "vendor": "Heimdallr",
+  "title_has": [
+   "Heimdallr"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from watchdives.com, a multi-brand store, keeping only products named Heimdallr.",
+  "website": "https://watchdives.com/",
+  "reachable": true,
+  "base": "https://watchdives.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
  },
  {
   "slug": "heinrich",
@@ -7763,6 +7838,26 @@
   "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Hruodland",
+  "site": "https://wrwatches.com",
+  "vendor": "Hruodland",
+  "title_has": [
+   "Hruodland"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from wrwatches.com (WR Watches), a multi-brand store, keeping only products named Hruodland.",
+  "website": "https://wrwatches.com/",
+  "reachable": true,
+  "base": "https://wrwatches.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
  },
  {
   "slug": "htd-watches",
@@ -9162,6 +9257,26 @@
   "us_store": true
  },
  {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Lobinni",
+  "site": "https://chinawatchshop.com",
+  "vendor": "LOBINNI",
+  "title_has": [
+   "LOBINNI"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from chinawatchshop.com, a multi-brand store, keeping only products named Lobinni. Titles there are model numbers, so the Shopify vendor decides.",
+  "website": "https://chinawatchshop.com/",
+  "reachable": true,
+  "base": "https://chinawatchshop.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
   "slug": "lobor",
   "tier": "microbrand",
   "name": "LOBOR",
@@ -9492,11 +9607,11 @@
   "country": "Netherlands",
   "status": "",
   "site": "https://maison-evrard.com",
-  "website": "https://maison-evrard.com/",
-  "reachable": true,
-  "base": "https://maison-evrard.com",
-  "platform": "custom",
-  "scrape": "needs-adapter",
+  "website": "https://maison-evrard.com",
+  "reachable": false,
+  "platform": null,
+  "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'maison-evrard.com\\', port=443): Max retries exceeded with url:",
+  "scrape": "unreachable",
   "us_store": null
  },
  {
@@ -11090,11 +11205,11 @@
   "country": "Sweden",
   "status": "",
   "site": "https://neumannklockor.se",
-  "website": "https://www.neumannklockor.se/",
-  "reachable": true,
-  "base": "https://www.neumannklockor.se",
-  "platform": "woocommerce",
-  "scrape": "needs-adapter",
+  "website": "https://neumannklockor.se",
+  "reachable": false,
+  "platform": null,
+  "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'neumannklockor.se\\', port=443): Max retries exceeded with url:",
+  "scrape": "unreachable",
   "us_store": null
  },
  {
@@ -11207,7 +11322,7 @@
   "country": "United Kingdom",
   "status": "",
   "site": "https://www.nitewatches.com",
-  "website": "https://us.nitewatches.com/?shpxid=443e994e-f9b4-40d5-bb54-9aef51374d7d",
+  "website": "https://us.nitewatches.com/?shpxid=a54ea02d-c7bf-418b-8ec2-df4057ed75fc",
   "reachable": true,
   "base": "https://us.nitewatches.com",
   "platform": "shopify",
@@ -11651,6 +11766,26 @@
   "website": "https://octaniswatches.com/",
   "reachable": true,
   "base": "https://octaniswatches.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Octopus Kraken",
+  "site": "https://watchdives.com",
+  "vendor": "Octopus Kraken",
+  "title_has": [
+   "Octopus"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from watchdives.com, a multi-brand store, keeping only products named Octopus Kraken. Product titles there start with 'Octopus'.",
+  "website": "https://watchdives.com/",
+  "reachable": true,
+  "base": "https://watchdives.com",
   "platform": "shopify",
   "currency": "USD",
   "scrape": "shopify",
@@ -14135,6 +14270,21 @@
   "us_store": false
  },
  {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Steeldive",
+  "site": "https://steeldive.com",
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "Brand's own store.",
+  "website": "https://steeldive.com/",
+  "reachable": true,
+  "base": "https://steeldive.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
+  "us_store": null
+ },
+ {
   "slug": "steinhart-watches",
   "tier": "microbrand",
   "name": "Steinhart Watches",
@@ -14455,6 +14605,26 @@
   "us_store": null
  },
  {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Tactical Frog",
+  "site": "https://wrwatches.com",
+  "vendor": "Tactical Frog",
+  "title_has": [
+   "Tactical Frog"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from wrwatches.com (WR Watches), a multi-brand store, keeping only products named Tactical Frog.",
+  "website": "https://wrwatches.com/",
+  "reachable": true,
+  "base": "https://wrwatches.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
   "slug": "tactum-solis",
   "tier": "microbrand",
   "name": "Tactum Solis",
@@ -14492,6 +14662,26 @@
   "website": "https://talleyandtwine.com/",
   "reachable": true,
   "base": "https://talleyandtwine.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Tandorio",
+  "site": "https://tandoriowatch.com",
+  "vendor": "Tandorio",
+  "title_has": [
+   "Tandorio"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "Tandorio's own store; it also sells Corgeut, Cadisen, Thorn, San Martin and others, so only products named Tandorio are kept.",
+  "website": "https://tandoriowatch.com/",
+  "reachable": true,
+  "base": "https://tandoriowatch.com",
   "platform": "shopify",
   "currency": "USD",
   "scrape": "shopify",
@@ -14801,6 +14991,26 @@
   "website": "https://theoremawatches.com/",
   "reachable": true,
   "base": "https://theoremawatches.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Thorn",
+  "site": "https://tandoriowatch.com",
+  "vendor": "Thorn",
+  "title_has": [
+   "Thorn"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from tandoriowatch.com (Tandorio's store), a multi-brand store, keeping only products named Thorn.",
+  "website": "https://tandoriowatch.com/",
+  "reachable": true,
+  "base": "https://tandoriowatch.com",
   "platform": "shopify",
   "currency": "USD",
   "scrape": "shopify",
@@ -15185,6 +15395,22 @@
   "website": "https://tsaobaltimore.com/",
   "reachable": true,
   "base": "https://tsaobaltimore.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Tsar Bomba",
+  "site": "https://www.tsarbomba.com",
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "Brand's own store. Country assumed China (Shenzhen); please verify.",
+  "website": "https://tsarbomba.com/",
+  "reachable": true,
+  "base": "https://tsarbomba.com",
   "platform": "shopify",
   "currency": "USD",
   "scrape": "shopify",
