@@ -4,6 +4,7 @@
 #   names=PATH      the link text of the page's own links one level under PATH are brand names (for directories that
 #                   never link out); the job then tries the usual web addresses for each new name
 #   slugnames=PATH  brand = first word of the last part of links containing PATH; min=N keeps names used N+ times
+#   (a sitemap .xml works as a seed too: its <loc> entries count as the page's links)
 #   more=TEXT       also read the page's own links containing TEXT as more list pages; pages=N caps them
 #   max=N           at most N followed pages
 # Add any list, forum thread or directory you come across. Pages that fail are skipped.
@@ -18,13 +19,10 @@ https://manofmany.com/fashion/watches/best-watch-microbrands-boutique-and-indepe
 https://twobrokewatchsnobs.com/microbrand-watches/
 https://en.wikipedia.org/wiki/Microbrand_watches
 
-# community lists (the old WatchCrunch post answered 403)
-# WatchCrunch collections: owners' watches; brand = first word of each collection's name, kept when 3+ use it
-https://www.watchcrunch.com/collections  slugnames=/collection/  more=page=  pages=40  min=3
+# WatchCrunch (posts and /collections) answers 403 to automated readers, so it isn't used
 
 # directories whose entries are their own pages
-# Watch Patrol brand pages link to the brand's website ("Zelos Website ->")
-https://www.watchpatrol.net/discover/top-microbrands/?view=complete  follow=/discover/brands/  max=1500
-https://www.watchpatrol.net/discover/top-watch-brands/?view=complete  follow=/discover/brands/  max=1500
+# Watch Patrol brand pages link to the brand's website ("Zelos Website ->"); its brands sitemap lists every brand page
+https://www.watchpatrol.net/brands-sitemap.xml  follow=/discover/brands/  max=4000
 # Time+Tide's brand pages never link out, so only the names are read; the job tries the usual web addresses
 https://timeandtidewatches.com/brands/  names=/brand/

@@ -108,3 +108,17 @@ def test_known_hosts_reads_registry(tmp_path, monkeypatch):
     (tmp_path / "brands.json").write_text(json.dumps([{"site": "https://www.a.example/us", "website": "https://a.example", "base": None}]))
     (tmp_path / "brands_extra.json").write_text(json.dumps([{"site": "https://watchmerkur.com"}]))
     assert D.known_hosts() == {"a.example", "watchmerkur.com"}
+
+
+def test_sitemap_locs_are_links():
+    xml = '<?xml version="1.0"?><urlset xmlns="x"><url><loc>https://wp.example/discover/brands/zelos/</loc></url><url><loc>https://other.example/a</loc></url></urlset>'
+    assert D.own_links(xml, "https://wp.example/brands-sitemap.xml") == [("https://wp.example/discover/brands/zelos/", "")]
+
+
+def test_check_survives_non_shopify_json(monkeypatch):
+    class R:
+        def __init__(s, d=None, text="", url=""): s.d, s.text, s.url = d, text, url
+        def json(s): return s.d
+    monkeypatch.setattr(S, "get", lambda url, **kw: R(["not", "shopify"]) if url.endswith("/products.json") else R(text="<title>Odd</title> automatic watches movement sapphire", url=url))
+    assert D.check("odd.example")["verdict"] == "review"
+    assert D.safe(lambda k: 1 / 0, "boom.example")["verdict"] == "unreachable"
