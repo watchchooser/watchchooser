@@ -135,9 +135,13 @@ def one_level_under(url, prefix):
     return bool(rest) and "/" not in rest
 
 def own_links(html, page_url):
-    """[(absolute url, anchor text)] for links that stay on the page's own site."""
-    soup = BeautifulSoup(html or "", "html.parser")
+    """[(absolute url, anchor text)] for links that stay on the page's own site. A sitemap's <loc> entries count as links."""
     own, out = host(page_url), []
+    if "<urlset" in (html or "")[:2000] or "<sitemapindex" in (html or "")[:2000]:
+        for u in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", html):
+            if host(u) == own or host(u).endswith("." + own): out.append((u.strip(), ""))
+        return out
+    soup = BeautifulSoup(html or "", "html.parser")
     for a in soup.find_all("a", href=True):
         href = urljoin(page_url, a["href"].strip()).split("#")[0]
         h = host(href)
@@ -242,6 +246,13 @@ def guess_hosts(name):
     if h != k: out += [f"{h}-watches.com"]
     return list(dict.fromkeys(out))
 
+def safe(fn, key, *args):
+    """One odd website must not stop the whole run."""
+    try: return fn(key, *args)
+    except Exception as e:
+        return {"verdict": "unreachable", "name": key if fn is check_name else (args[0] if args else ""), "website": "" if fn is check_name else f"https://{key}",
+                "platform": "", "watches": 0, "vendor": "", "note": f"check failed: {e!r}"[:100]}
+
 def check_name(name):
     """Try the usual website addresses for a brand known only by name. A guess counts only when it is a watch site
     whose own name matches the brand; otherwise the row is 'name-only' for you to look up."""
@@ -277,7 +288,8 @@ def check(h, anchor=""):
     except Exception as e:
         row["note"] = repr(e)[:100]; return row
     try:
-        items = S.get(f"{base}/products.json", params={"limit": 250}).json().get("products") or []
+        data = S.get(f"{base}/products.json", params={"limit": 250}).json()
+        items = (data.get("products") or []) if isinstance(data, dict) else None   # some sites answer with other JSON
     except (requests.RequestException, ValueError):
         items = None
     if items is None:       # not a Shopify feed: decide by the home page
@@ -320,10 +332,10 @@ def main():
     new_names = {n: v for n, v in names.items() if name_key(n) not in knames}
     S.log(f"{len(found)} outside sites linked, {len(new)} not in the registry yet; {len(names)} names read, {len(new_names)} new. Checking them")
     with ThreadPoolExecutor(a.workers) as ex:
-        rows = list(ex.map(lambda h: {**check(h, new[h]["anchor"]),
+        rows = list(ex.map(lambda h: {**safe(check, h, new[h]["anchor"]),
                                       "found_on": len(new[h]["found_on"]), "first_seen_on": new[h]["found_on"][0]}, new))
         seen_hosts = {host(r["website"]) for r in rows if r.get("website")}
-        rows += [r for r in ex.map(lambda n: {**check_name(n), "found_on": len(new_names[n]["found_on"]), "first_seen_on": new_names[n]["found_on"][0]}, new_names)
+        rows += [r for r in ex.map(lambda n: {**safe(check_name, n), "found_on": len(new_names[n]["found_on"]), "first_seen_on": new_names[n]["found_on"][0]}, new_names)
                  if not r.get("website") or (host(r["website"]) not in seen_hosts and host(r["website"]) not in known)]
     rows.sort(key=lambda r: (ORDER.index(r["verdict"]), -r["found_on"], -r["watches"], r["name"].lower()))
     cols = ["verdict", "name", "website", "platform", "watches", "vendor", "found_on", "first_seen_on", "note"]
