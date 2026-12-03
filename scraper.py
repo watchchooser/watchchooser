@@ -404,7 +404,8 @@ def to_record(brand, base, p, currency=None, page_html=None, country=None):
             "currency": currency, "us_verified": currency == "USD",
             "image_url": primary, "images": gallery, "variants": variants,
             "option_names": [o.get("name") for o in p.get("options", []) if o.get("name")],
-            "spec_source": source, "country": country, "updated_at": p.get("updated_at"), "parser": PARSER_VERSION, **specs}
+            "spec_source": source, "country": country, "updated_at": p.get("updated_at"), "parser": PARSER_VERSION,
+            "product_type": (p.get("product_type") or "").strip() or None, **specs}
     return enrich_record(rec)
 
 SITE_ORIGIN = "https://watchchooser.com/"   # what a visitor's browser sends as Referer when it loads a photo
