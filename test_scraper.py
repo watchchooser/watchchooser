@@ -499,9 +499,10 @@ def test_vendor_filter_keeps_only_that_brand_on_a_shared_store(monkeypatch):
         if url.endswith("/products.json"): return R({"products": prods if kw.get("params", {}).get("page", 1) == 1 else []})
         return R({})
     monkeypatch.setattr(S, "get", fake_get)
-    # without a vendor every maker's watches would be published under the store's brand name
-    allrecs = S.scrape_site("m", "Merkur", "https://watchmerkur.example", __import__("pathlib").Path("/tmp"), [], images=False, fetch_pages=False)
-    assert len(allrecs) == 16
+    # without a filter the store sells several known brands (Seizenn, Pierre Paulin are in brands_extra.json): skipped as a reseller
+    sk = []
+    assert S.scrape_site("m", "Merkur", "https://watchmerkur.example", __import__("pathlib").Path("/tmp"), sk, images=False, fetch_pages=False) == []
+    assert "reseller" in sk[-1]
     recs = S.scrape_site("m", "Merkur", "https://watchmerkur.example", __import__("pathlib").Path("/tmp"), [], images=False, fetch_pages=False, vendor="Merkur")
     assert len(recs) == 4 and all(r["brand"] == "Merkur" for r in recs)
     sk = []
