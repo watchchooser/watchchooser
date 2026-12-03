@@ -74,5 +74,137 @@
   "country": "China",
   "added": "2026-12-03",
   "note": "Brand site seesternwatches.com (GoDaddy) lists no products; its watches are sold on Sugess's official store, tagged vendor Sugess with 'Seestern' in the title."
+ },
+ {
+  "name": "Steeldive",
+  "tier": "microbrand",
+  "site": "https://steeldive.com",
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "Brand's own store."
+ },
+ {
+  "name": "Feice",
+  "tier": "microbrand",
+  "site": "https://feicewatch.com",
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "Brand's own store."
+ },
+ {
+  "name": "Tsar Bomba",
+  "tier": "microbrand",
+  "site": "https://www.tsarbomba.com",
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "Brand's own store. Country assumed China (Shenzhen); please verify."
+ },
+ {
+  "name": "Tandorio",
+  "tier": "microbrand",
+  "site": "https://tandoriowatch.com",
+  "vendor": "Tandorio",
+  "title_has": [
+   "Tandorio"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "Tandorio's own store; it also sells Corgeut, Cadisen, Thorn, San Martin and others, so only products named Tandorio are kept."
+ },
+ {
+  "name": "Corgeut",
+  "tier": "microbrand",
+  "site": "https://tandoriowatch.com",
+  "vendor": "Corgeut",
+  "title_has": [
+   "Corgeut"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from tandoriowatch.com (Tandorio's store), a multi-brand store, keeping only products named Corgeut."
+ },
+ {
+  "name": "Cadisen",
+  "tier": "microbrand",
+  "site": "https://tandoriowatch.com",
+  "vendor": "Cadisen",
+  "title_has": [
+   "Cadisen"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from tandoriowatch.com (Tandorio's store), a multi-brand store, keeping only products named Cadisen."
+ },
+ {
+  "name": "Thorn",
+  "tier": "microbrand",
+  "site": "https://tandoriowatch.com",
+  "vendor": "Thorn",
+  "title_has": [
+   "Thorn"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from tandoriowatch.com (Tandorio's store), a multi-brand store, keeping only products named Thorn."
+ },
+ {
+  "name": "Octopus Kraken",
+  "tier": "microbrand",
+  "site": "https://watchdives.com",
+  "vendor": "Octopus Kraken",
+  "title_has": [
+   "Octopus"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from watchdives.com, a multi-brand store, keeping only products named Octopus Kraken. Product titles there start with 'Octopus'."
+ },
+ {
+  "name": "Heimdallr",
+  "tier": "microbrand",
+  "site": "https://watchdives.com",
+  "vendor": "Heimdallr",
+  "title_has": [
+   "Heimdallr"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from watchdives.com, a multi-brand store, keeping only products named Heimdallr."
+ },
+ {
+  "name": "Hruodland",
+  "tier": "microbrand",
+  "site": "https://wrwatches.com",
+  "vendor": "Hruodland",
+  "title_has": [
+   "Hruodland"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from wrwatches.com (WR Watches), a multi-brand store, keeping only products named Hruodland."
+ },
+ {
+  "name": "Tactical Frog",
+  "tier": "microbrand",
+  "site": "https://wrwatches.com",
+  "vendor": "Tactical Frog",
+  "title_has": [
+   "Tactical Frog"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from wrwatches.com (WR Watches), a multi-brand store, keeping only products named Tactical Frog."
+ },
+ {
+  "name": "Lobinni",
+  "tier": "microbrand",
+  "site": "https://chinawatchshop.com",
+  "vendor": "LOBINNI",
+  "title_has": [
+   "LOBINNI"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from chinawatchshop.com, a multi-brand store, keeping only products named Lobinni. Titles there are model numbers, so the Shopify vendor decides."
  }
 ]

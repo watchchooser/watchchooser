@@ -10,3 +10,56 @@ Audemars Piguet
 Richard Mille
 Rolex
 Sugess Watches
+# fashion brands, left out by the owner (2026-12-03)
+Fossil
+Skagen
+Gucci
+Michael Kors
+Emporio Armani
+Armani Exchange
+Hugo Boss
+BOSS
+Daniel Wellington
+MVMT
+Tommy Hilfiger
+Guess
+DKNY
+Diesel
+Kate Spade
+Coach
+Versace
+Versus Versace
+Lacoste
+Ted Baker
+Calvin Klein
+Ferragamo
+Burberry
+Olivia Burton
+Anne Klein
+Steve Madden
+Police
+Timberland
+Kenneth Cole
+Nautica
+Ralph Lauren
+Pierre Cardin
+D1 Milano
+Fendi
+Furla
+Marc Jacobs
+Tory Burch
+Cluse
+Paul Hewitt
+# cheap Chinese brands the owner left out explicitly
+Pagani Design
+# mass-market quartz brands, left out by the owner (2026-12-03)
+Lige
+Curren
+Naviforce
+Megir
+Skmei
+Poedagar
+Mark Fairwhale
+Sanda
+Forsining
+Winner
