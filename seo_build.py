@@ -443,6 +443,14 @@ def similar(w, brand_pages, bucket):
 def watch_landings(w, published):
     return [(l["h1"], l["path"]) for l in published if not l.get("parent") and l["f"](w)][:8]
 
+def offers_html(w):
+    """Prices at the brand's authorised resellers (scraper.reseller_offers), shown under the maker link."""
+    rows = [o for o in (w.get("offers") or []) if o.get("url") and o.get("price")]
+    if not rows: return ""
+    return ('<ul class="offers"><li class="oh">Also sold at</li>' + "".join(
+        f'<li><a href="{esc(o["url"])}" target="_blank" rel="noopener">{esc(o["store"])}</a> '
+        f'{"from " if o.get("from") else ""}{esc(price_str({"currency": o.get("currency")}, o["price"]))}</li>' for o in rows) + "</ul>")
+
 def watch_page(w, bslug, brand_pages, bucket, insights, published):
     core = display_name(w)
     twin = f" ({w['_twin']})" if w.get("_twin") else ""
@@ -491,7 +499,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
             + sw + f'<div class="price" id="price">{esc(price_str(w, price0))}</div></div>'
             f'<div><dl class="keyspec">{key}</dl>' + (f'<div class="tg">{tags}</div>' if tags else "")
             + '<div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false" hidden>+ Add to compare</button><button type="button" id="fixBtn" hidden>Suggest a correction</button></div>'
-            f'<a class="maker" href="{esc(w["url"])}" target="_blank" rel="noopener">View on {esc(w["brand"])}\'s site →</a></div></div>'
+            f'<a class="maker" href="{esc(w["url"])}" target="_blank" rel="noopener">View on {esc(w["brand"])}\'s site →</a>' + offers_html(w) + "</div></div>"
             f'<section class="about"><h2>About the {esc(core)}</h2><p>{esc(describe(w))}</p>' + "".join(f"<p>{esc(x)}</p>" for x in ins) + "</section>"
             f'<section class="specs" aria-labelledby="fs"><h2 id="fs">Full specifications</h2><div class="cols"><div>' + "".join(table(g) for g in groups[:3]) + "</div><div>" + "".join(table(g) for g in groups[3:]) + "</div></div>"
             '<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet · <span class="st-na">N/A</span> = doesn\'t apply to this watch · '
@@ -500,7 +508,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
             + (f'<section><h2>More from {esc(w["brand"])}</h2><div class="grid">' + "".join(card(x) for x in same) + f'</div><p><a href="{esc(bpath)}">All {esc(w["brand"])} watches →</a></p></section>' if same else "")
             + (f'<section><h2>Similar watches from other brands</h2><div class="grid">' + "".join(card(x) for x in other) + "</div></section>" if other else "")
             + "</main>")
-    keep = ["id", "brand", "name", "url", "image", "image_url", "currency", "variants", "option_names", "na", "src", "us_verified"] + [f["k"] for f in FIELDS]
+    keep = ["id", "brand", "name", "url", "image", "image_url", "currency", "variants", "option_names", "na", "src", "us_verified", "offers"] + [f["k"] for f in FIELDS]
     data = {k: w[k] for k in keep if k in w}
     body += '\n<script type="application/json" id="wdata">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
     props = [{"@type": "PropertyValue", "name": BY_KEY[k]["label"], "value": fmt(w, k)} for k in ("size", "thick", "l2l", "lug", "mat", "wr", "mov", "mov_model", "pr", "crystal", "country") if k in BY_KEY and has(w, k)]

@@ -87,3 +87,10 @@ def test_feedback_page_and_footer_link():
     assert 'href="/feedback/"' in open("index.html").read()
     for f in ("watch.html", "compare.html"):
         assert 'href="/feedback/"' in open(f).read()
+
+
+def test_offers_html():
+    import seo_build as SB
+    assert SB.offers_html({}) == ""
+    h = SB.offers_html({"offers": [{"store": "sugesswatch.com", "url": "https://x.example/p", "price": 259.0, "currency": "USD", "from": True}]})
+    assert "Also sold at" in h and "sugesswatch.com" in h and "from $259" in h and 'href="https://x.example/p"' in h

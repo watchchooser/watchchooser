@@ -499,9 +499,10 @@ def test_vendor_filter_keeps_only_that_brand_on_a_shared_store(monkeypatch):
         if url.endswith("/products.json"): return R({"products": prods if kw.get("params", {}).get("page", 1) == 1 else []})
         return R({})
     monkeypatch.setattr(S, "get", fake_get)
-    # without a vendor every maker's watches would be published under the store's brand name
-    allrecs = S.scrape_site("m", "Merkur", "https://watchmerkur.example", __import__("pathlib").Path("/tmp"), [], images=False, fetch_pages=False)
-    assert len(allrecs) == 16
+    # without a filter the store sells several known brands (Seizenn, Pierre Paulin are in brands_extra.json): skipped as a reseller
+    sk = []
+    assert S.scrape_site("m", "Merkur", "https://watchmerkur.example", __import__("pathlib").Path("/tmp"), sk, images=False, fetch_pages=False) == []
+    assert "reseller" in sk[-1]
     recs = S.scrape_site("m", "Merkur", "https://watchmerkur.example", __import__("pathlib").Path("/tmp"), [], images=False, fetch_pages=False, vendor="Merkur")
     assert len(recs) == 4 and all(r["brand"] == "Merkur" for r in recs)
     sk = []
@@ -524,10 +525,43 @@ def test_pick_products_splits_a_store_whose_vendor_field_is_wrong():
     assert names("Sugess") == ["Sugess Chronograph Watch", "Crossline"]      # a bare vendor string still works
 
 
-def test_brands_extra_sister_brands_cover_every_merkur_store_watch():
+def test_brands_extra_shared_stores_give_each_watch_one_brand():
     import json
-    extra = [r for r in json.load(open("brands_extra.json")) if r["site"] == "https://watchmerkur.com"]
-    assert {r["name"] for r in extra} == {"Merkur", "Seizenn", "Pierre Paulin", "Sugess"}
-    titles = ["Merkur Salmon Watch", "Seizenn California Blue", "Pierre Paulin Panda White", "Sugess Chronograph Watch"]
-    owners = {t: [r["name"] for r in extra if S.pick_products([{"title": t, "vendor": "MERKUR"}], S.pick_of(r))] for t in titles}
-    assert all(len(o) == 1 for o in owners.values()), owners       # each watch lands in exactly one brand
+    extra = json.load(open("brands_extra.json"))
+    cases = {"https://www.merkurwatch.com": ["Merkur Salmon Watch", "MERKUR Jump Hour"],
+             "https://watchmerkur.com": ["Seizenn California Blue", "Pierre Paulin Panda White"],
+             "https://www.sugessofficial.com": ["Sugess S481.P", "Seestern S435-2.SKS"]}
+    for site, titles in cases.items():
+        rows = [r for r in extra if r["site"] == site]
+        for t in titles:
+            owners = [r["name"] for r in rows if S.pick_products([{"title": t, "vendor": "Sugess" if "sugess" in site else "MERKUR"}], S.pick_of(r))]
+            assert len(owners) == 1, (site, t, owners)
+
+
+def test_model_ref():
+    assert S.model_ref("Seestern S435-2.SKS") == "S435-2"
+    assert S.model_ref("Seestern S435-2 Professional Diver Green Dial") == "S435-2"
+    assert S.model_ref("Sugess S481.P") == "S481"
+    assert S.model_ref("Sugess S481 Purple Crystalline Glaze Enamel Dial Automatic (Seagull ST2130 movement)") == "S481"
+    assert S.model_ref("42mm Field Watch NH35A") is None
+
+
+def test_reseller_offers(monkeypatch):
+    res = [{"title": "Sugess S481 Purple Enamel Dial Automatic", "handle": "s481-purple", "vendor": "Sugess", "variants": [{"price": "259.00"}]},
+           {"title": "Sugess S481 Red Enamel Dial Automatic", "handle": "s481-red", "vendor": "Sugess", "variants": [{"price": "249.00"}]},
+           {"title": "Seestern S435-2 Diver Green Dial Bracelet", "handle": "s435-b", "vendor": "Sugess", "variants": [{"price": "269.00"}]},
+           {"title": "Seestern S435-2 Diver Green Dial Rubber", "handle": "s435-r", "vendor": "Sugess", "variants": [{"price": "249.00"}]},
+           {"title": "Sugess S999 Moonphase", "handle": "s999", "vendor": "Sugess", "variants": [{"price": "0.00"}]}]
+    monkeypatch.setattr(S, "shopify_products", lambda base: iter(res))
+    monkeypatch.setattr(S, "store_currency", lambda base: "USD")
+    recs = [{"name": "Sugess S481.P", "dial_color": ["Purple"]}, {"name": "Sugess S481.X"}, {"name": "Sugess S777.A"}, {"name": "Sugess S999"}]
+    pick = {"vendor": "Sugess", "title_not": ["Seestern"]}
+    assert S.reseller_offers(recs, {"name": "sugesswatch.com", "site": "https://www.sugesswatch.com"}, pick, []) == 2
+    assert recs[0]["offers"] == [{"store": "sugesswatch.com", "url": "https://www.sugesswatch.com/products/s481-purple", "price": 259.0, "currency": "USD", "from": False}]
+    assert recs[1]["offers"][0]["from"] is True and recs[1]["offers"][0]["price"] == 249.0 and "search?q=S481" in recs[1]["offers"][0]["url"]
+    assert "offers" not in recs[2] and "offers" not in recs[3]       # no match / zero price
+    sea = [{"name": "Seestern S435-2.SKS"}]
+    S.reseller_offers(sea, {"site": "https://www.sugesswatch.com"}, {"vendor": "Seestern", "title_has": ["Seestern"]}, [])
+    assert sea[0]["offers"][0]["store"] == "sugesswatch.com" and sea[0]["offers"][0]["from"] and sea[0]["offers"][0]["price"] == 249.0
+    S.reseller_offers(recs, {"name": "sugesswatch.com", "site": "https://www.sugesswatch.com"}, pick, [])
+    assert len(recs[0]["offers"]) == 1                                 # re-running replaces, never duplicates

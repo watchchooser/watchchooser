@@ -446,7 +446,7 @@ def atlas_website(slug):
 def pick_of(r):
     """The product filter for a brand that shares one store with sister brands (brands_extra.json fields
     `vendor`, `title_has`, `title_not`), or None for a normal one-brand store."""
-    f = {k: r.get(k) for k in ("vendor", "title_has", "title_not") if r.get(k)}
+    f = {k: r.get(k) for k in ("vendor", "title_has", "title_not", "also_at") if r.get(k)}
     for k in ("title_has", "title_not"):
         if isinstance(f.get(k), str): f[k] = [f[k]]
     return f or None
@@ -469,6 +469,50 @@ def pick_products(products, pick):
         if any(s in title for s in nots): continue
         out.append(p)
     return out
+
+MODEL_REF = re.compile(r"(?<![\w-])([A-Z]{1,3}\d{2,5}(?:-\d{1,2})?)(?=[\s.,_/()]|$)", re.I)
+
+def model_ref(title):
+    """The model reference in a product title ('Seestern S435-2.SKS' -> 'S435-2', 'Sugess S481 Purple' -> 'S481'),
+    used to find the same watch at an authorised reseller. None when the title has no reference-like token."""
+    m = MODEL_REF.search(title or "")
+    return m.group(1).upper() if m else None
+
+def reseller_offers(recs, store, pick, skipped, label=""):
+    """Add the prices an authorised reseller (brands_extra.json `also_at`) charges for this brand's watches, as
+    rec["offers"] = [{"store", "url", "price", "currency", "from"}]. Watches are matched by model reference; when the
+    reseller lists several products for one reference (colours, straps), the dial colour narrows them, else the
+    lowest price is shown as "from" with a link to the reseller's search for that reference. Never adds watches."""
+    site = store.get("site") if isinstance(store, dict) else store
+    sname = (store.get("name") if isinstance(store, dict) else None) or urlparse(site).netloc.removeprefix("www.")
+    base = f"{urlparse(site).scheme}://{urlparse(site).netloc}"
+    try:
+        products = pick_products(list(shopify_products(base)), {k: v for k, v in (pick or {}).items() if k != "also_at"})
+    except (requests.RequestException, ValueError) as e:
+        skipped.append(f"{label}: NOTE reseller {sname} not read ({e!r:.80})"); return 0
+    currency = store_currency(base) or "USD"
+    by_ref = {}
+    for p in products:
+        r = model_ref(p.get("title"))
+        if r: by_ref.setdefault(r, []).append(p)
+    n = 0
+    for rec in recs:
+        cands = by_ref.get(model_ref(rec.get("name")) or "")
+        if not cands: continue
+        colours = [c.lower() for c in (rec.get("dial_color") or []) if isinstance(c, str)]
+        narrowed = [p for p in cands if any(c in (p.get("title") or "").lower() for c in colours)]
+        if narrowed: cands = narrowed
+        priced = [(float(v["price"]), p) for p in cands for v in p.get("variants", []) if v.get("price")]
+        priced = [x for x in priced if x[0] > 0]
+        if not priced: continue
+        price, p = min(priced, key=lambda x: x[0])
+        one = len(cands) == 1
+        url = f"{base}/products/{p['handle']}" if one else f"{base}/search?q={model_ref(rec['name'])}"
+        rec["offers"] = [o for o in rec.get("offers", []) if o.get("store") != sname] + [
+            {"store": sname, "url": url, "price": price, "currency": currency, "from": not one}]
+        n += 1
+    log(f"{label}: {n} of {len(recs)} watches also priced at {sname}")
+    return n
 
 def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=True, generic=False, max_pages=150, limit=None, known=None, country=None, vendor=None):
     """Scrape one brand's Shopify storefront. `site` is its (US) website.
@@ -623,6 +667,9 @@ def main():
             else: recs = (scrape_site(label, name, site, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country, vendor) if site
                           else scrape_brand(label, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country))
         except Exception as e: sk.append(f"{label}: {e!r}"); recs = []
+        for store in ((vendor or {}).get("also_at") or []) if recs and isinstance(vendor, dict) else []:
+            try: reseller_offers(recs, store, vendor, sk, label)
+            except Exception as e: sk.append(f"{label}: NOTE reseller prices failed ({e!r:.80})")
         with lock: done[0] += 1; n = done[0]
         log(f"[{n}/{total} brands done] {label}: {len(recs)} watches" + ("" if recs else "  <-- none, see the SKIPPED lines at the end"))
         return label, recs, sk

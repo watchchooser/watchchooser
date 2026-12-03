@@ -2,8 +2,7 @@
  {
   "name": "Merkur",
   "tier": "microbrand",
-  "site": "https://watchmerkur.com",
-  "vendor": "Merkur",
+  "site": "https://www.merkurwatch.com",
   "title_not": [
    "Seizenn",
    "Pierre Paulin",
@@ -11,7 +10,7 @@
   ],
   "country": "China",
   "added": "2026-12-02",
-  "note": "Not on Microbrand Atlas. The store also sells sister brands Seizenn, Pierre Paulin and Sugess (listed separately); watches whose title names one of them are left to that brand."
+  "note": "Not on Microbrand Atlas. Official store per the owner (2026-12-03); watchmerkur.com is not official. Seizenn and Pierre Paulin are Merkur lines, listed separately; Sugess is its own brand. Watches whose title names one of them are left to that brand."
  },
  {
   "name": "Seizenn",
@@ -23,7 +22,7 @@
   ],
   "country": "China",
   "added": "2026-12-02",
-  "note": "Sold on watchmerkur.com alongside Merkur. The store tags most of these products with vendor MERKUR, so they are picked by the brand name in the product title."
+  "note": "A Merkur line, listed as its own brand. Read from watchmerkur.com, which tags most of these products with vendor MERKUR, so they are picked by the brand name in the product title. Move to merkurwatch.com if it sells them."
  },
  {
   "name": "Pierre Paulin",
@@ -35,18 +34,45 @@
   ],
   "country": "China",
   "added": "2026-12-02",
-  "note": "Sold on watchmerkur.com alongside Merkur. The store tags most of these products with vendor MERKUR, so they are picked by the brand name in the product title."
+  "note": "A Merkur line, listed as its own brand. Read from watchmerkur.com, which tags most of these products with vendor MERKUR, so they are picked by the brand name in the product title. Move to merkurwatch.com if it sells them."
  },
  {
   "name": "Sugess",
   "tier": "microbrand",
-  "site": "https://watchmerkur.com",
+  "site": "https://www.sugessofficial.com",
   "vendor": "Sugess",
-  "title_has": [
-   "Sugess"
-  ],
   "country": "China",
   "added": "2026-12-02",
-  "note": "Sold on watchmerkur.com alongside Merkur. The store tags most of these products with vendor MERKUR, so they are picked by the brand name in the product title."
+  "note": "Official store per the owner (2026-12-03). It also sells Seestern (vendor Sugess, title 'Seestern ...'), listed separately. Prices at the authorised reseller sugesswatch.com are added as offers.",
+  "title_not": [
+   "Seestern"
+  ],
+  "also_at": [
+   {
+    "name": "sugesswatch.com",
+    "site": "https://www.sugesswatch.com",
+    "note": "authorised reseller"
+   }
+  ]
+ },
+ {
+  "name": "Seestern",
+  "tier": "microbrand",
+  "site": "https://www.sugessofficial.com",
+  "vendor": "Seestern",
+  "title_has": [
+   "Seestern"
+  ],
+  "also_at": [
+   {
+    "name": "sugesswatch.com",
+    "site": "https://www.sugesswatch.com",
+    "note": "authorised reseller"
+   }
+  ],
+  "homepage": "https://www.seesternwatches.com",
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "Brand site seesternwatches.com (GoDaddy) lists no products; its watches are sold on Sugess's official store, tagged vendor Sugess with 'Seestern' in the title."
  }
 ]
