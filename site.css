@@ -65,3 +65,4 @@ footer.site{max-width:1100px;margin:auto;padding:16px 16px 40px;border-top:1px s
 .fbform textarea{resize:vertical}.fbform [aria-invalid="true"]{border-color:var(--bad)}
 .fbform button{justify-self:start;margin-top:10px;font:600 14px system-ui,sans-serif;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer}
 .linkbtn{background:none;border:1px solid var(--line);border-radius:6px;color:var(--mut);font:12px system-ui,sans-serif;padding:2px 8px;cursor:pointer}
+.offers{list-style:none;padding:0;margin:10px 0 0;font-size:14px}.offers li{margin:2px 0}.offers .oh{font-weight:600}
