@@ -172,6 +172,16 @@ def known_names(paths=("brands.json", "brands_extra.json")):
     ns.discard("")
     return ns
 
+def skipped_names(path="skip_brands.txt"):
+    """Brands the owner left out on purpose (skip_brands.txt): never suggested again."""
+    p = pathlib.Path(path)
+    if not p.exists(): return set()
+    return {name_key(x) for x in p.read_text().splitlines() if x.strip() and not x.strip().startswith("#")} - {""}
+
+def is_skipped(name, skips):
+    k = name_key(name)
+    return bool(k) and any(k == s or (len(s) >= 5 and k.startswith(s)) for s in skips)
+
 def read(url):
     if not allowed(url): S.log(f"robots.txt disallows {url}, skipping"); return None
     return S.get(url).text
@@ -329,7 +339,8 @@ def main():
     S.log(f"{len(sources)} seed page(s); {len(known)} websites and {len(knames)} brand names already in the registry")
     found, names = harvest(sources, known_slugs)
     new = {h: v for h, v in found.items() if h not in known and not any(h.endswith("." + k) for k in known)}
-    new_names = {n: v for n, v in names.items() if name_key(n) not in knames}
+    skips = skipped_names()
+    new_names = {n: v for n, v in names.items() if name_key(n) not in knames and not is_skipped(n, skips)}
     S.log(f"{len(found)} outside sites linked, {len(new)} not in the registry yet; {len(names)} names read, {len(new_names)} new. Checking them")
     with ThreadPoolExecutor(a.workers) as ex:
         rows = list(ex.map(lambda h: {**safe(check, h, new[h]["anchor"]),
@@ -337,6 +348,7 @@ def main():
         seen_hosts = {host(r["website"]) for r in rows if r.get("website")}
         rows += [r for r in ex.map(lambda n: {**safe(check_name, n), "found_on": len(new_names[n]["found_on"]), "first_seen_on": new_names[n]["found_on"][0]}, new_names)
                  if not r.get("website") or (host(r["website"]) not in seen_hosts and host(r["website"]) not in known)]
+    rows = [r for r in rows if not is_skipped(r.get("name"), skips)]
     rows.sort(key=lambda r: (ORDER.index(r["verdict"]), -r["found_on"], -r["watches"], r["name"].lower()))
     cols = ["verdict", "name", "website", "platform", "watches", "vendor", "found_on", "first_seen_on", "note"]
     with open(a.out, "w", newline="") as f:

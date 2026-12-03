@@ -122,3 +122,11 @@ def test_check_survives_non_shopify_json(monkeypatch):
     monkeypatch.setattr(S, "get", lambda url, **kw: R(["not", "shopify"]) if url.endswith("/products.json") else R(text="<title>Odd</title> automatic watches movement sapphire", url=url))
     assert D.check("odd.example")["verdict"] == "review"
     assert D.safe(lambda k: 1 / 0, "boom.example")["verdict"] == "unreachable"
+
+
+def test_skipped_names_are_never_suggested(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "skip_brands.txt").write_text("# c\nPagani Design\nFossil\n")
+    s = D.skipped_names()
+    assert D.is_skipped("Pagani Design Official Store", s) and D.is_skipped("FOSSIL", s)
+    assert not D.is_skipped("Farer", s) and not D.is_skipped("Fossilized Co", {"fos"})
