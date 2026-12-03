@@ -6,3 +6,4 @@ watches.json.partial
 dist/
 node_modules/
 .dev.vars
+.wrangler/

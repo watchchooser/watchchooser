@@ -200,6 +200,13 @@ def parse_specs(raw, title=""):
     s.update(extra)
     return s
 
+_FEEDS = {}   # base -> full product list, so a store shared by several brands (or a reseller) is read once per run
+
+def store_products(base):
+    """Every product of a Shopify store, read once per run and shared by all brands and resellers using it."""
+    if base not in _FEEDS: _FEEDS[base] = list(shopify_products(base))
+    return _FEEDS[base]
+
 def shopify_products(base):
     """Yield all products from a Shopify store (paginated)."""
     page = 1
@@ -349,6 +356,38 @@ def shopify_variants(p):
     if len(out) == 1 and out[0]["name"] in ("Default Title", ""): return []
     return out
 
+PARSER_VERSION = 1   # bump when parse_specs/spec_text change, so the next scrape re-reads every product page
+
+def load_previous(path="watches.json"):
+    """{url: record} from the last published scrape (watches.json may be a {"parts": [...]} manifest)."""
+    try:
+        raw = json.loads(pathlib.Path(path).read_text())
+        if isinstance(raw, dict) and "parts" in raw:
+            raw = [w for part in raw["parts"] for w in json.loads((pathlib.Path(path).parent / part).read_text())]
+        return {w["url"]: w for w in raw if isinstance(w, dict) and w.get("url")}
+    except (OSError, ValueError):
+        return {}
+
+def unchanged(old, p):
+    """The store says this product hasn't changed since the record was made (same Shopify updated_at,
+    same parser), so its page and photos needn't be fetched again."""
+    return bool(old and p.get("updated_at") and old.get("updated_at") == p.get("updated_at")
+                and old.get("parser") == PARSER_VERSION)
+
+def refresh(old, p, outdir):
+    """Reuse a record, taking price and stock fresh from the product list (they can change without much else)."""
+    rec = dict(old)
+    prices = [float(v["price"]) for v in p.get("variants", []) if v.get("price")]
+    if prices: rec["price"] = min(prices)
+    rec["available"] = any(v.get("available") for v in p.get("variants", []))
+    if rec.get("variants") and len(rec["variants"]) == len(p.get("variants", [])):
+        rec["variants"] = [dict(v, price=float(s["price"]) if s.get("price") else v.get("price"), available=s.get("available"))
+                           for v, s in zip(rec["variants"], p["variants"])]
+    img = rec.get("image")
+    if img and not (pathlib.Path(outdir).parent / img).exists() and not (pathlib.Path(outdir) / pathlib.Path(img).name).exists():
+        return None                                  # its thumbnail is gone: scrape it properly
+    return rec
+
 def to_record(brand, base, p, currency=None, page_html=None, country=None):
     title = p.get("title") or ""
     body = parse_specs(p.get("body_html"), title)
@@ -365,7 +404,7 @@ def to_record(brand, base, p, currency=None, page_html=None, country=None):
             "currency": currency, "us_verified": currency == "USD",
             "image_url": primary, "images": gallery, "variants": variants,
             "option_names": [o.get("name") for o in p.get("options", []) if o.get("name")],
-            "spec_source": source, "country": country, **specs}
+            "spec_source": source, "country": country, "updated_at": p.get("updated_at"), "parser": PARSER_VERSION, **specs}
     return enrich_record(rec)
 
 SITE_ORIGIN = "https://watchchooser.com/"   # what a visitor's browser sends as Referer when it loads a photo
@@ -487,7 +526,7 @@ def reseller_offers(recs, store, pick, skipped, label=""):
     sname = (store.get("name") if isinstance(store, dict) else None) or urlparse(site).netloc.removeprefix("www.")
     base = f"{urlparse(site).scheme}://{urlparse(site).netloc}"
     try:
-        products = pick_products(list(shopify_products(base)), {k: v for k, v in (pick or {}).items() if k != "also_at"})
+        products = pick_products(store_products(base), {k: v for k, v in (pick or {}).items() if k != "also_at"})
     except (requests.RequestException, ValueError) as e:
         skipped.append(f"{label}: NOTE reseller {sname} not read ({e!r:.80})"); return 0
     currency = store_currency(base) or "USD"
@@ -514,7 +553,7 @@ def reseller_offers(recs, store, pick, skipped, label=""):
     log(f"{label}: {n} of {len(recs)} watches also priced at {sname}")
     return n
 
-def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=True, generic=False, max_pages=150, limit=None, known=None, country=None, vendor=None):
+def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=True, generic=False, max_pages=150, limit=None, known=None, country=None, vendor=None, previous=None):
     """Scrape one brand's Shopify storefront. `site` is its (US) website.
     `vendor`: for a store shared by sister brands, which products are this brand's: a vendor name, or a
     pick_of() dict ({"vendor", "title_has", "title_not"}); see pick_products()."""
@@ -526,10 +565,14 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
         skipped.append(f"{label}: NOTE kept, but prices are in {currency}, not USD (no US storefront served). Tagged Verify on US site")
     log(f"{label}: reading product list ({base})")
     try:
-        gen = shopify_products(base)
-        first = next(gen, None)          # fetch page 1 now so a non-Shopify site fails here
-        allp = itertools.chain([first] if first else [], gen)
-        products = list(itertools.islice(allp, 250 if limit else None))   # sample mode: page 1 only
+        if base in _FEEDS and not limit:
+            products = list(_FEEDS[base])
+        else:
+            gen = shopify_products(base)
+            first = next(gen, None)          # fetch page 1 now so a non-Shopify site fails here
+            allp = itertools.chain([first] if first else [], gen)
+            products = list(itertools.islice(allp, 250 if limit else None))   # sample mode: page 1 only
+            if not limit: _FEEDS[base] = list(products)
     except (requests.RequestException, ValueError):
         if generic:                      # products.json missing or blocked: read the product pages instead
             import generic_adapter
@@ -555,11 +598,17 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
         skipped.append(f"{label}: NOTE kept only the first {MAX_PER_BRAND} of {len(watches)} products (per-brand cap)")
         watches = watches[:MAX_PER_BRAND]
     log(f"{label}: {len(products)} products listed, {len(watches)} to scrape" + (f" (sample of {limit})" if limit else ""))
-    out, reused, not_watches = [], 0, 0
+    out, reused, not_watches, same = [], 0, 0, 0
     for i, p in enumerate(watches, 1):
-        old = (known or {}).get(f"{base}/products/{p['handle']}")
+        url = f"{base}/products/{p['handle']}"
+        old = (known or {}).get(url)
         if old is not None:                      # --resume: already in the output file, leave it alone
             out.append(old); reused += 1; continue
+        prev = (previous or {}).get(url)
+        if unchanged(prev, p):                   # same as last scrape: no page or photo requests
+            rec = refresh(prev, p, outdir)
+            if rec is not None and rec.get("brand") == name:
+                out.append(rec); same += 1; continue
         if out_of_time():
             skipped.append(f"{label}: NOTE stopped at {i-1}/{len(watches)} watches (time budget reached)"); break
         log(f"{label}: watch {i}/{len(watches)}: {p.get('title','?')[:50]}")
@@ -576,6 +625,7 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
         else: rec["image"] = None
         out.append(rec)
     if reused: log(f"{label}: reused {reused} watch(es) already in the output file")
+    if same: log(f"{label}: {same} watch(es) unchanged since the last scrape, reused without fetching their pages")
     if not_watches: skipped.append(f"{label}: NOTE left out {not_watches} product(s) that are not watches (straps, parts, accessories)")
     return out
 
@@ -611,6 +661,7 @@ def main():
     ap.add_argument("--max-per-brand", type=int, default=MAX_PER_BRAND, help=f"cap watches taken from one brand (default {MAX_PER_BRAND})")
     ap.add_argument("--max-minutes", type=float, help="stop starting new work after this many minutes, then save what was collected")
     ap.add_argument("--out", default="watches.json")
+    ap.add_argument("--full", action="store_true", help="re-read every product page and photo, even for products unchanged since the last scrape")
     a = ap.parse_args()
     MAX_GALLERY, DELAY, IMG_DELAY = max(0, a.gallery), a.delay, a.img_delay
     MAX_PER_BRAND = a.max_per_brand
@@ -618,6 +669,8 @@ def main():
     skip_file = pathlib.Path(__file__).with_name("skip_brands.txt")
     skip = {x.strip().lower() for x in a.skip + (skip_file.read_text().splitlines() if skip_file.exists() else [])
             if x.strip() and not x.strip().startswith("#")}
+    previous = {} if a.full else load_previous(a.out)
+    if previous: log(f"Last scrape: {len(previous)} watches; products the store hasn't changed since are reused (--full to re-read all)")
     known = {}
     if a.resume:
         try: known = {w["url"]: w for w in json.loads(pathlib.Path(a.out).read_text()) if w.get("url")}
@@ -664,7 +717,7 @@ def main():
             if kind == "generic":
                 import generic_adapter
                 recs = generic_adapter.scrape_generic(label, name, site, root / "images", sk, not a.no_images, a.max_pages, a.per_brand, known, country=country)
-            else: recs = (scrape_site(label, name, site, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country, vendor) if site
+            else: recs = (scrape_site(label, name, site, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country, vendor, previous) if site
                           else scrape_brand(label, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country))
         except Exception as e: sk.append(f"{label}: {e!r}"); recs = []
         for store in ((vendor or {}).get("also_at") or []) if recs and isinstance(vendor, dict) else []:
