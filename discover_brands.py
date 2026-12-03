@@ -172,15 +172,19 @@ def known_names(paths=("brands.json", "brands_extra.json")):
     ns.discard("")
     return ns
 
+def words(name):
+    return tuple(re.findall(r"[a-z0-9]+", (name or "").lower()))
+
 def skipped_names(path="skip_brands.txt"):
     """Brands the owner left out on purpose (skip_brands.txt): never suggested again."""
     p = pathlib.Path(path)
     if not p.exists(): return set()
-    return {name_key(x) for x in p.read_text().splitlines() if x.strip() and not x.strip().startswith("#")} - {""}
+    return {words(x) for x in p.read_text().splitlines() if x.strip() and not x.strip().startswith("#")} - {()}
 
 def is_skipped(name, skips):
-    k = name_key(name)
-    return bool(k) and any(k == s or (len(s) >= 5 and k.startswith(s)) for s in skips)
+    """'Pagani Design Official Store' is Pagani Design; 'Winnerl' is not Winner (whole words only)."""
+    w = words(name)
+    return bool(w) and any(w[:len(s)] == s or "".join(w) == "".join(s) for s in skips)
 
 def read(url):
     if not allowed(url): S.log(f"robots.txt disallows {url}, skipping"); return None

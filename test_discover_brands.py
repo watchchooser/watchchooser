@@ -129,4 +129,6 @@ def test_skipped_names_are_never_suggested(tmp_path, monkeypatch):
     (tmp_path / "skip_brands.txt").write_text("# c\nPagani Design\nFossil\n")
     s = D.skipped_names()
     assert D.is_skipped("Pagani Design Official Store", s) and D.is_skipped("FOSSIL", s)
-    assert not D.is_skipped("Farer", s) and not D.is_skipped("Fossilized Co", {"fos"})
+    assert not D.is_skipped("Farer", s) and not D.is_skipped("Fossilized Co", s)
+    assert not D.is_skipped("Winnerl", {D.words("Winner")}) and D.is_skipped("WINNER Watches", {D.words("Winner")})
+    assert D.is_skipped("PaganiDesign", s)

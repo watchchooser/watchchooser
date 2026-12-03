@@ -52,3 +52,14 @@ Cluse
 Paul Hewitt
 # cheap Chinese brands the owner left out explicitly
 Pagani Design
+# mass-market quartz brands, left out by the owner (2026-12-03)
+Lige
+Curren
+Naviforce
+Megir
+Skmei
+Poedagar
+Mark Fairwhale
+Sanda
+Forsining
+Winner
