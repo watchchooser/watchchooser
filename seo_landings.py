@@ -93,10 +93,6 @@ def size_copy(mm):
     return [f"A {mm} mm case diameter is {feel}. Diameter is only part of the story, so we also show lug-to-lug length and thickness, which decide how a watch actually wears.",
             f"Listed here are watches whose published case diameter is at least {mm} mm and under {mm + 1} mm."]
 
-def country_copy(name, adj):
-    return [f"These are watches from brands based in {name}. The country shown is where the brand is based, which isn't always where the watch is assembled or where its movement comes from, so check each watch's movement maker and the brand's own information.",
-            f"Use the filters to compare {adj} brands by size, movement and price, or to discover smaller independent makers alongside the established names."]
-
 # ---------------------------------------------------------------------------------------------- landings
 L = []
 def add(path, group, title, h1, desc, intro, f, parent=None, tips=None):
@@ -258,23 +254,7 @@ for p in (200, 500, 1000, 2000, 5000):
     add(f"/price/under-{p}/", G, f"Watches Under ${p:,}: Compare Specs", f"Watches under ${p:,}",
         "Compare {n} watches with a list price under $%s by size, thickness, material, movement and complications." % f"{p:,}", PRICE, usd_lt(p))
 
-G = "By brand origin"
-for name, adj, slug, c in [("Switzerland", "Swiss", "switzerland", "Switzerland"), ("Japan", "Japanese", "japan", "Japan"),
-                            ("Germany", "German", "germany", "Germany"), ("the United States", "American", "united-states", "United States"),
-                            ("the United Kingdom", "British", "united-kingdom", "United Kingdom"), ("Denmark", "Danish", "denmark", "Denmark"),
-                            ("France", "French", "france", "France"), ("Italy", "Italian", "italy", "Italy"), ("Canada", "Canadian", "canada", "Canada"),
-                            ("Australia", "Australian", "australia", "Australia"), ("the Netherlands", "Dutch", "netherlands", "Netherlands"),
-                            ("Singapore", "Singaporean", "singapore", "Singapore"), ("Hong Kong", "Hong Kong", "hong-kong", "Hong Kong"),
-                            ("China", "Chinese", "china", "China"), ("India", "Indian", "india", "India"), ("Sweden", "Swedish", "sweden", "Sweden"),
-                            ("Poland", "Polish", "poland", "Poland"), ("Spain", "Spanish", "spain", "Spain"), ("Malaysia", "Malaysian", "malaysia", "Malaysia")]:
-    add(f"/origin/{slug}/", G, f"{adj} Watch Brands & Watches", f"Watches from {adj} brands",
-        "Compare {n} watches from brands based in %s by size, material, movement and price." % name, country_copy(name, adj), country(c))
-add("/origin/switzerland/automatic/", G, "Swiss Automatic Watches Compared", "Automatic watches from Swiss brands",
-    "Compare {n} automatic watches from Swiss brands by size, thickness, calibre and price.", country_copy("Switzerland", "Swiss")[:1] + AUTOMATIC[:1],
-    all_of(country("Switzerland"), mov("Automatic")), parent="/origin/switzerland/")
-add("/origin/japan/automatic/", G, "Japanese Automatic Watches Compared", "Automatic watches from Japanese brands",
-    "Compare {n} automatic watches from Japanese brands by size, thickness, calibre and price.", country_copy("Japan", "Japanese")[:1] + AUTOMATIC[:1],
-    all_of(country("Japan"), mov("Automatic")), parent="/origin/japan/")
+# Country-of-origin pages were removed (Dec 2026): the finder's Country filter covers them; /origin/* redirects to the finder.
 
 MICRO = ["Microbrands are small, independent watch companies, often founded by enthusiasts, that sell mostly online and in limited runs. Many build on proven movements from Seiko, Miyota or Sellita and compete on design, materials and value for money.",
          "We count a brand as a microbrand when it is listed by Microbrand Atlas and is not one of the major watch groups or long-established mainstream makers."]

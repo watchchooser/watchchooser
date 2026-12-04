@@ -683,7 +683,9 @@ def build(dist, watches, brands_json="brands.json"):
             old = f"/brands/{bslug[w['brand']]}/{slug(model_name({'brand': w['brand'], 'name': name})) or 'x'}/"
             if old != w["p"] and old not in live and old not in redirects:
                 redirects[old] = f"{w['p']}?v={s}"
-    (dist / "_redirects").write_text("".join(f"{a} {b} 301\n" for a, b in sorted(redirects.items())[:REDIRECT_LIMIT]))
+    rules = ["/origin/* / 301"]                         # country pages were removed; the finder's Country filter replaces them
+    (dist / "_redirects").write_text("".join(r + "\n" for r in rules)
+                                     + "".join(f"{a} {b} 301\n" for a, b in sorted(redirects.items())[:REDIRECT_LIMIT]))
     # watch pages
     bucket = collections.defaultdict(list)
     for w in sorted(pages, key=lambda w: (-score(w), w["id"])):
