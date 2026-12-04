@@ -27,3 +27,12 @@ def test_decisions():
     assert len(pub) == 2 and not held
     pub, held, gone = R.split([w(), bad], {"published": set(), "removed": {"b2"}})
     assert len(pub) == 1 and not held and gone == 1
+
+
+def test_clothing_with_default_movement_is_held():
+    # the bib shorts that got through: a quartz default and a weight, but no watch dimensions
+    assert R.reason(w(name="Men's bib shorts", size=None, thick=None, lug=None, l2l=None, mov="Quartz", price=175, currency="USD"))
+
+def test_watch_named_with_a_case_word_is_fine():
+    assert R.reason(w(name="Hurricane GMT - Titanium Case", size=None, thick=None, lug=None, l2l=None, mov="Automatic")) is None
+    assert R.reason(w(name="Crafter Blue Precision Screwdriver", size=40)) is None
