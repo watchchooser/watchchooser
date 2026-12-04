@@ -102,7 +102,7 @@ q.addEventListener("keydown",e=>{
 sug.addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]");if(li){e.preventDefault();pick(+li.dataset.i)}});
 q.addEventListener("blur",()=>setTimeout(()=>sug.hidden=true,150));
 WC.loadWatches().then(d=>{
- W=d;byId=new Map(d.map(w=>[w.id,w]));
+ W=d;byId=WC.indexById(d);
  const fromURL=(params.get("ids")||"").split(",").map(decodeURIComponent).filter(id=>byId.has(id));
  if(fromURL.length)WC.cmpSet(fromURL);         // a shared link replaces this browser's list
  render();

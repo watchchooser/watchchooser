@@ -17,15 +17,26 @@
  const vs = w.variants || [];
  const img = v => v.image ? "/" + v.image.replace(/^\//, "") : v.image_url || (w.image ? "/" + w.image.replace(/^\//, "") : w.image_url);
  const priceStr = p => p == null ? "" : (w.currency && w.currency !== "USD" ? w.currency + " " : "$") + Number(p).toLocaleString();
- document.querySelectorAll(".vs .sw").forEach(btn => btn.addEventListener("click", () => {
-  const v = vs[+btn.dataset.v]; if (!v) return;
-  document.querySelectorAll(".vs .sw").forEach(x => { const on = x === btn; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false") });
+ let cur = 0;
+ // Pick colourway i: picture, name, price, maker link, and the specs that differ for it (dial material, colour...).
+ function show(i, remember) {
+  const v = vs[i]; if (!v) return;
+  cur = i;
+  document.querySelectorAll(".vs .sw").forEach(x => { const on = +x.dataset.v === i; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false") });
   const m = $("mainImg"); if (m && img(v)) m.src = img(v);
   if ($("vn")) $("vn").textContent = v.name + (v.available === false ? " · sold out" : "");
   if ($("price")) $("price").textContent = priceStr(v.price ?? w.price);
- }));
+  const mk = $("makerLink"); if (mk) mk.href = v.url || w.url;
+  const vw = WC.vview(w, i);
+  document.querySelectorAll("[data-k]").forEach(el => { if (el.tagName === "TD" || el.tagName === "DD") el.innerHTML = WC.cell(vw, el.dataset.k) });
+  if (remember && v.s) { const u = new URL(location.href); if (i) u.searchParams.set("v", v.s); else u.searchParams.delete("v"); history.replaceState(null, "", u) }
+ }
+ document.querySelectorAll(".vs .sw").forEach(btn => btn.addEventListener("click", () => show(+btn.dataset.v, true)));
+ const want = WC.vindex(w, new URLSearchParams(location.search).get("v"));
+ if (want > 0) { show(want, false); const b = document.querySelector(`.vs .sw[data-v="${want}"]`); if (b && b.scrollIntoView) b.scrollIntoView({block: "nearest", inline: "nearest"}) }
  WC.applyOverrides([w]).then(() => {
   if (!Object.values(w.src || {}).includes("community")) return;
-  document.querySelectorAll("td[data-k]").forEach(td => { td.innerHTML = WC.cell(w, td.dataset.k) });
+  const vw = WC.vview(w, cur);
+  document.querySelectorAll("td[data-k],dd[data-k]").forEach(td => { td.innerHTML = WC.cell(vw, td.dataset.k) });
  });
 })();

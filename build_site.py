@@ -10,6 +10,7 @@ from specs_ext import enrich_record
 import editorial
 import seo_build
 import nonwatch
+import variants
 
 DROP_WATCH = {"images", "source", "spec_source", "product_type", "updated_at", "parser"}   # gallery photos etc. aren't shown on the site
 DROP_VARIANT = {"sku"}
@@ -50,6 +51,8 @@ def main(dist="dist"):
     watches, removed = nonwatch.filter_watches(load_watches())   # straps, rolls, parts, services: never published
     if removed: print(f"left out {len(removed)} products that are not watches (see nonwatch.py)")
     watches = slim(editorial.apply(watches))           # review values first, so calibre rules can use them
+    watches, folded = variants.group(watches)          # colourways of one model -> one watch with variants
+    if folded: print(f"folded {folded} colourway listings into the watch they belong to (see variants.py)")
     for page in PAGES:
         if pathlib.Path(page).exists(): shutil.copy(page, dist / page)
     if pathlib.Path("images").is_dir(): shutil.copytree("images", dist / "images")

@@ -105,7 +105,7 @@ function brandSection(){
  return `<h3>Brand</h3><p class="bhint">Click to include, click again to exclude, click again to clear</p><div class="bchips">${top.map(chip).join("")}</div>`
  +(rest.length?`<details class="moreb"><summary>More brands (${rest.length})</summary><div class="inner"><input type="search" class="bsearch" id="bsearch" placeholder="Filter brand list" aria-label="Filter brand list"><div class="bchips" id="bchipsRest">${rest.map(chip).join("")}</div></div></details>`:"");
 }
-function xVals(k){const out=new Set();W.forEach(w=>{const v=w[k];if(v==null||(w.na||[]).includes(k))return;(Array.isArray(v)?v:[v]).forEach(x=>out.add(x))});return [...out].sort()}
+function xVals(k){const out=new Set();const add=(v,w)=>{if(v==null||(w.na||[]).includes(k))return;(Array.isArray(v)?v:[v]).forEach(x=>out.add(x))};W.forEach(w=>{add(w[k],w);(w.variants||[]).forEach(v=>{if(v.x&&k in v.x)add(v.x[k],w)})});return [...out].sort()}
 function extSection(){
  const parts=XF.map(f=>{
   const label=f.label||WC.BY_KEY[f.k].label;
@@ -192,7 +192,12 @@ f.addEventListener("click",e=>{
  $("wr").value=0;S.q="";$("q").value="";SHOW=PAGE;render();
 });
 // An unstated spec never matches an active filter on that spec.
-function ok(w){return(!S.brand.size||S.brand.has(w.brand))&&!S.brandEx.has(w.brand)&&(!S.country||w.country===S.country)&&(!S.q||hay(w).includes(S.q))&&(S.l2l>=LL1||(w.l2l==null?S.unk:w.l2l<=S.l2l))&&(!S.sizeb.size||S.sizeb.has(sizeBucketOf(w)))
+// A watch with colourways matches when any one colourway does (search "mother of pearl" finds the MOP Ascent 34);
+// w._m remembers which, so its card and link open on that colourway.
+function ok(w){const vs=w.variants||[];w._m=0;
+ if(vs.length>1){for(let i=0;i<vs.length;i++){if(okv(WC.vview(w,i),(w.brand+" "+w.name+" "+vs[i].name).toLowerCase())){w._m=i;return true}}return false}
+ return okv(w,hay(w))}
+function okv(w,txt){return(!S.brand.size||S.brand.has(w.brand))&&!S.brandEx.has(w.brand)&&(!S.country||w.country===S.country)&&(!S.q||txt.includes(S.q))&&(S.l2l>=LL1||(w.l2l==null?S.unk:w.l2l<=S.l2l))&&(!S.sizeb.size||S.sizeb.has(sizeBucketOf(w)))
 &&((S.min<=SZ0&&S.max>=SZ1)||(w.size==null?S.unk:w.size>=S.min&&w.size<=S.max))
 &&(!S.mat.size||S.mat.has(matOf(w)))&&(!S.lug||String(w.lug)===S.lug)&&(!S.mov||movOf(w)===S.mov)
 &&(!S.comp||(w.comps||[]).includes(S.comp))&&(!S.wr||(w.wr==null&&S.unk)||(w.wr||0)>=S.wr)&&xok(w)}
@@ -205,18 +210,20 @@ const priceStr=(w,p)=>p==null?null:(w.currency&&w.currency!=="USD"?w.currency+" 
 const picHTML=(w,src)=>src?`<img src="${esc(src)}" alt="${esc(w.brand+" "+w.name)}" loading="lazy" onerror="this.outerHTML=this.dataset.f" data-f='${ART}'>`:art();
 const vLabel=v=>v.name+(v.available===false?" · sold out":"");
 const idOf=w=>encodeURIComponent(w.id||w.url||"");
-const linkFor=w=>w.p||"/watch.html?id="+idOf(w);   // w.p = the watch's own static page, when it has one
+const linkFor=(w,i)=>{const base=w.p||"/watch.html?id="+idOf(w),v=i&&w.variants&&w.variants[i];return v&&v.s?base+(base.includes("?")?"&":"?")+"v="+encodeURIComponent(v.s):base};   // w.p = the watch's own static page, when it has one
 const VMAX=5;
 const PAGE=60;let SHOW=PAGE;let SHOWN=[];
 function cardHTML(w,k){
  const vsAll=w.variants&&w.variants.length>1;
- const vshow=vsAll?w.variants.slice(0,VMAX):[];
+ const m=vsAll?(w._m||0):0, mv=vsAll?w.variants[m]:null, vw=vsAll?WC.vview(w,m):w;   // the colourway the filters matched
+ const order=vsAll?[m,...w.variants.map((_,i)=>i).filter(i=>i!==m)]:[];
+ const vshow=order.slice(0,VMAX).map(i=>[i,w.variants[i]]);
  const extra=vsAll?w.variants.length-vshow.length:0;
- const sw=vsAll?`<div class="vc">${w.variants.length} variants${w.option_names&&w.option_names.length?" · "+esc(w.option_names.join(" / ")):""}</div><div class="vs" role="group" aria-label="${esc((w.option_names&&w.option_names[0])||"Variants")}">${vshow.map((v,j)=>{const src=v.image||v.image_url;
-  return `<button type="button" class="sw${j?"":" on"}" data-w="${k}" data-v="${j}" aria-pressed="${j?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div>${extra>0?`<a class="vmore" href="${esc(linkFor(w))}">+${extra} more variant${extra>1?"s":""} — view all →</a>`:""}<div class="vn">${esc(vLabel(w.variants[0]))}</div>`:"";
- const first=vsAll?w.variants[0].price:null;
- return `<article class="card"><a class="pic" href="${esc(linkFor(w))}" aria-label="View details for ${esc(w.brand+" "+w.name)}">${picHTML(w,(vsAll&&(w.variants[0].image||w.variants[0].image_url))||w.image||w.image_url)}</a><div class="bd"><div class="br">${esc(w.brand)}</div><a class="nm" href="${esc(linkFor(w))}">${esc(w.name)}</a>${sw}
-<div class="sp">${srow(w,"country","Country")}${srow(w,"size","Case size")}${srow(w,"l2l","Lug to lug")}${srow(w,"thick","Thickness")}${srow(w,"lug","Lug width")}${srow(w,"mat","Material")}${srow(w,"mov","Movement")}${srow(w,"wr","Water res.")}${row("Price",priceStr(w,first??w.price),"pv")}</div>
+ const sw=vsAll?`<div class="vc">${w.variants.length} variants${w.option_names&&w.option_names.length?" · "+esc(w.option_names.join(" / ")):""}</div><div class="vs" role="group" aria-label="${esc((w.option_names&&w.option_names[0])||"Variants")}">${vshow.map(([j,v],n)=>{const src=v.image||v.image_url;
+  return `<button type="button" class="sw${n?"":" on"}" data-w="${k}" data-v="${j}" aria-pressed="${n?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div>${extra>0?`<a class="vmore" href="${esc(linkFor(w,m))}">+${extra} more variant${extra>1?"s":""} — view all →</a>`:""}<div class="vn">${esc(vLabel(mv))}</div>`:"";
+ const first=vsAll?mv.price:null;
+ return `<article class="card"><a class="pic" href="${esc(linkFor(w,m))}" aria-label="View details for ${esc(w.brand+" "+w.name)}">${picHTML(w,(vsAll&&(mv.image||mv.image_url))||w.image||w.image_url)}</a><div class="bd"><div class="br">${esc(w.brand)}</div><a class="nm" href="${esc(linkFor(w,m))}">${esc(w.name)}</a>${sw}
+<div class="sp">${srow(vw,"country","Country")}${srow(vw,"size","Case size")}${srow(vw,"l2l","Lug to lug")}${srow(vw,"thick","Thickness")}${srow(vw,"lug","Lug width")}${srow(vw,"mat","Material")}${srow(vw,"mov","Movement")}${srow(vw,"wr","Water res.")}${row("Price",priceStr(w,first??w.price),"pv")}</div>
 <div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div><div class="cact"><button type="button" class="cmpb" data-cmp="${esc(w.id)}" aria-pressed="${WC.cmpGet().includes(w.id)}">${WC.cmpGet().includes(w.id)?"✓ Comparing":"+ Compare"}</button><a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">Maker's site →</a></div></div></article>`}
 function render(){let r=W.filter(ok);const s=$("sort").value;
  r.sort((a,b)=>s==="sa"?(a.size??99)-(b.size??99):s==="sd"?(b.size??0)-(a.size??0):s==="pa"?(a.price??1e9)-(b.price??1e9):s==="co"?(a.country||"￿").localeCompare(b.country||"￿")||a.brand.localeCompare(b.brand):a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name));
@@ -229,7 +236,8 @@ $("grid").addEventListener("click",e=>{if(e.target.id==="moreBtn"){SHOW+=PAGE;re
  card.querySelectorAll(".sw").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
  card.querySelector(".pic").innerHTML=picHTML(w,v.image||v.image_url||w.image||w.image_url);
  card.querySelector(".vn").textContent=vLabel(v);
- card.querySelector(".pv").textContent=priceStr(w,v.price??w.price)??"—"});
+ card.querySelector(".pv").textContent=priceStr(w,v.price??w.price)??"—";
+ card.querySelectorAll("a.pic,a.nm,a.vmore").forEach(a=>a.href=linkFor(w,+b.dataset.v))});
 buildFilters();
 WC.loadWatches().then(d=>{if(!Array.isArray(d)||!d.length)throw new Error('watches.json has no watches in it. Re-run the scraper and check skipped.txt');W=d;buildFilters();render();WC.mountTray(W)}).catch(e=>{$('count').textContent='';$('grid').innerHTML='<div class="none">Could not load watches: '+esc(e.message)+'<br><br>For a local preview run python3 build_site.py, then serve the dist folder (cd dist && python3 -m http.server).</div>'});
 </script></body></html>
