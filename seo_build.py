@@ -23,11 +23,14 @@ import heapq, bisect, collections, html, json, os, pathlib, re, statistics, unic
 from urllib.parse import quote
 from seo_landings import LANDINGS
 import nonwatch
+import site_pages
 
 SITE = "https://watchchooser.com"
 NAME = "Watch Chooser"
 REDIRECT_LIMIT = 2000      # Cloudflare Pages: static redirects per deployment
 FILE_LIMIT = 20000          # Cloudflare Pages free plan: max files per deployment
+SHARD_SLOTS = 400          # files kept free for the on-request watch pages' data (see build_shards)
+SHARD_BYTES = 180_000      # target size of one data shard: small enough to parse well inside the free plan's 10 ms CPU
 HEADROOM = 300              # spare room for new static files without breaking deploys
 MIN_SCORE = 6               # of KEY specs
 MIN_WATCHES, MIN_BRANDS = 8, 3
@@ -61,7 +64,7 @@ def robots_txt():
             "# Search engines are welcome. AI-training, bulk-data and SEO-tool crawlers are not.\n"
             "# The catalogue is a curated, hand-reviewed dataset; please do not copy it in bulk.\n\n"
             + groups +
-            "User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /*?\nDisallow: /*.json$\n\n"
+            "User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /_wdata/\nDisallow: /*?\nDisallow: /*.json$\n\n"
             f"Sitemap: {SITE}/sitemap.xml\n")
 
 def slug(s, maxlen=80):
@@ -191,11 +194,12 @@ def plan(watches, reserved_files):
             else:
                 seen[sig] = w
                 primaries.append(w)
-    budget = FILE_LIMIT - HEADROOM - reserved_files
+    # the best-scoring watches get a static file; the rest get the same kind of page, built on request by
+    # functions/brands/[[path]].js from data shards (Cloudflare Pages allows 20,000 files on the free plan)
+    budget = FILE_LIMIT - HEADROOM - reserved_files - SHARD_SLOTS
     primaries.sort(key=lambda w: (-score(w), w["id"]))
-    dropped = max(0, len(primaries) - budget)
-    pages = primaries[:budget]
-    keep = {w["id"] for w in pages}
+    pages, dyn = primaries[:budget], primaries[budget:]
+    keep = {w["id"] for w in primaries}
     # brand slugs (stable: sorted by name, later clash gets -2)
     bslug, used = {}, set()
     for b in sorted({w["brand"] for w in watches if w.get("brand")}):
@@ -206,7 +210,7 @@ def plan(watches, reserved_files):
         used.add(s); bslug[b] = s
     # model slugs: clean name; an id suffix only where two pages of one brand would collide
     by_slug = collections.defaultdict(list)
-    for w in pages:
+    for w in pages + dyn:
         by_slug[(bslug[w["brand"]], slug(model_name(w)) or w["id"][:6])].append(w)
     merged = set()
     for (b, s), ws in by_slug.items():
@@ -225,21 +229,22 @@ def plan(watches, reserved_files):
             if first_with[label(w)] is not w:
                 w["p"] = first_with[label(w)]["p"]; merged.add(w["id"])
     pages = [w for w in pages if w["id"] not in merged]
+    dyn = [w for w in dyn if w["id"] not in merged]
     for w, primary in dupes:
         if primary["id"] in keep:
             w["p"] = primary["p"]
-    return dict(pages=pages, bslug=bslug, dropped=dropped, dupes=len(dupes) + len(merged), candidates=len(cands))
+    return dict(pages=pages, dyn=dyn, bslug=bslug, dupes=len(dupes) + len(merged), candidates=len(cands))
 
 # ------------------------------------------------------------------------------------------------ page shell
 NAV = ('<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Browse</a><a href="/brands/">Brands</a><a href="/compare.html">Compare</a></nav></header>'
        + '<form class="topsearch" action="/" method="get" role="search"><input type="search" name="q" placeholder="Search watches: brand, model, colour, dial…" aria-label="Search all watches" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></form>')
 FOOT = ('<footer class="site"><p>Specs come from each maker\'s own product pages, the movement makers\' published specifications and open reference data, '
         'with sources marked on every watch. <i>Unknown</i> means a spec hasn\'t been published or found yet. Always confirm details on the maker\'s site before buying.</p>'
-        '<p><a href="/">Watch finder</a> · <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a> · <a href="/feedback/">Feedback</a></p></footer>')
+        + site_pages.FOOTER_LINKS + '</footer>')
 
 # Where the Feedback page's email goes. Kept out of the HTML as one string (the page assembles it in the browser)
 # so address-harvesting bots that read raw HTML don't pick it up.
-FEEDBACK_EMAIL = ("watchchooser", "gmail.com")
+FEEDBACK_EMAIL = ("feedback", "watchchooser.com")   # forwarded to the owner's inbox by Cloudflare Email Routing
 FEEDBACK_TOPICS = ["General feedback", "A brand or watch is missing", "Something's wrong on a page", "Idea for a feature",
                    "I run a watch brand", "Something else"]
 
@@ -559,6 +564,7 @@ def brand_page(b, path, ws_pages, ws_all, site):
     bs = brand_short(b)
     body = (f'<main class="list-page"><h1>{esc(bs)} watches</h1><p class="lede">{esc(intro)}</p>{glance(s)}'
             + (f'<p><a class="maker" href="{esc(site)}" target="_blank" rel="noopener">{esc(b)} official website →</a></p>' if site else "")
+            + f'<p class="note">Are you {esc(b)}? Fix a spec, change an image or get in touch: <a href="/for-brands/">information for brands</a>.</p>'
             + f'<div class="grid">{"".join(card(w, i < 4) for i, w in enumerate(top))}</div>{table}'
             + (f'<p class="note">{more:,} more {esc(b)} listing{"s" if more != 1 else ""} with fewer published specs can be filtered in the <a href="/">watch finder</a>.</p>' if more > 0 else "")
             + "</main>")
@@ -643,13 +649,43 @@ def flag_prices(watches):
             w["_price_bad"] = True; n += 1
     return n
 
+def fnv1a(s):
+    """32-bit FNV-1a over the string's UTF-16 code units: the same number functions/brands/[[path]].js computes."""
+    h = 0x811C9DC5
+    for ch in s.encode("utf-16-le").decode("utf-16-le"):
+        for unit in ([ord(ch)] if ord(ch) < 0x10000 else [0xD800 + ((ord(ch) - 0x10000) >> 10), 0xDC00 + ((ord(ch) - 0x10000) & 0x3FF)]):
+            h = ((h ^ unit) * 0x01000193) & 0xFFFFFFFF
+    return h
+
+def build_shards(dist, html_by_path):
+    """Watch pages that don't fit in the file limit: their finished HTML, grouped into _wdata/<k>.txt by a hash of
+    the page path, plus _wdata/meta.json with the shard count. functions/brands/[[path]].js serves them.
+    Shard layout: one line of JSON {path: [start, length]} (UTF-16 offsets into the rest), then the pages back to back.
+    The function parses only that small index and slices the text, which keeps it well inside the free plan's 10 ms CPU."""
+    out = dist / "_wdata"
+    out.mkdir(exist_ok=True)
+    total = sum(len(h.encode()) for h in html_by_path.values())
+    n = max(1, min(SHARD_SLOTS - 1, -(-total // SHARD_BYTES)))
+    shards = [dict() for _ in range(n)]
+    for path, html in html_by_path.items():
+        shards[fnv1a(path) % n][path] = html
+    u16 = lambda s: len(s.encode("utf-16-le")) // 2
+    for k, s in enumerate(shards):
+        index, pos = {}, 0
+        for path, html in s.items():
+            index[path] = [pos, u16(html)]; pos += u16(html)
+        (out / f"{k}.txt").write_text(json.dumps(index, separators=(",", ":")) + "\n" + "".join(s.values()))
+    (out / "meta.json").write_text(json.dumps({"n": n, "pages": len(html_by_path)}))
+    return n
+
 def build(dist, watches, brands_json="brands.json"):
     dist = pathlib.Path(dist)
     pre = sum(1 for p in dist.rglob("*") if p.is_file())
     nbrands = len({w["brand"] for w in watches if w.get("brand")})
     reserved = pre + nbrands + len(LANDINGS) + 20      # brand pages, landings, hubs, sitemaps, robots, 404, css/js
     info = plan(watches, reserved)
-    pages, bslug = info["pages"], info["bslug"]
+    static_pages, dyn, bslug = info["pages"], info["dyn"], info["bslug"]
+    pages = static_pages + dyn                          # every watch page, whether a file or built on request
     sites, tiers = {}, {}
     if pathlib.Path(brands_json).exists():
         for b in json.loads(pathlib.Path(brands_json).read_text()):
@@ -691,8 +727,9 @@ def build(dist, watches, brands_json="brands.json"):
     for w in sorted(pages, key=lambda w: (-score(w), w["id"])):
         if has(w, "size"): bucket[(w.get("mov"), w.get("mat"), round(w["size"]))].append(w)
     insights = Insights(real)
-    for w in pages:
+    for w in static_pages:
         write(dist, w["p"], watch_page(w, bslug, brand_pages, bucket, insights, published))
+    shards = build_shards(dist, {w["p"]: watch_page(w, bslug, brand_pages, bucket, insights, published) for w in dyn})
     # brand pages + index
     indexable_brands = []
     for b, ws in brand_pages.items():
@@ -727,13 +764,16 @@ def build(dist, watches, brands_json="brands.json"):
         t = t.replace("<!--SEO:BROWSE-->", browse_block(published, [(b, f"/brands/{bslug[b]}/") for b in sorted(top, key=str.lower)]))
         idx.write_text(t)
     write(dist, "/feedback/", feedback_page())
+    for make in site_pages.ALL:                       # about, contact, for brands, terms, privacy, disclosure
+        path, title, desc, body = make()
+        write(dist, path, page(path, title, desc, body, [("Home", "/"), (title, path)]))
     # 404
     (dist / "404.html").write_text(page("/404.html", "Page not found", "That page doesn't exist.", '<main class="list-page"><h1>Page not found</h1><p class="lede">That page doesn\'t exist, or the watch is no longer listed.</p>'
                                         '<p><a href="/">Open the watch finder</a> · <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a></p></main>', noindex=True))
     # sitemaps
     sm = dist / "sitemaps"; sm.mkdir(exist_ok=True)
     urlset = lambda urls: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{esc(SITE + u)}</loc></url>\n" for u in urls) + "</urlset>\n"
-    (sm / "pages.xml").write_text(urlset(["/", "/browse/", "/brands/", "/feedback/"] + [l["path"] for l in published] + sorted(indexable_brands)))
+    (sm / "pages.xml").write_text(urlset(["/", "/browse/", "/brands/", "/feedback/"] + site_pages.PATHS + [l["path"] for l in published] + sorted(indexable_brands)))
     wurls = sorted(w["p"] for w in pages)
     names = []
     for i in range(0, len(wurls), 40000):
@@ -741,14 +781,15 @@ def build(dist, watches, brands_json="brands.json"):
     (dist / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"<sitemap><loc>{SITE}/sitemaps/{n}</loc></sitemap>\n" for n in ["pages.xml"] + names) + "</sitemapindex>\n")
     (dist / "robots.txt").write_text(robots_txt())
-    (dist / "_headers").write_text("/admin*\n  X-Robots-Tag: noindex\n/api/*\n  X-Robots-Tag: noindex\n/watch*\n  X-Robots-Tag: noindex\n/compare*\n  X-Robots-Tag: noindex\n"
+    (dist / "_headers").write_text("/admin*\n  X-Robots-Tag: noindex\n/_wdata/*\n  X-Robots-Tag: noindex\n/api/*\n  X-Robots-Tag: noindex\n/watch*\n  X-Robots-Tag: noindex\n/compare*\n  X-Robots-Tag: noindex\n"
                                    "/site.css\n  Cache-Control: public, max-age=86400\n/fields.js\n  Cache-Control: public, max-age=300\n/watch-page.js\n  Cache-Control: public, max-age=300\n")
     if os.environ.get("SITE_PUBLIC") == "1":
         # once the preview login is gone, only admin + API need the Functions middleware; static pages are served
         # directly (faster, and they no longer count against the free plan's daily Functions requests)
-        (dist / "_routes.json").write_text(json.dumps({"version": 1, "include": ["/admin", "/admin.html", "/admin/*", "/api/*"], "exclude": []}))
+        (dist / "_routes.json").write_text(json.dumps({"version": 1, "include": ["/admin", "/admin.html", "/admin/*", "/api/*", "/brands/*"], "exclude": []}))
     files = sum(1 for p in dist.rglob("*") if p.is_file())
-    report = dict(price_outliers=price_flags, watch_pages=len(pages), candidates=info["candidates"], duplicates_merged=info["dupes"], over_budget=info["dropped"], brand_pages=len(brand_pages),
+    report = dict(price_outliers=price_flags, watch_pages=len(pages), static_watch_pages=len(static_pages), on_request_watch_pages=len(dyn), data_shards=shards,
+                  candidates=info["candidates"], duplicates_merged=info["dupes"], brand_pages=len(brand_pages),
                   indexable_brand_pages=len(indexable_brands), landings_published=len(published), landings_skipped=len(LANDINGS) - len(published), files=files)
     print("SEO build:", json.dumps(report))
     if files > FILE_LIMIT:

@@ -24,6 +24,10 @@ on:
       - seo_build.py
       - seo_landings.py
       - nonwatch.py
+      - variants.py
+      - site_pages.py
+      - watch-page.js
+      - site.css
       - site.css
       - watch-page.js
       - .github/workflows/deploy.yml
