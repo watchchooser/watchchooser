@@ -320,7 +320,7 @@ def card(w, eager=False):
     specs = [(BY_KEY[k]["label"], fmt(w, k)) for k in ("size", "thick", "l2l", "mov") if has(w, k)]
     pic = img_of(w)
     img = (f'<img src="{esc(pic)}" alt="{esc(display_name(w))}" width="220" height="160" decoding="async"{" fetchpriority=\"high\"" if eager else " loading=\"lazy\""}>' if pic else "")
-    return (f'<article class="card"><a class="pic" href="{esc(w["p"])}" tabindex="-1" aria-hidden="true">{img}</a><div class="bd"><div class="br">{esc(w["brand"])}</div>'
+    return (f'<article class="card"><a class="pic" href="{esc(w["p"])}" tabindex="-1" aria-hidden="true">{img}</a><div class="bd"><div class="br"><a href="/?brand={quote(w["brand"], safe="")}">{esc(w["brand"])}</a></div>'
             f'<a class="nm" href="{esc(w["p"])}">{esc(w["name"])}</a><dl class="sp">' + "".join(f"<dt>{esc(a)}</dt><dd>{esc(b)}</dd>" for a, b in specs)
             + "</dl>" + (f'<div class="price">{esc(price_str(w))}</div>' if has(w, "price") else "") + "</div></article>")
 
@@ -510,7 +510,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
     same, other = similar(w, brand_pages, bucket)
     ins = insights.lines(w)
     explore = watch_landings(w, published)
-    body = (f'<main class="watch"><header class="wh"><div class="br"><a href="{esc(bpath)}">{esc(w["brand"])}</a></div><h1>{esc(core)}{esc(twin)}</h1></header>'
+    body = (f'<main class="watch"><header class="wh"><div class="br"><a href="/?brand={quote(w["brand"], safe="")}">{esc(w["brand"])}</a></div><h1>{esc(core)}{esc(twin)}</h1></header>'
             f'<div class="wgrid"><div><div class="bigpic">' + (f'<img id="mainImg" src="{esc(main_img)}" alt="{esc(core)}" width="420" height="320" fetchpriority="high">' if main_img else "") + "</div>"
             + sw + f'<div class="price" id="price">{esc(price_str(w, price0))}</div></div>'
             f'<div><dl class="keyspec">{key}</dl>' + (f'<div class="tg">{tags}</div>' if tags else "")
