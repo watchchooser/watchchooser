@@ -42,3 +42,15 @@ CREATE TABLE IF NOT EXISTS overrides (
   updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (watch_id, field)
 );
+
+-- Admin decisions on suspect listings the build holds back (review.py; /admin -> "Listings to review").
+-- published: shown on the site (record = the listing as it was held); removed: never shown again.
+CREATE TABLE IF NOT EXISTS listing_reviews (
+  watch_id   TEXT PRIMARY KEY,
+  decision   TEXT NOT NULL CHECK (decision IN ('published', 'removed')),
+  record     TEXT,
+  brand      TEXT,
+  name       TEXT,
+  reason     TEXT,
+  decided_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

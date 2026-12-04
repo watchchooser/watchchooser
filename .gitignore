@@ -7,3 +7,4 @@ dist/
 node_modules/
 .dev.vars
 .wrangler/
+listing_decisions.json

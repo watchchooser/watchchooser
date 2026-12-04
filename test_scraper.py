@@ -435,6 +435,7 @@ def test_build_site_slims_and_limits(tmp_path, monkeypatch):
     (tmp_path / "index.html").write_text("<html>")
     (tmp_path / "watches.json").write_text(json.dumps([{"name": "A", "images": [{"url": "g"}], "spec_source": "page",
                                                        "variants": [{"name": "v", "sku": "S1", "price": 1}]}]))
+    monkeypatch.setattr(build_site.review, "reason", lambda w: None)   # bare test records would be held for review
     build_site.main("dist")
     w = json.loads((tmp_path / "dist" / "watches.json").read_text())
     assert w == [{"name": "A", "variants": [{"name": "v", "price": 1}], "id": build_site.watch_id("A")}]

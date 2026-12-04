@@ -11,6 +11,7 @@ import editorial
 import seo_build
 import nonwatch
 import variants
+import review
 
 DROP_WATCH = {"images", "source", "spec_source", "product_type", "updated_at", "parser"}   # gallery photos etc. aren't shown on the site
 DROP_VARIANT = {"sku"}
@@ -67,11 +68,16 @@ def main(dist="dist"):
     watches = slim(editorial.apply(watches))           # review values first, so calibre rules can use them
     watches, folded = variants.group(watches)          # colourways of one model -> one watch with variants
     if folded: print(f"folded {folded} colourway listings into the watch they belong to (see variants.py)")
+    watches, held, dropped = review.split(watches, review.load_decisions())   # suspect listings wait for the admin
+    print(f"held {len(held)} suspect listings for review in /admin; {dropped} removed by the admin")
     for page in PAGES:
         if pathlib.Path(page).exists(): shutil.copy(page, dist / page)
     if pathlib.Path("images").is_dir(): shutil.copytree("images", dist / "images")
     seo_build.build(dist, watches)                    # static pages; also sets w["p"], the watch's own page
     bust_cache(dist)                                   # new code reaches browsers that cached the old files
+    (dist / "admin").mkdir(exist_ok=True)              # behind the admin login (functions/_middleware.js)
+    (dist / "admin" / "review.json").write_text(json.dumps(
+        [{"reason": r, "watch": {k: v for k, v in w.items() if not k.startswith("_")}} for w, r in held], ensure_ascii=False, separators=(",", ":")))
     for w in watches:                                  # build-only helper keys never reach the data files
         for k in [k for k in w if k.startswith("_")]: del w[k]
     data = json.dumps(watches, ensure_ascii=False, separators=(",", ":"))
