@@ -23,7 +23,7 @@ p{max-width:75ch}.lede{font-size:17px}.note{font:13px system-ui,sans-serif;color
 .card .pic{background:var(--chip);height:160px;display:flex;align-items:center;justify-content:center}
 .card .pic img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
 .card .bd{padding:10px 12px;font:13px system-ui,sans-serif;display:flex;flex-direction:column;gap:4px;flex:1}
-.br{font:11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--acc)}.br a{text-decoration:none}
+.br{font:11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--acc)}.br a{color:inherit;text-decoration:none}.br a:hover{text-decoration:underline}
 .card .nm{font:600 15px Georgia,serif;color:var(--ink);text-decoration:none}.card .nm:hover{text-decoration:underline}
 .sp{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;margin:0;color:var(--mut)}.sp dd{margin:0;text-align:right;color:var(--ink)}
 .price{font:600 16px system-ui,sans-serif;margin-top:auto}
