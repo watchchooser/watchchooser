@@ -360,7 +360,7 @@ def glance(s):
         lo, md, hi, _ = s["pr"]; rows.append(("Power reserve", f"{num(lo)}–{num(hi)} h (median {num(md)} h)"))
     if s["mov_model"]:
         rows.append(("Most common calibres", ", ".join(m for m, _ in s["mov_model"][:3])))
-    return '<dl class="glance">' + "".join(f"<dt>{esc(a)}</dt><dd>{esc(b)}</dd>" for a, b in rows) + "</dl>"
+    return '<dl class="glance">' + "".join(f"<div><dt>{esc(a)}</dt><dd>{esc(b)}</dd></div>" for a, b in rows) + "</dl>"
 
 def diverse(ws, n):
     """Most complete first, but spread across brands so one big catalogue can't fill the page."""

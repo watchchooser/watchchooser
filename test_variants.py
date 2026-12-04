@@ -42,3 +42,21 @@ def test_unsized_colourway_joins_the_only_size():
 def test_quartz_and_automatic_stay_apart():
     out, _ = V.group([W("Field Blue"), W("Field Black", mov="Quartz")])
     assert len(out) == 2
+
+
+def test_same_name_without_colour_words_folds(monkeypatch):
+    ws = [W("AA08 Diver", size=41.88, url=f"https://o/products/ra-aa08{i}", dial_color=[c]) for i, c in enumerate(["Black", "Blue", "Green"])]
+    ws.append(W("AA08 Diver", size=None, url="https://o/products/ra-aa08x", mov="Solar"))      # bare listing joins
+    ws.append(W("Azure", url="https://o/products/ag18"))
+    ws.append(W("Azure", url="https://o/products/ag19"))
+    ws.append(W("Contemporary Semi-Skeleton", url="https://o/a")); ws.append(W("Contemporary Semi Skeleton", url="https://o/b"))
+    out, _ = V.group(ws)
+    by = {w["name"]: w for w in out}
+    assert len(by["AA08 Diver"]["variants"]) == 4
+    assert {v["name"] for v in by["AA08 Diver"]["variants"]} >= {"Black (RA-AA080)", "Blue (RA-AA081)"}
+    assert len(by["Azure"]["variants"]) == 2 and len(out) == 3
+
+
+def test_different_case_thickness_stays_apart():
+    out, _ = V.group([W("Professional", size=42, thick=10.9), W("Professional", size=42, thick=11.2), W("Professional", size=42, thick=14.2)])
+    assert sorted(len(w.get("variants") or [1]) for w in out) == [1, 2]

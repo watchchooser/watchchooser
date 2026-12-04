@@ -127,27 +127,74 @@ def group(watches):
     for w in watches:                                    # one spelling per dial material, so the filter lists it once
         if isinstance(w.get("dial_mat"), str) and re.fullmatch(r"mother[- ]of[- ]pearl|mop", w["dial_mat"].strip(), re.I):
             w["dial_mat"] = "Mother-of-pearl"
-    fam = collections.defaultdict(list)          # (brand, model, mov) -> [(watch, colourway)]
+    fam = collections.defaultdict(list)          # (brand, model key) -> [(watch, model, colourway)]
     alone = []
     for w in watches:
         if not w.get("brand") or not w.get("name"):
             alone.append(w); continue
         model, desc = split_name(w["name"], w["brand"])
-        if not desc or not _meaningful(model, w["brand"]):
-            alone.append(w); continue
-        fam[(w["brand"].strip().lower(), model.lower(), _mov_key(w))].append((w, model, desc))
+        if not _meaningful(model, w["brand"]):               # the whole name is colour words ("Azure"): use it as is
+            model, desc = _norm(w["name"]), ""
+            if not _meaningful(model, w["brand"]):
+                alone.append(w); continue
+        # identical model names group too, even when the name says nothing about the colour: many makers list every
+        # colourway under one name (Orient "AA08 Diver" x4) and tell them apart only by reference/SKU
+        fam[(w["brand"].strip().lower(), model_key(model, w["brand"]))].append((w, model, desc))
     out, folded = list(alone), 0
     for key, members in fam.items():
-        by_size = collections.defaultdict(list)
-        for m in members: by_size[_size_key(m[0])].append(m)
-        sized = [k for k in by_size if k is not None]
-        if None in by_size and len(sized) == 1:              # a colourway with no size listed joins the only sized group
-            by_size[sized[0]] += by_size.pop(None)
-        for g in by_size.values():
+        if len(members) == 1:
+            out.append(members[0][0]); continue
+        for g in _split(members):
             if len(g) == 1:
                 out.append(g[0][0]); continue
             out.append(_merge(g)); folded += len(g) - 1
     return out, folded
+
+def model_key(model, brand=""):
+    """'Contemporary Semi-Skeleton' and 'Contemporary Semi Skeleton', 'Orient Kamasu' and 'Kamasu' -> one key."""
+    k = re.sub(r"[\u0300-\u036f]", "", _norm(model).lower())
+    for b in sorted({(brand or "").lower().strip(), (brand or "").lower().split(" ")[0]}, key=len, reverse=True):
+        if b and k.startswith(b + " ") and len(k) > len(b) + 2: k = k[len(b) + 1:]
+    k = re.sub(r"[-–—_/.,:;'’\"()]+", " ", k)
+    return re.sub(r"\s+", " ", k).strip()
+
+def _mov_family(w):
+    """'mech' / 'quartz' / None (unknown). Uses the calibre text too, so one mislabelled 'Quartz' entry with a
+    mechanical calibre doesn't split a model."""
+    t = f"{w.get('mov') or ''} {w.get('mov_model') or ''}".lower()
+    if re.search(r"automatic|mechanical|manual|hand[- ]?wound|self[- ]?winding", t): return "mech"
+    if re.search(r"quartz|solar|eco[- ]?drive|kinetic|battery|spring drive|meca[- ]?quartz", t): return "quartz"
+    return None
+
+def _split(members):
+    """Same model name -> one watch, unless the case size differs (rule from Eric) or one is mechanical and the
+    other quartz. Members with no size / no movement listed join the group when there is only one to join."""
+    groups = collections.defaultdict(list)
+    for m in members:
+        sz = _size_key(m[0])
+        groups[(sz, _mov_family(m[0]) if sz is not None else None)].append(m)   # a bare listing (no size) can't split on movement
+    def fold(axis):
+        for k in [k for k in groups if k[axis] is None]:
+            fits = [o for o in groups if o[axis] is not None and all(o[i] == k[i] for i in range(2) if i != axis and k[i] is not None)]
+            if len({o[axis] for o in fits}) == 1:
+                groups[fits[0]] += groups.pop(k)
+    fold(1); fold(0)
+    out = []
+    for g in groups.values(): out += _by_thickness(g)
+    return out
+
+def _by_thickness(g):
+    """Same name and size but a clearly different case (thickness apart by more than 1.5 mm, e.g. Doxa's
+    'Professional' on the SUB 200, 300 and 600T) is a different watch, not a colourway."""
+    known = sorted((m for m in g if isinstance(m[0].get("thick"), (int, float))), key=lambda m: m[0]["thick"])
+    if len(known) < 2 or known[-1][0]["thick"] - known[0][0]["thick"] <= 1.5: return [g]
+    clusters = []
+    for m in known:
+        if clusters and m[0]["thick"] - clusters[-1][0][0]["thick"] <= 1.5: clusters[-1].append(m)
+        else: clusters.append([m])
+    rest = [m for m in g if not isinstance(m[0].get("thick"), (int, float))]
+    max(clusters, key=len).extend(rest)                   # no thickness listed: joins the largest case
+    return clusters
 
 def from_name(desc):
     """Dial material and colour a colourway's name states ('Blue Mother of Pearl' -> Mother-of-pearl, Blue)."""
@@ -176,6 +223,14 @@ def _from_names(g):
         out.append((w, model, desc))
     return out
 
+def _label(w):
+    """A colourway name when the product name doesn't give one: its dial colour/material, else its reference."""
+    cols = w.get("dial_color") or []
+    parts = ([", ".join(cols[:2])] if isinstance(cols, list) and cols else []) + ([w["dial_mat"]] if isinstance(w.get("dial_mat"), str) and w["dial_mat"] not in ("Metal",) else [])
+    ref = re.sub(r"[^A-Za-z0-9-]+", "", (w.get("url") or "").rstrip("/").split("/")[-1].split("?")[0]).upper()[:24]
+    if parts: return " ".join(parts) + (f" ({ref})" if ref else "")
+    return ref or "Version"
+
 def _merge(g):
     g = _from_names(g)
     g = sorted(g, key=lambda m: _quality(m[0]), reverse=True)
@@ -184,6 +239,7 @@ def _merge(g):
     base["name"] = model
     variants, seen = [], set()
     for w, _, desc in g:
+        desc = desc or _label(w)
         s = slug(desc); i = 2
         while s in seen: s, i = f"{slug(desc)}-{i}", i + 1
         seen.add(s)
@@ -200,7 +256,9 @@ def _merge(g):
     names = collections.Counter(v["name"] for v in variants)
     for v in variants:                                   # same colourway name twice: tell them apart by what differs
         if names[v["name"]] > 1:
-            diff = [str(v.get("x", {}).get(k)) for k in ("strap", "mat", "bezel", "dial_color", "mov_model", "thick") if v.get("x", {}).get(k) not in (None, "")]
+            val = lambda x: ", ".join(map(str, x)) if isinstance(x, list) else str(x)
+            diff = [val(v.get("x", {}).get(k)) for k in ("strap", "mat", "bezel", "dial_color", "mov_model", "thick")
+                    if v.get("x", {}).get(k) not in (None, "", []) and val(v.get("x", {}).get(k)) not in v["name"]]
             if diff: v["name"] = f'{v["name"]} ({", ".join(diff[:2])})'
     base["variants"] = variants
     base["option_names"] = ["Colourway"]
