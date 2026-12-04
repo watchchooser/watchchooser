@@ -58,6 +58,14 @@ jobs:
         if: env.CF_TOKEN != ''
         with:
           python-version: '3.12'
+      - name: Fetch the admin's decisions on held listings
+        if: env.CF_TOKEN != ''
+        continue-on-error: true          # site down or first deploy: build without them (nothing published is lost; it shows via the API)
+        run: |
+          curl -fsS --max-time 30 https://watchchooser.com/api/overrides -o /tmp/o.json && python3 -c "
+          import json; L = json.load(open('/tmp/o.json')).get('listings') or {}
+          json.dump({'published': [w['id'] for w in L.get('published', [])], 'removed': L.get('removed', [])}, open('listing_decisions.json', 'w'))
+          print(len(L.get('published', [])), 'published,', len(L.get('removed', [])), 'removed')"
       - name: Build dist/
         if: env.CF_TOKEN != ''
         run: python3 build_site.py

@@ -35,13 +35,24 @@ main{max-width:960px;margin:14px auto 60px;padding:0 16px;display:flex;flex-dire
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .err{color:var(--bad)}
+.lbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;position:sticky;top:0;z-index:2}
+.lbar input,.lbar select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.lbar .sp{flex:1}
+.li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:22px 72px 1fr auto;gap:10px;align-items:center}
+.li img,.li .ph{width:72px;height:72px;object-fit:cover;border-radius:8px;background:var(--chip)}
+.li .t{font:600 15px Georgia,serif}.li .t a{color:inherit}
+.li .r{color:var(--bad);font-size:12px}.li .d{color:var(--mut);font-size:12px}
+.li .b{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:600px){.li{grid-template-columns:22px 56px 1fr}.li img,.li .ph{width:56px;height:56px}.li .b{grid-column:1/-1;justify-content:flex-start}}
 </style></head><body>
-<header><h1>Correction review</h1><p>Check each submission against its source. Approving publishes the value on the site within about a minute. You can edit the value before approving.</p></header>
+<header><h1>Admin review</h1><p>Check each submission against its source. Approving publishes the value on the site within about a minute. You can edit the value before approving.</p></header>
 <nav id="tabs">
  <button type="button" data-t="pending" aria-pressed="true">Pending <span id="c-pending"></span></button>
  <button type="button" data-t="approved" aria-pressed="false">Approved <span id="c-approved"></span></button>
  <button type="button" data-t="rejected" aria-pressed="false">Rejected <span id="c-rejected"></span></button>
  <button type="button" data-t="live" aria-pressed="false">Published overrides</button>
+ <button type="button" data-t="listings" aria-pressed="false">Listings to review <span id="c-listings"></span></button>
+ <button type="button" data-t="decided" aria-pressed="false">Listing decisions</button>
 </nav>
 <main id="list" aria-live="polite"><div class="none">Loading…</div></main>
 <script>
@@ -80,9 +91,56 @@ function card(s){
    <span class="err" role="alert"></span></div>
  </article>`;
 }
+// ---- held listings (review.py holds them back from the site) ----
+let LST=null;
+const money=w=>w.price==null?"no price":w.price===0?"price on request":w.price+" "+(w.currency||"");
+const specs=w=>[w.size&&w.size+" mm",w.mat,w.mov,w.wr&&w.wr+" m"].filter(Boolean).join(" · ")||"no specs";
+async function lstLoad(){const r=await fetch("/api/admin/listings");if(!r.ok)throw new Error("HTTP "+r.status);LST=await r.json();return LST}
+function lstRow(h){const w=h.watch,img=w.image||w.image_url;
+ return `<article class="li" data-id="${esc(w.id)}"><input type="checkbox" class="pick" aria-label="Select">
+  ${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<div class="ph"></div>`}
+  <div><div class="t">${w.url?`<a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">`:""}${esc(w.brand)} ${esc(w.name)}${w.url?"</a>":""}</div>
+   <div class="d">${esc(money(w))} · ${esc(specs(w))}${w.variants&&w.variants.length>1?" · "+w.variants.length+" colourways":""}</div>
+   <div class="r">${esc(h.reason)}</div></div>
+  <div class="b"><button type="button" class="btn ok" data-l="published">Add to site</button><button type="button" class="btn no" data-l="removed">Remove forever</button></div>
+  <span class="err" role="alert"></span></article>`}
+function lstDraw(){
+ const L=document.getElementById("list"),dec=new Set(LST.decided.map(d=>d.watch_id));
+ const all=LST.held.filter(h=>!dec.has(h.watch.id));
+ document.getElementById("c-listings").textContent=all.length?"("+all.length+")":"";
+ const q=(document.getElementById("lq")||{}).value||"",why=(document.getElementById("lr")||{}).value||"";
+ const kind=h=>h.reason.startsWith("Price")?"price":h.reason;
+ const rows=all.filter(h=>(!why||kind(h)===why)&&(!q||(h.watch.brand+" "+h.watch.name).toLowerCase().includes(q.toLowerCase())));
+ const kinds=[...new Set(all.map(kind))];
+ if(!document.getElementById("lq")){
+  L.innerHTML=`<div class="lbar"><input id="lq" type="search" placeholder="Filter by brand or name">
+   <select id="lr"><option value="">All reasons</option>${kinds.map(k=>`<option value="${esc(k)}">${k==="price"?"Price too low":esc(k)}</option>`).join("")}</select>
+   <label><input type="checkbox" id="lall"> Select all shown</label><span class="sp"></span><span id="lsel" class="d"></span>
+   <button type="button" class="btn ok" data-bulk="published">Add selected</button><button type="button" class="btn no" data-bulk="removed">Remove selected forever</button></div>
+   <p class="d" style="margin:0;color:var(--mut)">These listings look wrong (price too low for a watch, or no specs with no price or photo), so they are not on the site. <b>Add to site</b> shows one straight away; <b>Remove forever</b> drops it from every future scrape. Both can be undone under Listing decisions.</p>
+   <div id="lrows"></div>`;
+  document.getElementById("lq").oninput=lstDraw;document.getElementById("lr").onchange=lstDraw;
+  document.getElementById("lall").onchange=e=>{document.querySelectorAll("#lrows .pick").forEach(c=>c.checked=e.target.checked);lstSel()};
+ }
+ document.getElementById("lrows").innerHTML=rows.length?rows.slice(0,300).map(lstRow).join("")+(rows.length>300?`<div class="none">Showing 300 of ${rows.length}. Decide these, or filter, to see more.</div>`:""):`<div class="none">Nothing waiting for review.</div>`;
+ document.getElementById("lall").checked=false;lstSel();
+}
+function lstSel(){const n=document.querySelectorAll("#lrows .pick:checked").length;document.getElementById("lsel").textContent=n?n+" selected":""}
+async function lstDecide(ids,decision){
+ const r=await fetch("/api/admin/listings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ids,decision})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"HTTP "+r.status);
+ const now=new Date().toISOString();
+ if(decision==="undo")LST.decided=LST.decided.filter(d=>!ids.includes(d.watch_id));
+ else{const by=new Map(LST.held.map(h=>[h.watch.id,h]));LST.decided=LST.decided.filter(d=>!ids.includes(d.watch_id)).concat(ids.map(i=>({watch_id:i,decision,brand:by.get(i)&&by.get(i).watch.brand,name:by.get(i)&&by.get(i).watch.name,reason:by.get(i)&&by.get(i).reason,decided_at:now})))}
+}
+function decidedDraw(){
+ const L=document.getElementById("list");
+ L.innerHTML=LST.decided.length?`<table><thead><tr><th>Listing</th><th>Decision</th><th>Why it was held</th><th>When (UTC)</th><th></th></tr></thead><tbody>${LST.decided.map(d=>`<tr><td>${esc(d.brand||"")} ${esc(d.name||d.watch_id)}</td><td><span class="tag ${d.decision==="published"?"approved":"rejected"}">${d.decision==="published"?"added to site":"removed forever"}</span></td><td>${esc(d.reason||"")}</td><td>${esc(d.decided_at)}</td><td><button type="button" class="btn" data-undo-l="${esc(d.watch_id)}">Undo</button></td></tr>`).join("")}</tbody></table>`:`<div class="none">No decisions yet.</div>`;
+}
 async function load(){
  const L=document.getElementById("list");
  try{
+  if(tab==="listings"||tab==="decided"){if(!LST)L.innerHTML=`<div class="none">Loading…</div>`;await lstLoad();if(tab==="listings")lstDraw();else decidedDraw();return}
   if(tab==="live"){
    const r=await fetch("/api/admin/overrides");const j=await r.json();
    L.innerHTML=j.overrides.length?`<table><thead><tr><th>Watch id</th><th>Attribute</th><th>Value</th><th>Source</th><th>Updated</th><th></th></tr></thead><tbody>${j.overrides.map(o=>`<tr><td><a href="watch.html?id=${encodeURIComponent(o.watch_id)}" target="_blank" rel="noopener">${esc(o.watch_id)}</a></td><td>${esc(label(o.field))}</td><td>${show(o.state,o.value,o.field)}</td><td><a href="${esc(o.source_url)}" target="_blank" rel="noopener noreferrer">link</a></td><td>${esc(o.updated_at)}</td><td><button type="button" class="btn no" data-undo="${esc(o.watch_id)}" data-f="${esc(o.field)}">Undo</button></td></tr>`).join("")}</tbody></table>`:`<div class="none">Nothing published yet.</div>`;
@@ -96,7 +154,19 @@ async function load(){
  }catch(e){L.innerHTML=`<div class="none err">Could not load: ${esc(e.message)}</div>`}
 }
 document.getElementById("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));load()};
+document.getElementById("list").addEventListener("change",e=>{if(e.target.classList.contains("pick"))lstSel()});
 document.getElementById("list").addEventListener("click",async e=>{
+ const lb=e.target.closest("[data-l]"),bk=e.target.closest("[data-bulk]"),ul=e.target.closest("[data-undo-l]");
+ if(lb||bk||ul){
+  const ids=lb?[lb.closest(".li").dataset.id]:bk?[...document.querySelectorAll("#lrows .pick:checked")].map(c=>c.closest(".li").dataset.id):[ul.dataset.undoL];
+  const decision=lb?lb.dataset.l:bk?bk.dataset.bulk:"undo";
+  if(!ids.length)return;
+  if(decision==="removed"&&ids.length>1&&!confirm(`Remove ${ids.length} listings forever?`))return;
+  const btn=lb||bk||ul;btn.disabled=true;
+  try{await lstDecide(ids,decision);tab==="decided"?decidedDraw():lstDraw()}
+  catch(err){const s=(lb&&lb.closest(".li").querySelector(".err"));if(s)s.textContent=err.message;else alert(err.message);btn.disabled=false}
+  return;
+ }
  const u=e.target.closest("[data-undo]");
  if(u){if(!confirm("Remove this correction? The scraped value will show again."))return;
   await fetch(`/api/admin/overrides?watch_id=${encodeURIComponent(u.dataset.undo)}&field=${encodeURIComponent(u.dataset.f)}`,{method:"DELETE"});load();return}

@@ -28,6 +28,7 @@ def test_main_builds_dist_from_parts_manifest(tmp_path, monkeypatch):
     (tmp_path / "watches-0.json").write_text(json.dumps(watches))
     (tmp_path / "watches.json").write_text(json.dumps({"parts": ["watches-0.json"]}))
     (tmp_path / "index.html").write_text("<html></html>")
+    monkeypatch.setattr(B.review, "reason", lambda w: None)   # bare test records would be held for review
     B.main(str(tmp_path / "dist"))
     out = json.loads((tmp_path / "dist" / "watches.json").read_text())
     assert out[0]["brand"] == "Seiko"

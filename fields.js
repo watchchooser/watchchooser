@@ -110,6 +110,10 @@ function indexById(watches) {
 async function applyOverrides(watches) {
  let o;
  try { const r = await fetch("/api/overrides"); if (!r.ok) return; o = await r.json() } catch (e) { return }
+ const L = o.listings || {};                         // held listings the admin published / removed since the last build
+ if (L.removed && L.removed.length) { const gone = new Set(L.removed); for (let i = watches.length - 1; i >= 0; i--) if (gone.has(watches[i].id)) watches.splice(i, 1) }
+ const have = new Set(watches.map(w => w.id));
+ for (const w of L.published || []) if (w && w.id && !have.has(w.id)) { watches.push(w); have.add(w.id) }
  const byId = indexById(watches);
  for (const [id, fields] of Object.entries(o.overrides || {})) {
   let w = byId.get(id); if (!w) continue;
