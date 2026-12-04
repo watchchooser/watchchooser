@@ -32,9 +32,11 @@ def test_plan_quality_bar_duplicates_and_budget():
     assert ws[2]["p"] == ws[0]["p"]                               # duplicate links to the primary page
     assert ws[0]["p"].startswith("/brands/acme-watch-co/diver-1") and ws[3]["p"] != ws[0]["p"]
     assert "p" not in ws[4]
-    S.FILE_LIMIT, old = S.HEADROOM + 2, S.FILE_LIMIT
+    S.FILE_LIMIT, old = S.HEADROOM + S.SHARD_SLOTS + 2, S.FILE_LIMIT
     try:
-        assert len(S.plan([W(i) for i in range(10, 20)], 0)["pages"]) == 2
+        info = S.plan([W(i) for i in range(10, 20)], 0)
+        assert len(info["pages"]) == 2 and len(info["dyn"]) == 8    # the rest are built on request, not dropped
+        assert all(w["p"].startswith("/brands/") for w in info["dyn"])
     finally:
         S.FILE_LIMIT = old
 
@@ -94,3 +96,24 @@ def test_offers_html():
     assert SB.offers_html({}) == ""
     h = SB.offers_html({"offers": [{"store": "sugesswatch.com", "url": "https://x.example/p", "price": 259.0, "currency": "USD", "from": True}]})
     assert "Also sold at" in h and "sugesswatch.com" in h and "from $259" in h and 'href="https://x.example/p"' in h
+
+
+def test_shards_and_hash(tmp_path):
+    import json
+    n = S.build_shards(tmp_path, {f"/brands/a/w{i}/": "<html>%d</html>" % i for i in range(50)})
+    meta = json.loads((tmp_path / "_wdata" / "meta.json").read_text())
+    assert meta == {"n": n, "pages": 50}
+    p = "/brands/a/w7/"
+    raw = (tmp_path / "_wdata" / f"{S.fnv1a(p) % n}.txt").read_text()
+    head, body = raw.split("\n", 1)
+    start, length = json.loads(head)[p]
+    assert body[start:start + length] == "<html>7</html>"
+    assert S.fnv1a("/brands/erebus-watches/ascent-34/") == 1683746007     # same value the Pages Function computes
+
+
+def test_site_pages_and_footer():
+    import site_pages as SP
+    assert all(p in SP.FOOTER_LINKS for p in SP.PATHS[:-1] + ["/feedback/"])
+    for make in SP.ALL:
+        path, title, desc, body = make()
+        assert path in SP.PATHS and "<h1>" in body and "@watchchooser.com" not in body   # addresses filled in by script
