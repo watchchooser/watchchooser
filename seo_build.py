@@ -231,7 +231,8 @@ def plan(watches, reserved_files):
     return dict(pages=pages, bslug=bslug, dropped=dropped, dupes=len(dupes) + len(merged), candidates=len(cands))
 
 # ------------------------------------------------------------------------------------------------ page shell
-NAV = '<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Browse</a><a href="/brands/">Brands</a><a href="/compare.html">Compare</a></nav></header>'
+NAV = ('<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Browse</a><a href="/brands/">Brands</a><a href="/compare.html">Compare</a></nav></header>'
+       + '<form class="topsearch" action="/" method="get" role="search"><input type="search" name="q" placeholder="Search watches: brand, model, colour, dial…" aria-label="Search all watches" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></form>')
 FOOT = ('<footer class="site"><p>Specs come from each maker\'s own product pages, the movement makers\' published specifications and open reference data, '
         'with sources marked on every watch. <i>Unknown</i> means a spec hasn\'t been published or found yet. Always confirm details on the maker\'s site before buying.</p>'
         '<p><a href="/">Watch finder</a> · <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a> · <a href="/feedback/">Feedback</a></p></footer>')
