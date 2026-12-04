@@ -44,6 +44,20 @@ def load_watches(path="watches.json"):
         return watches
     return raw
 
+ASSETS = ("fields.js", "watch-page.js", "site.css")
+
+def bust_cache(dist):
+    """Point every page at ?v=<content hash> of the shared scripts/styles. Browsers keep fields.js etc. cached, and a
+    new index.html calling a function an old cached fields.js doesn't have breaks the finder."""
+    import re
+    ver = {a: hashlib.sha1((dist / a).read_bytes()).hexdigest()[:10] for a in ASSETS if (dist / a).exists()}
+    if not ver: return
+    pat = re.compile(r'((?:src|href)=")(/?)(' + "|".join(re.escape(a) for a in ver) + r')(?:\?v=[0-9a-f]+)?"')
+    for f in dist.rglob("*.html"):
+        s = f.read_text()
+        n = pat.sub(lambda m: f'{m.group(1)}{m.group(2)}{m.group(3)}?v={ver[m.group(3)]}"', s)
+        if n != s: f.write_text(n)
+
 def main(dist="dist"):
     dist = pathlib.Path(dist)
     if dist.exists(): shutil.rmtree(dist)
@@ -57,6 +71,7 @@ def main(dist="dist"):
         if pathlib.Path(page).exists(): shutil.copy(page, dist / page)
     if pathlib.Path("images").is_dir(): shutil.copytree("images", dist / "images")
     seo_build.build(dist, watches)                    # static pages; also sets w["p"], the watch's own page
+    bust_cache(dist)                                   # new code reaches browsers that cached the old files
     for w in watches:                                  # build-only helper keys never reach the data files
         for k in [k for k in w if k.startswith("_")]: del w[k]
     data = json.dumps(watches, ensure_ascii=False, separators=(",", ":"))

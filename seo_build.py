@@ -739,7 +739,7 @@ def build(dist, watches, brands_json="brands.json"):
                                       + "".join(f"<sitemap><loc>{SITE}/sitemaps/{n}</loc></sitemap>\n" for n in ["pages.xml"] + names) + "</sitemapindex>\n")
     (dist / "robots.txt").write_text(robots_txt())
     (dist / "_headers").write_text("/admin*\n  X-Robots-Tag: noindex\n/api/*\n  X-Robots-Tag: noindex\n/watch*\n  X-Robots-Tag: noindex\n/compare*\n  X-Robots-Tag: noindex\n"
-                                   "/site.css\n  Cache-Control: public, max-age=86400\n")
+                                   "/site.css\n  Cache-Control: public, max-age=86400\n/fields.js\n  Cache-Control: public, max-age=300\n/watch-page.js\n  Cache-Control: public, max-age=300\n")
     if os.environ.get("SITE_PUBLIC") == "1":
         # once the preview login is gone, only admin + API need the Functions middleware; static pages are served
         # directly (faster, and they no longer count against the free plan's daily Functions requests)
