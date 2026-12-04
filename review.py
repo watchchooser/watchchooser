@@ -7,7 +7,13 @@ dist/admin/review.json (behind the admin login). In /admin -> "Listings to revie
 builds drop it). Those decisions live in the D1 table listing_reviews; the deploy workflow copies them into
 listing_decisions.json before building.
 """
-import json, pathlib
+import json, pathlib, re
+
+# Names of clothing, accessories, fees and tools. A real watch with one of these words has size, thickness or lug
+# width recorded, so this only applies when none of those is known.
+NON_WATCH_NAME = re.compile(r"\b(t-?shirts?|tees?|jerseys?|shorts|bib|pants|trousers|sweaters?|hoodies?|scarf|scarves|"
+    r"hats?|socks?|jackets?|shirts?|apparel|water ?bottles?|mugs?|totes?|keyrings?|carrier|lapel pins?|pin badge|pouch|"
+    r"screwdrivers?|gift ?cards?|gift ?wraps?|duties|shipping (fee|cost)s?|repair (cost|fee)s?|service and repairs?|vouchers?|mesh back)\b", re.I)
 
 CORE = ("size", "l2l", "thick", "lug", "mat", "mov", "wr")
 MIN_USD = 15            # no real watch on the site lists below this; 0 means "price on request" and is fine
@@ -42,6 +48,8 @@ def reason(w):
     u = usd(w)
     if u is not None and 0 < u < MIN_USD:
         return f"Price {price(w):g} {w.get('currency') or 'USD'} (about ${u:.2f}) is too low for a watch"
+    if not (w.get("size") or w.get("thick") or w.get("lug") or w.get("l2l")) and NON_WATCH_NAME.search(w.get("name") or ""):
+        return "Name looks like clothing, an accessory or a fee, not a watch"
     if known_specs(w) == 0:
         p = price(w)
         if not p: return "No specs and no price"     # a price in a currency missing from FX still counts as a price
