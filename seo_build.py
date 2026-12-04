@@ -784,9 +784,9 @@ def build(dist, watches, brands_json="brands.json"):
     (dist / "_headers").write_text("/admin*\n  X-Robots-Tag: noindex\n/_wdata/*\n  X-Robots-Tag: noindex\n/api/*\n  X-Robots-Tag: noindex\n/watch*\n  X-Robots-Tag: noindex\n/compare*\n  X-Robots-Tag: noindex\n"
                                    "/site.css\n  Cache-Control: public, max-age=86400\n/fields.js\n  Cache-Control: public, max-age=300\n/watch-page.js\n  Cache-Control: public, max-age=300\n")
     if os.environ.get("SITE_PUBLIC") == "1":
-        # once the preview login is gone, only admin + API need the Functions middleware; static pages are served
+        # once the preview login is gone, only the home page, admin + API (and on-request watch pages) need the Functions middleware; static pages are served
         # directly (faster, and they no longer count against the free plan's daily Functions requests)
-        (dist / "_routes.json").write_text(json.dumps({"version": 1, "include": ["/admin", "/admin.html", "/admin/*", "/api/*", "/brands/*"], "exclude": []}))
+        (dist / "_routes.json").write_text(json.dumps({"version": 1, "include": ["/", "/index", "/index.html", "/admin", "/admin.html", "/admin/*", "/api/*", "/brands/*"], "exclude": []}))
     files = sum(1 for p in dist.rglob("*") if p.is_file())
     report = dict(price_outliers=price_flags, watch_pages=len(pages), static_watch_pages=len(static_pages), on_request_watch_pages=len(dyn), data_shards=shards,
                   candidates=info["candidates"], duplicates_merged=info["dupes"], brand_pages=len(brand_pages),
