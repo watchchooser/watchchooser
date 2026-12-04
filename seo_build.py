@@ -28,6 +28,7 @@ import site_pages
 SITE = "https://watchchooser.com"
 NAME = "Watch Chooser"
 REDIRECT_LIMIT = 2000      # Cloudflare Pages: static redirects per deployment
+SITE_LOCKED = True     # whole site behind the login: no _routes.json, so every request goes through functions/_middleware.js
 FILE_LIMIT = 20000          # Cloudflare Pages free plan: max files per deployment
 SHARD_SLOTS = 400          # files kept free for the on-request watch pages' data (see build_shards)
 SHARD_BYTES = 180_000      # target size of one data shard: small enough to parse well inside the free plan's 10 ms CPU
@@ -783,10 +784,10 @@ def build(dist, watches, brands_json="brands.json"):
     (dist / "robots.txt").write_text(robots_txt())
     (dist / "_headers").write_text("/admin*\n  X-Robots-Tag: noindex\n/_wdata/*\n  X-Robots-Tag: noindex\n/api/*\n  X-Robots-Tag: noindex\n/watch*\n  X-Robots-Tag: noindex\n/compare*\n  X-Robots-Tag: noindex\n"
                                    "/site.css\n  Cache-Control: public, max-age=86400\n/fields.js\n  Cache-Control: public, max-age=300\n/watch-page.js\n  Cache-Control: public, max-age=300\n")
-    if os.environ.get("SITE_PUBLIC") == "1":
-        # once the preview login is gone, only the home page, admin + API (and on-request watch pages) need the Functions middleware; static pages are served
+    if os.environ.get("SITE_PUBLIC") == "1" and not SITE_LOCKED:
+        # once the preview login is gone, only admin + API (and on-request watch pages) need the Functions middleware; static pages are served
         # directly (faster, and they no longer count against the free plan's daily Functions requests)
-        (dist / "_routes.json").write_text(json.dumps({"version": 1, "include": ["/", "/index", "/index.html", "/admin", "/admin.html", "/admin/*", "/api/*", "/brands/*"], "exclude": []}))
+        (dist / "_routes.json").write_text(json.dumps({"version": 1, "include": ["/admin", "/admin.html", "/admin/*", "/api/*", "/brands/*"], "exclude": []}))
     files = sum(1 for p in dist.rglob("*") if p.is_file())
     report = dict(price_outliers=price_flags, watch_pages=len(pages), static_watch_pages=len(static_pages), on_request_watch_pages=len(dyn), data_shards=shards,
                   candidates=info["candidates"], duplicates_merged=info["dupes"], brand_pages=len(brand_pages),
