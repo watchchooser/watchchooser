@@ -194,8 +194,9 @@ f.addEventListener("click",e=>{
 // An unstated spec never matches an active filter on that spec.
 // A watch with colourways matches when any one colourway does (search "mother of pearl" finds the MOP Ascent 34);
 // w._m remembers which, so its card and link open on that colourway.
+const vview=(w,i)=>WC.vview?WC.vview(w,i):w;
 function ok(w){const vs=w.variants||[];w._m=0;
- if(vs.length>1){for(let i=0;i<vs.length;i++){if(okv(WC.vview(w,i),(w.brand+" "+w.name+" "+vs[i].name).toLowerCase())){w._m=i;return true}}return false}
+ if(vs.length>1){for(let i=0;i<vs.length;i++){if(okv(vview(w,i),(w.brand+" "+w.name+" "+vs[i].name).toLowerCase())){w._m=i;return true}}return false}
  return okv(w,hay(w))}
 function okv(w,txt){return(!S.brand.size||S.brand.has(w.brand))&&!S.brandEx.has(w.brand)&&(!S.country||w.country===S.country)&&(!S.q||txt.includes(S.q))&&(S.l2l>=LL1||(w.l2l==null?S.unk:w.l2l<=S.l2l))&&(!S.sizeb.size||S.sizeb.has(sizeBucketOf(w)))
 &&((S.min<=SZ0&&S.max>=SZ1)||(w.size==null?S.unk:w.size>=S.min&&w.size<=S.max))
@@ -215,7 +216,7 @@ const VMAX=5;
 const PAGE=60;let SHOW=PAGE;let SHOWN=[];
 function cardHTML(w,k){
  const vsAll=w.variants&&w.variants.length>1;
- const m=vsAll?(w._m||0):0, mv=vsAll?w.variants[m]:null, vw=vsAll?WC.vview(w,m):w;   // the colourway the filters matched
+ const m=vsAll?(w._m||0):0, mv=vsAll?w.variants[m]:null, vw=vsAll?vview(w,m):w;   // the colourway the filters matched
  const order=vsAll?[m,...w.variants.map((_,i)=>i).filter(i=>i!==m)]:[];
  const vshow=order.slice(0,VMAX).map(i=>[i,w.variants[i]]);
  const extra=vsAll?w.variants.length-vshow.length:0;
