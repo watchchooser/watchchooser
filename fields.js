@@ -85,13 +85,39 @@ async function loadWatches(src) {
  await applyOverrides(d);
  return d;
 }
+// ---- colourways -----------------------------------------------------------------------------------
+/* A watch made in several colourways is ONE record whose `variants` each carry `x`, the specs that differ for that
+   colourway (dial material, dial colour, case material...), `s`, a slug for links (?v=s), and `id`, the id the
+   colourway had when it was listed on its own (also in w.aka, so old corrections and compare lists still find it). */
+/** The watch as it is in colourway i: its own specs laid over the main record. */
+function vview(w, i) {
+ const v = (w.variants || [])[i];
+ if (!v || !v.x) return w;
+ return Object.assign({}, w, v.x);
+}
+/** Index of the colourway a ?v= slug (or a colourway's old id) names, or -1. */
+function vindex(w, key) {
+ if (!key || !w.variants) return -1;
+ return w.variants.findIndex(v => v.s === key || v.id === key);
+}
+/** id -> watch, including the ids colourways had on their own. */
+function indexById(watches) {
+ const m = new Map();
+ for (const w of watches) { m.set(w.id, w); for (const a of w.aka || []) if (!m.has(a)) m.set(a, w) }
+ return m;
+}
 /** Approved community corrections are served from /api/overrides and laid over the scraped data. */
 async function applyOverrides(watches) {
  let o;
  try { const r = await fetch("/api/overrides"); if (!r.ok) return; o = await r.json() } catch (e) { return }
- const byId = new Map(watches.map(w => [w.id, w]));
+ const byId = indexById(watches);
  for (const [id, fields] of Object.entries(o.overrides || {})) {
-  const w = byId.get(id); if (!w) continue;
+  let w = byId.get(id); if (!w) continue;
+  if (w.id !== id) {                                 // a correction made to a colourway when it was listed on its own
+   const v = w.variants[vindex(w, id)]; if (!v) continue;
+   for (const [k, ov] of Object.entries(fields)) if (ov.state === "value") { v.x = v.x || {}; v.x[k] = ov.value }
+   continue;
+  }
   for (const [k, ov] of Object.entries(fields)) {
    w.na = (w.na || []).filter(x => x !== k);
    if (ov.state === "value") w[k] = ov.value;
@@ -119,7 +145,7 @@ function cmpToggle(id, w) {
 }
 const compareURL = ids => "/compare.html?ids=" + ids.map(encodeURIComponent).join(",");
 function mountTray(watches) {
- const byId = new Map(watches.map(w => [w.id, w]));
+ const byId = indexById(watches);
  let tray = document.getElementById("cmpTray");
  if (!tray) { tray = document.createElement("div"); tray.id = "cmpTray"; tray.setAttribute("role", "region"); tray.setAttribute("aria-label", "Compare list"); document.body.appendChild(tray) }
  const draw = () => {
@@ -266,5 +292,5 @@ const st = document.createElement("style"); st.textContent = css; document.head.
 document.addEventListener("compare-change", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 document.addEventListener("DOMContentLoaded", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 
-window.WC = {FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
+window.WC = {vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
 })();

@@ -26,6 +26,7 @@ import nonwatch
 
 SITE = "https://watchchooser.com"
 NAME = "Watch Chooser"
+REDIRECT_LIMIT = 2000      # Cloudflare Pages: static redirects per deployment
 FILE_LIMIT = 20000          # Cloudflare Pages free plan: max files per deployment
 HEADROOM = 300              # spare room for new static files without breaking deploys
 MIN_SCORE = 6               # of KEY specs
@@ -395,6 +396,9 @@ def describe(w):
         parts.append(s + ".")
     if w.get("comps"):
         parts.append("Complications: " + ", ".join(w["comps"]).lower() + ".")
+    if w.get("aka") is not None and len(w.get("variants") or []) > 1:   # colourways folded into one watch (variants.py)
+        names = [v.get("name") for v in w["variants"] if v.get("name")]
+        parts.append(f"It comes in {len(names)} colourways: " + ", ".join(names[:12]) + (" and more" if len(names) > 12 else "") + ".")
     return " ".join(parts)
 
 class Insights:
@@ -447,7 +451,7 @@ def similar(w, brand_pages, bucket):
     return same, other
 
 def watch_landings(w, published):
-    return [(l["h1"], l["path"]) for l in published if not l.get("parent") and l["f"](w)][:8]
+    return [(l["h1"], l["path"]) for l in published if not l.get("parent") and fits(l, w)][:8]
 
 def offers_html(w):
     """Prices at the brand's authorised resellers (scraper.reseller_offers), shown under the maker link."""
@@ -488,10 +492,10 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
         label = (w.get("option_names") or ["Variants"])[0]
         sw = (f'<div class="vc">{len(variants)} variants' + (" · " + esc(" / ".join(w["option_names"])) if w.get("option_names") else "") + "</div>"
               f'<div class="vs" role="group" aria-label="{esc(label)}">' + "".join(
-                  f'<button type="button" class="sw{" on" if j == 0 else ""}" data-v="{j}" aria-pressed="{"true" if j == 0 else "false"}" title="{esc(v.get("name"))}">'
-                  + (f'<img src="{esc(img_of(w, v))}" alt="" loading="lazy" width="44" height="44">' if img_of(w, v) else esc(v.get("name"))) + "</button>" for j, v in enumerate(variants[:40]))
+                  f'<button type="button" class="sw{" on" if j == 0 else ""}" data-v="{j}" aria-pressed="{"true" if j == 0 else "false"}" title="{esc(v.get("name"))}" aria-label="{esc(v.get("name"))}">'
+                  + (f'<img src="{esc(img_of(w, v))}" alt="" loading="lazy" width="44" height="44">' if img_of(w, v) else esc(v.get("name"))) + "</button>" for j, v in enumerate(variants[:80]))
               + "</div>" + f'<div class="vn" id="vn">{esc(variants[0].get("name"))}</div>')
-    key = "".join(f'<dt>{esc(BY_KEY[k]["label"])}</dt><dd>{cell(w, k)}</dd>' for k in ("country", "size", "l2l", "thick", "lug", "mat", "mov", "wr") if k in BY_KEY)
+    key = "".join(f'<dt>{esc(BY_KEY[k]["label"])}</dt><dd data-k="{k}">{cell(w, k)}</dd>' for k in ("country", "size", "l2l", "thick", "lug", "mat", "mov", "wr") if k in BY_KEY)
     tags = "".join(f'<span>{esc(c)}</span>' for c in (w.get("comps") or []))
     groups = list(dict.fromkeys(f["group"] for f in FIELDS))
     def table(g):
@@ -505,7 +509,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
             + sw + f'<div class="price" id="price">{esc(price_str(w, price0))}</div></div>'
             f'<div><dl class="keyspec">{key}</dl>' + (f'<div class="tg">{tags}</div>' if tags else "")
             + '<div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false" hidden>+ Add to compare</button><button type="button" id="fixBtn" hidden>Suggest a correction</button></div>'
-            f'<a class="maker" href="{esc(w["url"])}" target="_blank" rel="noopener">View on {esc(w["brand"])}\'s site →</a>' + offers_html(w) + "</div></div>"
+            f'<a class="maker" id="makerLink" href="{esc(w["url"])}" target="_blank" rel="noopener">View on {esc(w["brand"])}\'s site →</a>' + offers_html(w) + "</div></div>"
             f'<section class="about"><h2>About the {esc(core)}</h2><p>{esc(describe(w))}</p>' + "".join(f"<p>{esc(x)}</p>" for x in ins) + "</section>"
             f'<section class="specs" aria-labelledby="fs"><h2 id="fs">Full specifications</h2><div class="cols"><div>' + "".join(table(g) for g in groups[:3]) + "</div><div>" + "".join(table(g) for g in groups[3:]) + "</div></div>"
             '<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet · <span class="st-na">N/A</span> = doesn\'t apply to this watch · '
@@ -514,7 +518,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
             + (f'<section><h2>More from {esc(w["brand"])}</h2><div class="grid">' + "".join(card(x) for x in same) + f'</div><p><a href="{esc(bpath)}">All {esc(w["brand"])} watches →</a></p></section>' if same else "")
             + (f'<section><h2>Similar watches from other brands</h2><div class="grid">' + "".join(card(x) for x in other) + "</div></section>" if other else "")
             + "</main>")
-    keep = ["id", "brand", "name", "url", "image", "image_url", "currency", "variants", "option_names", "na", "src", "us_verified", "offers"] + [f["k"] for f in FIELDS]
+    keep = ["id", "aka", "brand", "name", "url", "image", "image_url", "currency", "variants", "option_names", "na", "src", "us_verified", "offers"] + [f["k"] for f in FIELDS]
     data = {k: w[k] for k in keep if k in w}
     body += '\n<script type="application/json" id="wdata">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
     props = [{"@type": "PropertyValue", "name": BY_KEY[k]["label"], "value": fmt(w, k)} for k in ("size", "thick", "l2l", "lug", "mat", "wr", "mov", "mov_model", "pr", "crystal", "country") if k in BY_KEY and has(w, k)]
@@ -564,6 +568,29 @@ def brand_page(b, path, ws_pages, ws_all, site):
     return page(path, title, desc[:160], body, crumbs, [coll], noindex=len(ws_pages) < MIN_BRAND_WATCHES, og_image=img_of(top[0]) if top else None)
 
 # ------------------------------------------------------------------------------------------------ landing pages
+def views(w):
+    """The watch as each of its colourways (variants.py), or just the watch."""
+    vs = w.get("variants") or []
+    if w.get("aka") is None or not any(v.get("x") for v in vs): return [w]
+    return [{**w, **(v.get("x") or {})} for v in vs]
+
+def as_matched(l, w):
+    """For a landing card: the watch shown in the first colourway that fits the landing, linking straight to it."""
+    vs = views(w)
+    for i, v in enumerate(vs):
+        try: ok = l["f"](v)
+        except Exception: ok = False
+        if ok:
+            if i == 0: return w
+            var = w["variants"][i]
+            return {**v, "p": w["p"] + "?v=" + var["s"], "image": var.get("image") or w.get("image"), "image_url": var.get("image_url") or w.get("image_url"),
+                    "price": var.get("price", w.get("price"))}
+    return w
+
+def fits(l, w):
+    try: return any(l["f"](v) for v in views(w))
+    except Exception: return False
+
 def landing_page(l, matched_all, matched_pages, published, by_path):
     s = summary_stats(matched_all)
     n = len(matched_all)
@@ -580,7 +607,7 @@ def landing_page(l, matched_all, matched_pages, published, by_path):
             + f'<h2>At a glance</h2>{glance(s)}'
             + f'<h2>{esc(l["h1"])} to compare</h2><p class="note">The {len(show)} most completely specified of {n:,} matches, from {len({w["brand"] for w in show})} brands. '
               f'Use the <a href="/">watch finder</a> to filter all {n:,} by more than 25 specs.</p>'
-            + f'<div class="grid">{"".join(card(w, i < 4) for i, w in enumerate(show))}</div>'
+            + f'<div class="grid">{"".join(card(as_matched(l, w), i < 4) for i, w in enumerate(show))}</div>'
             + "".join(f"<p>{esc(x)}</p>" for x in l.get("tips") or [])
             + (f'<h2>Related</h2>{a_list(related)}' if related else "") + "</main>")
     title = l["title"]
@@ -640,12 +667,22 @@ def build(dist, watches, brands_json="brands.json"):
     real = [w for w in watches if w.get("brand") and not is_accessory(w)]
     matches = {}
     for l in LANDINGS:
-        mp = [w for w in pages if l["f"](w)]
+        mp = [w for w in pages if fits(l, w)]
         if len(mp) >= MIN_WATCHES and len({w["brand"] for w in mp}) >= MIN_BRANDS:
             published.append(l); by_path[l["path"]] = l
-            matches[l["path"]] = ([w for w in real if l["f"](w)], mp)
+            matches[l["path"]] = ([w for w in real if fits(l, w)], mp)
     for l in published:                                 # a child whose parent wasn't published hangs off /browse/
         if l.get("parent") and l["parent"] not in by_path: l["parent"] = None
+    # colourways that used to have pages of their own now live on their watch's page: send old links there
+    live = {w["p"] for w in pages}
+    redirects = {}
+    for w in watches:
+        if not w.get("p") or not w.get("_orig"): continue
+        for name, s in w["_orig"]:
+            old = f"/brands/{bslug[w['brand']]}/{slug(model_name({'brand': w['brand'], 'name': name})) or 'x'}/"
+            if old != w["p"] and old not in live and old not in redirects:
+                redirects[old] = f"{w['p']}?v={s}"
+    (dist / "_redirects").write_text("".join(f"{a} {b} 301\n" for a, b in sorted(redirects.items())[:REDIRECT_LIMIT]))
     # watch pages
     bucket = collections.defaultdict(list)
     for w in sorted(pages, key=lambda w: (-score(w), w["id"])):
