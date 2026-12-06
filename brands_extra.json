@@ -206,5 +206,22 @@
   "country": "China",
   "added": "2026-12-03",
   "note": "No own web store found (sells mainly on AliExpress/eBay); read from chinawatchshop.com, a multi-brand store, keeping only products named Lobinni. Titles there are model numbers, so the Shopify vendor decides."
+ },
+ {
+  "name": "Agelocer",
+  "tier": "microbrand",
+  "site": "https://agelocer.com",
+  "country": "China",
+  "added": "2026-12-06",
+  "note": "Shopify store, USD prices; owner asked where it was (2026-12-06)."
+ },
+ {
+  "name": "Mondaine",
+  "tier": "mainstream",
+  "site": "https://mondaine.com",
+  "vendor": "Mondaine Watches",
+  "country": "Switzerland",
+  "added": "2026-12-06",
+  "note": "Shopify store (vendor Mondaine Watches); was only a suggestion in brand_candidates.csv until the owner asked (2026-12-06)."
  }
 ]
