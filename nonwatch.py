@@ -111,6 +111,14 @@ NO_SIZE = re.compile(r"\b(shirt|sweater|tee(?= —|$)|neck ?tie|coasters?|leash|
                      r"\b(\d+|two|three|four|six)[- ](watch(es)?|montres)\b.*\b(case|roll|box|vault|cuir)\b|\bwatch (leather )?roll\b|\bcases$| print$|-correa\b|\bwood ?box\b|\bpresentation box\b|\bexhibition case\b|\btime roll\b|^watchstrap\b|"
                      r"^watch case \d|"
                      r"\b(dial|bezel|crown) (of|for) |\b(dial|bezel|crown) of the\b|^accessories for\b", re.I)
+# Found in the second audit: eyewear, buckles, chargers, repairs and fees, keepsakes. Only without a case size.
+MORE_GOODS = re.compile(r"\bpolarized\b|\bansi ?z87|\) - (floatable|lightweight)\b|\bshort sleeve\b|\bbaseball glove leather\b|\bleather with \w+ stitch\b|"
+                        r"\bboucle (semi-)?déployante\b|^boucle\b|^bracciale\b|\bset de deux outils\b|\w*etui\b|"
+                        r"\b(charging cable|cavo di ricarica|ladekabel|cable cargador|câble chargeur)\b|"
+                        r"^((dial|hand|crown) )?repair( level ?\d)?$|\brepair and shipment\b|\bafter sales service\b|\bservice and shipping\b|\bpayment link\b|"
+                        r"^free \w+ shipping$|\breship product\b|\bproduct (customi[sz]ation|comparison)\b|\bphoto print service\b|\bglass replacement\b|"
+                        r"\bspare parts?\b|\bbattery hatch\b|\btravel box\b|\bchallenge coin\b|\bpin set\b|\bfirst aid kit\b|\bchow kit\b|"
+                        r"\bdesktop stand\b|\bwatch care kit\b|\bkit set for\b|\bback cover\b.*\bfor\b|\bband compatible with apple watch\b|\bwash basin\b|\bcase guard cover\b|\b(valet|exploration) tray\b|\bbook cover\b|\bparfüm\b|^accessories$", re.I)
 # strap leathers and weaves used as the whole product name ('Graues Family Flannel', 'Milanese')
 STRAP_MATERIAL = re.compile(r"\b(flannel|cordovan|milanese|mesh|saffiano|alligator|calfskin|kautschuk)\b", re.I)
 STRAP_IMAGE = re.compile(r"/straps?[-_][^/]*$", re.I)
@@ -144,6 +152,11 @@ def reason(w, price_low=False):
             return "strap or bracelet"
         bare = re.sub(r"(\bby )?\b[\w']+ watch co\b\.?", "", n, flags=re.I)     # a maker's name is not a watch word
         if bare != n and STRAP_WORDS.search(bare) and SIZE_TAG.search(bare) and not re.search(r"\bwatch", bare, re.I):
+            return "strap or bracelet"
+        m = MORE_GOODS.search(n)
+        if m:
+            return "accessory, service or merchandise: " + m.group(0).strip().lower()
+        if price_low and re.search(r"\bansa \d\d ?mm\b", n, re.I):
             return "strap or bracelet"
         m = NO_SIZE.search(n)
         if m and not re.search(r"(\bwith\b|\+|&|\bincl\w*) [\w ]{0,30}\b(pouch|etui|étui|coffret)\b", n, re.I):
