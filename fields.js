@@ -17,7 +17,7 @@ const FIELDS = [
  ["Case", "mat", "Case material", "str"], ["Case", "caseback", "Caseback", "str"], ["Case", "caseback_screw", "Screw-down caseback", "bool"],
  ["Case", "screw_crown", "Screw-down crown", "bool"], ["Case", "wr", "Water resistance", "num", "m"], ["Case", "bezel", "Bezel", "str"],
  ["Crystal", "crystal", "Crystal material", "str"], ["Crystal", "crystal_shape", "Crystal shape", "str"],
- ["Dial", "dial_color", "Dial color", "list"], ["Dial", "dial_mat", "Dial material", "str"], ["Dial", "markers", "Numerals & markers", "list"],
+ ["Dial", "display", "Display (analog / digital)", "str"], ["Dial", "dial_color", "Dial color", "list"], ["Dial", "dial_mat", "Dial material", "str"], ["Dial", "markers", "Numerals & markers", "list"],
  ["Dial", "date_fn", "Day / date", "str"],
  ["Movement", "mov", "Movement type", "str"], ["Movement", "mov_model", "Movement (calibre)", "str"], ["Movement", "mov_maker", "Movement maker", "str"],
  ["Movement", "freq", "Frequency", "num", "bph"], ["Movement", "pr", "Power reserve", "num", "h"], ["Movement", "hand_wind", "Hand winding", "bool"],

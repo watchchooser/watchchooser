@@ -132,8 +132,11 @@ def group(watches):
     for w in watches:
         if not w.get("brand") or not w.get("name"):
             alone.append(w); continue
-        model, desc = split_name(w["name"], w["brand"])
-        if not _meaningful(model, w["brand"]):               # the whole name is colour words ("Azure"): use it as is
+        if w.get("_model"):                                  # models.py knows this shop's naming
+            model, desc = w["_model"], w.get("_colour") or ""
+        else:
+            model, desc = split_name(w["name"], w["brand"])
+        if not w.get("_model") and not _meaningful(model, w["brand"]):  # the whole name is colour words ("Azure"): use it as is
             model, desc = _norm(w["name"]), ""
             if not _meaningful(model, w["brand"]):
                 alone.append(w); continue
@@ -171,8 +174,7 @@ def _split(members):
     other quartz. Members with no size / no movement listed join the group when there is only one to join."""
     groups = collections.defaultdict(list)
     for m in members:
-        sz = _size_key(m[0])
-        groups[(sz, _mov_family(m[0]) if sz is not None else None)].append(m)   # a bare listing (no size) can't split on movement
+        groups[(_size_key(m[0]), _mov_family(m[0]))].append(m)   # quartz and mechanical are always two listings
     def fold(axis):
         for k in [k for k in groups if k[axis] is None]:
             fits = [o for o in groups if o[axis] is not None and all(o[i] == k[i] for i in range(2) if i != axis and k[i] is not None)]
@@ -180,7 +182,7 @@ def _split(members):
                 groups[fits[0]] += groups.pop(k)
     fold(1); fold(0)
     out = []
-    for g in groups.values(): out += _by_thickness(g)
+    for g in groups.values(): out += [g] if g[0][0].get("_model") else _by_thickness(g)
     return out
 
 def _by_thickness(g):

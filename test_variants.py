@@ -46,7 +46,7 @@ def test_quartz_and_automatic_stay_apart():
 
 def test_same_name_without_colour_words_folds(monkeypatch):
     ws = [W("AA08 Diver", size=41.88, url=f"https://o/products/ra-aa08{i}", dial_color=[c]) for i, c in enumerate(["Black", "Blue", "Green"])]
-    ws.append(W("AA08 Diver", size=None, url="https://o/products/ra-aa08x", mov="Solar"))      # bare listing joins
+    ws.append(W("AA08 Diver", size=None, url="https://o/products/ra-aa08x", mov=None))         # bare listing joins
     ws.append(W("Azure", url="https://o/products/ag18"))
     ws.append(W("Azure", url="https://o/products/ag19"))
     ws.append(W("Contemporary Semi-Skeleton", url="https://o/a")); ws.append(W("Contemporary Semi Skeleton", url="https://o/b"))

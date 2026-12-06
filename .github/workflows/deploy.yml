@@ -25,6 +25,7 @@ on:
       - seo_landings.py
       - nonwatch.py
       - variants.py
+      - models.py
       - site_pages.py
       - watch-page.js
       - site.css
