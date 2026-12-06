@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advanced watch search | Watch Chooser</title>
+<meta name="description" content="Advanced watch search: combine case size, thickness, lug-to-lug, lug width, material, movement, display, complications, water resistance, price, crystal, dial colour and more.">
+<link rel="stylesheet" href="/site.css">
+<style>
+form.adv{max-width:900px;margin:auto;padding:0 16px 40px;font-family:system-ui,sans-serif}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:10px 14px;background:var(--card)}
+legend{font:600 12px system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--mut);padding:0 6px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}
+label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}
+label.f input,label.f select{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.r2{display:flex;gap:6px}.r2 input{width:100%;min-width:0}
+.chk{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}.chk label{display:flex;gap:5px;align-items:center}
+.go{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:10px;align-items:center;border-top:1px solid var(--line)}
+button.primary{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:11px 20px;font:600 16px system-ui,sans-serif;cursor:pointer}
+button.alt{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
+#n{color:var(--mut);font-size:14px}
+</style></head><body>
+<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Browse</a><a href="/brands/">Brands</a><a href="/compare.html">Compare</a></nav></header>
+<main><h1>Advanced search</h1><p class="lede">Combine as many options as you like. Leave a box empty to ignore it. Results open in the watch finder, where you can keep tuning the filters.</p></main>
+<form class="adv" id="adv" action="/" method="get">
+<fieldset><legend>Text</legend><div class="g"><label class="f">Search words<input name="q" type="search" placeholder="brand, model, colour, dial…"></label>
+<label class="f">Brand<input name="brand" list="brandList" placeholder="any brand"><datalist id="brandList"></datalist></label>
+<label class="f">Country of origin<select name="country" data-v="country"><option value="">Any</option></select></label></div></fieldset>
+<fieldset><legend>Size (mm)</legend><div class="g">
+<label class="f">Case diameter<span class="r2"><input name="smin" type="number" step="0.5" min="0" placeholder="min"><input name="smax" type="number" step="0.5" min="0" placeholder="max"></span></label>
+<label class="f">Thickness<span class="r2"><input name="tmin" type="number" step="0.5" min="0" placeholder="min"><input name="tmax" type="number" step="0.5" min="0" placeholder="max"></span></label>
+<label class="f">Lug-to-lug, up to<input name="l2l" type="number" step="0.5" min="0" placeholder="max"></label>
+<label class="f">Lug width<select name="lug" data-v="lug"><option value="">Any</option></select></label></div></fieldset>
+<fieldset><legend>Price (USD)</legend><div class="g"><label class="f">Price range<span class="r2"><input name="pmin" type="number" min="0" placeholder="min"><input name="pmax" type="number" min="0" placeholder="max"></span></label></div></fieldset>
+<fieldset><legend>Build</legend><div class="g">
+<label class="f">Movement<select name="mov" data-v="mov"><option value="">Any</option></select></label>
+<label class="f">Display<select name="disp" data-v="display"><option value="">Any</option></select></label>
+<label class="f">Complication<select name="comp" data-v="comps"><option value="">Any</option></select></label>
+<label class="f">Water resistance at least<select name="wr"><option value="">Any</option><option value="50">50 m</option><option value="100">100 m</option><option value="200">200 m</option><option value="300">300 m</option><option value="500">500 m</option></select></label>
+<label class="f">Crystal<select name="x_crystal" data-v="crystal"><option value="">Any</option></select></label>
+<label class="f">Caseback<select name="x_caseback" data-v="caseback"><option value="">Any</option></select></label>
+<label class="f">Bezel<select name="x_bezel" data-v="bezel"><option value="">Any</option></select></label>
+<label class="f">Date display<select name="x_date_fn" data-v="date_fn"><option value="">Any</option></select></label>
+<label class="f">Movement maker<select name="x_mov_maker" data-v="mov_maker"><option value="">Any</option></select></label>
+<label class="f">Power reserve at least<select name="x_pr"><option value="">Any</option><option value="40">40 h</option><option value="60">60 h</option><option value="80">80 h</option><option value="100">100 h</option></select></label>
+<label class="f">Beat rate at least<select name="x_freq"><option value="">Any</option><option value="21600">21,600 bph</option><option value="28800">28,800 bph</option><option value="36000">36,000 bph</option></select></label></div>
+<div class="chk" style="margin-top:10px"><label><input type="checkbox" name="x_screw_crown" value="1"> Screw-down crown</label><label><input type="checkbox" name="x_caseback_screw" value="1"> Screw-down caseback</label></div></fieldset>
+<fieldset><legend>Case material</legend><div class="chk" id="mats"></div></fieldset>
+<fieldset><legend>Unknown values</legend><div class="chk"><label><input type="checkbox" name="unk" value="1"> Also show watches where a filtered spec is unknown</label></div></fieldset>
+<div class="go"><button class="primary" type="submit">Show watches</button><button class="alt" type="reset">Clear</button><span id="n"></span></div>
+</form>
+<script src="/fields.js"></script>
+<script>
+const form=document.getElementById("adv");
+form.addEventListener("submit",()=>{for(const e of [...form.elements])if(e.name&&e.type!=="checkbox"&&!e.value)e.disabled=true;
+ const m=[...form.querySelectorAll("#mats input:checked")].map(c=>c.value);
+ if(m.length){const h=document.createElement("input");h.type="hidden";h.name="mat";h.value=m.join("|");form.appendChild(h)}
+ form.querySelectorAll("#mats input").forEach(c=>c.disabled=true)});
+WC.loadWatches().then(W=>{
+ const uniq=f=>[...new Set(W.flatMap(w=>{const v=f(w);return Array.isArray(v)?v:[v]}).filter(v=>v!=null&&v!==""))].sort((a,b)=>a>b?1:-1);
+ const vals={country:uniq(w=>w.country),lug:uniq(w=>w.lug).sort((a,b)=>a-b),mov:uniq(w=>w.mov?w.mov.split(" ")[0]:null),display:uniq(w=>w.display),comps:uniq(w=>w.comps),
+  crystal:uniq(w=>w.crystal),caseback:uniq(w=>w.caseback),bezel:uniq(w=>w.bezel),date_fn:uniq(w=>w.date_fn),mov_maker:uniq(w=>w.mov_maker)};
+ form.querySelectorAll("select[data-v]").forEach(s=>(vals[s.dataset.v]||[]).forEach(v=>s.add(new Option(String(v)+(s.dataset.v==="lug"?" mm":""),v))));
+ document.getElementById("brandList").innerHTML=uniq(w=>w.brand).map(b=>`<option value="${WC.esc(b)}">`).join("");
+ const mats=uniq(w=>w.mat?(w.mat.split(/[ ,(]/)[0]==="Stainless"?"Stainless steel":w.mat):null);
+ document.getElementById("mats").innerHTML=mats.map(m=>`<label><input type="checkbox" value="${WC.esc(m)}"> ${WC.esc(m)}</label>`).join("");
+ document.getElementById("n").textContent=W.length.toLocaleString()+" watches to search";
+});
+</script></body></html>

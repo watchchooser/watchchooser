@@ -40,6 +40,16 @@ def usd(w):
     rate = FX.get((w.get("currency") or "USD").upper())
     return None if rate is None else float(p) * rate
 
+AUTO_DROP_USD = 12     # held listings priced under this (and obvious clothing) are removed without bothering the admin
+CLOTHING = re.compile(r"cloth|apparel|garment|t-?shirt|\btees?\b|hoodie|sweater|jacket|\bcaps?\b|\bhats?\b|beanie|\bsocks?\b|"
+    r"jersey|\bshorts\b|trouser|\bpants\b|scarf|scarves|\bwear\b|\bbags?\b|\btotes?\b|\bmugs?\b|\bbottles?\b", re.I)
+
+def auto_drop(w, why):
+    """True for a held listing that needs no human look: obvious clothing, or priced under $12 (no price = keep)."""
+    u = usd(w)
+    if u is not None and 0 < u < AUTO_DROP_USD: return True
+    return bool(CLOTHING.search(why or "")) and not (w.get("size") or w.get("thick") or w.get("lug") or w.get("l2l"))
+
 def has_photo(w):
     return bool(w.get("image") or w.get("image_url") or any(v.get("image") or v.get("image_url") for v in w.get("variants") or []))
 
@@ -75,6 +85,7 @@ def split(watches, decisions=None):
         if i & d["removed"]:
             removed += 1; continue
         r = None if i & d["published"] else reason(w)
+        if r and auto_drop(w, r): removed += 1; continue
         if r: held.append((w, r))
         else: public.append(w)
     return public, held, removed

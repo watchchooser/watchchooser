@@ -101,7 +101,12 @@ def price_str(w, p=None):
     if p in (None, ""):
         return ""
     cur = w.get("currency")
-    return (cur + " " if cur and cur != "USD" else "$") + f"{float(p):,.0f}" if float(p).is_integer() else (cur + " " if cur and cur != "USD" else "$") + f"{float(p):,.2f}"
+    foreign = bool(cur and cur != "USD")
+    n = float(p)
+    out = (cur + " " if foreign else "$") + (f"{n:,.0f}" if n.is_integer() else f"{n:,.2f}")
+    if foreign and w.get("fx"):
+        out += f" (${n * w['fx']:,.0f})"          # approximate USD, shown beside prices in other currencies
+    return out
 
 def fmt(w, k):
     """Python port of WC.fmt in fields.js (keep in step)."""
@@ -237,7 +242,7 @@ def plan(watches, reserved_files):
     return dict(pages=pages, dyn=dyn, bslug=bslug, dupes=len(dupes) + len(merged), candidates=len(cands))
 
 # ------------------------------------------------------------------------------------------------ page shell
-NAV = ('<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Browse</a><a href="/brands/">Brands</a><a href="/compare.html">Compare</a></nav></header>'
+NAV = ('<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Browse</a><a href="/brands/">Brands</a><a href="/advanced.html">Advanced</a><a href="/compare.html">Compare</a></nav></header>'
        + '<form class="topsearch" action="/" method="get" role="search"><input type="search" name="q" placeholder="Search watches: brand, model, colour, dial…" aria-label="Search all watches" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></form>')
 FOOT = ('<footer class="site"><p>Specs come from each maker\'s own product pages, the movement makers\' published specifications and open reference data, '
         'with sources marked on every watch. <i>Unknown</i> means a spec hasn\'t been published or found yet. Always confirm details on the maker\'s site before buying.</p>'
@@ -321,7 +326,7 @@ def card(w, eager=False):
     specs = [(BY_KEY[k]["label"], fmt(w, k)) for k in ("size", "thick", "l2l", "mov") if has(w, k)]
     pic = img_of(w)
     img = (f'<img src="{esc(pic)}" alt="{esc(display_name(w))}" width="220" height="160" decoding="async"{" fetchpriority=\"high\"" if eager else " loading=\"lazy\""}>' if pic else "")
-    return (f'<article class="card"><a class="pic" href="{esc(w["p"])}" tabindex="-1" aria-hidden="true">{img}</a><div class="bd"><div class="br"><a href="/?brand={quote(w["brand"], safe="")}">{esc(w["brand"])}</a></div>'
+    return (f'<article class="card"><a class="pic" href="{esc(w["p"])}" tabindex="-1" aria-hidden="true">{img}</a><div class="bd"><div class="br"><a href="/brands/{slug(w["brand"])}/">{esc(w["brand"])}</a></div>'
             f'<a class="nm" href="{esc(w["p"])}">{esc(w["name"])}</a><dl class="sp">' + "".join(f"<dt>{esc(a)}</dt><dd>{esc(b)}</dd>" for a, b in specs)
             + "</dl>" + (f'<div class="price">{esc(price_str(w))}</div>' if has(w, "price") else "") + "</div></article>")
 
@@ -511,7 +516,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
     same, other = similar(w, brand_pages, bucket)
     ins = insights.lines(w)
     explore = watch_landings(w, published)
-    body = (f'<main class="watch"><header class="wh"><div class="br"><a href="/?brand={quote(w["brand"], safe="")}">{esc(w["brand"])}</a></div><h1>{esc(core)}{esc(twin)}</h1></header>'
+    body = (f'<main class="watch"><header class="wh"><div class="br"><a href="/brands/{slug(w["brand"])}/">{esc(w["brand"])}</a></div><h1>{esc(core)}{esc(twin)}</h1></header>'
             f'<div class="wgrid"><div><div class="bigpic">' + (f'<img id="mainImg" src="{esc(main_img)}" alt="{esc(core)}" width="420" height="320" fetchpriority="high">' if main_img else "") + "</div>"
             + sw + f'<div class="price" id="price">{esc(price_str(w, price0))}</div></div>'
             f'<div><dl class="keyspec">{key}</dl>' + (f'<div class="tg">{tags}</div>' if tags else "")
@@ -525,7 +530,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
             + (f'<section><h2>More from {esc(w["brand"])}</h2><div class="grid">' + "".join(card(x) for x in same) + f'</div><p><a href="{esc(bpath)}">All {esc(w["brand"])} watches →</a></p></section>' if same else "")
             + (f'<section><h2>Similar watches from other brands</h2><div class="grid">' + "".join(card(x) for x in other) + "</div></section>" if other else "")
             + "</main>")
-    keep = ["id", "aka", "brand", "name", "url", "image", "image_url", "currency", "variants", "option_names", "na", "src", "us_verified", "offers"] + [f["k"] for f in FIELDS]
+    keep = ["id", "aka", "brand", "name", "url", "image", "image_url", "currency", "variants", "option_names", "na", "src", "us_verified", "offers", "fx"] + [f["k"] for f in FIELDS]
     data = {k: w[k] for k in keep if k in w}
     body += '\n<script type="application/json" id="wdata">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
     props = [{"@type": "PropertyValue", "name": BY_KEY[k]["label"], "value": fmt(w, k)} for k in ("size", "thick", "l2l", "lug", "mat", "wr", "mov", "mov_model", "pr", "crystal", "country") if k in BY_KEY and has(w, k)]

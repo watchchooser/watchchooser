@@ -4,7 +4,7 @@ prepare(watches) runs on the raw scraped records, before non-watch filtering and
 It sets w["_model"] / w["_colour"] where a shop's product title doesn't say which model it is; variants.py
 groups on those. display_type(w) says whether a watch is Analog, Digital or Analog-digital.
 """
-import collections, re
+import collections, pathlib, re
 
 BRAND_ALIAS = {"Vostra Designs": "RZE Watches"}      # the shop at rzewatches.com is RZE
 
@@ -73,7 +73,43 @@ def _loresum(name):
     m = re.match(r"([A-Z]{1,3}\d{1,2}(?:\s+V\d)?)\s*[-–]\s*(.+)$", name)
     return (m.group(1), re.sub(r"\s+", " ", m.group(2)).strip()) if m else None
 
-NAME_RULES = {"RZE Watches": _rze, "Loresum": _loresum}
+def _dash(name):
+    """'Model - Colour'. Dial-type words before the dash (Meteorite, Aventurine...) belong to the colour side."""
+    m = re.match(r"(.+?)\s+[-–]\s+(.+)$", name)
+    if not m: return None
+    model, colour = m.group(1).strip(), m.group(2).strip()
+    t = re.match(r"(.+?)\s+((?:Element|Meteorite|Aventurine|Titanium)(?:\s+\w+)*)$", model)
+    if t and t.group(1).strip(): model, colour = t.group(1).strip(), f"{t.group(2)} {colour}"
+    return model, colour
+
+def _henry_archer(name):
+    m = re.match(r"(.+?)\s*\((Vesterhav)\s*(\d+)\s*mm\)$", name, re.I)          # 'Moon Grey (VESTERHAV 38mm)'
+    if m: return f"Vesterhav {m.group(3)}", m.group(1).strip()
+    return _dash(name)
+
+def _sugess(name):
+    m = re.match(r"(.+?\bS\d{3}[A-Z]?(?:-\d)?)\.([\w.]+)(\s+V\d)?$", name)           # 'Titanium S462.T'
+    return (m.group(1) + (m.group(3) or ""), m.group(2)) if m else None
+
+CAMDEN_EDITIONS = r"Type II Swiss Made Quartz|Type II|Skeleton|Witchcraft|Midnight Edition|Camden Crest Edition|1843 Edition|Camden Chef Edition"
+def _camden(name):
+    m = re.match(rf"((?:SMALL\s+)?No\.?\s?\d+)\s*({CAMDEN_EDITIONS})?\s*(.*)$", name, re.I)
+    if m and m.group(3): return (m.group(1) + (" " + m.group(2) if m.group(2) else "")).strip(), m.group(3).strip()
+    m = re.match(r"(Till Death)\s+(.+)$", name, re.I)
+    return (m.group(1), m.group(2).strip()) if m else None
+
+NAME_RULES = {"RZE Watches": _rze, "Loresum": _loresum, "Henry Archer": _henry_archer, "Sugess": _sugess,
+              "Vancouver Watch Co": _dash, "The Camden Watch Company": _camden}
+
+# shops whose feed labels prices with the wrong currency (no US storefront served to the scraper)
+CURRENCY_FIX = {"MONOGRIIS": "USD"}
+
+def _monogriis(name):
+    m = re.match(r"(.+?)\s+(?:Automatic\s+)?(?:Small Seconds\s+)?Watch\s*[-–]\s*(?:\d+\s?mm\s+)?(.+?)(?:,\s*Box-shaped sapphire crystal)?$", name)
+    return (m.group(1).strip(), m.group(2).strip()) if m else None
+
+NAME_RULES["MONOGRIIS"] = _monogriis
+TIDY_NAMES = {"MONOGRIIS"}                    # the title is replaced by 'Model - Colour'
 
 # ---- one listing per movement type ---------------------------------------------------------------------
 def _option_movement(label):
@@ -109,10 +145,16 @@ def split_movements(w):
         out.append(r)
     return out
 
+def _skipped_brands(path="skip_brands.txt"):
+    p = pathlib.Path(__file__).with_name(path)
+    return {l.strip() for l in p.read_text().splitlines() if l.strip() and not l.startswith("#")} if p.exists() else set()
+
 def prepare(watches):
-    ws = []
+    ws, skip = [], _skipped_brands()           # brands the owner left out stay off the site even if older data has them
     for w in watches:
+        if w.get("brand") in skip: continue
         w = dict(w)
+        if w.get("brand") in CURRENCY_FIX: w["currency"], w["us_verified"] = CURRENCY_FIX[w["brand"]], True
         if w.get("brand") in BRAND_ALIAS: w["brand"] = BRAND_ALIAS[w["brand"]]
         ws.extend(split_movements(w))
     by = collections.defaultdict(list)
@@ -121,7 +163,9 @@ def prepare(watches):
         if brand in NAME_RULES:
             for w in group:
                 r = NAME_RULES[brand]((w.get("name") or "").strip())
-                if r: w["_model"], w["_colour"] = r
+                if r:
+                    w["_model"], w["_colour"] = r
+                    if brand in TIDY_NAMES: w["name"] = f"{r[0]} - {r[1]}"
             continue
         for i, model in _sku_models(group, brand in COLOUR_TITLED).items():
             w = group[i]

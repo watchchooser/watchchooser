@@ -42,3 +42,25 @@ def test_other_address_shapes():
     ws = [W("Spinnaker", f"C{i}", f"https://s/products/hull-c{i}-sp-5068-0{i}") for i in range(10)]
     ws += [W("Spinnaker", "Rosso", "https://s/products/sp-5021-06-amalfi-chronograph-mens-watch"), W("Spinnaker", "Silver", "https://s/products/atlantica-sp-2048-ii")]
     assert [w["name"] for w in M.prepare(ws)[10:]] == ["Amalfi Chronograph - Rosso", "Atlantica - Silver"]
+
+
+def test_more_brand_rules():
+    for brand, name, model, colour in [
+        ("Henry Archer", "Vesterhav 36 Aventurine - Ad Astra", "Vesterhav 36", "Aventurine Ad Astra"),
+        ("Henry Archer", "Moon Grey (VESTERHAV 38mm)", "Vesterhav 38", "Moon Grey"),
+        ("Sugess", "Titanium S462.T", "Titanium S462", "T"),
+        ("Vancouver Watch Co", "Bronze Crossfire - Red-Black Gradient", "Bronze Crossfire", "Red-Black Gradient"),
+        ("The Camden Watch Company", "No.274 Skeleton Steel and Navy on Mesh", "No.274 Skeleton", "Steel and Navy on Mesh"),
+        ("The Camden Watch Company", "SMALL No.88 Steel and Pink on Tan Leather", "SMALL No.88", "Steel and Pink on Tan Leather"),
+    ]:
+        w = W(brand, name, "https://x/products/" + name.lower().replace(" ", "-"))
+        out = M.prepare([w])[0]
+        assert out.get("_model") == model, name
+        assert out["_colour"] == colour
+
+
+def test_monogriis_is_usd_with_clean_names():
+    ws = [W("MONOGRIIS", "RESTA R50-001 Automatic Small Seconds Watch – 36mm Ivory Dial, Blue Hands, Box-shaped sapphire crystal", "https://m/products/a", price=380, currency="JPY"),
+          W("MONOGRIIS", "RESTA R50-001 Automatic Small Seconds Watch – 36mm Black Dial, Gold Hands, Box-shaped sapphire crystal", "https://m/products/b", price=380, currency="JPY")]
+    out = M.prepare(ws)
+    assert out[0]["currency"] == "USD" and out[0]["name"] == "RESTA R50-001 - Ivory Dial, Blue Hands"

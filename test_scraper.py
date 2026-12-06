@@ -529,8 +529,7 @@ def test_pick_products_splits_a_store_whose_vendor_field_is_wrong():
 def test_brands_extra_shared_stores_give_each_watch_one_brand():
     import json
     extra = json.load(open("brands_extra.json"))
-    cases = {"https://www.merkurwatch.com": ["Merkur Salmon Watch", "MERKUR Jump Hour"],
-             "https://watchmerkur.com": ["Seizenn California Blue", "Pierre Paulin Panda White"],
+    cases = {"https://watchmerkur.com": ["Merkur Salmon Watch", "MERKUR Jump Hour", "Seizenn California Blue", "Pierre Paulin Panda White"],
              "https://www.sugessofficial.com": ["Sugess S481.P", "Seestern S435-2.SKS"]}
     for site, titles in cases.items():
         rows = [r for r in extra if r["site"] == site]
@@ -600,3 +599,9 @@ def test_load_previous_reads_manifest(tmp_path):
     (tmp_path / "watches.json").write_text(json.dumps({"parts": ["watches-0.json"]}))
     assert set(S.load_previous(tmp_path / "watches.json")) == {"u1", "u2"}
     assert S.load_previous(tmp_path / "missing.json") == {}
+
+
+def test_price_from_page_text():
+    assert S.price_from_text("Price €9,950 / USD $11,700 inquire") == (11700.0, "USD")
+    assert S.price_from_text("only €9,950") == (9950.0, "EUR")
+    assert S.price_from_text("0.00 EUR") is None
