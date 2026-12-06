@@ -54,4 +54,30 @@ def test_store_category():
     assert reason({"name": "Coin Edge Hoop", "product_type": "Jewelry"})
     assert reason({"name": "Runwell 41mm", "product_type": "Watches"}) is None
     assert reason({"name": "Runwell", "product_type": "Bags", "size": 41}) is None     # a case size wins
-    assert reason({"name": "Runwell", "product_type": "Watch Straps"}) is None          # left to the name rules
+    assert reason({"name": "Runwell", "product_type": "Watch Straps"})                  # a straps-only category
+    assert reason({"name": "Runwell", "product_type": "Watch Accessories & Watches"}) is None
+
+
+def test_reported_non_watches():
+    """Listings reported as not watches (Dec 2026)."""
+    bad = [W("Green nato strap / steel buckle for Tube watch T40", price=50.0, lug=20.0),
+           W("The Titan - Black/Red Plaid Long Sleeve", price=89.0),
+           W("Evolvens® Travel Holder", product_type="watch case"),
+           W("Cognac", image_url="https://perun.watch/wp-content/uploads/2026/09/strap-cognac.webp"),
+           W("Rippl Coffee Cup | 12oz 340ML | Grey or Green", product_type="Coffee Cup", mov="Solar"),
+           W("Set of Four Kennett Black Watch Travel Cases", product_type="Travel Cases", mov="Solar"),
+           W("Kennett 6 Watch Hexagon Case - Black & Green PU Leather", product_type="Watch Roll", mov="Solar"),
+           W("Timex Apple Watch® Band (38mm - 41mm)", size=38.0),
+           W("Doppel Uhrenbeweger Navy"), W("Correa de piel color negro"), W("PILOT13 Blue - ARTISAN CRAFTED", brand="Corrigia"),
+           W("Forte (Black/Black Polarized)", product_type="Nylon Sunglasses"), W("Adina Watch PU band to suit Model NK129"),
+           W("Coromandel Watch Co. 20mm Premium FKM Rubber Strap – Black"), W("Watch case 3, for three watches"), W("WMT – Woodbox")]
+    missed = [w["name"] for w in bad if not N.reason(w)]
+    assert not missed, missed
+
+def test_watches_near_the_new_rules_are_kept():
+    ok = [W("Corrigia01 Bronze S-Blue Ref.608-613-576-577", brand="Corrigia", price=8900.0), W("TORCH LIMITED EDITION – NEW", price=3490.0),
+          W("Moon Grey (VESTERHAV 38mm)", size=38.0, product_type="Mens watch straps"), W("Bloc Large Silver", product_type="Leather Band"),
+          W("Dark Matter Interchangeable Automatic Watch Head", product_type="Watch Accessories"),
+          W("Field Watch with leather pouch"), W("Cartel (Mint Houndstooth/Black Leather) Watch", product_type="Accessory")]
+    wrong = [(w["name"], N.reason(w)) for w in ok if N.reason(w)]
+    assert not wrong, wrong
