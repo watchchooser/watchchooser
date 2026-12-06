@@ -109,7 +109,7 @@ function lstDraw(){
  const all=LST.held.filter(h=>!dec.has(h.watch.id));
  document.getElementById("c-listings").textContent=all.length?"("+all.length+")":"";
  const q=(document.getElementById("lq")||{}).value||"",why=(document.getElementById("lr")||{}).value||"";
- const kind=h=>h.reason.startsWith("Price")?"price":h.reason;
+ const kind=h=>h.reason.startsWith("Price")?"price":h.reason.startsWith("Not a watch")?"Not a watch":h.reason;
  const rows=all.filter(h=>(!why||kind(h)===why)&&(!q||(h.watch.brand+" "+h.watch.name).toLowerCase().includes(q.toLowerCase())));
  const kinds=[...new Set(all.map(kind))];
  if(!document.getElementById("lq")){
@@ -117,7 +117,7 @@ function lstDraw(){
    <select id="lr"><option value="">All reasons</option>${kinds.map(k=>`<option value="${esc(k)}">${k==="price"?"Price too low":esc(k)}</option>`).join("")}</select>
    <label><input type="checkbox" id="lall"> Select all shown</label><span class="sp"></span><span id="lsel" class="d"></span>
    <button type="button" class="btn ok" data-bulk="published">Add selected</button><button type="button" class="btn no" data-bulk="removed">Remove selected forever</button></div>
-   <p class="d" style="margin:0;color:var(--mut)">These listings look wrong (price too low for a watch, or no specs with no price or photo), so they are not on the site. <b>Add to site</b> shows one straight away; <b>Remove forever</b> drops it from every future scrape. Both can be undone under Listing decisions.</p>
+   <p class="d" style="margin:0;color:var(--mut)">These listings look wrong (not a watch, price too low for a watch, or no specs with no price or photo), so they are not on the site. <b>Add to site</b> shows one straight away; <b>Remove forever</b> drops it from every future scrape. Both can be undone under Listing decisions.</p>
    <div id="lrows"></div>`;
   document.getElementById("lq").oninput=lstDraw;document.getElementById("lr").onchange=lstDraw;
   document.getElementById("lall").onchange=e=>{document.querySelectorAll("#lrows .pick").forEach(c=>c.checked=e.target.checked);lstSel()};

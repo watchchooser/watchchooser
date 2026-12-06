@@ -620,14 +620,16 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
             except requests.RequestException: html = None
         rec = to_record(name, base, p, currency, html, country)
         why = nonwatch.reason(rec)
-        if why or (id(p) in extra_ids and not has_watch_evidence(rec)):   # a strap, part, service or T-shirt, not a watch
-            not_watches += 1; continue
+        if why:                                   # a strap, part or T-shirt: kept so the admin can review it
+            not_watches += 1
+        elif id(p) in extra_ids and not has_watch_evidence(rec):          # nothing says it is a watch
+            continue
         if images: download_images(rec, outdir)
         else: rec["image"] = None
         out.append(rec)
     if reused: log(f"{label}: reused {reused} watch(es) already in the output file")
     if same: log(f"{label}: {same} watch(es) unchanged since the last scrape, reused without fetching their pages")
-    if not_watches: skipped.append(f"{label}: NOTE left out {not_watches} product(s) that are not watches (straps, parts, accessories)")
+    if not_watches: skipped.append(f"{label}: NOTE {not_watches} product(s) look like straps, parts or accessories (held for admin review)")
     return out
 
 def scrape_brand(slug, outdir, skipped, images=True, fetch_pages=True, generic=False, max_pages=150, limit=None, known=None, country=None):
