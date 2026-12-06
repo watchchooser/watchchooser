@@ -101,7 +101,7 @@ const XF=[
  {k:"hand_wind",kind:"bool",label:"Can be hand-wound"},{k:"strap",kind:"sel"},{k:"micro_adj",kind:"bool",label:"Micro-adjustable clasp"},
  {k:"weight",kind:"max",label:"Total weight (max)",opts:[[80,"Up to 80 g"],[100,"Up to 100 g"],[120,"Up to 120 g"],[150,"Up to 150 g"]]},
  {k:"shape",kind:"sel"},{k:"dial_mat",kind:"sel"},{k:"markers",kind:"sel"},{k:"crystal_shape",kind:"sel"}];
-const S={unk:false,brand:new Set(),brandEx:new Set(),mat:new Set(),sizeb:new Set(),country:"",lug:"",mov:"",comp:"",min:36,max:48,l2l:56,wr:0,q:""};
+const S={unk:false,brand:new Set(),brandEx:new Set(),mat:new Set(),sizeb:new Set(),country:"",lug:"",mov:"",disp:"",comp:"",min:36,max:48,l2l:56,wr:0,q:""};
 const f=document.getElementById("f");
 const hay=w=>(w.brand+" "+w.name+" "+(w.variants||[]).map(v=>v.name).join(" ")).toLowerCase();
 const matOf=w=>w.mat?w.mat.split(/[ ,(]/)[0]==="Stainless"?"Stainless steel":w.mat:null;
@@ -156,7 +156,7 @@ f.innerHTML=`<h3>Search</h3><input type="search" id="q" placeholder="Brand, mode
 +`<h3>Case size (diameter)</h3><div class="row"><span>Min <b id="vmin">${SZ0}</b> mm</span><span>Max <b id="vmax">${SZ1}</b> mm</span></div><input type="range" id="min" min="${SZ0}" max="${SZ1}" step="0.5" value="${SZ0}"><input type="range" id="max" min="${SZ0}" max="${SZ1}" step="0.5" value="${SZ1}">`
 +`<h3>Lug-to-lug (max)</h3><div class="row"><span>Up to <b id="vl2l">${LL1}</b> mm</span></div><input type="range" id="l2l" min="${LL0}" max="${LL1}" step="0.5" value="${LL1}">`
 +chk("Case material",uniq(0,matOf),"mat")+sel("Lug width","lugSel",uniq(0,w=>w.lug).sort((a,b)=>a-b),"mm")
-+sel("Movement","movSel",uniq(0,movOf))+sel("Complications","compSel",comps)
++sel("Display","dispSel",uniq("display"))+sel("Movement","movSel",uniq(0,movOf))+sel("Complications","compSel",comps)
 +`<h3>Water resistance</h3><select id="wr"><option value="0">Any</option><option value="100">100 m+</option><option value="200">200 m+</option><option value="300">300 m+</option></select>`
 +extSection()
 +`<label class="o unk"><input type="checkbox" id="unk"${S.unk?" checked":""}> Also show watches where a filtered spec is unknown</label><button id="reset">Reset filters</button>`;
@@ -191,6 +191,7 @@ f.addEventListener("input",e=>{const t=e.target;
  else if(t.id==="countrySel")S.country=t.value;
  else if(t.id==="lugSel")S.lug=t.value;
  else if(t.id==="movSel")S.mov=t.value;
+ else if(t.id==="dispSel")S.disp=t.value;
  else if(t.id==="compSel")S.comp=t.value;
  else if(t.id==="q"){S.q=t.value.trim().toLowerCase();$("tq").value=t.value}
  SHOW=PAGE;render()});
@@ -206,8 +207,8 @@ f.addEventListener("click",e=>{
  $("l2l").value=LL1;$("vl2l").textContent=LL1;
  ["brand","brandEx","mat","sizeb"].forEach(k=>S[k].clear());
  refreshBrandChips();
- S.country="";S.lug="";S.mov="";S.comp="";
- $("countrySel").value="";$("lugSel").value="";$("movSel").value="";$("compSel").value="";
+ S.country="";S.lug="";S.mov="";S.disp="";S.comp="";
+ $("countrySel").value="";$("lugSel").value="";$("movSel").value="";$("dispSel").value="";$("compSel").value="";
  $("wr").value=0;S.q="";$("q").value="";SHOW=PAGE;render();
 });
 // An unstated spec never matches an active filter on that spec.
@@ -219,11 +220,11 @@ function ok(w){const vs=w.variants||[];w._m=0;
  return okv(w,hay(w))}
 function okv(w,txt){return(!S.brand.size||S.brand.has(w.brand))&&!S.brandEx.has(w.brand)&&(!S.country||w.country===S.country)&&(!S.q||S.q.split(/\s+/).every(t=>txt.includes(t)))&&(S.l2l>=LL1||(w.l2l==null?S.unk:w.l2l<=S.l2l))&&(!S.sizeb.size||S.sizeb.has(sizeBucketOf(w)))
 &&((S.min<=SZ0&&S.max>=SZ1)||(w.size==null?S.unk:w.size>=S.min&&w.size<=S.max))
-&&(!S.mat.size||S.mat.has(matOf(w)))&&(!S.lug||String(w.lug)===S.lug)&&(!S.mov||movOf(w)===S.mov)
+&&(!S.mat.size||S.mat.has(matOf(w)))&&(!S.lug||String(w.lug)===S.lug)&&(!S.mov||movOf(w)===S.mov)&&(!S.disp||w.display===S.disp)
 &&(!S.comp||(w.comps||[]).includes(S.comp))&&(!S.wr||(w.wr==null&&S.unk)||(w.wr||0)>=S.wr)&&xok(w)}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const row=(k,v,cls)=>`<span>${k}</span><b${cls?` class="${cls}"`:""}>${v==null||v===""?"—":esc(v)}</b>`;
-const srow=(w,k,label)=>`<span>${label}</span><b>${WC.cell(w,k)}</b>`;
+const srow=(w,k,label)=>WC.state(w,k)==="unknown"?"":`<span>${label}</span><b>${WC.cell(w,k)}</b>`;   // unknown attributes are left off the cards
 function art(){return `<svg viewBox="0 0 120 150" width="110" height="136" aria-hidden="true"><rect x="40" y="0" width="40" height="150" rx="8" fill="var(--line)"/><circle cx="60" cy="75" r="38" fill="var(--card)" stroke="var(--acc)" stroke-width="5"/><circle cx="60" cy="75" r="28" fill="var(--chip)"/><path d="M60 75V55M60 75l12 8" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>`}
 const ART=art().replace(/'/g,"&#39;");
 const priceStr=(w,p)=>p==null?null:(w.currency&&w.currency!=="USD"?w.currency+" ":"$")+Number(p).toLocaleString();
@@ -243,9 +244,9 @@ function cardHTML(w,k){
   return `<button type="button" class="sw${n?"":" on"}" data-w="${k}" data-v="${j}" aria-pressed="${n?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div>${extra>0?`<a class="vmore" href="${esc(linkFor(w,m))}">+${extra} more variant${extra>1?"s":""} — view all →</a>`:""}<div class="vn">${esc(vLabel(mv))}</div>`:"";
  const first=vsAll?mv.price:null;
  return `<article class="card"><a class="pic" href="${esc(linkFor(w,m))}" aria-label="View details for ${esc(w.brand+" "+w.name)}">${picHTML(w,(vsAll&&(mv.image||mv.image_url))||w.image||w.image_url)}</a><div class="bd"><div class="br"><a class="bl" href="/?brand=${encodeURIComponent(w.brand)}" data-b="${esc(w.brand)}">${esc(w.brand)}</a></div><a class="nm" href="${esc(linkFor(w,m))}">${esc(w.name)}</a>${sw}
-<div class="sp">${srow(vw,"country","Country")}${srow(vw,"size","Case size")}${srow(vw,"l2l","Lug to lug")}${srow(vw,"thick","Thickness")}${srow(vw,"lug","Lug width")}${srow(vw,"mat","Material")}${srow(vw,"mov","Movement")}${srow(vw,"wr","Water res.")}${row("Price",priceStr(w,first??w.price),"pv")}</div>
-<div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div><div class="cact"><button type="button" class="cmpb" data-cmp="${esc(w.id)}" aria-pressed="${WC.cmpGet().includes(w.id)}">${WC.cmpGet().includes(w.id)?"✓ Comparing":"+ Compare"}</button><a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">Maker's site →</a></div></div></article>`}
-function activeFilters(){let n=S.brand.size+S.brandEx.size+S.mat.size+S.sizeb.size+(S.country?1:0)+(S.lug?1:0)+(S.mov?1:0)+(S.comp?1:0)+(S.wr?1:0)+(S.q?1:0);
+<div class="sp">${srow(vw,"country","Country")}${srow(vw,"size","Case size")}${srow(vw,"l2l","Lug to lug")}${srow(vw,"thick","Thickness")}${srow(vw,"lug","Lug width")}${srow(vw,"mat","Material")}${srow(vw,"mov","Movement")}${srow(vw,"wr","Water res.")}${(first??w.price)==null?"":row("Price",priceStr(w,first??w.price),"pv")}</div>
+<div class="tg">${vw.display&&vw.display!=="Analog"?`<span>${esc(vw.display)}</span>`:""}${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div><div class="cact"><button type="button" class="cmpb" data-cmp="${esc(w.id)}" aria-pressed="${WC.cmpGet().includes(w.id)}">${WC.cmpGet().includes(w.id)?"✓ Comparing":"+ Compare"}</button><a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">Maker's site →</a></div></div></article>`}
+function activeFilters(){let n=S.brand.size+S.brandEx.size+S.mat.size+S.sizeb.size+(S.country?1:0)+(S.lug?1:0)+(S.mov?1:0)+(S.disp?1:0)+(S.comp?1:0)+(S.wr?1:0)+(S.q?1:0);
  if(typeof SZ0!=="undefined"&&(S.min>SZ0||S.max<SZ1))n++;if(typeof LL1!=="undefined"&&S.l2l<LL1)n++;
  for(const k in X){const v=X[k];if(v instanceof Set?v.size:v)n++}return n}
 function setPanel(open){document.body.classList.toggle("fopen",open);$("fbtn").setAttribute("aria-expanded",open?"true":"false")}

@@ -11,6 +11,7 @@ import editorial
 import seo_build
 import nonwatch
 import variants
+import models
 import review
 
 DROP_WATCH = {"images", "source", "spec_source", "product_type", "updated_at", "parser"}   # gallery photos etc. aren't shown on the site
@@ -26,7 +27,9 @@ def watch_id(url):
 def slim(watches):
     out = []
     for w in watches:
+        display = w.get("display") or models.display_type(w)           # needs the shop category, dropped below
         w = enrich_record({k: v for k, v in w.items() if k not in DROP_WATCH})
+        w["display"] = display
         w["id"] = watch_id(w.get("url") or w.get("brand", "") + w.get("name", ""))
         if w.get("variants"):
             w["variants"] = [{k: v for k, v in x.items() if k not in DROP_VARIANT} for x in w["variants"]]
@@ -64,7 +67,7 @@ def main(dist="dist"):
     if dist.exists(): shutil.rmtree(dist)
     dist.mkdir(parents=True)
     decisions = review.load_decisions()
-    watches, flagged = nonwatch.filter_watches(load_watches())   # straps, rolls, parts, services
+    watches, flagged = nonwatch.filter_watches(models.prepare(load_watches()))   # straps, rolls, parts, services
     not_watches, nw_dropped = [], 0
     for w, why in flagged:                              # off the site until the admin adds them; never silently lost
         s = slim([w])[0]
