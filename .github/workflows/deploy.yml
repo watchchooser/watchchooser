@@ -6,6 +6,11 @@ on:
     branches: [main]
     paths:
       - index.html
+      - advanced.html
+      - review.py
+      - scraper.py
+      - skip_brands.txt
+      - brands_extra.json
       - watch.html
       - compare.html
       - admin.html

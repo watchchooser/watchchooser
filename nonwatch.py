@@ -118,7 +118,7 @@ MORE_GOODS = re.compile(r"\bpolarized\b|\bansi ?z87|\) - (floatable|lightweight)
                         r"^((dial|hand|crown) )?repair( level ?\d)?$|\brepair and shipment\b|\bafter sales service\b|\bservice and shipping\b|\bpayment link\b|"
                         r"^free \w+ shipping$|\breship product\b|\bproduct (customi[sz]ation|comparison)\b|\bphoto print service\b|\bglass replacement\b|"
                         r"\bspare parts?\b|\bbattery hatch\b|\btravel box\b|\bchallenge coin\b|\bpin set\b|\bfirst aid kit\b|\bchow kit\b|"
-                        r"\bcrown bead\b|^quest\b.*\(\d+ ?l\)|\bdesktop stand\b|\bwatch care kit\b|\bkit set for\b|\bback cover\b.*\bfor\b|\bband compatible with apple watch\b|\bwash basin\b|\bcase guard cover\b|\b(valet|exploration) tray\b|\bbook cover\b|\bparfüm\b|^accessories$", re.I)
+                        r"\bpocket watch chain\b|\bcrown bead\b|^quest\b.*\(\d+ ?l\)|\bdesktop stand\b|\bwatch care kit\b|\bkit set for\b|\bback cover\b.*\bfor\b|\bband compatible with apple watch\b|\bwash basin\b|\bcase guard cover\b|\b(valet|exploration) tray\b|\bbook cover\b|\bparfüm\b|^accessories$", re.I)
 # strap leathers and weaves used as the whole product name ('Graues Family Flannel', 'Milanese')
 STRAP_MATERIAL = re.compile(r"\b(flannel|cordovan|milanese|mesh|saffiano|alligator|calfskin|kautschuk)\b", re.I)
 STRAP_IMAGE = re.compile(r"/straps?[-_][^/]*$", re.I)

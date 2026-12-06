@@ -35,7 +35,7 @@ function state(w, k) {
 }
 function fmt(w, k) {
  const f = BY_KEY[k], v = w[k];
- if (k === "price") return v == null ? "" : (w.currency && w.currency !== "USD" ? w.currency + " " : "$") + Number(v).toLocaleString();
+ if (k === "price") return v == null ? "" : (w.currency && w.currency !== "USD" ? w.currency + " " : "$") + Number(v).toLocaleString() + (w.currency && w.currency !== "USD" && w.fx ? " ($" + Math.round(v * w.fx).toLocaleString() + ")" : "");
  if (f && f.type === "bool") return yesNo(v);
  if (Array.isArray(v)) return v.join(", ");
  if (k === "freq") return Number(v).toLocaleString() + " bph (" + (v / 7200).toFixed(v % 7200 ? 1 : 0) + " Hz)";
@@ -65,11 +65,39 @@ function attribution(w) {
  return parts.length ? `<p class="legend">† ${parts.join("; ")}.</p>` : "";
 }
 /** HTML for one attribute, showing all three states distinctly. */
+const matOfW = w => w.mat ? (w.mat.split(/[ ,(]/)[0] === "Stainless" ? "Stainless steel" : w.mat) : null;
+const BOOL_X = {screw_crown: 1, caseback_screw: 1};
+/** The finder URL that lists watches sharing this attribute value (null when the attribute has no filter). */
+function filterLink(w, k) {
+ const v = w[k]; if (state(w, k) !== "value") return null;
+ const q = p => "/?" + new URLSearchParams(p).toString();
+ const n = Number(v), first = String(v).split(" ")[0];
+ if (k === "brand") return brandUrl(v);
+ if (k === "country") return q({country: v});
+ if (k === "mat") return q({mat: matOfW(w)});
+ if (k === "mov") return q({mov: first});
+ if (k === "lug") return q({lug: v});
+ if (k === "wr") return q({wr: v});
+ if (k === "display") return q({disp: v});
+ if (k === "size" && n) return q({smin: n - 0.5, smax: n + 0.5});
+ if (k === "thick" && n) return q({tmin: n - 0.3, tmax: n + 0.3});
+ if (k === "l2l" && n) return q({l2l: n});
+ if (["dial_color", "mov_maker", "crystal", "caseback", "bezel", "date_fn"].includes(k)) return q({["x_" + k]: Array.isArray(v) ? v[0] : v});
+ if (BOOL_X[k] && v === true) return q({["x_" + k]: 1});
+ if ((k === "pr" || k === "freq") && n) return q({["x_" + k]: n});
+ return null;
+}
+function brandUrl(b) {
+ let s = String(b).normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/\+/g, " plus ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+ if (s.length > 80) s = s.slice(0, 80).replace(/-[^-]*$/, "");
+ return "/brands/" + s + "/";
+}
 function cell(w, k) {
  const st = state(w, k);
  if (st === "na") return `<span class="st-na" title="Not applicable to this watch">N/A</span>`;
  if (st === "unknown") return `<span class="st-unk" title="Not published by the maker, or not found yet">Unknown</span>`;
- return esc(fmt(w, k)) + srcNote(w, k);
+ const link = filterLink(w, k), txt = esc(fmt(w, k));
+ return (link ? `<a class="fl" href="${esc(link)}" title="Show watches like this" style="color:inherit;text-decoration:underline dotted">${txt}</a>` : txt) + srcNote(w, k);
 }
 /** Plain comparable value, for spotting differences between watches. */
 const cmpKey = (w, k) => state(w, k) === "value" ? JSON.stringify(w[k]) : state(w, k);
@@ -296,5 +324,5 @@ const st = document.createElement("style"); st.textContent = css; document.head.
 document.addEventListener("compare-change", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 document.addEventListener("DOMContentLoaded", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 
-window.WC = {vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
+window.WC = {filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
 })();

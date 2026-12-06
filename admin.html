@@ -44,19 +44,20 @@ td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;verti
 .li .r{color:var(--bad);font-size:12px}.li .d{color:var(--mut);font-size:12px}
 .li .b{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:600px){.li{grid-template-columns:22px 56px 1fr}.li img,.li .ph{width:56px;height:56px}.li .b{grid-column:1/-1;justify-content:flex-start}}
-</style></head><body>
+.sitename{display:block;font:600 18px Georgia,serif;color:var(--ink);text-decoration:none;padding:10px 16px 0}</style></head><body>
+<a class="sitename" href="/">⌂ Watch Chooser (home)</a>
 <header><h1>Admin review</h1><p>Check each submission against its source. Approving publishes the value on the site within about a minute. You can edit the value before approving.</p></header>
 <nav id="tabs">
- <button type="button" data-t="pending" aria-pressed="true">Pending <span id="c-pending"></span></button>
+ <button type="button" data-t="pending" aria-pressed="false">Pending <span id="c-pending"></span></button>
  <button type="button" data-t="approved" aria-pressed="false">Approved <span id="c-approved"></span></button>
  <button type="button" data-t="rejected" aria-pressed="false">Rejected <span id="c-rejected"></span></button>
  <button type="button" data-t="live" aria-pressed="false">Published overrides</button>
- <button type="button" data-t="listings" aria-pressed="false">Listings to review <span id="c-listings"></span></button>
+ <button type="button" data-t="listings" aria-pressed="true">Listings to review <span id="c-listings"></span></button>
  <button type="button" data-t="decided" aria-pressed="false">Listing decisions</button>
 </nav>
 <main id="list" aria-live="polite"><div class="none">Loading…</div></main>
 <script>
-const {esc,BY_KEY}=WC;let tab="pending";
+const {esc,BY_KEY}=WC;let tab="listings";
 const label=k=>(BY_KEY[k]&&BY_KEY[k].group+" · "+BY_KEY[k].label)||k;
 function show(state,value,field){
  if(state==="na")return `<span class="st-na">N/A</span>`;

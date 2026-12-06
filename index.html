@@ -81,12 +81,20 @@ footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font:12
  .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
  .pic{height:140px}.bd{padding:10px}.nm{font-size:15px}.sp{font-size:12px;gap:1px 6px}
  body.fopen .fdone{display:block}}
+.dual{position:relative;height:26px}.dual input[type=range]{position:absolute;left:0;top:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;height:26px}
+.dual::before{content:"";position:absolute;left:0;right:0;top:11px;height:4px;border-radius:2px;background:var(--line)}
+.dual input[type=range]::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--acc);border:2px solid var(--card);cursor:pointer}
+.dual input[type=range]::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--acc);border:2px solid var(--card);cursor:pointer}
+.dual input[type=range]::-webkit-slider-runnable-track{background:none}.dual input[type=range]::-moz-range-track{background:none}
+.sitename{display:block;text-align:center;font:600 20px Georgia,serif;color:var(--ink);text-decoration:none;padding:10px 12px 0;letter-spacing:.3px}
+.cleartop{display:none}@media(max-width:760px){.cleartop:not([hidden]){display:inline-block}}
 </style></head><body>
+<a class="sitename" href="/">Watch Chooser</a>
 <form class="topsearch" id="topsearch" action="/" method="get" role="search"><input type="search" name="q" id="tq" placeholder="Search watches: brand, model, colour, dial…" aria-label="Search all watches" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></form>
-<header><h1>Watch Chooser: find a watch by its specs</h1><p>Filter thousands of watches from hundreds of brands by case size, lug-to-lug, thickness, lug width, material, movement, complications and more. Pick up to 4 to compare side by side. <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a></p></header>
+<header><h1>Watch Chooser: find a watch by its specs</h1><p>Filter thousands of watches from hundreds of brands by case size, lug-to-lug, thickness, lug width, material, movement, complications and more. Pick up to 4 to compare side by side. <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a> · <a href="/advanced.html">Advanced search</a></p></header>
 <main>
 <aside id="f"></aside>
-<section><div class="bar"><span id="count"></span><button type="button" id="fbtn" class="fbtn" aria-controls="f" aria-expanded="false">Filters<span id="fcount"></span></button><select id="sort" aria-label="Sort watches"><option value="rnd">Sort: Random</option><option value="name">Sort: Brand</option><option value="co">Sort: Country of origin</option><option value="sa">Case size: small to large</option><option value="sd">Case size: large to small</option><option value="pa">Price: low to high</option></select></div><div class="grid" id="grid"></div></section>
+<section><div class="bar"><span id="count"></span><button type="button" id="clearTop" class="fbtn cleartop" hidden>Clear filters</button><button type="button" id="fbtn" class="fbtn" aria-controls="f" aria-expanded="false">Filters<span id="fcount"></span></button><select id="sort" aria-label="Sort watches"><option value="rnd">Sort: Random</option><option value="name">Sort: Brand</option><option value="co">Sort: Country of origin</option><option value="sa">Case size: small to large</option><option value="sd">Case size: large to small</option><option value="pa">Price: low to high</option></select></div><div class="grid" id="grid"></div></section>
 </main>
 <!--SEO:BROWSE-->
 <footer>Specs were collected from each manufacturer's product pages and the Microbrand Atlas listing. <i>Unknown</i> means the maker hasn't published it or we haven't found it yet; <b>N/A</b> means the attribute doesn't apply to that watch (no battery in an automatic, for example). Spotted a mistake? Open any watch and choose “Suggest a correction”. Always confirm on the maker's site before buying. Questions, ideas or a missing brand? <a href="/feedback/">Send us feedback</a>.<nav class="footnav" aria-label="Footer"><div><h4>Explore</h4><a href="/">Watch finder</a><a href="/browse/">Browse by spec</a><a href="/brands/">All brands</a><a href="/compare.html">Compare</a></div><div><h4>Watch Chooser</h4><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/for-brands/">For brands</a></div><div><h4>Legal</h4><a href="/terms/">Terms of use</a><a href="/privacy/">Privacy policy</a><a href="/disclosure/">Advertising &amp; affiliate disclosure</a></div></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p></footer>
@@ -101,19 +109,21 @@ const XF=[
  {k:"hand_wind",kind:"bool",label:"Can be hand-wound"},{k:"strap",kind:"sel"},{k:"micro_adj",kind:"bool",label:"Micro-adjustable clasp"},
  {k:"weight",kind:"max",label:"Total weight (max)",opts:[[80,"Up to 80 g"],[100,"Up to 100 g"],[120,"Up to 120 g"],[150,"Up to 150 g"]]},
  {k:"shape",kind:"sel"},{k:"dial_mat",kind:"sel"},{k:"markers",kind:"sel"},{k:"crystal_shape",kind:"sel"}];
-const S={unk:false,brand:new Set(),brandEx:new Set(),mat:new Set(),sizeb:new Set(),country:"",lug:"",mov:"",disp:"",comp:"",min:36,max:48,l2l:56,wr:0,q:""};
+const S={unk:false,brand:new Set(),brandEx:new Set(),mat:new Set(),sizeb:new Set(),country:"",lug:"",mov:"",disp:"",comp:"",min:36,max:48,tmin:4,tmax:20,pmin:0,pmax:0,l2l:56,wr:0,q:""};
 const f=document.getElementById("f");
 const hay=w=>(w.brand+" "+w.name+" "+(w.variants||[]).map(v=>v.name).join(" ")).toLowerCase();
 const matOf=w=>w.mat?w.mat.split(/[ ,(]/)[0]==="Stainless"?"Stainless steel":w.mat:null;
 const movOf=w=>w.mov?w.mov.split(" ")[0]:null;
 const SIZE_BUCKETS=[[0,38,"Under 38 mm"],[38,40,"38–40 mm"],[40,42,"40–42 mm"],[42,44,"42–44 mm"],[44,46,"44–46 mm"],[46,Infinity,"46 mm+"]];
 const sizeBucketOf=w=>{if(w.size==null)return null;const b=SIZE_BUCKETS.find(([lo,hi])=>w.size>=lo&&w.size<hi);return b?b[2]:null};
-let LL0=40,LL1=56,SZ0=36,SZ1=48;
+let LL0=40,LL1=56,SZ0=36,SZ1=48,TH0=4,TH1=20,BOUNDED=false;
 function bounds(){
  const ll=W.map(w=>w.l2l).filter(v=>v!=null),sz=W.map(w=>w.size).filter(v=>v!=null);
  if(ll.length){LL0=Math.floor(Math.min(...ll));LL1=Math.ceil(Math.max(...ll));if(LL1-LL0<2)LL1=LL0+2}
  if(sz.length){SZ0=Math.floor(Math.min(...sz));SZ1=Math.ceil(Math.max(...sz));if(SZ1-SZ0<2)SZ1=SZ0+2}
- S.l2l=LL1;S.min=SZ0;S.max=SZ1;
+ const th=W.map(w=>w.thick).filter(v=>v!=null&&v>0).sort((a,b)=>a-b);
+ if(th.length){TH0=Math.floor(th[Math.floor(th.length*.005)]);TH1=Math.ceil(th[Math.ceil(th.length*.995)-1]);if(TH1-TH0<2)TH1=TH0+2}
+ if(!BOUNDED){S.l2l=LL1;S.min=SZ0;S.max=SZ1;S.tmin=TH0;S.tmax=TH1;BOUNDED=W.length>0}
 }
 function brandSection(){
  const counts={};W.forEach(w=>{counts[w.brand]=(counts[w.brand]||0)+1});
@@ -153,13 +163,15 @@ f.innerHTML=`<h3>Search</h3><input type="search" id="q" placeholder="Brand, mode
 +brandSection()
 +sel("Country of origin","countrySel",uniq("country"))
 +chk("Case size",bucketsPresent,"sizeb")
-+`<h3>Case size (diameter)</h3><div class="row"><span>Min <b id="vmin">${SZ0}</b> mm</span><span>Max <b id="vmax">${SZ1}</b> mm</span></div><input type="range" id="min" min="${SZ0}" max="${SZ1}" step="0.5" value="${SZ0}"><input type="range" id="max" min="${SZ0}" max="${SZ1}" step="0.5" value="${SZ1}">`
-+`<h3>Lug-to-lug (max)</h3><div class="row"><span>Up to <b id="vl2l">${LL1}</b> mm</span></div><input type="range" id="l2l" min="${LL0}" max="${LL1}" step="0.5" value="${LL1}">`
++`<h3>Case size (diameter)</h3><div class="row"><span><b id="vmin">${S.min}</b> mm</span><span><b id="vmax">${S.max}</b> mm</span></div><div class="dual"><input type="range" id="min" min="${SZ0}" max="${SZ1}" step="0.5" value="${S.min}" aria-label="Minimum case diameter"><input type="range" id="max" min="${SZ0}" max="${SZ1}" step="0.5" value="${S.max}" aria-label="Maximum case diameter"></div>`
++`<h3>Thickness</h3><div class="row"><span><b id="vtmin">${S.tmin}</b> mm</span><span><b id="vtmax">${S.tmax}</b> mm</span></div><div class="dual"><input type="range" id="tmin" min="${TH0}" max="${TH1}" step="0.5" value="${S.tmin}" aria-label="Minimum thickness"><input type="range" id="tmax" min="${TH0}" max="${TH1}" step="0.5" value="${S.tmax}" aria-label="Maximum thickness"></div>`
++`<h3>Lug-to-lug (max)</h3><div class="row"><span>Up to <b id="vl2l">${S.l2l}</b> mm</span></div><input type="range" id="l2l" min="${LL0}" max="${LL1}" step="0.5" value="${S.l2l}">`
 +chk("Case material",uniq(0,matOf),"mat")+sel("Lug width","lugSel",uniq(0,w=>w.lug).sort((a,b)=>a-b),"mm")
 +sel("Display","dispSel",uniq("display"))+sel("Movement","movSel",uniq(0,movOf))+sel("Complications","compSel",comps)
 +`<h3>Water resistance</h3><select id="wr"><option value="0">Any</option><option value="100">100 m+</option><option value="200">200 m+</option><option value="300">300 m+</option></select>`
 +extSection()
-+`<label class="o unk"><input type="checkbox" id="unk"${S.unk?" checked":""}> Also show watches where a filtered spec is unknown</label><button id="reset">Reset filters</button>`;
++`<label class="o unk"><input type="checkbox" id="unk"${S.unk?" checked":""}> Also show watches where a filtered spec is unknown</label><button id="reset">Reset filters</button> <a href="/advanced.html">Advanced search →</a>`;
+ syncControls();
 }
 const $=id=>document.getElementById(id);
 function refreshBrandChips(){
@@ -186,6 +198,7 @@ f.addEventListener("input",e=>{const t=e.target;
  else if(t.id==="unk")S.unk=t.checked;
  else if(t.dataset.s){t.checked?S[t.dataset.s].add(t.value):S[t.dataset.s].delete(t.value)}
  else if(t.id==="min"||t.id==="max"){S[t.id]=+t.value;if(S.min>S.max){S[t.id==="min"?"max":"min"]=S[t.id];$(t.id==="min"?"max":"min").value=S[t.id]}$("vmin").textContent=S.min;$("vmax").textContent=S.max}
+ else if(t.id==="tmin"||t.id==="tmax"){S[t.id]=+t.value;if(S.tmin>S.tmax){S[t.id==="tmin"?"tmax":"tmin"]=S[t.id];$(t.id==="tmin"?"tmax":"tmin").value=S[t.id]}$("vtmin").textContent=S.tmin;$("vtmax").textContent=S.tmax}
  else if(t.id==="l2l"){S.l2l=+t.value;$("vl2l").textContent=S.l2l}
  else if(t.id==="wr")S.wr=+t.value;
  else if(t.id==="countrySel")S.country=t.value;
@@ -195,22 +208,26 @@ f.addEventListener("input",e=>{const t=e.target;
  else if(t.id==="compSel")S.comp=t.value;
  else if(t.id==="q"){S.q=t.value.trim().toLowerCase();$("tq").value=t.value}
  SHOW=PAGE;render()});
+$("clearTop").onclick=()=>{resetAll();const u=new URL(location.href);u.search="";history.replaceState(null,"",u)};
 $("sort").onchange=()=>{SHOW=PAGE;render()};
 f.addEventListener("click",e=>{
  const bc=e.target.closest(".bchip");
  if(bc){cycleBrand(bc.dataset.b);return}
  if(e.target.id!=="reset")return;
+ resetAll()});
+function resetAll(){
  f.querySelectorAll("input[type=checkbox]").forEach(c=>c.checked=false);
  Object.keys(X).forEach(k=>delete X[k]);S.unk=false;f.querySelectorAll("select[data-x]").forEach(x=>x.value="");
- Object.assign(S,{min:SZ0,max:SZ1,l2l:LL1,wr:0});
+ Object.assign(S,{min:SZ0,max:SZ1,tmin:TH0,tmax:TH1,pmin:0,pmax:0,l2l:LL1,wr:0});
  $("min").value=SZ0;$("max").value=SZ1;$("vmin").textContent=SZ0;$("vmax").textContent=SZ1;
+ $("tmin").value=TH0;$("tmax").value=TH1;$("vtmin").textContent=TH0;$("vtmax").textContent=TH1;
  $("l2l").value=LL1;$("vl2l").textContent=LL1;
  ["brand","brandEx","mat","sizeb"].forEach(k=>S[k].clear());
  refreshBrandChips();
  S.country="";S.lug="";S.mov="";S.disp="";S.comp="";
  $("countrySel").value="";$("lugSel").value="";$("movSel").value="";$("dispSel").value="";$("compSel").value="";
- $("wr").value=0;S.q="";$("q").value="";SHOW=PAGE;render();
-});
+ $("wr").value=0;S.q="";$("q").value="";$("tq").value="";SHOW=PAGE;render();
+}
 // An unstated spec never matches an active filter on that spec.
 // A watch with colourways matches when any one colourway does (search "mother of pearl" finds the MOP Ascent 34);
 // w._m remembers which, so its card and link open on that colourway.
@@ -220,6 +237,8 @@ function ok(w){const vs=w.variants||[];w._m=0;
  return okv(w,hay(w))}
 function okv(w,txt){return(!S.brand.size||S.brand.has(w.brand))&&!S.brandEx.has(w.brand)&&(!S.country||w.country===S.country)&&(!S.q||S.q.split(/\s+/).every(t=>txt.includes(t)))&&(S.l2l>=LL1||(w.l2l==null?S.unk:w.l2l<=S.l2l))&&(!S.sizeb.size||S.sizeb.has(sizeBucketOf(w)))
 &&((S.min<=SZ0&&S.max>=SZ1)||(w.size==null?S.unk:w.size>=S.min&&w.size<=S.max))
+&&((S.tmin<=TH0&&S.tmax>=TH1)||(w.thick==null?S.unk:w.thick>=S.tmin&&w.thick<=S.tmax))
+&&(!(S.pmin||S.pmax)||(w.price==null?S.unk:(w.price*(w.fx||1)>=S.pmin&&(!S.pmax||w.price*(w.fx||1)<=S.pmax))))
 &&(!S.mat.size||S.mat.has(matOf(w)))&&(!S.lug||String(w.lug)===S.lug)&&(!S.mov||movOf(w)===S.mov)&&(!S.disp||w.display===S.disp)
 &&(!S.comp||(w.comps||[]).includes(S.comp))&&(!S.wr||(w.wr==null&&S.unk)||(w.wr||0)>=S.wr)&&xok(w)}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -227,12 +246,12 @@ const row=(k,v,cls)=>`<span>${k}</span><b${cls?` class="${cls}"`:""}>${v==null||
 const srow=(w,k,label)=>WC.state(w,k)==="unknown"?"":`<span>${label}</span><b>${WC.cell(w,k)}</b>`;   // unknown attributes are left off the cards
 function art(){return `<svg viewBox="0 0 120 150" width="110" height="136" aria-hidden="true"><rect x="40" y="0" width="40" height="150" rx="8" fill="var(--line)"/><circle cx="60" cy="75" r="38" fill="var(--card)" stroke="var(--acc)" stroke-width="5"/><circle cx="60" cy="75" r="28" fill="var(--chip)"/><path d="M60 75V55M60 75l12 8" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>`}
 const ART=art().replace(/'/g,"&#39;");
-const priceStr=(w,p)=>p==null?null:(w.currency&&w.currency!=="USD"?w.currency+" ":"$")+Number(p).toLocaleString();
+const priceStr=(w,p)=>p==null?null:(w.currency&&w.currency!=="USD"?w.currency+" ":"$")+Number(p).toLocaleString()+(w.currency&&w.currency!=="USD"&&w.fx?" ($"+Math.round(p*w.fx).toLocaleString()+")":"");
 const picHTML=(w,src)=>src?`<img src="${esc(src)}" alt="${esc(w.brand+" "+w.name)}" loading="lazy" onerror="this.outerHTML=this.dataset.f" data-f='${ART}'>`:art();
 const vLabel=v=>v.name+(v.available===false?" · sold out":"");
 const idOf=w=>encodeURIComponent(w.id||w.url||"");
 const linkFor=(w,i)=>{const base=w.p||"/watch.html?id="+idOf(w),v=i&&w.variants&&w.variants[i];return v&&v.s?base+(base.includes("?")?"&":"?")+"v="+encodeURIComponent(v.s):base};   // w.p = the watch's own static page, when it has one
-const VMAX=5;
+const VMAX=8;
 const PAGE=60;let SHOW=PAGE;let SHOWN=[];
 function cardHTML(w,k){
  const vsAll=w.variants&&w.variants.length>1;
@@ -243,24 +262,24 @@ function cardHTML(w,k){
  const sw=vsAll?`<div class="vc">${w.variants.length} variants${w.option_names&&w.option_names.length?" · "+esc(w.option_names.join(" / ")):""}</div><div class="vs" role="group" aria-label="${esc((w.option_names&&w.option_names[0])||"Variants")}">${vshow.map(([j,v],n)=>{const src=v.image||v.image_url;
   return `<button type="button" class="sw${n?"":" on"}" data-w="${k}" data-v="${j}" aria-pressed="${n?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div>${extra>0?`<a class="vmore" href="${esc(linkFor(w,m))}">+${extra} more variant${extra>1?"s":""} — view all →</a>`:""}<div class="vn">${esc(vLabel(mv))}</div>`:"";
  const first=vsAll?mv.price:null;
- return `<article class="card"><a class="pic" href="${esc(linkFor(w,m))}" aria-label="View details for ${esc(w.brand+" "+w.name)}">${picHTML(w,(vsAll&&(mv.image||mv.image_url))||w.image||w.image_url)}</a><div class="bd"><div class="br"><a class="bl" href="/?brand=${encodeURIComponent(w.brand)}" data-b="${esc(w.brand)}">${esc(w.brand)}</a></div><a class="nm" href="${esc(linkFor(w,m))}">${esc(w.name)}</a>${sw}
+ return `<article class="card"><a class="pic" href="${esc(linkFor(w,m))}" aria-label="View details for ${esc(w.brand+" "+w.name)}">${picHTML(w,(vsAll&&(mv.image||mv.image_url))||w.image||w.image_url)}</a><div class="bd"><div class="br"><a class="bl" href="${WC.brandUrl(w.brand)}">${esc(w.brand)}</a></div><a class="nm" href="${esc(linkFor(w,m))}">${esc(w.name)}</a>${sw}
 <div class="sp">${srow(vw,"country","Country")}${srow(vw,"size","Case size")}${srow(vw,"l2l","Lug to lug")}${srow(vw,"thick","Thickness")}${srow(vw,"lug","Lug width")}${srow(vw,"mat","Material")}${srow(vw,"mov","Movement")}${srow(vw,"wr","Water res.")}${(first??w.price)==null?"":row("Price",priceStr(w,first??w.price),"pv")}</div>
 <div class="tg">${vw.display&&vw.display!=="Analog"?`<span>${esc(vw.display)}</span>`:""}${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div><div class="cact"><button type="button" class="cmpb" data-cmp="${esc(w.id)}" aria-pressed="${WC.cmpGet().includes(w.id)}">${WC.cmpGet().includes(w.id)?"✓ Comparing":"+ Compare"}</button><a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">Maker's site →</a></div></div></article>`}
 function activeFilters(){let n=S.brand.size+S.brandEx.size+S.mat.size+S.sizeb.size+(S.country?1:0)+(S.lug?1:0)+(S.mov?1:0)+(S.disp?1:0)+(S.comp?1:0)+(S.wr?1:0)+(S.q?1:0);
- if(typeof SZ0!=="undefined"&&(S.min>SZ0||S.max<SZ1))n++;if(typeof LL1!=="undefined"&&S.l2l<LL1)n++;
+ if(typeof SZ0!=="undefined"&&(S.min>SZ0||S.max<SZ1))n++;if(typeof TH0!=="undefined"&&(S.tmin>TH0||S.tmax<TH1))n++;if(S.pmin||S.pmax)n++;if(typeof LL1!=="undefined"&&S.l2l<LL1)n++;
  for(const k in X){const v=X[k];if(v instanceof Set?v.size:v)n++}return n}
 function setPanel(open){document.body.classList.toggle("fopen",open);$("fbtn").setAttribute("aria-expanded",open?"true":"false")}
 $("fbtn").addEventListener("click",()=>{const open=!document.body.classList.contains("fopen");setPanel(open);if(open)$("f").scrollIntoView({block:"start"})});
 function render(){let r=W.filter(ok);const s=$("sort").value;
  r.sort((a,b)=>s==="rnd"?(b._img-a._img)||(a._r-b._r):s==="sa"?(a.size??99)-(b.size??99):s==="sd"?(b.size??0)-(a.size??0):s==="pa"?(a.price??1e9)-(b.price??1e9):s==="co"?(a.country||"￿").localeCompare(b.country||"￿")||a.brand.localeCompare(b.brand):a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name));
- const nf=activeFilters();$("fcount").textContent=nf?String(nf):"";
+ const nf=activeFilters();$("fcount").textContent=nf?String(nf):"";$("clearTop").hidden=!nf;
  if(!$("fdone")){const b=document.createElement("button");b.type="button";b.id="fdone";b.className="fdone";b.addEventListener("click",()=>{setPanel(false);$("count").scrollIntoView({block:"start"})});$("f").after(b)}
  $("fdone").textContent="Show "+r.length.toLocaleString()+" watches";
  SHOWN=r.slice(0,SHOW);$("count").textContent=r.length+" of "+W.length+" watches"+(r.length>SHOW?" (showing the first "+SHOW+")":"");
  $("grid").innerHTML=r.length?SHOWN.map(cardHTML).join("")+(r.length>SHOW?`<div class="mo"><button type="button" id="moreBtn">Show ${Math.min(PAGE,r.length-SHOW)} more (${r.length-SHOW} left)</button></div>`:""):`<div class="none">No watches match. Try loosening a filter.</div>`}
 function syncCmpButtons(){const ids=WC.cmpGet();document.querySelectorAll(".cmpb").forEach(b=>{const on=ids.includes(b.dataset.cmp);b.setAttribute("aria-pressed",on);b.textContent=on?"✓ Comparing":"+ Compare"})}
 document.addEventListener("compare-change",syncCmpButtons);
-$("grid").addEventListener("click",e=>{if(e.target.id==="moreBtn"){SHOW+=PAGE;render();return}const bl=e.target.closest("a.bl");if(bl){e.preventDefault();selectBrand(bl.dataset.b);return}const cb=e.target.closest(".cmpb");if(cb){WC.cmpToggle(cb.dataset.cmp);return}const b=e.target.closest(".sw");if(!b)return;
+$("grid").addEventListener("click",e=>{if(e.target.id==="moreBtn"){SHOW+=PAGE;render();return}const cb=e.target.closest(".cmpb");if(cb){WC.cmpToggle(cb.dataset.cmp);return}const b=e.target.closest(".sw");if(!b)return;
  const w=SHOWN[+b.dataset.w],v=w.variants[+b.dataset.v],card=b.closest(".card");
  card.querySelectorAll(".sw").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
  card.querySelector(".pic").innerHTML=picHTML(w,v.image||v.image_url||w.image||w.image_url);
@@ -273,6 +292,23 @@ function setQuery(v){S.q=(v||"").trim().toLowerCase();if($("q"))$("q").value=v||
 $("topsearch").addEventListener("submit",e=>{e.preventDefault();setQuery($("tq").value);if(W.length){render();$("count").scrollIntoView({behavior:"smooth",block:"start"})}});
 $("tq").addEventListener("search",()=>{if(!$("tq").value){setQuery("");if(W.length)render()}});
 const Q0=new URLSearchParams(location.search).get("q")||"";
-const B0=new URLSearchParams(location.search).get("brand")||"";   // from a brand name on another page: start with that brand included
-WC.loadWatches().then(d=>{if(!Array.isArray(d)||!d.length)throw new Error('watches.json has no watches in it. Re-run the scraper and check skipped.txt');d.forEach(w=>{w._r=Math.random();w._img=(w.image||w.image_url||(w.variants||[]).some(v=>v.image||v.image_url))?1:0});W=d;if(B0)S.brand.add(B0);buildFilters();if(Q0)setQuery(Q0);render();WC.mountTray(W)}).catch(e=>{$('count').textContent='';$('grid').innerHTML='<div class="none">Could not load watches: '+esc(e.message)+'<br><br>For a local preview run python3 build_site.py, then serve the dist folder (cd dist && python3 -m http.server).</div>'});
+const P0=new URLSearchParams(location.search);
+const B0=P0.get("brand")||"";   // from a brand name on another page: start with that brand included
+// Filters carried in the address (links from spec values, the advanced search page): ?mat=Titanium&tmax=11&x_crystal=Sapphire ...
+function applyParams(){
+ const g=k=>P0.get(k),num=k=>g(k)!=null&&g(k)!==""&&!isNaN(+g(k))?+g(k):null;
+ if(g("country"))S.country=g("country");if(g("lug"))S.lug=g("lug");if(g("mov"))S.mov=g("mov");if(g("disp"))S.disp=g("disp");if(g("comp"))S.comp=g("comp");
+ if(g("mat"))g("mat").split("|").forEach(m=>S.mat.add(m));
+ if(num("wr")!=null)S.wr=num("wr");if(num("smin")!=null)S.min=Math.max(SZ0,num("smin"));if(num("smax")!=null)S.max=Math.min(SZ1,num("smax"));
+ if(num("tmin")!=null)S.tmin=Math.max(TH0,num("tmin"));if(num("tmax")!=null)S.tmax=Math.min(TH1,num("tmax"));if(num("l2l")!=null)S.l2l=Math.min(LL1,num("l2l"));
+ if(num("pmin")!=null)S.pmin=num("pmin");if(num("pmax")!=null)S.pmax=num("pmax");if(g("unk")==="1")S.unk=true;
+ for(const [k,v] of P0){if(!k.startsWith("x_")||!v)continue;const d=XF.find(x=>x.k===k.slice(2));if(!d)continue;
+  X[d.k]=d.kind==="multi"?new Set(v.split("|")):d.kind==="bool"?true:v}
+}
+function syncControls(){
+ const set=(id,v)=>{const e=$(id);if(e)e.value=v};
+ set("countrySel",S.country);set("lugSel",S.lug);set("movSel",S.mov);set("dispSel",S.disp);set("compSel",S.comp);set("wr",S.wr);
+ f.querySelectorAll("input[data-s=mat]").forEach(c=>c.checked=S.mat.has(c.value));
+}
+WC.loadWatches().then(d=>{if(!Array.isArray(d)||!d.length)throw new Error('watches.json has no watches in it. Re-run the scraper and check skipped.txt');d.forEach(w=>{w._r=Math.random();w._img=(w.image||w.image_url||(w.variants||[]).some(v=>v.image||v.image_url))?1:0});W=d;bounds();applyParams();if(B0)S.brand.add(B0);buildFilters();if(Q0)setQuery(Q0);render();WC.mountTray(W)}).catch(e=>{$('count').textContent='';$('grid').innerHTML='<div class="none">Could not load watches: '+esc(e.message)+'<br><br>For a local preview run python3 build_site.py, then serve the dist folder (cd dist && python3 -m http.server).</div>'});
 </script></body></html>

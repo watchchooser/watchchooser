@@ -16,7 +16,7 @@
  WC.mountTray([w]);
  const vs = w.variants || [];
  const img = v => v.image ? "/" + v.image.replace(/^\//, "") : v.image_url || (w.image ? "/" + w.image.replace(/^\//, "") : w.image_url);
- const priceStr = p => p == null ? "" : (w.currency && w.currency !== "USD" ? w.currency + " " : "$") + Number(p).toLocaleString();
+ const priceStr = p => p == null ? "" : (w.currency && w.currency !== "USD" ? w.currency + " " : "$") + Number(p).toLocaleString() + (w.currency && w.currency !== "USD" && w.fx ? " ($" + Math.round(p * w.fx).toLocaleString() + ")" : "");
  let cur = 0;
  // Pick colourway i: picture, name, price, maker link, and the specs that differ for it (dial material, colour...).
  function show(i, remember) {

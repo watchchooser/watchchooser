@@ -20,7 +20,7 @@ def test_no_specs_needs_price_and_photo():
     assert R.reason(w(size=None)) is None          # real listing that just lacks a spec table
 
 def test_decisions():
-    bad = w(id="b2", price=1)
+    bad = w(id="b2", price=13)
     pub, held, gone = R.split([w(), bad], {"published": set(), "removed": set()})
     assert [x["id"] for x in pub] == ["a1"] and held[0][0]["id"] == "b2" and gone == 0
     pub, held, gone = R.split([w(), bad], {"published": {"b2"}, "removed": set()})
@@ -36,3 +36,10 @@ def test_clothing_with_default_movement_is_held():
 def test_watch_named_with_a_case_word_is_fine():
     assert R.reason(w(name="Hurricane GMT - Titanium Case", size=None, thick=None, lug=None, l2l=None, mov="Automatic")) is None
     assert R.reason(w(name="Crafter Blue Precision Screwdriver", size=40)) is None
+
+
+def test_auto_drop_clothing_and_cheap():
+    assert R.auto_drop(w(price=8, currency="USD"), "Price too low")
+    assert not R.auto_drop(w(price=0), "No specs and no price")
+    assert R.auto_drop(w(size=None, thick=None, lug=None, l2l=None), "store category: clothing")
+    assert not R.auto_drop(w(price=14, currency="USD"), "Price too low")

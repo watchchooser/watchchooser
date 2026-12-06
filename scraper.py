@@ -388,6 +388,16 @@ def refresh(old, p, outdir):
         return None                                  # its thumbnail is gone: scrape it properly
     return rec
 
+_AMT = r"(\d{1,3}(?:[,.\s]\d{3})+|\d+)(?:\.\d{1,2})?"
+def price_from_text(text):
+    """(amount, currency) quoted in a page's text when the shop feed says 0 ('EUR 9,950 / USD $11,700'). USD wins."""
+    for pat, cur in ((r"USD\s*\$?\s*" + _AMT, "USD"), (r"US\$\s*" + _AMT, "USD"), (r"€\s*" + _AMT, "EUR"), (r"£\s*" + _AMT, "GBP")):
+        m = re.search(pat, text or "")
+        if m:
+            v = float(re.sub(r"[,.\s]", "", m.group(1)))
+            if v >= 20: return v, cur
+    return None
+
 def to_record(brand, base, p, currency=None, page_html=None, country=None):
     title = p.get("title") or ""
     body = parse_specs(p.get("body_html"), title)
@@ -397,6 +407,9 @@ def to_record(brand, base, p, currency=None, page_html=None, country=None):
     variants = shopify_variants(p)
     prices = [float(v["price"]) for v in p.get("variants", []) if v.get("price")]
     price = min(prices) if prices else None
+    if not price:                                       # feed says 0: the page may still print the real price
+        quoted = price_from_text(text_of(page_html) if page_html else text_of(p.get("body_html")))
+        if quoted: price, currency = quoted
     gallery = [{"url": sized(i.get("src")), "alt": i.get("alt")} for i in p.get("images", []) if i.get("src")][:MAX_GALLERY]
     primary = next((v["image_url"] for v in variants if v["image_url"]), None) or (gallery[0]["url"] if gallery else None)
     rec = {"brand": brand, "name": title.strip(), "url": f"{base}/products/{p['handle']}",
