@@ -81,3 +81,13 @@ def test_watches_near_the_new_rules_are_kept():
           W("Field Watch with leather pouch"), W("Cartel (Mint Houndstooth/Black Leather) Watch", product_type="Accessory")]
     wrong = [(w["name"], N.reason(w)) for w in ok if N.reason(w)]
     assert not wrong, wrong
+
+
+def test_second_audit():
+    bad = ["Breach XL - Matte Black - Red Sunset Polarized ANSI Z87+", "Monaco (Blue/Black) - Lightweight", "B1 – #7 Shiro Nakai Baseball Glove Leather",
+           "BR-05 Boucle déployante en or rose", "Boucle titane grade 1", "Ladies Vitality Ladekabel", "Crown Repair", "TSAR BOMBA Payment Link",
+           "Green Travel Box", "Watch Care Kit", "Wooden Band Compatible with Apple Watch", "Bronze Watch Crown and Spring Kit Set for AD2104", "SAV - Sapphire Glass Replacement", "The Titan - White Short Sleeve", "Lederetui"]
+    assert not [n for n in bad if not N.reason(W(n))]
+    ok = ["Singularity Series: Rasengan.006 -Sapphire glass", "PROFESSIONAL 500 BLACK EDITION | NEOPREN-ARMBAND", "Archimede Pilot 42 jetzt kaufen",
+          "ICON LEGEND G.M.T. bracciale 3-link", "Classic Vegan", "Forest Service Edition Ranger"]
+    assert not [(n, N.reason(W(n))) for n in ok if N.reason(W(n))]
