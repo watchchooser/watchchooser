@@ -63,12 +63,20 @@ def main(dist="dist"):
     dist = pathlib.Path(dist)
     if dist.exists(): shutil.rmtree(dist)
     dist.mkdir(parents=True)
-    watches, removed = nonwatch.filter_watches(load_watches())   # straps, rolls, parts, services: never published
-    if removed: print(f"left out {len(removed)} products that are not watches (see nonwatch.py)")
+    decisions = review.load_decisions()
+    watches, flagged = nonwatch.filter_watches(load_watches())   # straps, rolls, parts, services
+    not_watches, nw_dropped = [], 0
+    for w, why in flagged:                              # off the site until the admin adds them; never silently lost
+        s = slim([w])[0]
+        if s["id"] in decisions["removed"]: nw_dropped += 1
+        elif s["id"] in decisions["published"]: watches.append({**w, "_approved": True})
+        else: not_watches.append((s, "Not a watch: " + why))
+    if flagged: print(f"{len(not_watches)} products that are not watches held for review (see nonwatch.py)")
     watches = slim(editorial.apply(watches))           # review values first, so calibre rules can use them
     watches, folded = variants.group(watches)          # colourways of one model -> one watch with variants
     if folded: print(f"folded {folded} colourway listings into the watch they belong to (see variants.py)")
-    watches, held, dropped = review.split(watches, review.load_decisions())   # suspect listings wait for the admin
+    watches, held, dropped = review.split(watches, decisions)   # suspect listings wait for the admin
+    held += not_watches; dropped += nw_dropped
     print(f"held {len(held)} suspect listings for review in /admin; {dropped} removed by the admin")
     for page in PAGES:
         if pathlib.Path(page).exists(): shutil.copy(page, dist / page)

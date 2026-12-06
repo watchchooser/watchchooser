@@ -152,7 +152,7 @@ def abs_url(u):
 
 def is_accessory(w):
     """Not a watch (strap, roll, box, part, service, merchandise): see nonwatch.py."""
-    return bool(nonwatch.reason(w))
+    return not w.get("_approved") and bool(nonwatch.reason(w))   # _approved: the admin added it by hand
 
 BRAND_SUFFIX = re.compile(r"\s+(watch(es)?(\s+(co\.?|company|ltd\.?))?|timepieces)$", re.I)
 

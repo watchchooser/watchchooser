@@ -409,11 +409,11 @@ def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages
         if len(out) >= S.MAX_PER_BRAND or S.out_of_time(): break
         if S.SKIP_WORDS.search(d["name"]) and not re.search("watch", d["name"], re.I): continue
         rec = _record(name, u, d, country)
-        if nonwatch.reason(rec): continue                          # strap, part, merchandise or service
+        flagged = bool(nonwatch.reason(rec))                       # strap, part, merchandise: kept for admin review
         # A shop's own product feed lists what it sells, so a watch is kept even when it publishes no case size
         # (its size stays "Unknown"). A page found by crawling needs evidence that it is a watch.
-        if not from_feed and not S.has_watch_evidence(rec): continue
-        if from_feed and not (S.has_watch_evidence(rec) or S.is_watch({"title": d["name"]}) or S.is_watch_candidate({"title": d["name"]})): continue
+        if not flagged and not from_feed and not S.has_watch_evidence(rec): continue
+        if not flagged and from_feed and not (S.has_watch_evidence(rec) or S.is_watch({"title": d["name"]}) or S.is_watch_candidate({"title": d["name"]})): continue
         key = (re.sub(r"\W+", "", rec["name"]).lower(), rec["size"], rec["thick"])
         if key in seen: continue                                   # same product at another URL
         seen.add(key)
