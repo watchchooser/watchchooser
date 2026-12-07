@@ -10,7 +10,7 @@ and storefront currency. scraper.py then reads the result.
   python build_brands.py --limit 30      # quick trial
 Outputs: brands.json, brands.csv   (cache: atlas_cache.json, so reruns are fast)
 """
-import argparse, csv, json, pathlib
+import argparse, csv, json, pathlib, sys
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse
 from bs4 import BeautifulSoup
@@ -90,7 +90,7 @@ def probe(rec):
     rec["us_store"] = (rec.get("currency") == "USD") if rec.get("currency") else None
     return rec
 
-def host(u): return urlparse(u).netloc.lower().removeprefix("www.") if u else ""
+from registry_check import host, validate     # noqa: F401  (validate: build_brands.validate)
 
 def merge(micro, mainstream, extra=()):
     """One record per website host for microbrands (Atlas can list duplicates); every
@@ -117,6 +117,7 @@ def main():
     ap.add_argument("--limit", type=int); ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--out", default="brands.json"); ap.add_argument("--mainstream", default="brands_mainstream.json")
     ap.add_argument("--extra", default="brands_extra.json", help="hand-added brands the Atlas does not list")
+    ap.add_argument("--allow-drop", action="store_true", help="accept a registry more than 10%% smaller than the last one")
     a = ap.parse_args()
     root = pathlib.Path(a.out).resolve().parent
     atlas = crawl_atlas(root / "atlas_cache.json", a.limit)
@@ -129,6 +130,15 @@ def main():
     print(f"Probing {len(recs)} websites ({a.workers} at a time)...")
     with ThreadPoolExecutor(a.workers) as ex: recs = list(ex.map(probe, recs))
     recs.sort(key=lambda r: (r["tier"], r["name"].lower()))
+    problems = validate(recs)
+    for b, d in problems: print(f"REGISTRY PROBLEM: {b}: {d}")
+    old = pathlib.Path(a.out)
+    before = len(json.loads(old.read_text())) if old.exists() else 0
+    if before and not a.limit and len(recs) < 0.9 * before and not a.allow_drop:
+        problems.append(("(all)", f"{len(recs)} brands, down from {before}"))
+        print(f"REGISTRY PROBLEM: {len(recs)} brands, down from {before}; the Atlas crawl probably failed (--allow-drop to accept)")
+    if problems:
+        sys.exit(f"{len(problems)} registry problem(s); brands.json was NOT replaced")
     pathlib.Path(a.out).write_text(json.dumps(recs, indent=1, ensure_ascii=False))
     cols = ["name", "tier", "country", "status", "group", "website", "platform", "currency", "us_store", "reachable", "scrape"]
     with open(root / "brands.csv", "w", newline="") as f:

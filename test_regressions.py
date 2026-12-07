@@ -1,0 +1,265 @@
+"""One test (at least) for every data problem found so far, so none can come back unnoticed.
+
+Each test names the problem as it was first seen. The rule it checks is generic: it runs on every brand, every build.
+Earlier fixes already guarded in other files (kept there, listed here so this is the one index):
+  Islander-style resellers in the catalogue ...... test_scraper.py::test_aggregator_detected_by_vendor, ::test_other_brands_in_titles
+  Merkur's sister brands listed as Merkur ........ test_scraper.py::test_pick_products_splits_a_store_whose_vendor_field_is_wrong,
+                                                   ::test_brands_extra_shared_stores_give_each_watch_one_brand
+  Seiko/Casio siblings dropped from the registry . test_build_brands.py::test_merge_keeps_mainstream_siblings_sharing_a_host
+  skipped/fashion brands suggested by discovery .. test_discover_brands.py::test_skipped_names_are_never_suggested
+  Erebus colourways as separate watches .......... test_variants.py::test_colourways_fold_but_sizes_stay_apart
+  Orient 'AA08 Diver' x4 not folded .............. test_variants.py::test_same_name_without_colour_words_folds
+  Doxa SUB 200/300/600T folded together .......... test_variants.py::test_different_case_thickness_stays_apart
+  RZE/Loresum/Monogriis/colour-titled shops ...... test_models.py
+  straps, rolls, apparel, lifestyle goods ........ test_nonwatch.py
+  thickness read as case size .................... test_scraper.py::test_thickness_never_becomes_size
+  one product at many URLs ....................... test_generic_adapter.py::test_generic_dedupes_the_same_product_at_several_urls
+"""
+import json, pathlib
+import pytest
+import quality as Q, audit, variants, models, nonwatch, merge_shards, build_brands, specs_ext
+
+
+def W(name, brand="Addiesdive", **kw):
+    w = dict(brand=brand, name=name, url=f"https://shop.example/products/{abs(hash(name + str(kw))) % 10**8}", price=80.0,
+             currency="USD", image_url="https://shop.example/i.jpg")
+    w.update(kw)
+    return w
+
+
+# ------------------------------------------------------------------ product names (Addiesdive, Frederique Constant, Fateh, ...)
+@pytest.mark.parametrize("raw, clean", [
+    ("★Flash Sale★ADDIESDIVE 40mm Blue Goldstone Dial VK64 Chronograph Watch AD2558", "ADDIESDIVE 40mm Blue Goldstone Dial VK64 Chronograph Watch AD2558"),
+    ("🔥BLACK FRIDAY🔥ADDIESDIVE 36mm C3 Vintage Quartz Watch AD2544", "ADDIESDIVE 36mm C3 Vintage Quartz Watch AD2544"),
+    ("U.S. Warehouse -ADDIESDIVE 36mm Luxury VH31 Quartz Watch AD2066", "ADDIESDIVE 36mm Luxury VH31 Quartz Watch AD2066"),
+    ("★India Warehouse★Addies Classic 31mm Sapphire Crystal Quartz Watch AW25916", "Addies Classic 31mm Sapphire Crystal Quartz Watch AW25916"),
+    ('<span class="product_name_collection">Classics </span>Heart Beat Moonphase Date', "Classics Heart Beat Moonphase Date"),
+    ("Pearl <br /> Silver White", "Pearl - Silver White"),
+    ("Antigravity Laser NH35     <inline style=''color: rgb(255, 0, 0);''> SOLD OUT</inline>", "Antigravity Laser NH35"),
+    ("Polar  PRE-ORDER", "Polar"),
+    ("[PRE-ORDER ONLY: Ships by 1/15] Astra", "Astra"),
+    ("Core Diver GMT – Swiss Automatic - Red/Blue - Preorder", "Core Diver GMT – Swiss Automatic - Red/Blue"),
+    ("MARS AGE TRAVERSE WHITE- Ship in Q 1 2027", "MARS AGE TRAVERSE WHITE"),
+    ("<Sterile Version>ADDIESDIVE Automatic Dive Watch NH35A", "ADDIESDIVE Automatic Dive Watch NH35A (Sterile Version)"),
+    ("【Limited Edition】2024 Red Enamel Dragon Scale Automata Watch", "2024 Red Enamel Dragon Scale Automata Watch (Limited Edition)"),
+    # real names that look like sale or condition wording stay as they are
+    ("CWC RN81 Clearance Diver Automatic Watch", "CWC RN81 Clearance Diver Automatic Watch"),
+    ("Seawolf – Houston Aged Edition – “Early Bird”", "Seawolf – Houston Aged Edition – “Early Bird”"),
+    ("Laco Used Look", "Laco Used Look"),
+    ("MWC General Service Watch, Sweep Second Hand Hybrid", "MWC General Service Watch, Sweep Second Hand Hybrid"),
+    ("The New Classic 38", "The New Classic 38"),
+])
+def test_names_lose_sale_stock_warehouse_and_html_wording(raw, clean):
+    assert Q.clean_name(raw)[0] == clean
+
+
+def test_shop_title_is_kept_beside_the_clean_name():
+    w = Q.clean(W("★Flash Sale★ADDIESDIVE 36mm Luxury Quartz Watch AD2553"))
+    assert w["name"] == "ADDIESDIVE 36mm Luxury Quartz Watch AD2553" and w["listing_title"].startswith("★Flash Sale★")
+    assert Q.clean(dict(w))["name"] == w["name"]                          # running twice changes nothing
+
+
+@pytest.mark.parametrize("raw", [
+    "<Blind box> Pre-owned ADDIESDIVE 8215 Automatic Watch AD2504", "AU Warehouse -ADDIESDIVE Mystery Pair Box — 2 Watches, 1 Surprise Bundle",
+    "<Blind box>Pre-owned Two GMT Quartz Watch AD2044", "Special for making up the difference", "Watch Crystal Glass，Applies to AD2030 and AD2066.",
+    "<Personalized watch>ADDIESDIVE H2/H3AC/H5", "Strat-o-timer GMT: Americana (Pre-Owned:EXCELLENT)", "Field Officer I (Refurbished)",
+    "Ocean Crawler Core Diver - Black/White - Sample - USED", "Wholesale Bestseller Package (6pcs)", "OOO x PISA - NOT FOR SALE",
+])
+def test_listings_that_are_not_a_new_catalogue_watch_are_held(raw):
+    assert Q.hold_reason(raw, Q.clean_name(raw)[1])
+
+
+@pytest.mark.parametrize("raw", ["Laco Used Look", "PH-1 dive watches （white dial）", "Tandorio Skeleton Nautilus Watch TD302S NH38 Custom logo 40MM",
+                                 "Xeric Trappist-1 Automatic", "Holiday Edition Diver"])
+def test_real_watches_are_not_held(raw):
+    assert not Q.hold_reason(raw, Q.clean_name(raw)[1])
+
+
+@pytest.mark.parametrize("name", ["EIDISHI High Speed Household Hair Dryer", "EIDISHI Mini Fan can be Carried with You", "EIDISHI Pink Mini Juicer"])
+def test_household_goods_in_a_watch_shop_are_not_watches(name):
+    assert nonwatch.reason({"brand": "Addiesdive", "name": name, "mov": "Quartz"})
+
+
+# ------------------------------------------------------------------ movement type vs calibre and name
+@pytest.mark.parametrize("name, mov_model, have, want", [
+    ("ADDIESDIVE NH35 Automatic Watch AD2112", None, "Quartz", "Automatic"),               # NH35 is never quartz
+    ("ADDIESDIVE 38mm NH35/8215 Automatic Watch AD2080", None, "Quartz", "Automatic"),     # either calibre: still automatic
+    ("AddiesKIN 40mm Luxury Miyota 9015 Men’s Watch K005", None, "Quartz", "Automatic"),
+    ("Aachen", "Miyota 821A", "Quartz", "Automatic"),                                       # calibre from the movement field
+    ("ALBATROSS Polyfibre 44 AL4411 AL03", "Miyota 2115", "Automatic", "Quartz"),
+    ("Magnum Black Anniversary", "Ronda 3540.D", "Automatic", "Quartz"),
+    ("Kilroy - Operation Cheetah - 40mm - Automatic", None, "Quartz", "Automatic"),         # 'Automatic' in the name
+    ("CADISEN C7067 Chronograph MIYOTA 0S10 Quartz", "Miyota 8215", "Automatic", "Quartz"),  # name's calibre, backed by its words
+    ("Sekvens - Mørk", "NH35A", "Kinetic", "Automatic"),
+])
+def test_movement_follows_the_calibre(name, mov_model, have, want):
+    w = Q.reconcile({"name": name, "mov_model": mov_model, "mov": have})
+    assert w["mov"] == want and w["_fixes"]
+
+
+@pytest.mark.parametrize("name, mov_model, have", [
+    ("VX04", "Miyota 9015", "Automatic"),                     # OVD's model name, not Seiko's VX04 calibre
+    ("ADZ-2045-05", "ETA2824", "Automatic"),                  # a number inside a reference
+    ("Mako 300m Diver 'Solar Flare'", "Miyota 9015", "Automatic"),   # a dial name, not a solar movement
+    ("Ronda R150 Field Automatic", None, "Automatic"),        # Ronda also makes mechanical calibres
+    ("Hammerhead 2 1000m Steel ETA2892", "Seiko NH35", "Automatic"),
+])
+def test_movement_left_alone_when_nothing_contradicts_it(name, mov_model, have):
+    assert Q.reconcile({"name": name, "mov_model": mov_model, "mov": have})["mov"] == have
+
+
+def test_mechanical_in_the_name_clears_quartz_without_guessing_the_kind():
+    w = Q.reconcile({"name": "ADDIESDIVE 39mm Retro Mechanical Men Watch AD2118", "mov": "Quartz", "na": ["freq", "pr", "hand_wind"]})
+    assert w["mov"] is None and "pr" not in (w.get("na") or [])
+
+
+def test_quartz_fields_cleared_when_a_watch_turns_out_mechanical():
+    w = Q.reconcile({"name": "Diver NH35 Automatic", "mov": "Quartz", "battery": "SR626SW", "na": ["pr", "freq"]})
+    assert w["mov"] == "Automatic" and w.get("battery") is None and "battery" in w["na"] and "pr" not in w["na"]
+
+
+def test_name_calibre_replaces_a_different_page_calibre():
+    w = Q.reconcile({"name": "THORN T003 34mm Retro Watch PT5000 Automatic", "mov_model": "Miyota 8215", "mov": "Automatic", "pr": 42})
+    assert w["mov_model"] == "PT5000" and "pr" not in w
+
+
+# ------------------------------------------------------------------ case size vs name
+@pytest.mark.parametrize("name, have, want", [
+    ("ADDIESDIVE 36mm Luxury VH31 Quartz Watch AD2066", 46.0, 36.0),
+    ("ADDIESDIVE 39mm BB58 GMT Quartz Watch AD2044", 48.0, 39.0),
+    ("Native 36mm", 28.0, 36.0),                              # one template size on every Nordgreen page
+    ("MARC & SONS ELEGANCE SILVER - 39,5mm", None, 39.5),
+    ("Diver 40mm with 20mm lug width", 46.0, 40.0),
+    ("Toccata Quartz Watch, 31 x 36 mm", 31.0, 31.0),         # a rectangle: no single diameter
+    ("Correa 20 mm Verde", None, None),                       # a strap width on its own fills nothing
+    ("Couple Watch Set – 36mm Men & 28mm Women", 36.0, 36.0),  # two sizes: no change
+    ("ADDIESDIVE 39mm NH35 Automatic Watch AD2077", 38.0, 38.0),   # within 1 mm: left for the audit
+])
+def test_case_size_follows_the_name(name, have, want):
+    assert Q.reconcile({"name": name, "size": have}).get("size") == want
+
+
+# ------------------------------------------------------------------ the same product listed several times
+def _build(raw):
+    """The build's data steps on raw records: prepare, non-watches out, slim, merge copies, hold, fold colourways."""
+    import build_site
+    ws, _ = nonwatch.filter_watches(models.prepare(raw))
+    ws, dupes = Q.dedupe(build_site.slim(ws))
+    public = [w for w in ws if not w.get("_hold")]
+    held = [w for w in ws if w.get("_hold")]
+    grouped, _ = variants.group(public)
+    return grouped, held, dupes
+
+
+def test_warehouse_and_sale_copies_become_one_watch_and_keep_their_ids():
+    raw = [W("★Flash Sale★ADDIESDIVE 36mm Luxury VH31 Quartz Watch AD2066", size=46.0, mov="Quartz"),
+           W("★India Warehouse★ADDIESDIVE 36mm Luxury VH31 Quartz Watch AD2066", size=46.0, mov="Quartz"),
+           W("U.S. Warehouse -ADDIESDIVE 36mm Luxury VH31 Quartz Watch AD2066", size=46.0, mov="Quartz", us_verified=True),
+           W("AU Warehouse -ADDIESDIVE 36mm Luxury VH31 Quartz Watch AD2066", size=46.0, mov="Quartz"),
+           W("Watch Crystal Glass，Applies to AD2030 and AD2066.", mov="Quartz")]
+    grouped, held, dupes = _build(raw)
+    watch = [w for w in grouped if "Luxury" in w["name"]]
+    assert len(watch) == 1 and watch[0]["size"] == 36.0 and len(watch[0]["aka"]) == 3
+    assert len(dupes) == 3 and [h["name"] for h in held] == ["Watch Crystal Glass，Applies to AD2030 and AD2066."]
+
+
+def test_sample_copy_folds_into_the_new_listing_but_a_lone_sample_is_held():
+    raw = [W("Champion Diver - Yellow", brand="Ocean Crawler", size=44.2), W("Champion Diver - Yellow - Sample", brand="Ocean Crawler", size=44.2),
+           W("Great Lakes Diver V3 - Blue - Sample - Like New", brand="Ocean Crawler", size=40.0)]
+    grouped, held, dupes = _build(raw)
+    assert [w["name"] for w in grouped] == ["Champion Diver - Yellow"] and len(dupes) == 1
+    assert [w["name"] for w in held] == ["Great Lakes Diver V3 - Blue"]
+
+
+def test_colourways_sharing_a_name_or_reference_are_never_dropped_as_copies():
+    raw = [W("AA08 Diver", brand="Orient", size=41.8, mov="Automatic") for _ in range(4)]               # Orient, x4 under one name
+    raw += [W(f"Crescent - C40G {c}", brand="Geltier", size=40.0) for c in ("Gray", "Dusk")]            # one reference, two dials
+    raw += [W("[PRE-ORDER ONLY: Ships by 1/15] Astra", brand="Talley & Twine", size=46.0) for _ in range(2)]   # same title twice
+    grouped, held, dupes = _build(raw)
+    assert not dupes
+    by = {w["brand"]: w for w in grouped}
+    assert len(by["Orient"]["variants"]) == 4 and len(by["Geltier"]["variants"]) == 2 and len(by["Talley & Twine"]["variants"]) == 2
+
+
+# ------------------------------------------------------------------ brand registry
+def test_registry_flags_curated_brands_it_is_missing():
+    curated = [{"name": "Seiko", "site": "https://seikowatches.com"}, {"name": "Agelocer", "site": "https://agelocer.com"}]
+    probs = build_brands.validate([{"name": "Seiko", "website": "https://seikowatches.com", "tier": "mainstream"}], curated)
+    assert [b for b, _ in probs] == ["Agelocer"]
+
+
+def test_registry_flags_sister_brands_on_one_store_without_a_product_filter():
+    recs = [{"name": "Merkur", "website": "https://watchmerkur.com", "tier": "microbrand"},
+            {"name": "Seizenn", "website": "https://watchmerkur.com", "tier": "microbrand"}]
+    assert build_brands.validate(recs, [])                                     # how Merkur's sisters ended up as Merkur
+    recs[1].update(vendor="Seizenn", title_has=["Seizenn"])
+    assert "title_not" in build_brands.validate(recs, [])[0][1]                # house brand must leave the sister's watches alone
+    recs[0]["title_not"] = ["Seizenn"]
+    assert build_brands.validate(recs, []) == []
+
+
+def test_committed_shared_store_brands_are_consistent():
+    recs = json.loads(pathlib.Path("brands.json").read_text())
+    assert not [p for p in build_brands.validate(recs, []) if "share" in p[1]]
+
+
+def test_scraper_reads_curated_brands_the_registry_is_missing(monkeypatch, tmp_path):
+    import scraper as S
+    reg = tmp_path / "brands.json"
+    reg.write_text(json.dumps([{"name": "Seiko", "tier": "mainstream", "scrape": "shopify", "website": "https://seiko.example", "country": "Japan"}]))
+    monkeypatch.setattr(S, "curated_brands", lambda: [{"name": "Seiko", "site": "https://seiko.example"},
+                                                      {"name": "Agelocer", "site": "https://agelocer.example", "tier": "microbrand"}])
+    seen = []
+    monkeypatch.setattr(S, "scrape_site", lambda label, name, site, *a, **k: seen.append((label, site)) or [])
+    monkeypatch.setattr("sys.argv", ["scraper.py", "--registry", str(reg), "--out", str(tmp_path / "w.json"), "--no-images", "--workers", "1"])
+    S.main()
+    assert ("Agelocer", "https://agelocer.example") in seen and ("Seiko", "https://seiko.example") in seen
+    assert "not in" in (tmp_path / "skipped.txt").read_text()
+
+
+# ------------------------------------------------------------------ scrape-to-scrape guard
+def test_a_brand_that_comes_back_empty_keeps_its_last_watches():
+    prev = [W(f"Diver {i}", brand="Halios") for i in range(12)] + [W(f"Field {i}", brand="Baltic") for i in range(20)]
+    new = [W(f"Field {i}", brand="Baltic") for i in range(20)]
+    out, lines, fatal = merge_shards.compare(prev, new, today="2026-12-07", registry={"halios", "baltic"})
+    assert len(out) == 32 and all(w["stale"] == "2026-12-07" for w in out if w["brand"] == "Halios") and not fatal
+    assert any("Halios: none this time" in l for l in lines)
+
+
+def test_brands_removed_from_the_registry_are_not_carried_over():
+    prev = [W("Diver", brand="Gone Brand")] + [W(f"F{i}", brand="Baltic") for i in range(10)]
+    out, _, _ = merge_shards.compare(prev, prev[1:], registry={"baltic"})
+    assert {w["brand"] for w in out} == {"Baltic"}
+
+
+def test_a_catalogue_that_shrank_by_a_quarter_is_refused():
+    prev = [W(f"F{i}", brand="Baltic") for i in range(100)]
+    assert merge_shards.compare(prev, prev[:70], registry={"baltic"})[2]
+    assert not merge_shards.compare(prev, prev[:80], registry={"baltic"})[2]
+
+
+# ------------------------------------------------------------------ the audit sees what is left
+def test_audit_reports_leftover_problems():
+    w = {"id": "x", "brand": "Acme", "name": "Diver ON SALE", "size": 70.0, "lug": 22.0, "mov": "Quartz", "mov_model": "NH35"}
+    checks = {i["check"] for i in audit.record_checks(w)}
+    assert {"movement", "size", "label"} <= checks
+    w = {"id": "y", "brand": "Acme", "name": "Diver", "variants": [{"name": "Blue", "x": {"size": 44.0}}], "size": 40.0}
+    assert [i["check"] for i in audit.record_checks(w)] == ["variants"]
+
+
+def test_audit_spots_one_template_size_across_a_brand():
+    ws = [{"id": str(i), "brand": "Nordgreen", "name": f"Native {s}mm", "size": 28.0} for i, s in enumerate([32, 36, 40] * 4)]
+    assert any(i["check"] == "template" for i in audit.catalogue_checks(ws))
+
+
+def test_brand_directory_and_brand_page_count_the_same_watches(tmp_path):
+    import seo_build as S
+    (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
+    ws = [dict(id=f"{i:012x}", brand="Acme", name=f"Diver {i}", url=f"https://a.example/{i}", image_url="https://a.example/i.jpg",
+               size=40.0, thick=12.0, lug=20.0, l2l=47.0, mat="Titanium", wr=200, mov="Automatic", mov_model="NH35",
+               country="Japan", price=400.0, currency="USD") for i in range(5)]
+    ws += [dict(id=f"{i:012x}", brand="Acme", name=f"Bare {i}", url=f"https://a.example/{i}") for i in range(5, 8)]   # too few specs for a page
+    S.build(tmp_path, ws, brands_json="/nonexistent")
+    directory = (tmp_path / "brands/index.html").read_text()
+    page = (tmp_path / "brands/acme/index.html").read_text()
+    assert "8 watches" in directory and "We list 8 Acme watches" in page

@@ -54,6 +54,7 @@ td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;verti
  <button type="button" data-t="live" aria-pressed="false">Published overrides</button>
  <button type="button" data-t="listings" aria-pressed="true">Listings to review <span id="c-listings"></span></button>
  <button type="button" data-t="decided" aria-pressed="false">Listing decisions</button>
+ <button type="button" data-t="quality" aria-pressed="false">Data quality <span id="c-quality"></span></button>
 </nav>
 <main id="list" aria-live="polite"><div class="none">Loading…</div></main>
 <script>
@@ -138,9 +139,26 @@ function decidedDraw(){
  const L=document.getElementById("list");
  L.innerHTML=LST.decided.length?`<table><thead><tr><th>Listing</th><th>Decision</th><th>Why it was held</th><th>When (UTC)</th><th></th></tr></thead><tbody>${LST.decided.map(d=>`<tr><td>${esc(d.brand||"")} ${esc(d.name||d.watch_id)}</td><td><span class="tag ${d.decision==="published"?"approved":"rejected"}">${d.decision==="published"?"added to site":"removed forever"}</span></td><td>${esc(d.reason||"")}</td><td>${esc(d.decided_at)}</td><td><button type="button" class="btn" data-undo-l="${esc(d.watch_id)}">Undo</button></td></tr>`).join("")}</tbody></table>`:`<div class="none">No decisions yet.</div>`;
 }
+// Data quality: written by audit.py on every build. Fixes are already applied; issues need a look (or a rule).
+let QJ=null;const QNAME={movement:"Movement vs calibre",size:"Size or implausible spec",label:"Sale/stock wording left in name",split:"One model listed as several watches",
+ variants:"Colourways that differ in size or movement",template:"Same value on every watch of a brand",coverage:"Brand mostly missing a spec",registry:"Brand registry",stale:"Not refreshed for 30+ days"};
+function qualityDraw(){
+ const L=document.getElementById("list"),f=QJ.fixed||{},iss=QJ.issues||[];
+ const cq=(document.getElementById("qc")||{}).value||"",bq=((document.getElementById("qb")||{}).value||"").toLowerCase();
+ const rows=iss.filter(i=>(!cq||i.check===cq)&&(!bq||(i.brand||"").toLowerCase().includes(bq)));
+ const counts={};iss.forEach(i=>counts[i.check]=(counts[i.check]||0)+1);
+ if(!document.getElementById("qc")){
+  L.innerHTML=`<p class="d" style="margin:0 0 8px;color:var(--mut)">Corrected automatically in the last build: ${Object.entries(f).map(([k,n])=>`${n.toLocaleString()} ${esc(k==="mov"?"movement types":k==="mov_model"?"calibres":k==="size"?"case sizes":k==="name"?"product names":k==="listing"?"duplicate listings merged":k)}`).join(", ")||"nothing"}. Held for review: ${(QJ.held||0).toLocaleString()}. Below: what is still inconsistent. Fix a value with a correction, or tell Claude about a pattern so a rule catches it on every brand.</p>
+   <div class="lbar"><select id="qc"><option value="">All checks</option>${Object.keys(counts).map(k=>`<option value="${esc(k)}">${esc(QNAME[k]||k)} (${counts[k]})</option>`).join("")}</select><input id="qb" type="search" placeholder="Filter by brand"></div><div id="qrows"></div>`;
+  document.getElementById("qc").onchange=qualityDraw;document.getElementById("qb").oninput=qualityDraw;
+ }
+ document.getElementById("qrows").innerHTML=rows.length?`<table><thead><tr><th>Brand</th><th>Watch</th><th>Check</th><th>What is wrong</th></tr></thead><tbody>${rows.slice(0,500).map(i=>`<tr><td>${esc(i.brand||"")}</td><td>${i.id?`<a href="/watch.html?id=${encodeURIComponent(i.id)}" target="_blank" rel="noopener">${esc(i.name||i.id)}</a>`:esc(i.name||"")}${i.url?` · <a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">maker</a>`:""}</td><td><span class="tag ${i.severity==="fix"?"rejected":"pending"}">${esc(QNAME[i.check]||i.check)}</span></td><td>${esc(i.detail)}</td></tr>`).join("")}</tbody></table>${rows.length>500?`<div class="none">Showing 500 of ${rows.length}.</div>`:""}`:`<div class="none">Nothing to look at.</div>`;
+}
 async function load(){
  const L=document.getElementById("list");
  try{
+  if(tab==="quality"){if(!QJ){L.innerHTML=`<div class="none">Loading…</div>`;const r=await fetch("/admin/quality.json");if(!r.ok)throw new Error("HTTP "+r.status);QJ=await r.json()}
+   document.getElementById("c-quality").textContent=QJ.issues.length?"("+QJ.issues.length+")":"";qualityDraw();return}
   if(tab==="listings"||tab==="decided"){if(!LST)L.innerHTML=`<div class="none">Loading…</div>`;await lstLoad();if(tab==="listings")lstDraw();else decidedDraw();return}
   if(tab==="live"){
    const r=await fetch("/api/admin/overrides");const j=await r.json();

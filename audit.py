@@ -1,0 +1,140 @@
+"""Data audit: what is still inconsistent after quality.py's automatic fixes, for every brand, on every build.
+
+build_site.py calls report(); the result goes to dist/admin/quality.json (shown in /admin), to the GitHub Actions run
+summary, and to the build log. Nothing here changes data: each check names a class of problem so it is seen on every
+brand where it happens, not only on the brand where someone first noticed it.
+
+Checks (severity: "fix" = almost certainly wrong, "check" = worth a look):
+  movement     movement type contradicts the calibre or the words in the product name, and the evidence disagrees
+  size         case size contradicts the size in the name by 0.6-1 mm, or a spec is physically implausible
+  label        sale, stock, warehouse or condition wording, HTML or emoji still in a product name
+  split        one model left as several watches (same brand and model name, same size and movement family)
+  variants     a watch's colourways differ in case size or movement family (should be separate watches)
+  template     one value on (nearly) every watch of a brand while the names say otherwise (shop-wide page text)
+  coverage     a brand whose watches mostly lack case size or movement (the scraper is missing something)
+  registry     curated brands missing from brands.json, sister brands on one store without a product filter
+  stale        a brand's watches carried over from an older scrape for more than 30 days (merge_shards.compare)
+"""
+import collections, datetime, json, os, pathlib, re
+import quality, variants
+
+LABEL = re.compile(rf"(?:{quality.STATUS})\b|{quality.WAREHOUSE}|\b(?:{quality.CONDITION})\b|<[a-z/][^>]*>|&(?:amp|#\d+|quot);|[{quality.WRAP}]", re.I)
+LABEL_OK = re.compile(r"\b(?:new|gift|hot|deal|sale|used)\b", re.I)     # too common in real names to report on their own
+
+def _issue(check, sev, w, detail):
+    return {"check": check, "severity": sev, "brand": w.get("brand"), "id": w.get("id"), "name": w.get("name"),
+            "url": w.get("url"), "detail": detail}
+
+def _num(v):
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+def record_checks(w):
+    out = []
+    name = w.get("name") or ""
+    # movement: evidence that disagrees with itself, or a calibre family the record contradicts
+    tcal, fcal = quality.calibre_types(name), quality.calibre_types(w.get("mov_model") or "")
+    tf = quality._one_family([t for _, t in tcal]); ff = quality._one_family([t for _, t in fcal])
+    have = quality.FAMILY.get(w.get("mov"))
+    if tcal and fcal and tf and ff and tf != ff:
+        out.append(_issue("movement", "fix", w, f"name says {'/'.join(c for c, _ in tcal)}, movement field says {w.get('mov_model')}"))
+    elif have and (tf or ff) and (tf or ff) != have:
+        out.append(_issue("movement", "fix", w, f"movement {w.get('mov')} but calibre {'/'.join(c for c, _ in (tcal or fcal))} is {tf or ff}"))
+    # size
+    t, s = quality.size_in_name(name), _num(w.get("size"))
+    if t and s and 0.6 < abs(t - s) <= 1.0:
+        out.append(_issue("size", "check", w, f"name says {t:g} mm, case size is {s:g} mm"))
+    th, lug, l2l = _num(w.get("thick")), _num(w.get("lug")), _num(w.get("l2l"))
+    bad = []
+    if s and not 15 <= s <= 62: bad.append(f"case {s:g} mm")
+    if th and not 2.5 <= th <= 28: bad.append(f"thickness {th:g} mm")
+    if th and s and th >= s: bad.append(f"thickness {th:g} ≥ case {s:g}")
+    if lug and s and lug > s: bad.append(f"lug width {lug:g} > case {s:g}")
+    if lug and not 6 <= lug <= 30: bad.append(f"lug width {lug:g} mm")
+    if l2l and s and not (0.9 * s <= l2l <= 1.75 * s): bad.append(f"lug-to-lug {l2l:g} vs case {s:g}")
+    wr = _num(w.get("wr"))
+    if wr and wr > 12000: bad.append(f"water resistance {wr:g} m")
+    if bad: out.append(_issue("size", "fix", w, "implausible: " + ", ".join(bad)))
+    # leftover labels
+    m = LABEL.search(name)
+    if m and not LABEL_OK.fullmatch(m.group(0)):
+        out.append(_issue("label", "fix", w, f"'{m.group(0)}' in the product name"))
+    # colourways that should be separate watches
+    base_fam = quality.FAMILY.get(w.get("mov"))
+    for v in w.get("variants") or []:
+        x = v.get("x") or {}
+        vs = _num(x.get("size"))
+        if vs and s and abs(vs - s) > 1.0:
+            out.append(_issue("variants", "fix", w, f"colourway '{v.get('name')}' is {vs:g} mm, the watch is {s:g} mm")); break
+        vf = quality.FAMILY.get(x.get("mov"))
+        if vf and base_fam and vf != base_fam:
+            out.append(_issue("variants", "fix", w, f"colourway '{v.get('name')}' is {x.get('mov')}, the watch is {w.get('mov')}")); break
+    if w.get("stale") and w["stale"] < (datetime.date.today() - datetime.timedelta(days=30)).isoformat():
+        out.append(_issue("stale", "check", w, f"not refreshed since {w['stale']}: the last scrapes found nothing for {w.get('brand')}"))
+    if len(w.get("variants") or []) > 60:
+        out.append(_issue("variants", "check", w, f"{len(w['variants'])} colourways folded into one watch"))
+    return out
+
+def catalogue_checks(watches):
+    out = []
+    by = collections.defaultdict(list)
+    for w in watches: by[w.get("brand")].append(w)
+    for brand, ws in by.items():
+        # one model left as several watches
+        fam = collections.defaultdict(list)
+        for w in ws:
+            key = variants.model_key(variants.split_name(w.get("name") or "", brand)[0], brand)
+            if len(key) >= 3: fam[(key, round(_num(w.get("size")) or 0), quality.FAMILY.get(w.get("mov")))].append(w)
+        for (key, size, f), g in fam.items():
+            if len(g) > 1 and size:
+                msg = (f"{len(g)} watches whose name is only the brand name" if key in variants.model_key(brand, brand) or not variants._meaningful(key, brand)
+                       else f"{len(g)} separate watches named '{key}' at {size} mm")
+                out.append(_issue("split", "check", g[0], msg + ": " + "; ".join(x["name"] for x in g[:4])))
+        if len(ws) >= 10:
+            # template values: the same number on (nearly) every watch, while names state other sizes
+            for k in ("size",):                         # lug width etc. really are the same across many brands
+                vals = [_num(w.get(k)) for w in ws if _num(w.get(k))]
+                if len(vals) < 10: continue
+                v, n = collections.Counter(vals).most_common(1)[0]
+                named = {quality.size_in_name(w.get("name")) for w in ws} - {None}
+                if n >= 0.9 * len(vals) and (k != "size" or len(named - {v}) >= 2):
+                    out.append(_issue("template", "fix" if k == "size" else "check", ws[0],
+                                      f"{k} is {v:g} on {n} of {len(vals)} watches" + (f" but names say {', '.join(f'{x:g}' for x in sorted(named)[:5])} mm" if k == "size" and named else "")))
+            # coverage
+            for k, label in (("size", "case size"), ("mov", "movement")):
+                miss = sum(1 for w in ws if w.get(k) in (None, "", []) and k not in (w.get("na") or []))
+                if miss >= 0.6 * len(ws):
+                    out.append(_issue("coverage", "check", ws[0], f"{miss} of {len(ws)} watches have no {label}"))
+    return out
+
+def registry_checks(brands_path="brands.json"):
+    """Brand registry problems (see also build_brands.validate, which stops a bad rebuild)."""
+    import registry_check
+    p = pathlib.Path(brands_path)
+    if not p.exists(): return []
+    return [{"check": "registry", "severity": "fix", "brand": b, "id": None, "name": None, "url": None, "detail": d}
+            for b, d in registry_check.validate(json.loads(p.read_text()))]
+
+def report(watches, fixes=(), held=(), dist=None, brands_path="brands.json"):
+    """Run every check; write dist/admin/quality.json and the Actions summary. Returns the issue list."""
+    issues = [i for w in watches for i in record_checks(w)] + catalogue_checks(watches) + registry_checks(brands_path)
+    fix_counts = collections.Counter(f[2][0] for f in fixes)
+    by_check = collections.Counter(i["check"] for i in issues)
+    data = {"issues": issues, "fixed": dict(fix_counts), "held": len(held),
+            "fixed_examples": [{"brand": b, "name": n, "field": f, "from": a, "to": t, "why": why} for b, n, (f, a, t, why) in list(fixes)[:400]]}
+    if dist:
+        d = pathlib.Path(dist) / "admin"; d.mkdir(parents=True, exist_ok=True)
+        (d / "quality.json").write_text(json.dumps(data, ensure_ascii=False, default=str, separators=(",", ":")))
+    lines = ["## Data quality", "",
+             "Fixed automatically: " + (", ".join(f"{n:,} {k}" for k, n in fix_counts.most_common()) or "nothing"), "",
+             f"Held for review in /admin: {len(held):,}", "",
+             "Still to look at: " + (", ".join(f"{n:,} {k}" for k, n in by_check.most_common()) or "nothing"), ""]
+    top = collections.Counter((i["brand"], i["check"]) for i in issues if i["severity"] == "fix").most_common(15)
+    if top:
+        lines += ["| Brand | Check | Count |", "|---|---|---|"] + [f"| {b} | {c} | {n} |" for (b, c), n in top]
+    for i in [i for i in issues if i["check"] == "registry"]:
+        lines.append(f"- registry: {i['brand']}: {i['detail']}")
+    text = "\n".join(lines) + "\n"
+    print(text)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f: f.write(text)
+    return issues

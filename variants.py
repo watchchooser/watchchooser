@@ -264,8 +264,11 @@ def _merge(g):
             if diff: v["name"] = f'{v["name"]} ({", ".join(diff[:2])})'
     base["variants"] = variants
     base["option_names"] = ["Colourway"]
-    base["aka"] = [v["id"] for v in variants[1:] if v.get("id")]
-    base["_orig"] = [(w.get("name"), v["s"]) for (w, _, _), v in zip(g, variants)]   # build-only: old page URLs -> redirects
+    aka = [v["id"] for v in variants[1:] if v.get("id")]
+    for w, _, _ in g:                                    # ids of duplicate listings merged earlier (quality.dedupe)
+        aka += [i for i in w.get("aka") or [] if i not in aka and i != base.get("id")]
+    base["aka"] = aka
+    base["_orig"] = [(w.get("listing_title") or w.get("name"), v["s"]) for (w, _, _), v in zip(g, variants)]   # build-only: old page URLs -> redirects
     prices = [v["price"] for v in variants if v.get("price") is not None]
     if prices: base["price"] = variants[0].get("price", min(prices))
     base["available"] = any(v.get("available") is not False for v in variants)

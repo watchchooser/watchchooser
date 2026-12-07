@@ -13,6 +13,8 @@ import nonwatch
 import variants
 import models
 import review
+import quality
+import audit
 
 DROP_WATCH = {"images", "source", "spec_source", "product_type", "updated_at", "parser"}   # gallery photos etc. aren't shown on the site
 DROP_VARIANT = {"sku"}
@@ -78,6 +80,18 @@ def main(dist="dist"):
         else: not_watches.append((s, "Not a watch: " + why))
     if flagged: print(f"{len(not_watches)} products that are not watches held for review (see nonwatch.py)")
     watches = slim(editorial.apply(watches))           # review values first, so calibre rules can use them
+    for w in watches: quality.reconcile(w)             # again: enrichment can add a calibre that contradicts the movement
+    watches, dupes = quality.dedupe(watches)           # one product listed twice in one shop (warehouses, sale copies)
+    if dupes: print(f"merged {len(dupes)} duplicate listings into the product they copy (see quality.py)")
+    kept = []
+    for w in watches:                                  # pre-owned, mystery boxes, bundles, other makers' goods: admin decides
+        why = w.get("_hold")
+        if not why: kept.append(w)
+        elif review.ids(w) & decisions["removed"]: nw_dropped += 1
+        elif review.ids(w) & decisions["published"]: kept.append({**w, "_approved": True})
+        else: not_watches.append((w, why))
+    watches = kept
+    fixes = [(w.get("brand"), w.get("name"), f) for w in watches + [d for d, _ in dupes] for f in w.get("_fixes") or []]
     watches, folded = variants.group(watches)          # colourways of one model -> one watch with variants
     if folded: print(f"folded {folded} colourway listings into the watch they belong to (see variants.py)")
     watches, held, dropped = review.split(watches, decisions)   # suspect listings wait for the admin
@@ -86,6 +100,7 @@ def main(dist="dist"):
     for page in PAGES:
         if pathlib.Path(page).exists(): shutil.copy(page, dist / page)
     if pathlib.Path("images").is_dir(): shutil.copytree("images", dist / "images")
+    audit.report(watches, fixes, held, dist)          # what is still inconsistent: /admin and the Actions run summary
     seo_build.build(dist, watches)                    # static pages; also sets w["p"], the watch's own page
     bust_cache(dist)                                   # new code reaches browsers that cached the old files
     (dist / "admin").mkdir(exist_ok=True)              # behind the admin login (functions/_middleware.js)

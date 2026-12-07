@@ -496,6 +496,8 @@ def atlas_website(slug):
                   if a["href"].startswith("http") and not any(s in a["href"] for s in skip)), None)
     return name, (a["href"].rstrip("/") if a else None)
 
+from registry_check import curated_brands   # noqa: E402  (hand-listed brands the registry may not have yet)
+
 def pick_of(r):
     """The product filter for a brand that shares one store with sister brands (brands_extra.json fields
     `vendor`, `title_has`, `title_not`), or None for a normal one-brand store."""
@@ -708,6 +710,15 @@ def main():
                 skipped.append(f"{r['name']}: {r.get('scrape') or 'unknown'} ({r.get('platform')}) needs a custom adapter (try --generic)"); continue
             if a.us_only and r.get("currency") not in (None, "USD"): continue
             jobs.append((r["name"], r["name"], r.get("base") or r["website"], "shopify", r.get("country"), pick_of(r)))
+        # brands added to brands_extra.json / brands_mainstream.json since the registry was last rebuilt are scraped
+        # anyway (Agelocer and Mondaine waited days for a rebuild). The registry rebuild still adds their details.
+        have = {(r.get("name") or "").lower() for r in json.loads(pathlib.Path(a.registry).read_text())}
+        for r in curated_brands():
+            n = r["name"]
+            if n.lower() in have or n.lower() in skip or not r.get("site") or not in_range(n): continue
+            if a.tier != "all" and r.get("tier", "microbrand") != a.tier: continue
+            skipped.append(f"{n}: NOTE not in {a.registry} yet (run 'Rebuild brand registry'); scraped from {r['site']}")
+            jobs.append((n, n, r["site"], "auto", r.get("country"), pick_of(r)))
     else:
         slugs = [s for s in (atlas_brand_slugs() if a.all else a.brands) if in_range(s)]
         jobs = [(s, None, None, "shopify", None, None) for s in slugs]
@@ -733,6 +744,11 @@ def main():
             if kind == "generic":
                 import generic_adapter
                 recs = generic_adapter.scrape_generic(label, name, site, root / "images", sk, not a.no_images, a.max_pages, a.per_brand, known, country=country)
+            elif kind == "auto":                                 # platform not detected yet: Shopify first, then the generic reader
+                recs = scrape_site(label, name, site, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country, vendor, previous)
+                if not recs and a.generic:
+                    import generic_adapter
+                    recs = generic_adapter.scrape_generic(label, name, site, root / "images", sk, not a.no_images, a.max_pages, a.per_brand, known, country=country)
             else: recs = (scrape_site(label, name, site, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country, vendor, previous) if site
                           else scrape_brand(label, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country))
         except Exception as e: sk.append(f"{label}: {e!r}"); recs = []

@@ -720,8 +720,11 @@ def build(dist, watches, brands_json="brands.json"):
     live = {w["p"] for w in pages}
     redirects = {}
     for w in watches:
-        if not w.get("p") or not w.get("_orig"): continue
-        for name, s in w["_orig"]:
+        if not w.get("p"): continue
+        if w.get("listing_title"):                      # names tidied by quality.py: the old address still works
+            old = f"/brands/{bslug[w['brand']]}/{slug(model_name({'brand': w['brand'], 'name': w['listing_title']})) or 'x'}/"
+            if old != w["p"] and old not in live and old not in redirects: redirects[old] = w["p"]
+        for name, s in w.get("_orig") or []:
             old = f"/brands/{bslug[w['brand']]}/{slug(model_name({'brand': w['brand'], 'name': name})) or 'x'}/"
             if old != w["p"] and old not in live and old not in redirects:
                 redirects[old] = f"{w['p']}?v={s}"
@@ -748,7 +751,7 @@ def build(dist, watches, brands_json="brands.json"):
     body = ('<main class="list-page"><h1>Watch brands A–Z</h1><p class="lede">' + f"{len(brand_pages):,} brands, from household names to independent microbrands. "
             "Each brand page lists its watches with case size, thickness, movement and price.</p>"
             + '<p class="az">' + " ".join(f'<a href="#l-{esc(k)}">{esc(k)}</a>' for k in letters) + "</p>"
-            + "".join(f'<h2 id="l-{esc(k)}">{esc(k)}</h2>' + a_list([(b, f"/brands/{bslug[b]}/", f"{len(brand_pages[b])} watch{'es' if len(brand_pages[b]) != 1 else ''}") for b in bs]) for k, bs in letters.items())
+            + "".join(f'<h2 id="l-{esc(k)}">{esc(k)}</h2>' + a_list([(b, f"/brands/{bslug[b]}/", f"{len(brand_all[b])} watch{'es' if len(brand_all[b]) != 1 else ''}") for b in bs]) for k, bs in letters.items())
             + "</main>")
     write(dist, "/brands/", page("/brands/", "Watch Brands A–Z: Microbrands & Major Makers", f"Browse {len(brand_pages):,} watch brands and compare their watches by size, thickness, movement and price.",
                                  body, [("Home", "/"), ("Brands", "/brands/")]))
