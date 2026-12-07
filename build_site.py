@@ -92,8 +92,12 @@ def main(dist="dist"):
         else: not_watches.append((w, why))
     watches = kept
     fixes = [(w.get("brand"), w.get("name"), f) for w in watches + [d for d, _ in dupes] for f in w.get("_fixes") or []]
+    for w in watches: quality.identify(w)              # reference code as its own field (colourways keep their own in variants)
     watches, folded = variants.group(watches)          # colourways of one model -> one watch with variants
     if folded: print(f"folded {folded} colourway listings into the watch they belong to (see variants.py)")
+    for w in watches:                                  # the model is the name without its trailing reference
+        m = quality.model_of(w)
+        if m and m != w.get("name"): w["model"] = m      # only when it differs from the name: no repeated data
     watches, held, dropped = review.split(watches, decisions)   # suspect listings wait for the admin
     held += not_watches; dropped += nw_dropped
     print(f"held {len(held)} suspect listings for review in /admin; {dropped} removed by the admin")

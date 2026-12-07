@@ -263,3 +263,46 @@ def test_brand_directory_and_brand_page_count_the_same_watches(tmp_path):
     directory = (tmp_path / "brands/index.html").read_text()
     page = (tmp_path / "brands/acme/index.html").read_text()
     assert "8 watches" in directory and "We list 8 Acme watches" in page
+
+
+# ---- prices and references (Phase 1) -------------------------------------------------------------------------
+def test_placeholder_price_removed():
+    """Tornek-Rayville listed 999491, Bremont 9999999: shops' 'sold out' placeholders, not prices."""
+    import quality
+    w = quality.fix_price({"brand": "X", "name": "A", "price": 9999999.0, "currency": "USD", "variants": [{"price": 999999}]})
+    assert w["price"] is None and w["variants"][0]["price"] is None
+    assert quality.fix_price({"price": 180000.0, "currency": "CHF"})["price"] == 180000.0   # a real high-end price stays
+
+def test_missing_currency_taken_from_shop_domain():
+    import quality
+    assert quality.fix_price({"price": 500.0, "url": "https://shop.example.co.uk/p/1"})["currency"] == "GBP"
+    assert quality.fix_price({"price": 500.0, "url": "https://shop.example.com/p/1"}).get("currency") is None
+    assert quality.fix_price({"price": 500.0, "currency": "USD", "url": "https://x.de/p"})["currency"] == "USD"   # stated currency wins
+
+def test_absurd_colourway_price_removed():
+    """Tandorio: one colourway 14,985,745 against 114 for the others (a conversion slip)."""
+    import quality
+    w = quality.fix_price({"price": 114.0, "currency": "USD", "variants": [{"price": 114.0}, {"price": 120.0}, {"price": 14985.0 * 1000}]})
+    assert w["variants"][2]["price"] is None and w["variants"][0]["price"] == 114.0
+
+def test_extra_currencies_convert():
+    import review
+    for c in ("BHD", "NPR", "GHS", "BDT"): assert c in review.FX
+
+def test_audit_flags_price_far_from_brand():
+    import audit
+    ws = [{"brand": "B", "name": f"W{i}", "price": 500.0, "currency": "USD", "url": f"https://b.com/{i}"} for i in range(9)]
+    ws.append({"brand": "B", "name": "Odd", "price": 5.0, "currency": "USD", "url": "https://b.com/odd"})
+    assert any(i["check"] == "price" and i["name"] == "Odd" for i in audit.catalogue_checks(ws))
+
+def test_audit_flags_mixed_currencies_on_one_shop():
+    import audit
+    ws = [{"brand": "B", "name": f"W{i}", "price": 500.0, "currency": "USD" if i % 2 else "EUR", "url": f"https://b.com/{i}"} for i in range(6)]
+    assert any("lists prices in" in i["detail"] for i in audit.catalogue_checks(ws))
+
+def test_reference_stored_as_own_field():
+    import quality
+    w = quality.identify({"brand": "Orient", "name": "Kamasu RA-AA0001B AD2066"})
+    assert w["ref"] == "AD2066"
+    assert quality.model_of(w) == "Kamasu RA-AA0001B"
+    assert quality.identify({"brand": "X", "name": "Plain", "ref": "KEEP1"})["ref"] == "KEEP1"   # a supplied reference is kept
