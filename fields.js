@@ -162,6 +162,10 @@ async function applyOverrides(watches) {
  }
 }
 
+/** Watch-level flag: some spec on this watch was corrected by a visitor and approved by the admin. */
+const corrected = w => Object.values(w.src || {}).includes("community");
+const correctedBadge = w => corrected(w) ? `<span class="cbadge" title="A visitor corrected at least one spec on this watch and the correction was approved">✓ Community-corrected</span>` : "";
+
 // ---- compare list (max 4, remembered in this browser) -------------------------------------------------
 const CMP_KEY = "wc_compare", CMP_MAX = 4;
 function cmpGet() { try { return JSON.parse(localStorage.getItem(CMP_KEY) || "[]").slice(0, CMP_MAX) } catch (e) { return MEM } }
@@ -325,5 +329,5 @@ const st = document.createElement("style"); st.textContent = css; document.head.
 document.addEventListener("compare-change", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 document.addEventListener("DOMContentLoaded", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 
-window.WC = {filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
+window.WC = {filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
 })();
