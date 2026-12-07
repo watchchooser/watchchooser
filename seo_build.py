@@ -391,6 +391,7 @@ def describe(w):
     s = f"The {core} is {mov_phrase(w.get('mov')) if has(w, 'mov') else 'a'} watch from {w['brand']}"
     s += f", a brand based in {w['country']}." if has(w, "country") else "."
     parts.append(s)
+    if has(w, "ref"): parts[-1] += f" Its reference is {w['ref']}."
     case = []
     if has(w, "size"): case.append(f"a {num(w['size'])} mm" + (f" {w['mat'].lower()}" if has(w, "mat") else "") + " case")
     elif has(w, "mat"): case.append(f"a {w['mat'].lower()} case")
@@ -535,7 +536,8 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
     body += '\n<script type="application/json" id="wdata">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
     props = [{"@type": "PropertyValue", "name": BY_KEY[k]["label"], "value": fmt(w, k)} for k in ("size", "thick", "l2l", "lug", "mat", "wr", "mov", "mov_model", "pr", "crystal", "country") if k in BY_KEY and has(w, k)]
     prod = {"@context": "https://schema.org", "@type": "Product", "name": core, "url": SITE + w["p"], "description": describe(w),
-            "brand": {"@type": "Brand", "name": w["brand"]}, "additionalProperty": props}
+            "brand": {"@type": "Brand", "name": w["brand"]}, "category": "Watch", "additionalProperty": props}
+    if has(w, "ref"): prod["mpn"] = w["ref"]                       # the reference people search for
     if main_img: prod["image"] = abs_url(main_img)
     if has(w, "price") and float(w["price"]) > 0 and not w.get("_price_bad"):
         offer = {"@type": "Offer", "price": num(w["price"]), "priceCurrency": w.get("currency") or "USD", "url": w["url"]}
@@ -546,7 +548,15 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
                 scripts='<script src="/fields.js" defer></script><script src="/watch-page.js" defer></script>')
 
 # ------------------------------------------------------------------------------------------------ brand pages
-def brand_page(b, path, ws_pages, ws_all, site):
+def related_brands(b, info, indexable, n=6):
+    """Other brands worth a link from this brand's page: same country first, then the same usual movement; the brands with
+    the most watches within each group, so every indexable brand page links to others and is linked from several."""
+    c0, m0, _ = info[b]
+    cand = [x for x in indexable if x != b]
+    key = lambda x: (info[x][0] != c0 or not c0, info[x][1] != m0, -info[x][2], x.lower())
+    return [(x, f"/brands/{slug(x)}/") for x in sorted(cand, key=key)[:n]]
+
+def brand_page(b, path, ws_pages, ws_all, site, related=()):
     s = summary_stats(ws_all)
     country = s["country"][0][0] if s["country"] else None
     intro = f"{b} is a watch brand" + (f" based in {country}" if country else "") + "."
@@ -572,12 +582,14 @@ def brand_page(b, path, ws_pages, ws_all, site):
             + (f'<p><a class="maker" href="{esc(site)}" target="_blank" rel="noopener">{esc(b)} official website →</a></p>' if site else "")
             + f'<p class="note">Are you {esc(b)}? Fix a spec, change an image or get in touch: <a href="/for-brands/">information for brands</a>.</p>'
             + f'<div class="grid">{"".join(card(w, i < 4) for i, w in enumerate(top))}</div>{table}'
+            + (f'<section><h2>Related brands</h2><p class="pills">' + "".join(f'<a href="{esc(u)}">{esc(brand_short(n))}</a>' for n, u in related) + "</p></section>" if related else "")
             + (f'<p class="note">{more:,} more {esc(b)} listing{"s" if more != 1 else ""} with fewer published specs can be filtered in the <a href="/">watch finder</a>.</p>' if more > 0 else "")
             + "</main>")
     title = f"{bs} Watches: Specs, Sizes & Prices"
     desc = f"Compare {len(ws_all):,} {bs} watches by case size, thickness, lug-to-lug, movement and price." + (f" {b} is based in {country}." if country else "")
     crumbs = [("Home", "/"), ("Brands", "/brands/"), (b, path)]
-    coll = {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{bs} watches", "url": SITE + path, "about": {"@type": "Brand", "name": b}}
+    coll = {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{bs} watches", "url": SITE + path, "about": {"@type": "Brand", "name": b},
+            "mainEntity": {"@type": "ItemList", "numberOfItems": len(ws_pages), "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": SITE + w["p"]} for i, w in enumerate(top)]}}
     return page(path, title, desc[:160], body, crumbs, [coll], noindex=len(ws_pages) < MIN_BRAND_WATCHES, og_image=img_of(top[0]) if top else None)
 
 # ------------------------------------------------------------------------------------------------ landing pages
@@ -741,9 +753,14 @@ def build(dist, watches, brands_json="brands.json"):
     shards = build_shards(dist, {w["p"]: watch_page(w, bslug, brand_pages, bucket, insights, published) for w in dyn})
     # brand pages + index
     indexable_brands = []
+    binfo = {}
+    for b, ws in brand_pages.items():
+        st = summary_stats(brand_all[b])
+        binfo[b] = (st["country"][0][0] if st["country"] else None, st["mov"][0][0] if st["mov"] else None, len(ws))
+    indexable = [b for b, ws in brand_pages.items() if len(ws) >= MIN_BRAND_WATCHES]
     for b, ws in brand_pages.items():
         path = f"/brands/{bslug[b]}/"
-        write(dist, path, brand_page(b, path, ws, brand_all[b], sites.get(b)))
+        write(dist, path, brand_page(b, path, ws, brand_all[b], sites.get(b), related_brands(b, binfo, indexable) if len(indexable) > 1 else ()))
         if len(ws) >= MIN_BRAND_WATCHES: indexable_brands.append(path)
     letters = collections.OrderedDict()
     for b in sorted(brand_pages, key=lambda b: slug(b)):

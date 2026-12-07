@@ -336,3 +336,16 @@ def test_renamed_brand_sharing_a_shop_is_not_a_registry_problem():
     assert not registry_check.validate(kept, curated=[])
     # an alias whose target isn't in the registry is left alone
     assert registry_check.drop_aliases(recs[1:], {"Vostra Designs": "RZE Watches"})[1] == []
+
+
+# ---- Phase 4: SEO gaps ---------------------------------------------------------------------------------------
+def test_reference_in_description_and_product_data():
+    import seo_build
+    w = {"brand": "Orient", "name": "Kamasu", "ref": "RA-AA0001B", "mov": "Automatic", "size": 41.5}
+    assert "Its reference is RA-AA0001B." in seo_build.describe(w)
+
+def test_related_brands_prefer_same_country_then_movement():
+    import seo_build
+    info = {"A": ("Japan", "Automatic", 10), "B": ("Japan", "Quartz", 30), "C": ("Swiss", "Automatic", 90), "D": ("Japan", "Automatic", 5)}
+    got = [n for n, _ in seo_build.related_brands("A", info, list(info), n=3)]
+    assert got[:2] == ["D", "B"] and "A" not in got
