@@ -11,12 +11,14 @@ Checks (severity: "fix" = almost certainly wrong, "check" = worth a look):
   split        one model left as several watches (same brand and model name, same size and movement family)
   variants     a watch's colourways differ in case size or movement family (should be separate watches)
   template     one value on (nearly) every watch of a brand while the names say otherwise (shop-wide page text)
+  price        a price in a currency the site cannot convert, colourways priced 15x apart, a watch priced 25x above or
+               below its brand's median, one shop domain labelling prices with several currencies
   coverage     a brand whose watches mostly lack case size or movement (the scraper is missing something)
   registry     curated brands missing from brands.json, sister brands on one store without a product filter
   stale        a brand's watches carried over from an older scrape for more than 30 days (merge_shards.compare)
 """
 import collections, datetime, json, os, pathlib, re
-import quality, variants
+import quality, review, variants
 
 LABEL = re.compile(rf"(?:{quality.STATUS})\b|{quality.WAREHOUSE}|\b(?:{quality.CONDITION})\b|<[a-z/][^>]*>|&(?:amp|#\d+|quot);|[{quality.WRAP}]", re.I)
 LABEL_OK = re.compile(r"\b(?:new|gift|hot|deal|sale|used)\b", re.I)     # too common in real names to report on their own
@@ -68,6 +70,12 @@ def record_checks(w):
         vf = quality.FAMILY.get(x.get("mov"))
         if vf and base_fam and vf != base_fam:
             out.append(_issue("variants", "fix", w, f"colourway '{v.get('name')}' is {x.get('mov')}, the watch is {w.get('mov')}")); break
+    cur = (w.get("currency") or "USD").upper()
+    if w.get("price") and cur not in review.FX:
+        out.append(_issue("price", "check", w, f"price in {cur}, which the site cannot convert to USD"))
+    vp = [v["price"] for v in w.get("variants") or [] if isinstance(v.get("price"), (int, float)) and v["price"] > 0]
+    if len(vp) > 1 and max(vp) > 15 * min(vp):
+        out.append(_issue("price", "check", w, f"colourway prices range from {min(vp):g} to {max(vp):g} {cur}"))
     if w.get("stale") and w["stale"] < (datetime.date.today() - datetime.timedelta(days=30)).isoformat():
         out.append(_issue("stale", "check", w, f"not refreshed since {w['stale']}: the last scrapes found nothing for {w.get('brand')}"))
     if len(w.get("variants") or []) > 60:
@@ -89,6 +97,19 @@ def catalogue_checks(watches):
                 msg = (f"{len(g)} watches whose name is only the brand name" if key in variants.model_key(brand, brand) or not variants._meaningful(key, brand)
                        else f"{len(g)} separate watches named '{key}' at {size} mm")
                 out.append(_issue("split", "check", g[0], msg + ": " + "; ".join(x["name"] for x in g[:4])))
+        usd = [(review.usd(w), w) for w in ws if review.usd(w)]
+        if len(usd) >= 8:                                # a price far from the brand's usual: wrong currency, a part or a gift card
+            med = sorted(u for u, _ in usd)[len(usd) // 2]
+            for u, w in usd:
+                if u > 25 * med or u < med / 25:
+                    out.append(_issue("price", "check", w, f"${u:,.0f} against a brand median of ${med:,.0f}"))
+        hosts = collections.defaultdict(collections.Counter)    # one shop domain, several currencies: a mislabelled feed
+        for w in ws:
+            m = re.match(r"https?://([^/]+)", w.get("url") or "")
+            if m and w.get("price") and w.get("currency"): hosts[m.group(1)][w["currency"]] += 1
+        for h, c in hosts.items():
+            if len(c) > 1 and sum(c.values()) >= 5:
+                out.append(_issue("price", "check", ws[0], f"{h} lists prices in {', '.join(f'{k} x{n}' for k, n in c.most_common())}"))
         if len(ws) >= 10:
             # template values: the same number on (nearly) every watch, while names state other sizes
             for k in ("size",):                         # lug width etc. really are the same across many brands

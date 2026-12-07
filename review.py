@@ -22,7 +22,8 @@ FX = {"USD": 1, "AUD": .66, "CAD": .73, "NZD": .6, "EUR": 1.08, "GBP": 1.27, "CH
       "DKK": .145, "PLN": .25, "CZK": .043, "HUF": .0027, "JPY": .0067, "CNY": .14, "HKD": .13, "SGD": .74, "MYR": .21,
       "THB": .028, "IDR": .000064, "PHP": .017, "INR": .012, "KRW": .00072, "TWD": .031, "AED": .27, "ILS": .27, "TRY": .03,
       "BRL": .18, "MXN": .055, "ZAR": .055, "UAH": .024, "RUB": .011, "CLP": .00105, "COP": .00025, "ARS": .001, "PEN": .27, "VND": .00004, "SAR": .27,
-      "QAR": .27, "KWD": 3.25, "EGP": .02, "NGN": .00065, "KES": .0077, "RON": .22, "BGN": .55, "ISK": .0072}
+      "QAR": .27, "KWD": 3.25, "EGP": .02, "NGN": .00065, "KES": .0077, "RON": .22, "BGN": .55, "ISK": .0072,
+      "BHD": 2.65, "NPR": .0075, "GHS": .065, "BDT": .0082}
 
 def known_specs(w):
     return sum(1 for k in CORE if w.get(k) not in (None, "", []))

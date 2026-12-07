@@ -294,6 +294,44 @@ def reconcile(w):
             w["size"] = t; w.setdefault("_fixes", []).append(("size", s, t, "case size in the product name"))
     return w
 
+
+# ---------------------------------------------------------------------------------------------- 2b. prices
+PLACEHOLDER_USD = 500000          # no catalogue watch lists above this; shops use 999999 / 9999999 for "sold out" or "ask"
+TLD_CURRENCY = {"uk": "GBP", "au": "AUD", "de": "EUR", "fr": "EUR", "it": "EUR", "es": "EUR", "nl": "EUR", "ch": "CHF",
+                "se": "SEK", "dk": "DKK", "pl": "PLN", "ca": "CAD", "nz": "NZD", "jp": "JPY"}
+
+def _tld(url):
+    m = re.match(r"https?://([^/:?#]+)", url or "")
+    return m.group(1).rsplit(".", 1)[-1].lower() if m else ""
+
+def fix_price(w):
+    """Price and currency that cannot be right are corrected or cleared (a missing price is honest, a wrong one is not).
+    - a price with no currency on a shop whose domain names one (.co.uk, .com.au, .de): that currency
+    - a placeholder price (999999, 9999999, 1,000,000 ...): no price
+    - a colourway priced absurdly against the watch's other colourways (a currency-conversion slip): that price removed"""
+    import review
+    fx = review.FX
+    if w.get("price") not in (None, 0) and not w.get("currency") and _tld(w.get("url")) in TLD_CURRENCY:
+        w["currency"] = TLD_CURRENCY[_tld(w["url"])]
+        w.setdefault("_fixes", []).append(("currency", None, w["currency"], f"price had no currency; the shop's .{_tld(w['url'])} domain implies it"))
+    rate = fx.get((w.get("currency") or "USD").upper(), 1)
+    def absurd(p): return isinstance(p, (int, float)) and p * rate >= PLACEHOLDER_USD
+    if absurd(w.get("price")):
+        w.setdefault("_fixes", []).append(("price", w["price"], None, "placeholder price removed"))
+        w["price"] = None
+    vs = w.get("variants") or []
+    for v in vs:
+        if absurd(v.get("price")): v["price"] = None
+    ps = sorted(v["price"] for v in vs if isinstance(v.get("price"), (int, float)) and v["price"] > 0)
+    if len(ps) >= 3:
+        med = ps[len(ps) // 2]
+        for v in vs:
+            p = v.get("price")
+            if isinstance(p, (int, float)) and p > 40 * med:
+                w.setdefault("_fixes", []).append(("price", p, None, f"colourway price {p:g} is over 40x the others' median ({med:g})"))
+                v["price"] = None
+    return w
+
 # ---------------------------------------------------------------------------------------------- 3. duplicates
 _REF = re.compile(r"(?<![\w-])([A-Z]{1,5}-?[A-Z]?\d[A-Z0-9]*(?:[-./][A-Z0-9]+)*|\d{3,}[A-Z]{1,4}[A-Z0-9]*)(?![\w-])")
 _NOT_REF = re.compile(r"^(?:\d+(?:MM|M|ATM|BAR|H|PCS|PC|K|L|G|S|C|ND|TH|ST|RD)|316L|904L|BGW9|C[13]|X\d|V\d|MK\d|GEN\d|\d{4}|"
@@ -385,8 +423,24 @@ def ref_of(w):
     return _ref(w)
 
 # ---------------------------------------------------------------------------------------------- all together
+def identify(w):
+    """Store the reference code (e.g. AD2066, SPB143J1) as its own field, taken from the shop's title.
+    A reference the scraper or an enrichment source already supplied is kept."""
+    if not w.get("ref"):
+        r = _ref(w)
+        if r and len(r) >= 5 and sum(c.isdigit() for c in r) >= 3: w["ref"] = r      # 'S-05' is a model name, 'AD2066' a reference
+    return w
+
+def model_of(w):
+    """The model name without a trailing reference or colour: 'Tradition Seconde Rétrograde 7097 7097BB/G1/9WU' -> the model."""
+    import variants
+    n = w.get("name") or ""
+    r = w.get("ref")
+    if r: n = re.sub(r"[\s\-–—(\[]*" + re.escape(r) + r"[\s)\]]*$", "", n).strip() or n
+    return n
+
 def prepare(watches):
     """clean + reconcile every record. In place; returns the list."""
     for w in watches:
-        clean(w); reconcile(w)
+        clean(w); reconcile(w); fix_price(w)
     return watches
