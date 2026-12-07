@@ -16,6 +16,13 @@ def curated_brands(paths=("brands_extra.json", "brands_mainstream.json")):
         if p.exists(): out += [r for r in json.loads(p.read_text()) if r.get("name") and not r["name"].startswith("_")]
     return out
 
+def drop_aliases(recs, alias):
+    """A brand that has been renamed or folded into another (models.BRAND_ALIAS: 'Vostra Designs' -> 'RZE Watches') and now
+    shares the other's shop is one brand, not two: drop the old name from the registry. Returns (records, dropped names)."""
+    names = {r.get("name") for r in recs}
+    drop = {a for a, canon in alias.items() if a in names and canon in names}
+    return [r for r in recs if r.get("name") not in drop], sorted(drop)
+
 def validate(recs, curated=None):
     """Problems with a brand registry, as [(brand, what is wrong)]. Each rule comes from a bug that happened once:
     - a hand-listed or mainstream brand missing (the registry was built before it was added: Seiko/Casio, Agelocer/Mondaine)

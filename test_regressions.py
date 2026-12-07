@@ -322,3 +322,17 @@ def test_community_corrected_badge_wired_everywhere():
     assert "correctedBadge" in f and "corrected," in f
     assert "WC.correctedBadge(w)" in open("index.html").read() and "WC.correctedBadge(w)" in open("watch.html").read()
     assert "WC.corrected(w)" in open("watch-page.js").read()
+
+
+def test_renamed_brand_sharing_a_shop_is_not_a_registry_problem():
+    """Registry rebuild 47887879655 stopped because 'Vostra Designs' now lives at rzewatches.com with RZE Watches.
+    models.BRAND_ALIAS already folds it into RZE; the registry drops the old name instead of failing."""
+    import registry_check
+    recs = [{"name": "RZE Watches", "tier": "microbrand", "website": "https://rzewatches.com/"},
+            {"name": "Vostra Designs", "tier": "microbrand", "website": "https://rzewatches.com/"}]
+    assert registry_check.validate(recs, curated=[])                     # two brands, one shop: still a problem on its own
+    kept, dropped = registry_check.drop_aliases(recs, {"Vostra Designs": "RZE Watches"})
+    assert dropped == ["Vostra Designs"] and [r["name"] for r in kept] == ["RZE Watches"]
+    assert not registry_check.validate(kept, curated=[])
+    # an alias whose target isn't in the registry is left alone
+    assert registry_check.drop_aliases(recs[1:], {"Vostra Designs": "RZE Watches"})[1] == []

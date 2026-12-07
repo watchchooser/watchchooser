@@ -90,7 +90,8 @@ def probe(rec):
     rec["us_store"] = (rec.get("currency") == "USD") if rec.get("currency") else None
     return rec
 
-from registry_check import host, validate     # noqa: F401  (validate: build_brands.validate)
+from registry_check import host, validate, drop_aliases     # noqa: F401  (validate: build_brands.validate)
+from models import BRAND_ALIAS
 
 def merge(micro, mainstream, extra=()):
     """One record per website host for microbrands (Atlas can list duplicates); every
@@ -130,6 +131,8 @@ def main():
     print(f"Probing {len(recs)} websites ({a.workers} at a time)...")
     with ThreadPoolExecutor(a.workers) as ex: recs = list(ex.map(probe, recs))
     recs.sort(key=lambda r: (r["tier"], r["name"].lower()))
+    recs, folded = drop_aliases(recs, BRAND_ALIAS)
+    if folded: print(f"Folded into the brand they became (models.BRAND_ALIAS): {', '.join(folded)}")
     problems = validate(recs)
     for b, d in problems: print(f"REGISTRY PROBLEM: {b}: {d}")
     old = pathlib.Path(a.out)
