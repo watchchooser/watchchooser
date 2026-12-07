@@ -313,7 +313,7 @@ def page(path, title, desc, body, crumbs=None, jsonld=(), noindex=False, og_imag
         head.append(f'<meta property="og:image" content="{esc(abs_url(og_image))}">')
     lds = list(jsonld) + ([crumbs_ld(crumbs)] if crumbs else [])
     return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            + "\n".join(head) + '\n<link rel="stylesheet" href="/site.css">\n<link rel="stylesheet" href="/theme.css">\n' + "".join(ld(x) for x in lds) + scripts + "</head><body>\n" + NAV
+            + "\n".join(head) + '\n<link rel="stylesheet" href="/site.css">\n' + "".join(ld(x) for x in lds) + scripts + "</head><body>\n" + NAV
             + (crumbs_html(crumbs) if crumbs else "") + "\n" + body + "\n" + FOOT + "\n</body></html>\n")
 
 def write(dist, path, text):
@@ -808,7 +808,7 @@ def build(dist, watches, brands_json="brands.json"):
                                       + "".join(f"<sitemap><loc>{SITE}/sitemaps/{n}</loc></sitemap>\n" for n in ["pages.xml"] + names) + "</sitemapindex>\n")
     (dist / "robots.txt").write_text(robots_txt())
     (dist / "_headers").write_text("/admin*\n  X-Robots-Tag: noindex\n/_wdata/*\n  X-Robots-Tag: noindex\n/api/*\n  X-Robots-Tag: noindex\n/watch*\n  X-Robots-Tag: noindex\n/compare*\n  X-Robots-Tag: noindex\n"
-                                   "/site.css\n  Cache-Control: public, max-age=86400\n/theme.css\n  Cache-Control: public, max-age=300\n/fields.js\n  Cache-Control: public, max-age=300\n/watch-page.js\n  Cache-Control: public, max-age=300\n")
+                                   "/site.css\n  Cache-Control: public, max-age=86400\n/fields.js\n  Cache-Control: public, max-age=300\n/watch-page.js\n  Cache-Control: public, max-age=300\n")
     if os.environ.get("SITE_PUBLIC") == "1" and not SITE_LOCKED:
         # once the preview login is gone, only admin + API (and on-request watch pages) need the Functions middleware; static pages are served
         # directly (faster, and they no longer count against the free plan's daily Functions requests)

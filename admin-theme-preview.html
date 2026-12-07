@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Theme preview – Watch Chooser admin</title>
@@ -71,6 +71,9 @@ th{color:var(--mut);font-weight:500}
 .footnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 24px;margin:16px 0 8px;font:13px system-ui,sans-serif}.footnav h4{margin:0 0 6px;font:600 11px system-ui,sans-serif;text-transform:uppercase}.footnav a{display:block;padding:3px 0;text-decoration:none}.copy{margin:10px 0 0}
 </style>
 <link rel="stylesheet" href="/theme.css">
+<style>/* phones: dark background is a clearer navy instead of near-black; everything else unchanged */
+@media(max-width:760px){:root:root[data-theme="dark"]{--bg:#0d2444;--card:#14305a;--chip:#1b3a6a;--line:#27487c;--band:#091a33}}
+@media(max-width:760px) and (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#0d2444;--card:#14305a;--chip:#1b3a6a;--line:#27487c;--band:#091a33}}</style>
 </head><body>
 <a class="sitename" href="/">Watch Chooser</a>
 
@@ -78,9 +81,9 @@ th{color:var(--mut);font-weight:500}
   <div class="tools">
     <span>Admin · <a href="/admin">Back to review</a> · This page is only visible after the admin login.</span>
     <span class="seg" role="group" aria-label="Preview mode">
-      <button type="button" data-m="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-m="auto" aria-pressed="false">Auto</button>
       <button type="button" data-m="light" aria-pressed="false">Light</button>
-      <button type="button" data-m="dark" aria-pressed="false">Dark</button>
+      <button type="button" data-m="dark" aria-pressed="true">Dark</button>
     </span>
   </div>
 
