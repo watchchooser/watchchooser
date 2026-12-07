@@ -5,6 +5,7 @@ It sets w["_model"] / w["_colour"] where a shop's product title doesn't say whic
 groups on those. display_type(w) says whether a watch is Analog, Digital or Analog-digital.
 """
 import collections, pathlib, re
+import quality
 
 BRAND_ALIAS = {"Vostra Designs": "RZE Watches"}      # the shop at rzewatches.com is RZE
 
@@ -154,9 +155,12 @@ def prepare(watches):
     for w in watches:
         if w.get("brand") in skip: continue
         w = dict(w)
+        w["variants"] = [dict(v) for v in w.get("variants") or []]
         if w.get("brand") in CURRENCY_FIX: w["currency"], w["us_verified"] = CURRENCY_FIX[w["brand"]], True
         if w.get("brand") in BRAND_ALIAS: w["brand"] = BRAND_ALIAS[w["brand"]]
+        quality.clean(w)                        # sale/warehouse/HTML out of the name before any naming rule reads it
         ws.extend(split_movements(w))
+    quality.prepare(ws)                         # specs that contradict the name; other makers' goods held
     by = collections.defaultdict(list)
     for w in ws: by[w.get("brand")].append(w)
     for brand, group in by.items():

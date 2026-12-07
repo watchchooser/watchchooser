@@ -169,6 +169,7 @@ CALIBRES = [
     (r"soprod", _c("Soprod", None)),
     (r"\bG100\b|la joux[- ]perret", _c("La Joux-Perret", "Automatic", 28800, 68, True)),
     (r"\bPT5000\b", _c(None, "Automatic", 28800, 38, True, "date")),
+    (r"ronda\s*(?:cal(?:iber|ibre)?\.?\s*)?R\s?1[0-9]{2}", _c("Ronda", "Automatic", 28800, 40, True)),   # Ronda R150: mechanical
     (r"ronda", _c("Ronda", "Quartz")),
     (r"seagull|\bST\d{4}\b", _c("Seagull", None)),
     (r"hangzhou", _c("Hangzhou", None)),

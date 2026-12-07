@@ -31,6 +31,9 @@ on:
       - nonwatch.py
       - variants.py
       - models.py
+      - quality.py
+      - audit.py
+      - registry_check.py
       - site_pages.py
       - watch-page.js
       - site.css
@@ -64,6 +67,10 @@ jobs:
         if: env.CF_TOKEN != ''
         with:
           python-version: '3.12'
+          cache: pip
+      - name: Tests (a failing test stops the deploy, so a code change can't bring back a fixed data problem)
+        if: env.CF_TOKEN != ''
+        run: pip install -q -r requirements.txt pytest && python3 -m pytest -q
       - name: Fetch the admin's decisions on held listings
         if: env.CF_TOKEN != ''
         continue-on-error: true          # site down or first deploy: build without them (nothing published is lost; it shows via the API)

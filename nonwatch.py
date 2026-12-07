@@ -25,6 +25,7 @@ NEVER = re.compile(r"\b("
     r"sweatshirt|hoodie|t[- ]?shirt|tee shirt|polo shirt|beanie|socks|jacket|cufflinks?|keychains?|key ?rings?|lanyards?|wallets?|"
     r"mugs?|stickers?|decals?|posters?|art prints?|tote bags?|backpacks?|sunglasses|pocket knife|"
     r"loupe|tool kit|case opener|movement holder|"
+    r"hair ?dryers?|juicers?|blenders?|(?:mini|portable|handheld|desk|electric|neck) fans?|humidifiers?|power banks?|"
     # lifestyle shops (Shinola, Filson, ...): even with "watch" in the name these are not watches
     r"watch garage|\d+ slot|collector'?s box|watch pendant|necklaces?|earrings?|belts?|(?:wall|table|desk|mantle|alarm|station) clocks?"
     r")\b", re.I)
