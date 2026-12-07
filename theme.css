@@ -1,0 +1,163 @@
+/* Watch Chooser premium theme: navy and gold.
+   Loaded LAST on every page (finder, watch, compare, advanced, admin and the generated static pages), so it only
+   overrides colours, surfaces and polish; layout stays in each page's own CSS.
+   `:root:root` raises specificity above the pages' inline `:root` blocks so these values win regardless of order. */
+
+:root:root{
+  --navy:#0b1f3a; --navy-2:#14305a; --gold:#c9a24b; --gold-hi:#e8cd7e;
+  --bg:#f6f3ec; --card:#ffffff; --ink:#0e1a2e; --mut:#566176; --line:#e3ddcd;
+  --acc:#8a6a16; --chip:#eee8d9; --bad:#a63a2a; --ok:#2f6b4a; --hi:#faf0d4;
+  --btn:#0b1f3a; --btn-ink:#e8cd7e; --band:#0b1f3a; --band-ink:#e8cd7e; --band-mut:#aab6cc;
+  --shadow:0 1px 2px rgba(11,31,58,.06),0 8px 24px rgba(11,31,58,.07);
+  --shadow-up:0 2px 4px rgba(11,31,58,.08),0 14px 32px rgba(11,31,58,.13);
+  --serif:Georgia,'Iowan Old Style','Palatino Linotype',serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:root:not([data-theme="light"]){
+    --bg:#08111f; --card:#0f1d33; --ink:#f3eee1; --mut:#9aa7bd; --line:#1d2f4e;
+    --acc:#d6b35f; --chip:#15263f; --bad:#e8806a; --ok:#86c79a; --hi:#1f2a3a;
+    --btn:#1a3763; --btn-ink:#f0d88f; --band:#050c18; --band-ink:#e8cd7e; --band-mut:#8fa0bb;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
+    --shadow-up:0 2px 4px rgba(0,0,0,.35),0 16px 36px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+}
+:root:root[data-theme="dark"]{
+  --bg:#08111f; --card:#0f1d33; --ink:#f3eee1; --mut:#9aa7bd; --line:#1d2f4e;
+  --acc:#d6b35f; --chip:#15263f; --bad:#e8806a; --ok:#86c79a; --hi:#1f2a3a;
+  --btn:#1a3763; --btn-ink:#f0d88f; --band:#050c18; --band-ink:#e8cd7e; --band-mut:#8fa0bb;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
+  --shadow-up:0 2px 4px rgba(0,0,0,.35),0 16px 36px rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{background:var(--bg);color:var(--ink)}
+::selection{background:var(--gold);color:var(--navy)}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---------- brand band (wordmark) ---------- */
+a.sitename{
+  display:block;text-align:center;background:var(--band);color:var(--band-ink);
+  font:600 15px/1 var(--serif);letter-spacing:.34em;text-transform:uppercase;text-decoration:none;
+  padding:17px 12px 15px;border-bottom:2px solid var(--gold);
+}
+a.sitename:hover{color:var(--gold-hi)}
+header.top{
+  max-width:none;background:var(--band);border-bottom:2px solid var(--gold);
+  padding:15px max(16px,calc((100% - 1100px)/2 + 16px));align-items:center;
+}
+header.top .logo{color:var(--band-ink);font:600 16px/1 var(--serif);letter-spacing:.3em;text-transform:uppercase}
+header.top .logo:hover{color:var(--gold-hi)}
+header.top nav{gap:22px}
+header.top nav a{color:var(--band-mut);font:500 13px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 0;border-bottom:1px solid transparent}
+header.top nav a:hover{color:var(--gold-hi);border-bottom-color:var(--gold);text-decoration:none}
+
+/* ---------- search ---------- */
+.topsearch{padding-top:22px}
+.topsearch input{border-radius:999px;border:1px solid var(--line);padding:12px 20px;box-shadow:var(--shadow);background:var(--card);transition:border-color .15s,box-shadow .15s}
+.topsearch input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,75,.28),var(--shadow)}
+.topsearch button{border-radius:999px;padding:12px 26px;letter-spacing:.04em}
+
+/* ---------- headings ---------- */
+h1,h2,.prose h2,.browse h2{font-family:var(--serif);color:var(--ink);font-weight:600}
+main h1,header h1{letter-spacing:.01em}
+h3,aside h3,.browse h3,.footnav h4{color:var(--acc)}
+header p a,.browse a{color:var(--acc)}
+h1+.lede,.list-page h1{position:relative}
+.list-page h1::after,.watch .wh h1::after{content:"";display:block;width:56px;height:2px;margin-top:12px;background:linear-gradient(90deg,var(--gold),transparent)}
+
+/* ---------- buttons ---------- */
+.fbtn,.fdone,.topsearch button,.fbform button,.acts .cmpb[aria-pressed="true"],nav button[aria-pressed="true"],.bchip.inc,.btn.pri{
+  background:var(--btn);color:var(--btn-ink);border:1px solid var(--gold);font-weight:600;
+  transition:background .15s,color .15s,transform .15s,box-shadow .15s;
+}
+.fbtn:hover,.fdone:hover,.topsearch button:hover,.fbform button:hover{background:var(--navy-2);color:#fff;box-shadow:0 4px 14px rgba(11,31,58,.25)}
+.fbtn span:not(:empty){background:var(--gold);color:var(--navy)}
+button{border-radius:10px;transition:border-color .15s,background .15s,color .15s}
+button:hover{border-color:var(--gold)}
+.acts button,.linkbtn,.btn{border-radius:10px}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+:root:root[data-theme="dark"] .btn.ok{color:#08111f}
+@media (prefers-color-scheme:dark){:root:root:not([data-theme="light"]) .btn.ok{color:#08111f}}
+.btn.no{border-radius:10px}
+
+/* ---------- panels, cards ---------- */
+aside,.s,.glance,.lbar,.li{border-radius:16px;box-shadow:var(--shadow);border-color:var(--line)}
+aside{padding:18px}
+aside h3{padding-bottom:5px;border-bottom:1px solid var(--line);margin-top:18px}
+aside h3:first-child{margin-top:0}
+.card{border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;position:relative}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold-hi),var(--gold));opacity:0;transition:opacity .2s;z-index:1}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-up);border-color:var(--gold)}
+.card:hover::before{opacity:1}
+.card .pic,.pic{background:radial-gradient(120% 90% at 50% 0%,var(--card) 0%,var(--chip) 100%)}
+.br,.br a{color:var(--acc);font-weight:600;letter-spacing:.14em}
+.card .nm,.nm{font-family:var(--serif);color:var(--ink)}
+.card .nm:hover,.nm:hover{color:var(--acc);text-decoration:none}
+.price,.cact b{color:var(--ink)}
+.sp b,.sp dd,.keyspec dd{color:var(--ink)}
+.card a.maker,a.maker{color:var(--acc)}
+
+/* ---------- chips and tags ---------- */
+.tg span,.pills a,.bchip,.cbadge{border:1px solid var(--line);background:var(--chip);color:var(--ink)}
+.pills a{transition:border-color .15s,background .15s}
+.pills a:hover{background:var(--chip);border-color:var(--gold);color:var(--ink)}
+.bchip:hover{border-color:var(--gold)}
+.cbadge{color:var(--acc);border-color:rgba(201,162,75,.45)}
+.tag{border:1px solid var(--line)}
+
+/* ---------- form controls ---------- */
+select,input[type=search],input[type=text],input[type=url],input[type=email],textarea,.bsearch{border-radius:10px;border-color:var(--line)}
+select:focus,input:focus,textarea:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(201,162,75,.25)}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--navy-2)}
+:root:root[data-theme="dark"] input[type=checkbox],:root:root[data-theme="dark"] input[type=radio]{accent-color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:root:not([data-theme="light"]) input[type=checkbox],:root:root:not([data-theme="light"]) input[type=radio]{accent-color:var(--gold)}}
+.dual::before{background:linear-gradient(90deg,var(--line),var(--gold),var(--line));height:4px;border-radius:2px}
+.dual input[type=range]::-webkit-slider-thumb{background:var(--gold);border:2px solid var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.dual input[type=range]::-moz-range-thumb{background:var(--gold);border:2px solid var(--navy)}
+
+/* ---------- watch swatches ---------- */
+.vs .sw{border-radius:10px;transition:border-color .15s,transform .15s}
+.vs .sw:hover{transform:translateY(-1px)}
+.vs .sw.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,162,75,.3)}
+.vc{color:var(--acc)}
+.bigpic,.pic.big{border-radius:16px;box-shadow:var(--shadow)}
+
+/* ---------- tables ---------- */
+table.list th,.specs th{color:var(--mut)}
+table.list th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:600}
+table.list tbody tr:hover td{background:var(--chip)}
+table{border-radius:14px}
+thead th{border-bottom:2px solid var(--gold)}
+tr.grp th{color:var(--acc)}
+tr.diff td{background:var(--hi)}
+
+/* ---------- admin ---------- */
+nav button{border-radius:999px}
+.s .chg{background:var(--chip);border-radius:10px}
+.s .w,.li .t{font-family:var(--serif)}
+
+/* ---------- breadcrumbs / misc ---------- */
+.crumbs a{color:var(--mut)}.crumbs a:hover{color:var(--acc)}
+.glance{border-left:3px solid var(--gold)}
+
+/* ---------- footer: navy band ---------- */
+footer,footer.site{
+  max-width:none;margin:40px 0 0;background:var(--band);color:var(--band-mut);border-top:2px solid var(--gold);
+  padding:28px max(16px,calc((100% - 1100px)/2 + 16px)) 36px;font:12px/1.6 system-ui,sans-serif;
+}
+footer a,footer.site a{color:var(--band-ink)}
+footer a:hover{color:var(--gold-hi)}
+footer .footnav h4{color:var(--gold);letter-spacing:.14em}
+footer .footnav a{color:var(--band-mut)}footer .footnav a:hover{color:var(--gold-hi);text-decoration:none}
+footer .copy{color:var(--band-mut)}
+footer b,footer i{color:#fff}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.card:hover{transform:none}}
+@media (max-width:640px){
+  a.sitename{letter-spacing:.26em;font-size:14px;padding:14px 10px 12px}
+  header.top{padding:13px 16px}header.top nav{gap:14px}
+}

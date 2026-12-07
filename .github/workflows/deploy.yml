@@ -37,7 +37,8 @@ on:
       - site_pages.py
       - watch-page.js
       - site.css
-      - site.css
+      - theme.css
+      - admin-theme-preview.html
       - watch-page.js
       - .github/workflows/deploy.yml
   workflow_run:

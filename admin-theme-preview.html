@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Theme preview – Watch Chooser admin</title>
+<style>
+/* Layout only. All colours come from /theme.css, the real site theme, so this page shows exactly what visitors will get. */
+:root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;--bad:#a8402a;--ok:#3d6b3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,'Times New Roman',serif}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+.tools{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:18px 0 4px;font:13px system-ui,sans-serif;color:var(--mut)}
+.tools .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.tools .seg button{margin:0;width:auto;border:0;border-radius:0;background:transparent;color:var(--ink);padding:7px 16px;font:600 13px system-ui,sans-serif;cursor:pointer}
+.tools .seg button[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink)}
+.hero{padding:38px 0 8px;text-align:center}
+.hero .kick{font:600 11px system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:40px;line-height:1.15;margin:10px 0 10px}
+.hero p{margin:0 auto;max-width:60ch;color:var(--mut);font:16px/1.6 system-ui,sans-serif}
+.sec{margin:46px 0 0}
+.sec>h2{font-size:22px;margin:0 0 4px}
+.sec>p.sub{margin:0 0 16px;color:var(--mut);font:13px system-ui,sans-serif}
+.sw-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.chipbox{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+.chipbox i{display:block;height:64px}
+.chipbox div{padding:8px 10px;font:12px/1.4 system-ui,sans-serif;color:var(--mut)}.chipbox b{display:block;color:var(--ink);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.layout{display:grid;grid-template-columns:240px 1fr;gap:16px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}}
+aside{background:var(--card);border:1px solid var(--line);padding:14px;font:13px system-ui,sans-serif;align-self:start}
+aside h3{margin:16px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:1px}aside h3:first-child{margin-top:0}
+label.o{display:flex;gap:8px;align-items:center;padding:2px 0}
+.rg{display:flex;justify-content:space-between;color:var(--mut)}
+.dual{position:relative;height:26px}.dual input[type=range]{position:absolute;left:0;top:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;height:26px}
+.dual::before{content:"";position:absolute;left:0;right:0;top:11px}
+.dual input[type=range]::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:20px;height:20px;border-radius:50%;cursor:pointer}
+.dual input[type=range]::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;cursor:pointer}
+.dual input[type=range]::-webkit-slider-runnable-track,.dual input[type=range]::-moz-range-track{background:none}
+select,.sel{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:6px 8px;width:100%}
+.bchips{display:flex;flex-wrap:wrap;gap:6px}
+.bchip{font:12px system-ui,sans-serif;border-radius:20px;padding:4px 10px;cursor:pointer;margin:0;width:auto;line-height:1.2}
+.bchip.exc{background:transparent;border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.bar{display:flex;justify-content:space-between;align-items:center;font:13px system-ui,sans-serif;color:var(--mut);margin-bottom:10px;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--card);overflow:hidden;display:flex;flex-direction:column}
+.pic{height:170px;display:flex;align-items:center;justify-content:center}
+.pic svg{height:78%;width:auto}
+.bd{padding:12px;font:13px system-ui,sans-serif;display:flex;flex-direction:column;gap:6px;flex:1}
+.br{font-size:11px;text-transform:uppercase}
+.nm{font:600 16px Georgia,serif;text-decoration:none}
+.sp{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;color:var(--mut)}.sp b{font-weight:500;text-align:right}
+.tg span{display:inline-block;border-radius:20px;padding:2px 8px;margin:2px 3px 0 0;font-size:11px}
+.cact{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:4px}.price{font:600 16px system-ui,sans-serif}
+.vs{display:flex;gap:6px}.vs .sw{width:30px;height:30px;padding:2px;border:2px solid var(--line);background:var(--chip);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.vs .sw i{display:block;width:100%;height:100%;border-radius:6px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);overflow:hidden;font:14px system-ui,sans-serif}
+td,th{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:500}
+.cmp td.diff{background:var(--hi);font-weight:600}
+.s{background:var(--card);border:1px solid var(--line);padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:6px 16px;font:14px system-ui,sans-serif}
+.s .w{font:600 16px Georgia,serif}.s .meta{color:var(--mut);font-size:12px;text-align:right}
+.s .chg{grid-column:1/-1;display:grid;grid-template-columns:130px 1fr;gap:4px 12px;padding:10px 12px}.s .chg span{color:var(--mut)}
+.s .act{grid-column:1/-1;display:flex;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.no{color:var(--bad);border-color:var(--bad);background:transparent}
+.tag{display:inline-block;border-radius:20px;padding:1px 8px;font:600 11px system-ui,sans-serif;background:var(--chip)}.tag.approved{background:var(--ok);color:#fff}
+.type h1{margin:0 0 6px}.type p{max-width:70ch;font:15px/1.6 system-ui,sans-serif}
+.note{font:13px system-ui,sans-serif;color:var(--mut)}
+.fbtn{display:inline-flex;align-items:center;gap:6px;width:auto;margin:0;padding:8px 14px;border-radius:10px;cursor:pointer;font:600 14px system-ui,sans-serif}
+.topsearch{display:flex;gap:8px;font:15px system-ui,sans-serif}.topsearch input{flex:1;min-width:0;font:inherit;color:var(--ink);padding:12px 20px}.topsearch button{width:auto;margin:0;font:600 15px system-ui,sans-serif;cursor:pointer}
+.footnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 24px;margin:16px 0 8px;font:13px system-ui,sans-serif}.footnav h4{margin:0 0 6px;font:600 11px system-ui,sans-serif;text-transform:uppercase}.footnav a{display:block;padding:3px 0;text-decoration:none}.copy{margin:10px 0 0}
+</style>
+<link rel="stylesheet" href="/theme.css">
+</head><body>
+<a class="sitename" href="/">Watch Chooser</a>
+
+<div class="wrap">
+  <div class="tools">
+    <span>Admin · <a href="/admin">Back to review</a> · This page is only visible after the admin login.</span>
+    <span class="seg" role="group" aria-label="Preview mode">
+      <button type="button" data-m="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-m="light" aria-pressed="false">Light</button>
+      <button type="button" data-m="dark" aria-pressed="false">Dark</button>
+    </span>
+  </div>
+
+  <section class="hero">
+    <div class="kick">Navy &amp; gold · design preview</div>
+    <h1>Find the watch that fits your wrist</h1>
+    <p>Filter thousands of watches from hundreds of brands by case size, lug-to-lug, thickness, material, movement and more. Compare up to four side by side.</p>
+  </section>
+
+  <form class="topsearch" onsubmit="return false" role="search" style="padding-left:0;padding-right:0"><input type="search" placeholder="Search watches: brand, model, colour, dial…" aria-label="Search"><button type="submit">Search</button></form>
+
+  <section class="sec">
+    <h2>Palette</h2>
+    <p class="sub">Gold is kept for accents, rules and focus; navy carries the structure; ivory keeps pages calm and readable.</p>
+    <div class="sw-row" id="pal"></div>
+  </section>
+
+  <section class="sec type">
+    <h2>Typography</h2>
+    <p class="sub">Georgia serif for headings and watch names; system sans for data and controls so specs stay crisp.</p>
+    <h1>Seiko Presage Cocktail Time</h1>
+    <div class="br" style="font:600 11px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)">Seiko · Japan</div>
+    <p>Body copy sits in a comfortable 15&nbsp;px sans at a generous line height. <a href="#">Links are deep gold</a> on ivory and bright gold on navy, and they stay above the 4.5:1 contrast needed for easy reading.</p>
+  </section>
+
+  <section class="sec">
+    <h2>Buttons &amp; chips</h2>
+    <p class="sub">Primary actions are navy with a gold edge; secondary ones are quiet outlines.</p>
+    <div class="row">
+      <button class="fbtn" type="button">Filters <span>3</span></button>
+      <button class="btn" type="button">Copy link</button>
+      <button class="btn ok" type="button">Approve</button>
+      <button class="btn no" type="button">Reject</button>
+      <span class="tag approved">Approved</span><span class="tag">Pending</span>
+    </div>
+    <div class="bchips" style="margin-top:14px">
+      <button class="bchip inc" type="button">Seiko</button><button class="bchip" type="button">Orient</button><button class="bchip" type="button">Baltic</button>
+      <button class="bchip exc" type="button">Citizen</button><button class="bchip" type="button">Nodus</button>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Finder</h2>
+    <p class="sub">Filter panel and watch cards. Hover a card to see the gold edge.</p>
+    <div class="layout">
+      <aside>
+        <h3>Case size</h3>
+        <div class="dual"><input type="range" min="30" max="50" value="36"><input type="range" min="30" max="50" value="42"></div>
+        <div class="rg"><span>36 mm</span><span>42 mm</span></div>
+        <h3>Material</h3>
+        <label class="o"><input type="checkbox" checked> Stainless steel</label>
+        <label class="o"><input type="checkbox"> Titanium</label>
+        <label class="o"><input type="checkbox"> Bronze</label>
+        <h3>Movement</h3>
+        <select><option>Any</option><option>Automatic</option><option>Quartz</option></select>
+        <button class="fdone btn" type="button" style="display:block;width:100%;margin-top:16px">Show results</button>
+      </aside>
+      <section>
+        <div class="bar"><span>1,284 watches</span><select style="width:auto"><option>Sort: Random</option></select></div>
+        <div class="grid" id="grid"></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Compare table</h2>
+    <p class="sub">Differences are highlighted with a soft gold wash.</p>
+    <table class="cmp"><thead><tr><th></th><th>Seiko Presage</th><th>Orient Bambino</th><th>Baltic Aquascaphe</th></tr></thead><tbody>
+      <tr><th>Case size</th><td class="diff">40.5 mm</td><td class="diff">40.5 mm</td><td class="diff">39 mm</td></tr>
+      <tr><th>Lug-to-lug</th><td>47.2 mm</td><td>47.2 mm</td><td>47.2 mm</td></tr>
+      <tr><th>Movement</th><td>Automatic</td><td>Automatic</td><td>Automatic</td></tr>
+      <tr><th>Water resistance</th><td class="diff">50 m</td><td class="diff">30 m</td><td class="diff">200 m</td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="sec">
+    <h2>Admin review item</h2>
+    <p class="sub">How a community correction looks in the review queue.</p>
+    <div class="s"><div class="w">Baltic Aquascaphe</div><div class="meta">Submitted today · <span class="tag">Pending</span></div>
+      <div class="chg"><span>Field</span><b>Lug width</b><span>Old value</span><div>Unknown</div><span>Proposed</span><b>20 mm</b></div>
+      <div class="act"><button class="btn ok" type="button">Approve</button><button class="btn no" type="button">Reject</button></div></div>
+  </section>
+
+  <p class="note" style="margin:46px 0 30px">Everything above uses <code>theme.css</code>. Switching Light/Dark here only changes this page; on the real site it follows each visitor's device setting.</p>
+</div>
+
+<footer class="site"><p>Specs were collected from each manufacturer's product pages. <i>Unknown</i> means the maker hasn't published it.</p>
+<nav class="footnav" aria-label="Footer"><div><h4>Explore</h4><a href="#">Watch finder</a><a href="#">Browse by spec</a><a href="#">All brands</a></div><div><h4>Watch Chooser</h4><a href="#">About</a><a href="#">Contact</a></div><div><h4>Legal</h4><a href="#">Terms</a><a href="#">Privacy</a></div></nav>
+<p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p></footer>
+
+<script>
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function palette(){
+  const items=[["Navy","--navy"],["Navy lift","--navy-2"],["Gold","--gold"],["Gold highlight","--gold-hi"],["Ivory page","--bg"],["Card","--card"],["Ink","--ink"],["Text on gold-ish","--acc"]];
+  document.getElementById("pal").innerHTML=items.map(([n,v])=>`<div class="chipbox"><i style="background:var(${v})"></i><div><b>${n}</b>${css(v)}</div></div>`).join("");
+}
+const WATCHES=[
+ ["Seiko","Presage Cocktail Time","40.5 mm","Automatic","$425",["#0b1f3a","#e8cd7e"],["#0b1f3a","#7a1d1d","#1f5a45"]],
+ ["Orient","Bambino Gen 2","40.5 mm","Automatic","$199",["#f4efe2","#0b1f3a"],["#f4efe2","#0b1f3a"]],
+ ["Baltic","Aquascaphe Classic","39 mm","Automatic","$699",["#14305a","#e8cd7e"],["#14305a","#2b2b2b"]],
+ ["Nodus","Sector Dive","38 mm","Automatic","$399",["#1b1b1b","#c9a24b"],["#1b1b1b","#0b3d5c"]],
+ ["Lorier","Neptune","39 mm","Automatic","$449",["#0b1f3a","#f4efe2"],["#0b1f3a","#2f6b4a"]],
+ ["Farer","Aqua Compass","39 mm","Automatic","$995",["#2f4a6b","#e8cd7e"],["#2f4a6b","#b86b2b"]]];
+function dial(a,b){const m=[...Array(12)].map((_,i)=>{const t=i*Math.PI/6,x1=60+Math.sin(t)*44,y1=60-Math.cos(t)*44,x2=60+Math.sin(t)*(i%3?49:52),y2=60-Math.cos(t)*(i%3?49:52);return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${b}" stroke-width="${i%3?1.6:2.6}" stroke-linecap="round"/>`}).join("");
+ return `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#8a8f99"/><circle cx="60" cy="60" r="55" fill="${b}" opacity=".9"/><circle cx="60" cy="60" r="51" fill="${a}"/>${m}<line x1="60" y1="60" x2="60" y2="30" stroke="${b}" stroke-width="3" stroke-linecap="round"/><line x1="60" y1="60" x2="82" y2="68" stroke="${b}" stroke-width="2.2" stroke-linecap="round"/><circle cx="60" cy="60" r="3" fill="${b}"/></svg>`}
+function grid(){document.getElementById("grid").innerHTML=WATCHES.map(([br,nm,sz,mv,pr,[a,b],sw],i)=>`<article class="card"><div class="pic">${dial(a,b)}</div><div class="bd"><div class="br">${br}</div><div class="nm">${nm}</div><div class="sp"><span>Case</span><b>${sz}</b><span>Movement</span><b>${mv}</b></div><div class="vs">${sw.map((c,j)=>`<span class="sw${j?"":" on"}"><i style="background:${c}"></i></span>`).join("")}</div><div class="cact"><span class="price">${pr}</span><a href="#" style="font-weight:600;text-decoration:none">Maker site →</a></div></div></article>`).join("")}
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  const m=b.dataset.m; if(m==="auto")document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",m);
+  palette();});
+palette();grid();
+</script>
+</body></html>
