@@ -94,7 +94,7 @@ footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font:12
 <header><h1>Watch Chooser: find a watch by its specs</h1><p>Filter thousands of watches from hundreds of brands by case size, lug-to-lug, thickness, lug width, material, movement, complications and more. Pick up to 4 to compare side by side. <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a> · <a href="/advanced.html">Advanced search</a></p></header>
 <main>
 <aside id="f"></aside>
-<section><div class="bar"><span id="count"></span><button type="button" id="clearTop" class="fbtn cleartop" hidden>Clear filters</button><button type="button" id="fbtn" class="fbtn" aria-controls="f" aria-expanded="false">Filters<span id="fcount"></span></button><select id="sort" aria-label="Sort watches"><option value="rnd">Sort: Random</option><option value="name">Sort: Brand</option><option value="co">Sort: Country of origin</option><option value="sa">Case size: small to large</option><option value="sd">Case size: large to small</option><option value="pa">Price: low to high</option></select></div><div class="grid" id="grid"></div></section>
+<section><div class="bar"><span id="count"></span><button type="button" id="clearTop" class="fbtn cleartop" hidden>Clear filters</button><button type="button" id="copyLink" class="fbtn" title="Copy a link to this exact search">Copy link</button><button type="button" id="fbtn" class="fbtn" aria-controls="f" aria-expanded="false">Filters<span id="fcount"></span></button><select id="sort" aria-label="Sort watches"><option value="rnd">Sort: Random</option><option value="name">Sort: Brand</option><option value="co">Sort: Country of origin</option><option value="sa">Case size: small to large</option><option value="sd">Case size: large to small</option><option value="pa">Price: low to high</option></select></div><div class="grid" id="grid"></div></section>
 </main>
 <!--SEO:BROWSE-->
 <footer>Specs were collected from each manufacturer's product pages and the Microbrand Atlas listing. <i>Unknown</i> means the maker hasn't published it or we haven't found it yet; <b>N/A</b> means the attribute doesn't apply to that watch (no battery in an automatic, for example). Spotted a mistake? Open any watch and choose “Suggest a correction”. Always confirm on the maker's site before buying. Questions, ideas or a missing brand? <a href="/feedback/">Send us feedback</a>.<nav class="footnav" aria-label="Footer"><div><h4>Explore</h4><a href="/">Watch finder</a><a href="/browse/">Browse by spec</a><a href="/brands/">All brands</a><a href="/compare.html">Compare</a></div><div><h4>Watch Chooser</h4><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/for-brands/">For brands</a></div><div><h4>Legal</h4><a href="/terms/">Terms of use</a><a href="/privacy/">Privacy policy</a><a href="/disclosure/">Advertising &amp; affiliate disclosure</a></div></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p></footer>
@@ -262,7 +262,7 @@ function cardHTML(w,k){
  const sw=vsAll?`<div class="vc">${w.variants.length} variants${w.option_names&&w.option_names.length?" · "+esc(w.option_names.join(" / ")):""}</div><div class="vs" role="group" aria-label="${esc((w.option_names&&w.option_names[0])||"Variants")}">${vshow.map(([j,v],n)=>{const src=v.image||v.image_url;
   return `<button type="button" class="sw${n?"":" on"}" data-w="${k}" data-v="${j}" aria-pressed="${n?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div>${extra>0?`<a class="vmore" href="${esc(linkFor(w,m))}">+${extra} more variant${extra>1?"s":""} — view all →</a>`:""}<div class="vn">${esc(vLabel(mv))}</div>`:"";
  const first=vsAll?mv.price:null;
- return `<article class="card"><a class="pic" href="${esc(linkFor(w,m))}" aria-label="View details for ${esc(w.brand+" "+w.name)}">${picHTML(w,(vsAll&&(mv.image||mv.image_url))||w.image||w.image_url)}</a><div class="bd"><div class="br"><a class="bl" href="${WC.brandUrl(w.brand)}">${esc(w.brand)}</a></div><a class="nm" href="${esc(linkFor(w,m))}">${esc(w.name)}</a>${sw}
+ return `<article class="card"><a class="pic" href="${esc(linkFor(w,m))}" aria-label="View details for ${esc(w.brand+" "+w.name)}">${picHTML(w,(vsAll&&(mv.image||mv.image_url))||w.image||w.image_url)}</a><div class="bd"><div class="br"><a class="bl" href="${WC.brandUrl(w.brand)}">${esc(w.brand)}</a></div><a class="nm" href="${esc(linkFor(w,m))}">${esc(w.name)}</a>${WC.correctedBadge(w)}${sw}
 <div class="sp">${srow(vw,"country","Country")}${srow(vw,"size","Case size")}${srow(vw,"l2l","Lug to lug")}${srow(vw,"thick","Thickness")}${srow(vw,"lug","Lug width")}${srow(vw,"mat","Material")}${srow(vw,"mov","Movement")}${srow(vw,"wr","Water res.")}${(first??w.price)==null?"":row("Price",priceStr(w,first??w.price),"pv")}</div>
 <div class="tg">${vw.display&&vw.display!=="Analog"?`<span>${esc(vw.display)}</span>`:""}${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div><div class="cact"><button type="button" class="cmpb" data-cmp="${esc(w.id)}" aria-pressed="${WC.cmpGet().includes(w.id)}">${WC.cmpGet().includes(w.id)?"✓ Comparing":"+ Compare"}</button><a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">Maker's site →</a></div></div></article>`}
 function activeFilters(){let n=S.brand.size+S.brandEx.size+S.mat.size+S.sizeb.size+(S.country?1:0)+(S.lug?1:0)+(S.mov?1:0)+(S.disp?1:0)+(S.comp?1:0)+(S.wr?1:0)+(S.q?1:0);
@@ -276,7 +276,7 @@ function render(){let r=W.filter(ok);const s=$("sort").value;
  if(!$("fdone")){const b=document.createElement("button");b.type="button";b.id="fdone";b.className="fdone";b.addEventListener("click",()=>{setPanel(false);$("count").scrollIntoView({block:"start"})});$("f").after(b)}
  $("fdone").textContent="Show "+r.length.toLocaleString()+" watches";
  SHOWN=r.slice(0,SHOW);$("count").textContent=r.length+" of "+W.length+" watches"+(r.length>SHOW?" (showing the first "+SHOW+")":"");
- $("grid").innerHTML=r.length?SHOWN.map(cardHTML).join("")+(r.length>SHOW?`<div class="mo"><button type="button" id="moreBtn">Show ${Math.min(PAGE,r.length-SHOW)} more (${r.length-SHOW} left)</button></div>`:""):`<div class="none">No watches match. Try loosening a filter.</div>`}
+ $("grid").innerHTML=r.length?SHOWN.map(cardHTML).join("")+(r.length>SHOW?`<div class="mo"><button type="button" id="moreBtn">Show ${Math.min(PAGE,r.length-SHOW)} more (${r.length-SHOW} left)</button></div>`:""):`<div class="none">No watches match. Try loosening a filter.</div>`;writeParams()}
 function syncCmpButtons(){const ids=WC.cmpGet();document.querySelectorAll(".cmpb").forEach(b=>{const on=ids.includes(b.dataset.cmp);b.setAttribute("aria-pressed",on);b.textContent=on?"✓ Comparing":"+ Compare"})}
 document.addEventListener("compare-change",syncCmpButtons);
 $("grid").addEventListener("click",e=>{if(e.target.id==="moreBtn"){SHOW+=PAGE;render();return}const cb=e.target.closest(".cmpb");if(cb){WC.cmpToggle(cb.dataset.cmp);return}const b=e.target.closest(".sw");if(!b)return;
@@ -293,7 +293,7 @@ $("topsearch").addEventListener("submit",e=>{e.preventDefault();setQuery($("tq")
 $("tq").addEventListener("search",()=>{if(!$("tq").value){setQuery("");if(W.length)render()}});
 const Q0=new URLSearchParams(location.search).get("q")||"";
 const P0=new URLSearchParams(location.search);
-const B0=P0.get("brand")||"";   // from a brand name on another page: start with that brand included
+const B0=P0.get("brand")||"";   // a brand name from another page, or several joined with |: start with them included
 // Filters carried in the address (links from spec values, the advanced search page): ?mat=Titanium&tmax=11&x_crystal=Sapphire ...
 function applyParams(){
  const g=k=>P0.get(k),num=k=>g(k)!=null&&g(k)!==""&&!isNaN(+g(k))?+g(k):null;
@@ -305,10 +305,37 @@ function applyParams(){
  for(const [k,v] of P0){if(!k.startsWith("x_")||!v)continue;const d=XF.find(x=>x.k===k.slice(2));if(!d)continue;
   X[d.k]=d.kind==="multi"?new Set(v.split("|")):d.kind==="bool"?true:v}
 }
+// Everything the filters hold is also kept in the address (replaceState on every change), so a search can be shared,
+// bookmarked, and is still there when the browser's Back button returns from a watch page.
+function restoreExtra(){
+ (P0.get("xbrand")||"").split("|").filter(Boolean).forEach(b=>{S.brandEx.add(b);S.brand.delete(b)});
+ (P0.get("sizeb")||"").split("|").filter(Boolean).forEach(b=>S.sizeb.add(b));
+ const so=P0.get("sort");if(so&&[...$("sort").options].some(o=>o.value===so))$("sort").value=so;
+ const n=+P0.get("n");if(n>PAGE&&n<=5000)SHOW=n;
+}
+function writeParams(){
+ const u=new URL(location.href),p=new URLSearchParams();
+ const put=(k,v)=>{if(v!==""&&v!=null&&v!==false)p.set(k,v)};
+ put("q",($("tq").value||"").trim());
+ if(S.brand.size)put("brand",[...S.brand].join("|"));if(S.brandEx.size)put("xbrand",[...S.brandEx].join("|"));
+ if(S.sizeb.size)put("sizeb",[...S.sizeb].join("|"));if(S.mat.size)put("mat",[...S.mat].join("|"));
+ ["country","lug","mov","disp","comp"].forEach(k=>put(k,S[k]));
+ if(S.wr)put("wr",S.wr);
+ if(S.min>SZ0)put("smin",S.min);if(S.max<SZ1)put("smax",S.max);if(S.tmin>TH0)put("tmin",S.tmin);if(S.tmax<TH1)put("tmax",S.tmax);if(S.l2l<LL1)put("l2l",S.l2l);
+ if(S.pmin)put("pmin",S.pmin);if(S.pmax)put("pmax",S.pmax);if(S.unk)put("unk",1);
+ for(const [k,v] of Object.entries(X))put("x_"+k,v instanceof Set?[...v].join("|"):v===true?1:v);
+ if($("sort").value!=="rnd")put("sort",$("sort").value);
+ if(SHOW>PAGE)put("n",SHOW);
+ const next=p.toString();if(next===u.search.replace(/^\?/,""))return;
+ u.search=next;history.replaceState(null,"",u)}
+document.addEventListener("click",e=>{if(e.target.id!=="copyLink")return;
+ const done=()=>WC.toast("Link copied: it opens this exact search");
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(location.href).then(done,()=>prompt("Copy this link",location.href));else prompt("Copy this link",location.href)});
 function syncControls(){
  const set=(id,v)=>{const e=$(id);if(e)e.value=v};
  set("countrySel",S.country);set("lugSel",S.lug);set("movSel",S.mov);set("dispSel",S.disp);set("compSel",S.comp);set("wr",S.wr);
  f.querySelectorAll("input[data-s=mat]").forEach(c=>c.checked=S.mat.has(c.value));
+ f.querySelectorAll("input[data-s=sizeb]").forEach(c=>c.checked=S.sizeb.has(c.value));
 }
-WC.loadWatches().then(d=>{if(!Array.isArray(d)||!d.length)throw new Error('watches.json has no watches in it. Re-run the scraper and check skipped.txt');d.forEach(w=>{w._r=Math.random();w._img=(w.image||w.image_url||(w.variants||[]).some(v=>v.image||v.image_url))?1:0});W=d;bounds();applyParams();if(B0)S.brand.add(B0);buildFilters();if(Q0)setQuery(Q0);render();WC.mountTray(W)}).catch(e=>{$('count').textContent='';$('grid').innerHTML='<div class="none">Could not load watches: '+esc(e.message)+'<br><br>For a local preview run python3 build_site.py, then serve the dist folder (cd dist && python3 -m http.server).</div>'});
+WC.loadWatches().then(d=>{if(!Array.isArray(d)||!d.length)throw new Error('watches.json has no watches in it. Re-run the scraper and check skipped.txt');d.forEach(w=>{w._r=Math.random();w._img=(w.image||w.image_url||(w.variants||[]).some(v=>v.image||v.image_url))?1:0});W=d;bounds();applyParams();B0.split("|").filter(Boolean).forEach(b=>S.brand.add(b));restoreExtra();buildFilters();if(Q0)setQuery(Q0);render();WC.mountTray(W)}).catch(e=>{$('count').textContent='';$('grid').innerHTML='<div class="none">Could not load watches: '+esc(e.message)+'<br><br>For a local preview run python3 build_site.py, then serve the dist folder (cd dist && python3 -m http.server).</div>'});
 </script></body></html>

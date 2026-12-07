@@ -35,7 +35,9 @@
  const want = WC.vindex(w, new URLSearchParams(location.search).get("v"));
  if (want > 0) { show(want, false); const b = document.querySelector(`.vs .sw[data-v="${want}"]`); if (b && b.scrollIntoView) b.scrollIntoView({block: "nearest", inline: "nearest"}) }
  WC.applyOverrides([w]).then(() => {
-  if (!Object.values(w.src || {}).includes("community")) return;
+  if (!WC.corrected(w)) return;
+  const h = document.querySelector("header.wh h1, main.watch h1");
+  if (h && !document.querySelector(".cbadge")) h.insertAdjacentHTML("afterend", WC.correctedBadge(w));
   const vw = WC.vview(w, cur);
   document.querySelectorAll("td[data-k],dd[data-k]").forEach(td => { td.innerHTML = WC.cell(vw, td.dataset.k) });
  });

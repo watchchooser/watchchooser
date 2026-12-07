@@ -83,7 +83,7 @@ function renderWatch(w){
  const mainSrc=()=>vlist[active].image||vlist[active].image_url||w.image||w.image_url;
  const swatches=hasVariants&&w.variants.length>1?`<div class="vc">${w.variants.length} variant${w.variants.length>1?"s":""}${w.option_names&&w.option_names.length?" · "+esc(w.option_names.join(" / ")):""}</div><div class="vs" role="group" aria-label="${esc((w.option_names&&w.option_names[0])||"Variants")}">${vlist.map((v,j)=>{const src=v.image||v.image_url;
    return `<button type="button" class="sw${j?"":" on"}" data-v="${j}" aria-pressed="${j?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div>`:"";
- app.innerHTML=`<header style="padding-top:0"><div class="br"><a href="${WC.brandUrl(w.brand)}">${esc(w.brand)}</a></div><h1>${esc(w.name)}</h1></header>
+ app.innerHTML=`<header style="padding-top:0"><div class="br"><a href="${WC.brandUrl(w.brand)}">${esc(w.brand)}</a></div><h1>${esc(w.name)}</h1>${WC.correctedBadge(w)}</header>
 <main>
 <div><div class="pic">${picHTML(w,mainSrc())}</div>${swatches}<div class="vn" id="vn">${hasVariants?esc(vLabel(vlist[0])):""}</div><div class="price" id="price">${priceStr(w,vlist[0].price??w.price)??""}</div></div>
 <div><div class="sp">${["country","size","l2l","thick","lug","mat","mov","wr"].map(k=>`<span>${WC.BY_KEY[k].label}</span><b>${WC.cell(w,k)}</b>`).join("")}</div>
