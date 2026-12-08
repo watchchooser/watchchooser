@@ -156,6 +156,8 @@ footer .footnav a{color:var(--band-mut)}footer .footnav a:hover{color:var(--gold
 footer .copy{color:var(--band-mut)}
 footer b,footer i{color:#fff}
 
+@media(max-width:760px){:root:root[data-theme="dark"]{--bg:#0d2444;--card:#14305a;--chip:#1b3a6a;--line:#27487c;--band:#091a33}}
+@media(max-width:760px) and (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#0d2444;--card:#14305a;--chip:#1b3a6a;--line:#27487c;--band:#091a33}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.card:hover{transform:none}}
 @media (max-width:640px){
   a.sitename{letter-spacing:.26em;font-size:14px;padding:14px 10px 12px}
