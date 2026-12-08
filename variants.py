@@ -36,6 +36,7 @@ leather bracelet strap rubber nato mesh fkm canvas suede milanese jubilee oyster
 mosaic tapisserie fade faded gradient degrade dégradé ombre obsidian blood deep dark light bright pale royal midnight ink jet snow
 frost storm dusk dawn sunset sunrise blush sage moss pine forest lime mustard sienna terracotta cognac honey tobacco espresso
 gilded two-tone bicolor bi-color tricolor dual tone tone hobnail clous waffle waves wave sunburst gradient
+synthetic silicone resin fabric nylon perlon sailcloth textile
 dial
 """.split())
 SEP = re.compile(r"\s+[-–—|/]\s+|\s*[|]\s*")
@@ -61,7 +62,16 @@ def _descriptor_only(text):
     return all(_is_desc(x) or x in ("and", "with", "on", "x") for x in words)
 
 def split_name(name, brand=None):
-    """('ASCENT 34', 'Blue Mother of Pearl') -- model and colourway. Colourway is '' when nothing was peeled off."""
+    """('ASCENT 34', 'Blue Mother of Pearl') -- model and colourway. Colourway is '' when nothing was peeled off.
+    A trailing 'Watch' is ignored when what comes before it is colourway words: Timex 'Waterbury Ace 41mm Leather Strap
+    Watch' -> ('Waterbury Ace 41mm', 'Leather Strap'). 'Dive Watch' alone keeps its name."""
+    m = re.match(r"(.+?)\s+watch(?:es)?$", _norm(name), re.I)
+    if m:
+        model, desc = _split_name(m.group(1), brand)
+        if desc and model: return model, desc
+    return _split_name(name, brand)
+
+def _split_name(name, brand=None):
     n = _norm(name)
     peeled = []
     for m in reversed(list(PAREN.finditer(n))):             # "(Blue Dial)" -> descriptor; "(Ref. 1234)" stays
@@ -97,7 +107,7 @@ def _meaningful(model, brand):
     """A model name we're willing to group on: has a letter, isn't just the brand or a generic word."""
     m = model.lower()
     b = (brand or "").lower()
-    if not re.search(r"[a-z]", m) or len(m) < 3: return False
+    if len(m) < 3 or not (re.search(r"[a-z]", m) or re.fullmatch(r"\d{3,}", m)): return False   # '1930' (Chronofixe) is a model
     if m in (b, b.split(" ")[0], "watch", "the watch", "automatic", "automatic watch", "diver", "dive watch", "chronograph"): return False
     return True
 
@@ -106,9 +116,17 @@ def slug(s):
     return s[:60] or "v"
 
 def _size_key(w):
-    v = w.get("size")
+    """Case size to the half millimetre. A size the product name states ('Constance 36mm') wins over the spec
+    table, which shops often fill from another colourway."""
+    import quality
+    n = quality.size_in_name(w.get("name") or "")
+    v = n if n else w.get("size")
     try: return round(float(v) * 2) / 2
     except (TypeError, ValueError): return None
+
+def _named_size(w):
+    import quality
+    return bool(quality.size_in_name(w.get("name") or ""))
 
 def _mov_key(w):
     m = (w.get("mov") or "").split(" ")
@@ -122,8 +140,50 @@ def _quality(w):
     known = sum(1 for k, v in w.items() if k not in NOT_SPECS and v not in (None, "", []))
     return (bool(w.get("image") or w.get("image_url")), known, w.get("available") is not False)
 
+EDITION_AXIS = re.compile(r"edition|serial|caseback number|\bnumber\b|\bno\.?$|^#", re.I)
+EDITION_VALUE = re.compile(r"^\s*(?:no\.?|n[°º]|#|nr\.?|number)?\s*0*(\d{1,4})\s*(?:/\s*\d{1,4})?\s*$", re.I)
+
+def collapse_editions(w):
+    """A limited edition sold with a 'pick your number' option is one watch, not 100 colourways (Call Sign 'No. 001' ...
+    'No. 200', Detrash '1' ... '100'). The number axis is dropped, the remaining options kept once each, and the
+    edition size stored in `limited`. Colour codes that happen to be numbers (a.b.art '285', '265') are not touched:
+    the axis must be named as an edition/number, or its values must run 1, 2, 3 ..."""
+    vs, names = w.get("variants") or [], list(w.get("option_names") or [])
+    if len(vs) < 5: return w
+    axes = max((len(v.get("options") or []) for v in vs), default=0) or 1
+    for i in range(axes):
+        vals = [((v.get("options") or [v.get("name")])[i] if len(v.get("options") or [v.get("name")]) > i else None) for v in vs]
+        nums = [EDITION_VALUE.match(str(x or "")) for x in vals]
+        if sum(bool(n) for n in nums) < 0.9 * len(vals): continue
+        ints = sorted({int(n.group(1)) for n in nums if n})
+        label = names[i] if i < len(names) else ""
+        run = len(ints) >= 10 and ints[0] <= 1 and sum(1 for a, b in zip(ints, ints[1:]) if b == a + 1) >= 0.8 * (len(ints) - 1)
+        if re.search(r"colou?r|dial|style|strap|band|design|version|variant|model|size", label, re.I): continue   # Corgeut 'Color' 1..20
+        pics = {v.get("image") or v.get("image_url") for v in vs} - {None}
+        if not (EDITION_AXIS.search(label) or (run and len(pics) <= 2)): continue          # numbered colours have their own pictures
+        stated = re.search(r"(?:of|/)\s*(\d{2,5})\b", label)
+        w["limited"] = int(stated.group(1)) if stated else max(ints[-1], len(ints))
+        keep, seen = [], set()
+        for v in vs:
+            opts = list(v.get("options") or [])
+            rest = opts[:i] + opts[i + 1:]
+            key = tuple(rest)
+            if key in seen:
+                if v.get("available") and keep: keep[[tuple(k.get("options") or []) for k in keep].index(key)]["available"] = True
+                continue
+            seen.add(key)
+            v = dict(v, options=rest, name=" / ".join(rest) if rest else w.get("name"))
+            keep.append(v)
+        w["variants"] = keep if any(k.get("options") for k in keep) else []
+        w["option_names"] = names[:i] + names[i + 1:]
+        if not w["variants"]: w.pop("option_names", None)
+        w.setdefault("_fixes", []).append(("variants", len(vs), len(keep), f"edition numbers are not colourways: limited edition of {w['limited']}"))
+        return w
+    return w
+
 def group(watches):
     """Returns (watches with colourways folded into one record each, number of products folded away)."""
+    for w in watches: collapse_editions(w)
     for w in watches:                                    # one spelling per dial material, so the filter lists it once
         if isinstance(w.get("dial_mat"), str) and re.fullmatch(r"mother[- ]of[- ]pearl|mop", w["dial_mat"].strip(), re.I):
             w["dial_mat"] = "Mother-of-pearl"
@@ -181,6 +241,17 @@ def _split(members):
             if len({o[axis] for o in fits}) == 1:
                 groups[fits[0]] += groups.pop(k)
     fold(1); fold(0)
+    # sizes half a millimetre apart on the same name are one case measured differently (Branch 'The Sector' 36 / 36.5 /
+    # 37), unless a name states the size; a run of such steps never spans more than 1 mm
+    for fam in {k[1] for k in groups}:
+        keys = sorted(k for k in groups if k[1] == fam and k[0] is not None)
+        run = []
+        for k in keys:
+            named = any(_named_size(m[0]) for m in groups[k])
+            if run and not named and not run[-1][1] and k[0] - run[-1][0][0] <= 0.5 and k[0] - run[0][0][0] <= 1.0:
+                groups[run[0][0]] += groups.pop(k); run.append((k, named))
+            else:
+                run = [(k, named)]
     out = []
     for g in groups.values(): out += [g] if g[0][0].get("_model") else _by_thickness(g)
     return out
@@ -189,10 +260,11 @@ def _by_thickness(g):
     """Same name and size but a clearly different case (thickness apart by more than 1.5 mm, e.g. Doxa's
     'Professional' on the SUB 200, 300 and 600T) is a different watch, not a colourway."""
     known = sorted((m for m in g if isinstance(m[0].get("thick"), (int, float))), key=lambda m: m[0]["thick"])
-    if len(known) < 2 or known[-1][0]["thick"] - known[0][0]["thick"] <= 1.5: return [g]
+    def apart(a, b): return b - a > 1.5 and b - a > 0.15 * a        # 11.2 -> 14.2 is another case; 14 -> 16 is a measuring difference
+    if len(known) < 2 or not apart(known[0][0]["thick"], known[-1][0]["thick"]): return [g]
     clusters = []
-    for m in known:
-        if clusters and m[0]["thick"] - clusters[-1][0][0]["thick"] <= 1.5: clusters[-1].append(m)
+    for m in known:                                       # each step compared with the previous watch, so 10, 11, 12 stays one
+        if clusters and not apart(clusters[-1][-1][0]["thick"], m[0]["thick"]): clusters[-1].append(m)
         else: clusters.append([m])
     rest = [m for m in g if not isinstance(m[0].get("thick"), (int, float))]
     max(clusters, key=len).extend(rest)                   # no thickness listed: joins the largest case

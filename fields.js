@@ -12,7 +12,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const yesNo = v => v === true ? "Yes" : v === false ? "No" : v;
 const FIELDS = [
  // group, key, label, type, unit
- ["Identity", "ref", "Reference", "str"],
+ ["Identity", "ref", "Reference", "str"], ["Identity", "limited", "Limited edition", "num", "pieces"],
  ["Case", "size", "Case diameter", "num", "mm"], ["Case", "l2l", "Lug to lug", "num", "mm"], ["Case", "thick", "Thickness", "num", "mm"],
  ["Case", "lug", "Lug width", "num", "mm"], ["Case", "weight", "Total weight", "num", "g"], ["Case", "shape", "Case shape", "str"],
  ["Case", "mat", "Case material", "str"], ["Case", "caseback", "Caseback", "str"], ["Case", "caseback_screw", "Screw-down caseback", "bool"],

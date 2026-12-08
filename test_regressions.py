@@ -349,3 +349,80 @@ def test_related_brands_prefer_same_country_then_movement():
     info = {"A": ("Japan", "Automatic", 10), "B": ("Japan", "Quartz", 30), "C": ("Swiss", "Automatic", 90), "D": ("Japan", "Automatic", 5)}
     got = [n for n, _ in seo_build.related_brands("A", info, list(info), n=3)]
     assert got[:2] == ["D", "B"] and "A" not in got
+
+
+# ---- Phase 5: better variant grouping, shareable comparisons ------------------------------------------------
+def _W(name, **kw):
+    return dict({"id": name + str(kw), "brand": "B", "name": name, "url": "https://b.com/" + name.replace(" ", "-")}, **kw)
+
+def test_edition_numbers_are_not_colourways():
+    """Call Sign 'THE BROTHERS' came through with 200 'colourways' No. 001 ... No. 200."""
+    import variants
+    w = {"brand": "Call Sign", "name": "THE BROTHERS", "option_names": ["Edition Number"],
+         "variants": [{"name": f"No. {i:03d}", "options": [f"No. {i:03d}"], "price": 1195.0} for i in range(1, 201)]}
+    variants.collapse_editions(w)
+    assert w["limited"] == 200 and w["variants"] == [] and "option_names" not in w
+    # number axis next to a real option: the real option is kept once per value
+    w = {"name": "X", "option_names": ["Watch Material", "Edition Number"],
+         "variants": [{"options": [m, str(i)]} for m in ("Steel", "Bronze") for i in range(1, 51)]}
+    variants.collapse_editions(w)
+    assert [v["options"] for v in w["variants"]] == [["Steel"], ["Bronze"]] and w["option_names"] == ["Watch Material"]
+    # 'Limited edition of 100. Pick your number' with only 60 left: the stated size wins
+    w = {"name": "Y", "option_names": ["Limited edition of 100. Pick your edition number"], "variants": [{"options": [str(i)]} for i in range(1, 61)]}
+    assert variants.collapse_editions(w)["limited"] == 100
+
+def test_colour_codes_that_are_numbers_stay_colourways():
+    import variants
+    w = {"name": "Freiburg", "option_names": ["Color"], "variants": [{"options": [c]} for c in ("285", "265", "101", "000", "350")]}
+    assert len(variants.collapse_editions(w)["variants"]) == 5 and "limited" not in w
+
+def test_trailing_watch_and_strap_words_are_colourway():
+    """Timex 'Waterbury Ace 41mm Leather Strap Watch' and '... Stainless Steel Bracelet Watch' are one watch."""
+    import variants
+    assert variants.split_name("Waterbury Ace 41mm Leather Strap Watch", "Timex") == ("Waterbury Ace 41mm", "Leather Strap")
+    assert variants.split_name("Q Timex 3-Time Zone Chronograph 40mm Synthetic Rubber Strap Watch", "Timex")[0] == "Q Timex 3-Time Zone Chronograph 40mm"
+    assert variants.split_name("Dive Watch", "X") == ("Dive Watch", "")
+
+def test_half_millimetre_sizes_on_one_name_are_one_watch():
+    import variants
+    out, folded = variants.group([_W("The Sector", size=36.0, mov="Manual"), _W("The Sector", size=36.5, mov="Manual"), _W("The Sector", size=37.0, mov="Manual")])
+    assert len(out) == 1 and folded == 2
+    out, _ = variants.group([_W("Field", size=38.0), _W("Field", size=40.0)])        # 2 mm apart: two watches
+    assert len(out) == 2
+
+def test_size_in_name_wins_over_spec_table():
+    import variants
+    out, _ = variants.group([_W("Constance 36mm Rose Gold", size=35.5), _W("Constance 36mm Pearl", size=36.0), _W("Constance 36mm Gold", size=35.5)])
+    assert len(out) == 1
+
+def test_thickness_noise_does_not_split_but_another_case_does():
+    import variants
+    out, _ = variants.group([_W("I.N.O.X. Quartz", size=41.0, thick=t, mov="Quartz") for t in (10.0, 11.0, 12.0)])
+    assert len(out) == 1
+    out, _ = variants.group([_W("Dive Pro Automatic", size=43.0, thick=14.0), _W("Dive Pro Automatic", size=43.0, thick=16.0)])
+    assert len(out) == 1                                                             # 14 -> 16 mm: measuring difference
+
+def test_numeric_model_names_group():
+    import variants
+    out, _ = variants.group([_W("1930 Black Orange", size=38.0), _W("1930 White", size=38.0), _W("1930 Beige", size=38.0)])
+    assert len(out) == 1 and out[0]["name"] == "1930"
+
+def test_brand_only_name_taken_from_product_address():
+    import quality
+    w = quality.clean({"brand": "Tourby Watches", "name": "Tourby Watches", "url": "https://www.tourbywatches.com/watches/guilloche/guilloche-arabic-42/"})
+    assert w["name"] == "Guilloche Arabic 42" and w["listing_title"] == "Tourby Watches"
+    assert quality.clean({"brand": "GoS Watches", "name": "GoS watches", "url": "https://www.goswatches.com/sarek-midnight-blue-2"})["name"] == "Sarek Midnight Blue"
+    assert quality.clean({"brand": "De Guzman & Co.", "name": "De Guzman & Co.", "url": "https://x.com/dg009-2022"})["name"] == "DG009 2022"
+    assert quality.hold_reason("Product Comparison")
+
+def test_shared_comparison_does_not_overwrite_own_list():
+    s = open("compare.html").read()
+    assert "SHARED" in s and 'id="share"' in s and 'id="keep"' in s
+    assert "if(mine.length)SHARED=fromURL" in s                                       # own list kept until they choose
+    assert "limited: \"num\"" in open("lib/server.js").read()
+
+def test_numbered_colours_are_not_editions():
+    """Corgeut lists colours as 'Color: 1 ... 20', each with its own picture."""
+    import variants
+    w = {"name": "2069", "option_names": ["Color"], "variants": [{"options": [str(i)], "image": f"https://c.com/{i}.jpg"} for i in range(1, 21)]}
+    assert len(variants.collapse_editions(w)["variants"]) == 20 and "limited" not in w

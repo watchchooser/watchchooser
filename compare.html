@@ -51,16 +51,24 @@ td:hover .ed,td .ed:focus-visible{opacity:1}
 <div class="tools">
  <div class="add"><input type="search" id="q" placeholder="Add a watch: type a brand or model" aria-label="Add a watch to compare" role="combobox" aria-expanded="false" aria-controls="sug" autocomplete="off"><ul id="sug" role="listbox" hidden></ul></div>
  <label><input type="checkbox" id="onlyDiff"> Only show rows that differ</label>
+ <button type="button" id="share" class="share">Share this comparison</button>
 </div>
+<div class="shared" id="shared" hidden>You're viewing a comparison someone shared. <button type="button" id="keep">Save it as my compare list</button> <button type="button" id="mine">Show my own list</button></div>
 <div class="wrap" id="out"></div>
 <p class="legend"><span class="st-unk">Unknown</span> = not published or not found yet · <span class="st-na">N/A</span> = doesn't apply to that watch · Highlighted rows differ between the watches · Hover a cell and click ✎ to suggest a correction.</p>
 <script>
 const {esc}=WC;let W=[],byId=new Map();
 const params=new URLSearchParams(location.search);
-function ids(){return WC.cmpGet()}
-function setURL(){const u=new URL(location.href);u.searchParams.set("ids",ids().join(","));history.replaceState(null,"",u)}
+// A shared link (?ids=a,b,c) is shown as it is, without replacing the visitor's own compare list, until they choose
+// to save it. Ids of colourways or merged listings resolve to the watch they belong to (indexById reads `aka`).
+let SHARED=null;
+function ids(){return SHARED||WC.cmpGet()}
+function canon(list){const out=[];for(const id of list){const w=byId.get(id);if(w&&!out.includes(w.id))out.push(w.id)}return out.slice(0,WC.CMP_MAX)}
+function setURL(){const u=new URL(location.href),l=canon(ids());if(l.length)u.searchParams.set("ids",l.join(","));else u.searchParams.delete("ids");
+ if(document.getElementById("onlyDiff").checked)u.searchParams.set("diff","1");else u.searchParams.delete("diff");history.replaceState(null,"",u)}
+function showShared(){const box=document.getElementById("shared");box.hidden=!SHARED}
 function render(){
- const ws=ids().map(id=>byId.get(id)).filter(Boolean);
+ const ws=canon(ids()).map(id=>byId.get(id));showShared();
  document.getElementById("sub").textContent=ws.length?`${ws.length} of ${WC.CMP_MAX} watches`:"Your compare list is empty.";
  setURL();
  if(!ws.length){document.getElementById("out").innerHTML=`<div class="none">Add watches with the search box above, or with “+ Compare” on any watch in the list.</div>`;return}
@@ -80,10 +88,18 @@ function render(){
  document.getElementById("out").innerHTML=`<table>${head}<tbody>${body}</tbody></table>`;
 }
 document.getElementById("out").addEventListener("click",e=>{
- const rm=e.target.closest("[data-rm]");if(rm){WC.cmpToggle(rm.dataset.rm);return}
+ const rm=e.target.closest("[data-rm]");if(rm){if(SHARED){SHARED=SHARED.filter(x=>byId.get(x)!==byId.get(rm.dataset.rm));render()}else WC.cmpToggle(rm.dataset.rm);return}
  const fx=e.target.closest("[data-fix]");if(fx)WC.openCorrection(byId.get(fx.dataset.fix),fx.dataset.k);
 });
 document.getElementById("onlyDiff").onchange=render;
+document.getElementById("keep").onclick=()=>{WC.cmpSet(canon(SHARED));SHARED=null;WC.toast("Saved as your compare list.");render()};
+document.getElementById("mine").onclick=()=>{SHARED=null;render()};
+document.getElementById("share").onclick=async()=>{
+ if(!canon(ids()).length){WC.toast("Add a watch first.");return}
+ setURL();const url=location.href,names=canon(ids()).map(id=>byId.get(id).name);
+ const title="Compare: "+names.join(" vs ");
+ if(navigator.share){try{await navigator.share({title,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+ try{await navigator.clipboard.writeText(url);WC.toast("Link copied: it opens this exact comparison")}catch(e){prompt("Copy this link",url)}};
 document.addEventListener("compare-change",render);
 window.addEventListener("storage",e=>{if(e.key==="wc_compare")render()});
 // add-a-watch search
@@ -97,7 +113,8 @@ function showSug(){
  sug.innerHTML=hits.length?hits.map((w,i)=>`<li role="option" id="s${i}" data-i="${i}" aria-selected="false">${esc(w.name)} <small>${esc(w.brand)}${w.size?" · "+w.size+" mm":""}</small></li>`).join(""):`<li aria-disabled="true">No matches</li>`;
  sug.hidden=false;q.setAttribute("aria-expanded","true");
 }
-function pick(i){const w=hits[i];if(!w)return;if(ids().includes(w.id)){WC.toast("That watch is already in the comparison.");return}if(WC.cmpToggle(w.id)===false)return;q.value="";sug.hidden=true;q.setAttribute("aria-expanded","false")}
+function pick(i){const w=hits[i];if(!w)return;if(canon(ids()).includes(w.id)){WC.toast("That watch is already in the comparison.");return}
+ if(SHARED){if(SHARED.length>=WC.CMP_MAX){WC.toast(`You can compare up to ${WC.CMP_MAX} watches.`);return}SHARED=[...canon(SHARED),w.id];render()}else if(WC.cmpToggle(w.id)===false)return;q.value="";sug.hidden=true;q.setAttribute("aria-expanded","false")}
 q.addEventListener("input",showSug);
 q.addEventListener("keydown",e=>{
  if(sug.hidden)return;
@@ -109,11 +126,15 @@ sug.addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]");if(
 q.addEventListener("blur",()=>setTimeout(()=>sug.hidden=true,150));
 WC.loadWatches().then(d=>{
  W=d;byId=WC.indexById(d);
- const fromURL=(params.get("ids")||"").split(",").map(decodeURIComponent).filter(id=>byId.has(id));
- if(fromURL.length)WC.cmpSet(fromURL);         // a shared link replaces this browser's list
+ const fromURL=canon((params.get("ids")||"").split(",").map(decodeURIComponent));
+ const mine=canon(WC.cmpGet());
+ if(params.get("diff")==="1")document.getElementById("onlyDiff").checked=true;
+ if(fromURL.length&&fromURL.join()!==mine.join()){if(mine.length)SHARED=fromURL;else WC.cmpSet(fromURL)}   // nothing of their own to lose: just use it
  render();
 }).catch(e=>{document.getElementById("out").innerHTML=`<div class="none">Could not load watch data: ${esc(e.message)}</div>`});
 </script>
-<style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
+<style>.share{font:600 13px system-ui,sans-serif;color:var(--acc);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.shared{max-width:1200px;margin:0 auto 12px;padding:10px 16px;font:14px system-ui,sans-serif;background:var(--chip);border-radius:10px}.shared button{font:600 13px system-ui,sans-serif;margin-left:6px;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
 <footer style="max-width:1100px;margin:24px auto 0;padding:16px 16px 40px;border-top:1px solid var(--line);color:var(--mut);font:12px system-ui,sans-serif"><nav class="footnav" aria-label="Footer"><div><h4>Explore</h4><a href="/">Watch finder</a><a href="/browse/">Browse by spec</a><a href="/brands/">All brands</a><a href="/compare.html">Compare</a></div><div><h4>Watch Chooser</h4><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/for-brands/">For brands</a></div><div><h4>Legal</h4><a href="/terms/">Terms of use</a><a href="/privacy/">Privacy policy</a><a href="/disclosure/">Advertising &amp; affiliate disclosure</a></div></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p></footer>
 </body></html>

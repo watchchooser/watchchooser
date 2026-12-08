@@ -46,7 +46,8 @@ NOT_CATALOGUE = [
     (re.compile(r"(?<![\w-])(?:two|three|four|five|six|\d)\s+(?:\w+\s+){0,2}watches\b|\bpair box\b|\bwatch set\b|\bcouple(?:s)? watch|"
                 r"\bwholesale\b|\bpackage \(\d+\s*pcs\)", re.I), "Bundle of several watches"),
     (re.compile(r"making up the difference|price difference|custom logo on|customi[sz]ed (?:company|logo)|logo print|business gifts|"
-                r"holiday shopping|not for sale|personali[sz]ed watch|\bapplies to\b|replacement (?:crystal|glass)|crystal glass", re.I), "Not a catalogue watch (service, custom order, part or fee)"),
+                r"holiday shopping|not for sale|personali[sz]ed watch|\bapplies to\b|replacement (?:crystal|glass)|crystal glass|"
+                r"^\s*(?:product comparison|compare products?|shopping cart|wish ?list|search results?)\s*$", re.I), "Not a catalogue watch (service, custom order, part or fee)"),
 ]
 
 def _strip_html(s):
@@ -129,9 +130,34 @@ def hold_reason(name, notes=()):
 
 COPY_NOTES = {"promo", "warehouse", "condition"}       # a listing with these is a copy of a catalogue product
 
+def _bare(s):
+    s = re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
+    return re.sub(r"\s+(?:watch(?:es)?|co|company|and co)$", "", s).strip()
+
+def name_from_url(url):
+    """'.../watches/guilloche/guilloche-arabic-42/' -> 'Guilloche Arabic 42'; 'sarek-midnight-blue-2' -> 'Sarek Midnight Blue'.
+    Shopify adds '-2', '-3' to repeated handles: that suffix is dropped."""
+    m = re.match(r"https?://[^/]+(/[^?#]*)", url or "")
+    if not m: return None
+    seg = [x for x in m.group(1).split("/") if x]
+    if not seg: return None
+    h = re.sub(r"\.(?:html?|php|aspx?)$", "", seg[-1], flags=re.I)
+    h = re.sub(r"(?<=[a-z])-[2-9]$", "", h, flags=re.I)
+    words = [x for x in re.split(r"[-_+]+", h) if x]
+    if not words or not any(re.search(r"[a-z]{2}", x, re.I) for x in words): return None
+    return " ".join(x.upper() if re.search(r"\d", x) and re.search(r"[a-z]", x, re.I) else x.capitalize() for x in words)
+
 def clean(w):
-    """Tidy the product name in place. The shop's own title stays in `listing_title` when it differs."""
+    """Tidy the product name in place. The shop's own title stays in `listing_title` when it differs.
+    A name that is only the brand ('Tourby Watches', 'GoS watches': the shop's page title, not the product's) is
+    replaced by the product's address ('guilloche-arabic-42' -> 'Guilloche Arabic 42')."""
     raw = w.get("listing_title") or w.get("name") or ""
+    if raw and w.get("brand") and _bare(raw) and _bare(raw) == _bare(w["brand"]):
+        better = name_from_url(w.get("url"))
+        if better and _bare(better) != _bare(w["brand"]):
+            w["listing_title"] = raw; w["name"] = better
+            w.setdefault("_fixes", []).append(("name", raw, better, "the shop gave only the brand as the name; taken from the product address"))
+            raw = better
     name, notes = clean_name(raw)
     hold = hold_reason(raw, notes)
     if hold: w["_hold"] = hold
