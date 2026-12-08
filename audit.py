@@ -78,8 +78,10 @@ def record_checks(w):
         out.append(_issue("price", "check", w, f"colourway prices range from {min(vp):g} to {max(vp):g} {cur}"))
     if w.get("stale") and w["stale"] < (datetime.date.today() - datetime.timedelta(days=30)).isoformat():
         out.append(_issue("stale", "check", w, f"not refreshed since {w['stale']}: the last scrapes found nothing for {w.get('brand')}"))
-    if len(w.get("variants") or []) > 60:
-        out.append(_issue("variants", "check", w, f"{len(w['variants'])} colourways folded into one watch"))
+    vs = w.get("variants") or []
+    if len(vs) > 60 and len(w.get("option_names") or []) < 2:   # a configurator (dial x bezel x case) is many by design
+        looks = len({v.get("image") or v.get("image_url") or v.get("name") for v in vs})
+        out.append(_issue("variants", "check", w, f"{len(vs)} colourways ({looks} different pictures) folded into one watch"))
     return out
 
 def catalogue_checks(watches):
@@ -94,7 +96,7 @@ def catalogue_checks(watches):
             if len(key) >= 3: fam[(key, round(_num(w.get("size")) or 0), quality.FAMILY.get(w.get("mov")))].append(w)
         for (key, size, f), g in fam.items():
             if len(g) > 1 and size:
-                msg = (f"{len(g)} watches whose name is only the brand name" if key in variants.model_key(brand, brand) or not variants._meaningful(key, brand)
+                msg = (f"{len(g)} watches whose model name is too generic to group on" if key in variants.model_key(brand, brand) or not variants._meaningful(key, brand)
                        else f"{len(g)} separate watches named '{key}' at {size} mm")
                 out.append(_issue("split", "check", g[0], msg + ": " + "; ".join(x["name"] for x in g[:4])))
         usd = [(review.usd(w), w) for w in ws if review.usd(w)]
