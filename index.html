@@ -81,6 +81,15 @@ footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font:12
  .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
  .pic{height:140px}.bd{padding:10px}.nm{font-size:15px}.sp{font-size:12px;gap:1px 6px}
  body.fopen .fdone{display:block}}
+.ms{position:relative}
+.ms summary{list-style:none;cursor:pointer;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 28px 7px 10px;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms summary::-webkit-details-marker{display:none}
+.ms summary::after{content:"\25be";position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--mut)}
+.ms[open] summary{border-color:var(--acc)}.ms[open] summary::after{content:"\25b4"}
+.ms .msp{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;max-height:260px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.35);padding:6px 10px}
+.ms .msp label.o{padding:4px 0}.ms .msp label.msi{padding-left:20px}.ms .msp label.msg{font-weight:600;margin-top:4px}
+.ms .msp input{accent-color:var(--acc)}
+.xs .inner{overflow:visible}
 .dual{position:relative;height:26px}.dual input[type=range]{position:absolute;left:0;top:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;height:26px}
 .dual::before{content:"";position:absolute;left:0;right:0;top:11px;height:4px;border-radius:2px;background:var(--line)}
 .dual input[type=range]::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--acc);border:2px solid var(--card);cursor:pointer}
@@ -102,21 +111,26 @@ footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font:12
 <script>
 let W=[];
 const X={};  // extended filters: key -> Set | value
+const BANDS_PR=[[0,40,"Under 40 h"],[40,60,"40–59 h"],[60,80,"60–79 h"],[80,100,"80–99 h"],[100,Infinity,"100 h and up"]];
+const BANDS_WT=[[0,80,"Under 80 g"],[80,100,"80–99 g"],[100,120,"100–119 g"],[120,150,"120–149 g"],[150,Infinity,"150 g and up"]];
 const XF=[
- {k:"dial_color",kind:"multi"},{k:"mov_maker",kind:"sel"},{k:"crystal",kind:"sel"},{k:"caseback",kind:"sel"},
+ {k:"dial_color",kind:"multi"},{k:"mov_maker",kind:"multi"},{k:"crystal",kind:"multi"},{k:"caseback",kind:"multi"},
  {k:"screw_crown",kind:"bool",label:"Screw-down crown"},{k:"caseback_screw",kind:"bool",label:"Screw-down caseback"},
- {k:"bezel",kind:"sel"},{k:"date_fn",kind:"sel"},{k:"pr",kind:"min",label:"Power reserve (min)",opts:[[40,"40 h+"],[50,"50 h+"],[60,"60 h+"],[70,"70 h+"],[80,"80 h+"],[100,"100 h+"]]},
- {k:"freq",kind:"min",label:"Frequency (min)",opts:[[21600,"21,600 bph+"],[28800,"28,800 bph+"],[36000,"36,000 bph+"]]},
- {k:"hand_wind",kind:"bool",label:"Can be hand-wound"},{k:"strap",kind:"sel"},{k:"micro_adj",kind:"bool",label:"Micro-adjustable clasp"},
- {k:"weight",kind:"max",label:"Total weight (max)",opts:[[80,"Up to 80 g"],[100,"Up to 100 g"],[120,"Up to 120 g"],[150,"Up to 150 g"]]},
- {k:"shape",kind:"sel"},{k:"dial_mat",kind:"sel"},{k:"markers",kind:"sel"},{k:"crystal_shape",kind:"sel"}];
-const S={unk:false,brand:new Set(),brandEx:new Set(),mat:new Set(),sizeb:new Set(),country:"",lug:"",mov:"",disp:"",comp:"",min:36,max:48,tmin:4,tmax:20,pmin:0,pmax:0,l2l:56,wr:0,q:""};
+ {k:"bezel",kind:"multi"},{k:"date_fn",kind:"multi"},{k:"pr",kind:"band",label:"Power reserve",bands:BANDS_PR},
+ {k:"freq",kind:"multi",label:"Frequency",fmt:v=>Number(v).toLocaleString()+" bph"},
+ {k:"hand_wind",kind:"bool",label:"Can be hand-wound"},{k:"strap",kind:"multi"},{k:"micro_adj",kind:"bool",label:"Micro-adjustable clasp"},
+ {k:"weight",kind:"band",label:"Total weight",bands:BANDS_WT},
+ {k:"shape",kind:"multi"},{k:"dial_mat",kind:"multi"},{k:"markers",kind:"multi"},{k:"crystal_shape",kind:"multi"}];
+const S={unk:false,brand:new Set(),brandEx:new Set(),mat:new Set(),country:new Set(),lug:new Set(),mov:new Set(),disp:new Set(),comp:new Set(),wrb:new Set(),min:36,max:48,tmin:4,tmax:20,pmin:0,pmax:0,l2lmin:40,l2l:56,wr:0,q:""};
 const f=document.getElementById("f");
 const hay=w=>(w.brand+" "+w.name+" "+(w.variants||[]).map(v=>v.name).join(" ")).toLowerCase();
 const matOf=w=>w.mat?w.mat.split(/[ ,(]/)[0]==="Stainless"?"Stainless steel":w.mat:null;
 const movOf=w=>w.mov?w.mov.split(" ")[0]:null;
 const SIZE_BUCKETS=[[0,38,"Under 38 mm"],[38,40,"38–40 mm"],[40,42,"40–42 mm"],[42,44,"42–44 mm"],[44,46,"44–46 mm"],[46,Infinity,"46 mm+"]];
-const sizeBucketOf=w=>{if(w.size==null)return null;const b=SIZE_BUCKETS.find(([lo,hi])=>w.size>=lo&&w.size<hi);return b?b[2]:null};
+const lugKey=x=>Math.round(x*2)/2;     // 19.75 -> 20, 18.95 -> 19: noise in the published figure is rounded to the nearest half millimetre
+const LUG_GROUPS=[[0,18,"Under 18 mm"],[18,20,"18–19 mm"],[20,22,"20–21 mm"],[22,24,"22–23 mm"],[24,Infinity,"24 mm and up"]];
+const WR_BANDS=WC.WR_BANDS;
+const wrIn=v=>{for(const lo of S.wrb){const b=WR_BANDS.find(b=>String(b[0])===lo);if(b&&v>=b[0]&&v<b[1])return true}return false};
 let LL0=40,LL1=56,SZ0=36,SZ1=48,TH0=4,TH1=20,BOUNDED=false;
 function bounds(){
  const ll=W.map(w=>w.l2l).filter(v=>v!=null),sz=W.map(w=>w.size).filter(v=>v!=null);
@@ -124,7 +138,7 @@ function bounds(){
  if(sz.length){SZ0=Math.floor(Math.min(...sz));SZ1=Math.ceil(Math.max(...sz));if(SZ1-SZ0<2)SZ1=SZ0+2}
  const th=W.map(w=>w.thick).filter(v=>v!=null&&v>0).sort((a,b)=>a-b);
  if(th.length){TH0=Math.floor(th[Math.floor(th.length*.005)]);TH1=Math.ceil(th[Math.ceil(th.length*.995)-1]);if(TH1-TH0<2)TH1=TH0+2}
- if(!BOUNDED){S.l2l=LL1;S.min=SZ0;S.max=SZ1;S.tmin=TH0;S.tmax=TH1;BOUNDED=W.length>0}
+ if(!BOUNDED){S.l2lmin=LL0;S.l2l=LL1;S.min=SZ0;S.max=SZ1;S.tmin=TH0;S.tmax=TH1;BOUNDED=W.length>0}
 }
 function brandSection(){
  const counts={};W.forEach(w=>{counts[w.brand]=(counts[w.brand]||0)+1});
@@ -134,15 +148,31 @@ function brandSection(){
  return `<h3>Brand</h3><p class="bhint">Click to include, click again to exclude, click again to clear</p><div class="bchips">${top.map(chip).join("")}</div>`
  +(rest.length?`<details class="moreb"><summary>More brands (${rest.length})</summary><div class="inner"><input type="search" class="bsearch" id="bsearch" placeholder="Filter brand list" aria-label="Filter brand list"><div class="bchips" id="bchipsRest">${rest.map(chip).join("")}</div></div></details>`:"");
 }
-function xVals(k){const out=new Set();const add=(v,w)=>{if(v==null||(w.na||[]).includes(k))return;(Array.isArray(v)?v:[v]).forEach(x=>out.add(x))};W.forEach(w=>{add(w[k],w);(w.variants||[]).forEach(v=>{if(v.x&&k in v.x)add(v.x[k],w)})});return [...out].sort()}
+function xVals(k){const out=new Set();const add=(v,w)=>{if(v==null||(w.na||[]).includes(k))return;(Array.isArray(v)?v:[v]).forEach(x=>out.add(x))};W.forEach(w=>{add(w[k],w);(w.variants||[]).forEach(v=>{if(v.x&&k in v.x)add(v.x[k],w)})});return [...out].sort((a,b)=>typeof a==="number"&&typeof b==="number"?a-b:String(a).localeCompare(String(b)))}
+// A multi-select dropdown: a button that reads "Any" or the chosen values, opening a list of checkboxes.
+// scope "s" keeps the picks in S[key], scope "x" in X[key]; opts = [[value,label],...] or groups [{label,items:[[value,label],..]}]
+const msSet=(scope,key)=>scope==="s"?S[key]:(X[key]||new Set());
+function msHTML(scope,key,title,opts,hint){
+ const set=msSet(scope,key),attr=scope==="s"?"data-s":"data-x";
+ const box=([v,l],cls,g)=>`<label class="o ${cls||""}"><input type="checkbox" ${attr}="${esc(key)}" value="${esc(v)}"${g!=null?` data-g="${g}"`:""}${set.has(String(v))?" checked":""}> ${esc(l)}</label>`;
+ const body=opts.map((o,i)=>o.items?`<label class="o msg"><input type="checkbox" data-grp="${i}" data-key="${esc(key)}"> ${esc(o.label)}</label>`+o.items.map(it=>box(it,"msi",i)).join(""):box(o)).join("");
+ return `<h3>${esc(title)}</h3>${hint?`<p class="bhint">${esc(hint)}</p>`:""}<details class="ms" data-ms="${scope}:${esc(key)}"><summary>Any</summary><div class="msp">${body}</div></details>`;
+}
+function refreshMs(){
+ f.querySelectorAll("details.ms").forEach(d=>{
+  const items=[...d.querySelectorAll("input[value]")].filter(i=>i.checked);
+  const names=items.map(i=>i.parentElement.textContent.trim());
+  d.querySelector("summary").textContent=!names.length?"Any":names.length<=2?names.join(", "):names.length+" selected";
+  d.querySelectorAll("input[data-grp]").forEach(g=>{const kids=[...d.querySelectorAll(`input[data-g="${g.dataset.grp}"]`)];const n=kids.filter(k=>k.checked).length;g.checked=n>0&&n===kids.length;g.indeterminate=n>0&&n<kids.length});
+ });
+}
 function extSection(){
  const parts=XF.map(f=>{
   const label=f.label||WC.BY_KEY[f.k].label;
-  if(f.kind==="bool")return W.some(w=>w[f.k]===true)?`<label class="o"><input type="checkbox" data-x="${f.k}"${X[f.k]?" checked":""}> ${esc(label)}</label>`:"";
-  if(f.kind==="min"||f.kind==="max"){if(!W.some(w=>w[f.k]!=null))return"";return `<h3>${esc(label)}</h3><select data-x="${f.k}"><option value="">Any</option>${f.opts.map(([v,l])=>`<option value="${v}"${X[f.k]==v?" selected":""}>${l}</option>`).join("")}</select>`}
+  if(f.kind==="bool")return W.some(w=>w[f.k]===true)?`<label class="o"><input type="checkbox" data-x="${f.k}"${X[f.k]===true?" checked":""}> ${esc(label)}</label>`:"";
+  if(f.kind==="band")return W.some(w=>w[f.k]!=null)?msHTML("x",f.k,label,f.bands.map(b=>[b[2],b[2]])):"";
   const vals=xVals(f.k);if(!vals.length)return"";
-  if(f.kind==="multi")return `<h3>${esc(label)}</h3>`+vals.map(v=>`<label class="o"><input type="checkbox" data-x="${f.k}" value="${esc(v)}"${X[f.k]&&X[f.k].has(v)?" checked":""}> ${esc(v)}</label>`).join("");
-  return `<h3>${esc(label)}</h3><select data-x="${f.k}"><option value="">Any</option>${vals.map(v=>`<option value="${esc(v)}"${X[f.k]===String(v)?" selected":""}>${esc(v)}</option>`).join("")}</select>`;
+  return msHTML("x",f.k,label,vals.map(v=>[String(v),f.fmt?f.fmt(v):String(v)]));
  }).join("");
  return parts?`<details class="moreb xs"${Object.keys(X).length?" open":""}><summary>More specs</summary><div class="inner">${parts}</div></details>`:"";
 }
@@ -150,26 +180,30 @@ function extSection(){
 // unknown matches only when the visitor asks to include unknowns.
 function xok(w){for(const f of XF){const want=X[f.k];if(want==null)continue;const st=WC.state(w,f.k);
  if(st==="na")return false;if(st==="unknown"){if(S.unk)continue;return false}
- const v=w[f.k],arr=Array.isArray(v)?v.map(String):[String(v)];
- if(f.kind==="multi"?![...want].some(x=>arr.includes(x)):f.kind==="sel"?!arr.includes(want):f.kind==="min"?!(v>=+want):f.kind==="max"?!(v<=+want):v!==true)return false}
+ const v=w[f.k];
+ if(f.kind==="bool"){if(v!==true)return false}
+ else if(f.kind==="band"){if(!f.bands.some(b=>want.has(b[2])&&+v>=b[0]&&+v<b[1]))return false}
+ else{const arr=(Array.isArray(v)?v:[v]).map(String);if(![...want].some(x=>arr.includes(x)))return false}}
  return true}
 function buildFilters(){
 bounds();
 const uniq=(k,fn)=>[...new Set(W.map(fn||(w=>w[k])).filter(Boolean))].sort((a,b)=>a>b?1:-1);
 const comps=[...new Set(W.flatMap(w=>w.comps))].sort();
-function chk(name,vals,set){return `<h3>${name}</h3>`+vals.map(v=>`<label class="o"><input type="checkbox" data-s="${set}" value="${v}"> ${v}</label>`).join("")}
-function sel(name,id,vals,unit){return `<h3>${name}</h3><select id="${id}"><option value="">Any</option>${vals.map(v=>`<option value="${esc(v)}">${esc(v)}${unit?" "+unit:""}</option>`).join("")}</select>`}
-const bucketsPresent=SIZE_BUCKETS.map(b=>b[2]).filter(lbl=>W.some(w=>sizeBucketOf(w)===lbl));
+const lugKeys=[...new Set(W.map(w=>w.lug).filter(v=>v!=null&&v>0).map(lugKey))].sort((a,b)=>a-b);
+const lugOpts=LUG_GROUPS.map(([lo,hi,label])=>({label,items:lugKeys.filter(k=>k>=lo&&k<hi).map(k=>[String(k),k+" mm"])})).filter(g=>g.items.length);
+const dual=(title,lo,hi,vlo,vhi,mn,mx,a,b,al)=>`<h3>${title}</h3><div class="row"><span><b id="v${lo}">${vlo}</b> mm</span><span><b id="v${hi}">${vhi}</b> mm</span></div><div class="dual"><input type="range" id="${lo}" min="${mn}" max="${mx}" step="0.5" value="${vlo}" aria-label="Minimum ${al}"><input type="range" id="${hi}" min="${mn}" max="${mx}" step="0.5" value="${vhi}" aria-label="Maximum ${al}"></div>`;
 f.innerHTML=`<h3>Search</h3><input type="search" id="q" placeholder="Brand, model or color" aria-label="Search watches" style="width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit">`
 +brandSection()
-+sel("Country of origin","countrySel",uniq("country"))
-+chk("Case size",bucketsPresent,"sizeb")
-+`<h3>Case size (diameter)</h3><div class="row"><span><b id="vmin">${S.min}</b> mm</span><span><b id="vmax">${S.max}</b> mm</span></div><div class="dual"><input type="range" id="min" min="${SZ0}" max="${SZ1}" step="0.5" value="${S.min}" aria-label="Minimum case diameter"><input type="range" id="max" min="${SZ0}" max="${SZ1}" step="0.5" value="${S.max}" aria-label="Maximum case diameter"></div>`
-+`<h3>Thickness</h3><div class="row"><span><b id="vtmin">${S.tmin}</b> mm</span><span><b id="vtmax">${S.tmax}</b> mm</span></div><div class="dual"><input type="range" id="tmin" min="${TH0}" max="${TH1}" step="0.5" value="${S.tmin}" aria-label="Minimum thickness"><input type="range" id="tmax" min="${TH0}" max="${TH1}" step="0.5" value="${S.tmax}" aria-label="Maximum thickness"></div>`
-+`<h3>Lug-to-lug (max)</h3><div class="row"><span>Up to <b id="vl2l">${S.l2l}</b> mm</span></div><input type="range" id="l2l" min="${LL0}" max="${LL1}" step="0.5" value="${S.l2l}">`
-+chk("Case material",uniq(0,matOf),"mat")+sel("Lug width","lugSel",uniq(0,w=>w.lug).sort((a,b)=>a-b),"mm")
-+sel("Display","dispSel",uniq("display"))+sel("Movement","movSel",uniq(0,movOf))+sel("Complications","compSel",comps)
-+`<h3>Water resistance</h3><select id="wr"><option value="0">Any</option><option value="100">100 m+</option><option value="200">200 m+</option><option value="300">300 m+</option></select>`
++msHTML("s","country","Country of origin",uniq("country").map(v=>[v,v]))
++dual("Case size","min","max",S.min,S.max,SZ0,SZ1,0,0,"case diameter")
++dual("Thickness","tmin","tmax",S.tmin,S.tmax,TH0,TH1,0,0,"thickness")
++dual("Lug-to-lug","l2lmin","l2l",S.l2lmin,S.l2l,LL0,LL1,0,0,"lug-to-lug")
++msHTML("s","mat","Case material",uniq(0,matOf).map(v=>[v,v]))
++msHTML("s","lug","Lug width",lugOpts)
++msHTML("s","disp","Display",uniq("display").map(v=>[v,v]))
++msHTML("s","mov","Movement",uniq(0,movOf).map(v=>[v,v]))
++msHTML("s","comp","Complications",comps.map(v=>[v,v]),"Watches must have all you select")
++msHTML("s","wrb","Water resistance",WR_BANDS.map(b=>[String(b[0]),b[2]]))
 +extSection()
 +`<label class="o unk"><input type="checkbox" id="unk"${S.unk?" checked":""}> Also show watches where a filtered spec is unknown</label><button id="reset">Reset filters</button> <a href="/advanced.html">Advanced search →</a>`;
  syncControls();
@@ -190,25 +224,23 @@ function cycleBrand(b){
  else S.brand.add(b);
  refreshBrandChips();SHOW=PAGE;render();
 }
+const DUALS={min:["min","max"],max:["min","max"],tmin:["tmin","tmax"],tmax:["tmin","tmax"],l2lmin:["l2lmin","l2l"],l2l:["l2lmin","l2l"]};
 f.addEventListener("input",e=>{const t=e.target;
  if(t.id==="bsearch"){const q=t.value.trim().toLowerCase();document.querySelectorAll("#bchipsRest .bchip").forEach(b=>{b.style.display=b.textContent.toLowerCase().includes(q)?"":"none"});return}
- if(t.dataset.x){const f=XF.find(x=>x.k===t.dataset.x);
-  if(f.kind==="multi"){X[f.k]=X[f.k]||new Set();t.checked?X[f.k].add(t.value):X[f.k].delete(t.value);if(!X[f.k].size)delete X[f.k]}
-  else if(f.kind==="bool"){t.checked?X[f.k]=true:delete X[f.k]}
-  else{t.value?X[f.k]=t.value:delete X[f.k]}}
+ if(t.dataset.grp!==undefined){   // a group heading ticks or clears every size inside it
+  f.querySelectorAll(`input[data-g="${t.dataset.grp}"]`).forEach(k=>{k.checked=t.checked;t.checked?S[t.dataset.key].add(k.value):S[t.dataset.key].delete(k.value)});refreshMs()}
+ else if(t.dataset.x){const d=XF.find(x=>x.k===t.dataset.x);
+  if(d.kind==="bool"){t.checked?X[d.k]=true:delete X[d.k]}
+  else{X[d.k]=X[d.k]||new Set();t.checked?X[d.k].add(t.value):X[d.k].delete(t.value);if(!X[d.k].size)delete X[d.k];refreshMs()}}
  else if(t.id==="unk")S.unk=t.checked;
- else if(t.dataset.s){t.checked?S[t.dataset.s].add(t.value):S[t.dataset.s].delete(t.value)}
- else if(t.id==="min"||t.id==="max"){S[t.id]=+t.value;if(S.min>S.max){S[t.id==="min"?"max":"min"]=S[t.id];$(t.id==="min"?"max":"min").value=S[t.id]}$("vmin").textContent=S.min;$("vmax").textContent=S.max}
- else if(t.id==="tmin"||t.id==="tmax"){S[t.id]=+t.value;if(S.tmin>S.tmax){S[t.id==="tmin"?"tmax":"tmin"]=S[t.id];$(t.id==="tmin"?"tmax":"tmin").value=S[t.id]}$("vtmin").textContent=S.tmin;$("vtmax").textContent=S.tmax}
- else if(t.id==="l2l"){S.l2l=+t.value;$("vl2l").textContent=S.l2l}
- else if(t.id==="wr")S.wr=+t.value;
- else if(t.id==="countrySel")S.country=t.value;
- else if(t.id==="lugSel")S.lug=t.value;
- else if(t.id==="movSel")S.mov=t.value;
- else if(t.id==="dispSel")S.disp=t.value;
- else if(t.id==="compSel")S.comp=t.value;
+ else if(t.dataset.s){t.checked?S[t.dataset.s].add(t.value):S[t.dataset.s].delete(t.value);refreshMs()}
+ else if(DUALS[t.id]){const [lo,hi]=DUALS[t.id];S[t.id]=+t.value;if(S[lo]>S[hi]){const other=t.id===lo?hi:lo;S[other]=S[t.id];$(other).value=S[t.id]}$("v"+lo).textContent=S[lo];$("v"+hi).textContent=S[hi]}
  else if(t.id==="q"){S.q=t.value.trim().toLowerCase();$("tq").value=t.value}
  SHOW=PAGE;render()});
+// dropdowns: one open at a time, closed by a click elsewhere or Escape
+f.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("details.ms")&&e.target.open)f.querySelectorAll("details.ms[open]").forEach(d=>{if(d!==e.target)d.open=false})},true);
+document.addEventListener("click",e=>{f.querySelectorAll("details.ms[open]").forEach(d=>{if(!d.contains(e.target))d.open=false})});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")f.querySelectorAll("details.ms[open]").forEach(d=>{d.open=false})});
 $("clearTop").onclick=()=>{resetAll();const u=new URL(location.href);u.search="";history.replaceState(null,"",u)};
 $("sort").onchange=()=>{SHOW=PAGE;render()};
 f.addEventListener("click",e=>{
@@ -217,17 +249,13 @@ f.addEventListener("click",e=>{
  if(e.target.id!=="reset")return;
  resetAll()});
 function resetAll(){
- f.querySelectorAll("input[type=checkbox]").forEach(c=>c.checked=false);
- Object.keys(X).forEach(k=>delete X[k]);S.unk=false;f.querySelectorAll("select[data-x]").forEach(x=>x.value="");
- Object.assign(S,{min:SZ0,max:SZ1,tmin:TH0,tmax:TH1,pmin:0,pmax:0,l2l:LL1,wr:0});
- $("min").value=SZ0;$("max").value=SZ1;$("vmin").textContent=SZ0;$("vmax").textContent=SZ1;
- $("tmin").value=TH0;$("tmax").value=TH1;$("vtmin").textContent=TH0;$("vtmax").textContent=TH1;
- $("l2l").value=LL1;$("vl2l").textContent=LL1;
- ["brand","brandEx","mat","sizeb"].forEach(k=>S[k].clear());
- refreshBrandChips();
- S.country="";S.lug="";S.mov="";S.disp="";S.comp="";
- $("countrySel").value="";$("lugSel").value="";$("movSel").value="";$("dispSel").value="";$("compSel").value="";
- $("wr").value=0;S.q="";$("q").value="";$("tq").value="";SHOW=PAGE;render();
+ f.querySelectorAll("input[type=checkbox]").forEach(c=>{c.checked=false;c.indeterminate=false});
+ Object.keys(X).forEach(k=>delete X[k]);S.unk=false;
+ Object.assign(S,{min:SZ0,max:SZ1,tmin:TH0,tmax:TH1,pmin:0,pmax:0,l2lmin:LL0,l2l:LL1,wr:0});
+ [["min",SZ0],["max",SZ1],["tmin",TH0],["tmax",TH1],["l2lmin",LL0],["l2l",LL1]].forEach(([id,v])=>{$(id).value=v;$("v"+id).textContent=v});
+ ["brand","brandEx","mat","country","lug","mov","disp","comp","wrb"].forEach(k=>S[k].clear());
+ refreshBrandChips();refreshMs();
+ S.q="";$("q").value="";$("tq").value="";SHOW=PAGE;render();
 }
 // An unstated spec never matches an active filter on that spec.
 // A watch with colourways matches when any one colourway does (search "mother of pearl" finds the MOP Ascent 34);
@@ -236,12 +264,16 @@ const vview=(w,i)=>WC.vview?WC.vview(w,i):w;
 function ok(w){const vs=w.variants||[];w._m=0;
  if(vs.length>1){for(let i=0;i<vs.length;i++){if(okv(vview(w,i),(w.brand+" "+w.name+" "+vs[i].name).toLowerCase())){w._m=i;return true}}return false}
  return okv(w,hay(w))}
-function okv(w,txt){return(!S.brand.size||S.brand.has(w.brand))&&!S.brandEx.has(w.brand)&&(!S.country||w.country===S.country)&&(!S.q||S.q.split(/\s+/).every(t=>txt.includes(t)))&&(S.l2l>=LL1||(w.l2l==null?S.unk:w.l2l<=S.l2l))&&(!S.sizeb.size||S.sizeb.has(sizeBucketOf(w)))
-&&((S.min<=SZ0&&S.max>=SZ1)||(w.size==null?S.unk:w.size>=S.min&&w.size<=S.max))
-&&((S.tmin<=TH0&&S.tmax>=TH1)||(w.thick==null?S.unk:w.thick>=S.tmin&&w.thick<=S.tmax))
-&&(!(S.pmin||S.pmax)||(w.price==null?S.unk:(w.price*(w.fx||1)>=S.pmin&&(!S.pmax||w.price*(w.fx||1)<=S.pmax))))
-&&(!S.mat.size||S.mat.has(matOf(w)))&&(!S.lug||String(w.lug)===S.lug)&&(!S.mov||movOf(w)===S.mov)&&(!S.disp||w.display===S.disp)
-&&(!S.comp||(w.comps||[]).includes(S.comp))&&(!S.wr||(w.wr==null&&S.unk)||(w.wr||0)>=S.wr)&&xok(w)}
+function okv(w,txt){const un=S.unk;
+ const inSet=(set,v)=>!set.size||(v==null?un:set.has(v));
+ return(!S.brand.size||S.brand.has(w.brand))&&!S.brandEx.has(w.brand)&&inSet(S.country,w.country)&&(!S.q||S.q.split(/\s+/).every(t=>txt.includes(t)))
+&&((S.l2lmin<=LL0&&S.l2l>=LL1)||(w.l2l==null?un:w.l2l>=S.l2lmin&&w.l2l<=S.l2l))
+&&((S.min<=SZ0&&S.max>=SZ1)||(w.size==null?un:w.size>=S.min&&w.size<=S.max))
+&&((S.tmin<=TH0&&S.tmax>=TH1)||(w.thick==null?un:w.thick>=S.tmin&&w.thick<=S.tmax))
+&&(!(S.pmin||S.pmax)||(w.price==null?un:(w.price*(w.fx||1)>=S.pmin&&(!S.pmax||w.price*(w.fx||1)<=S.pmax))))
+&&inSet(S.mat,matOf(w))&&inSet(S.lug,w.lug==null?null:String(lugKey(w.lug)))&&inSet(S.mov,movOf(w))&&inSet(S.disp,w.display)
+&&(!S.comp.size||[...S.comp].every(c=>(w.comps||[]).includes(c)))
+&&(!S.wrb.size||(w.wr==null?un:wrIn(w.wr)))&&(!S.wr||(w.wr==null&&un)||(w.wr||0)>=S.wr)&&xok(w)}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const row=(k,v,cls)=>`<span>${k}</span><b${cls?` class="${cls}"`:""}>${v==null||v===""?"—":esc(v)}</b>`;
 const srow=(w,k,label)=>WC.state(w,k)==="unknown"?"":`<span>${label}</span><b>${WC.cell(w,k)}</b>`;   // unknown attributes are left off the cards
@@ -265,9 +297,9 @@ function cardHTML(w,k){
  const first=vsAll?mv.price:null;
  return `<article class="card"><a class="pic" href="${esc(linkFor(w,m))}" aria-label="View details for ${esc(w.brand+" "+w.name)}">${picHTML(w,(vsAll&&(mv.image||mv.image_url))||w.image||w.image_url)}</a><div class="bd"><div class="br"><a class="bl" href="${WC.brandUrl(w.brand)}">${esc(w.brand)}</a></div><a class="nm" href="${esc(linkFor(w,m))}">${esc(w.name)}</a>${WC.correctedBadge(w)}${sw}
 <div class="sp">${srow(vw,"country","Country")}${srow(vw,"size","Case size")}${srow(vw,"l2l","Lug to lug")}${srow(vw,"thick","Thickness")}${srow(vw,"lug","Lug width")}${srow(vw,"mat","Material")}${srow(vw,"mov","Movement")}${srow(vw,"wr","Water res.")}${(first??w.price)==null?"":row("Price",priceStr(w,first??w.price),"pv")}</div>
-<div class="tg">${vw.display&&vw.display!=="Analog"?`<span>${esc(vw.display)}</span>`:""}${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div><div class="cact"><button type="button" class="cmpb" data-cmp="${esc(w.id)}" aria-pressed="${WC.cmpGet().includes(w.id)}">${WC.cmpGet().includes(w.id)?"✓ Comparing":"+ Compare"}</button><a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">Maker's site →</a></div></div></article>`}
-function activeFilters(){let n=S.brand.size+S.brandEx.size+S.mat.size+S.sizeb.size+(S.country?1:0)+(S.lug?1:0)+(S.mov?1:0)+(S.disp?1:0)+(S.comp?1:0)+(S.wr?1:0)+(S.q?1:0);
- if(typeof SZ0!=="undefined"&&(S.min>SZ0||S.max<SZ1))n++;if(typeof TH0!=="undefined"&&(S.tmin>TH0||S.tmax<TH1))n++;if(S.pmin||S.pmax)n++;if(typeof LL1!=="undefined"&&S.l2l<LL1)n++;
+<div class="tg">${vw.display&&vw.display!=="Analog"?`<span>${esc(vw.display)}</span>`:""}${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}</div><div class="cact"><button type="button" class="cmpb" data-cmp="${esc(w.id)}" aria-pressed="${WC.cmpGet().includes(w.id)}">${WC.cmpGet().includes(w.id)?"✓ Comparing":"+ Compare"}</button><a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">Maker's site →</a></div></div></article>`}
+function activeFilters(){let n=S.brand.size+S.brandEx.size+S.mat.size+S.country.size+S.lug.size+S.mov.size+S.disp.size+S.comp.size+S.wrb.size+(S.wr?1:0)+(S.q?1:0);
+ if(S.min>SZ0||S.max<SZ1)n++;if(S.tmin>TH0||S.tmax<TH1)n++;if(S.pmin||S.pmax)n++;if(S.l2lmin>LL0||S.l2l<LL1)n++;
  for(const k in X){const v=X[k];if(v instanceof Set?v.size:v)n++}return n}
 function setPanel(open){document.body.classList.toggle("fopen",open);$("fbtn").setAttribute("aria-expanded",open?"true":"false")}
 $("fbtn").addEventListener("click",()=>{const open=!document.body.classList.contains("fopen");setPanel(open);if(open)$("f").scrollIntoView({block:"start"})});
@@ -298,19 +330,23 @@ const B0=P0.get("brand")||"";   // a brand name from another page, or several jo
 // Filters carried in the address (links from spec values, the advanced search page): ?mat=Titanium&tmax=11&x_crystal=Sapphire ...
 function applyParams(){
  const g=k=>P0.get(k),num=k=>g(k)!=null&&g(k)!==""&&!isNaN(+g(k))?+g(k):null;
- if(g("country"))S.country=g("country");if(g("lug"))S.lug=g("lug");if(g("mov"))S.mov=g("mov");if(g("disp"))S.disp=g("disp");if(g("comp"))S.comp=g("comp");
- if(g("mat"))g("mat").split("|").forEach(m=>S.mat.add(m));
+const setP=(k,fn)=>{const v=g(k);if(v)v.split("|").filter(Boolean).forEach(fn)};
+ setP("country",c=>S.country.add(c));setP("mov",c=>S.mov.add(c));setP("disp",c=>S.disp.add(c));setP("comp",c=>S.comp.add(c));setP("mat",c=>S.mat.add(c));
+ setP("lug",l=>{if(!isNaN(+l))S.lug.add(String(lugKey(+l)))});setP("wrb",b=>{if(WR_BANDS.some(x=>String(x[0])===b))S.wrb.add(b)});
  if(num("wr")!=null)S.wr=num("wr");if(num("smin")!=null)S.min=Math.max(SZ0,num("smin"));if(num("smax")!=null)S.max=Math.min(SZ1,num("smax"));
- if(num("tmin")!=null)S.tmin=Math.max(TH0,num("tmin"));if(num("tmax")!=null)S.tmax=Math.min(TH1,num("tmax"));if(num("l2l")!=null)S.l2l=Math.min(LL1,num("l2l"));
+ if(num("tmin")!=null)S.tmin=Math.max(TH0,num("tmin"));if(num("tmax")!=null)S.tmax=Math.min(TH1,num("tmax"));if(num("l2lmin")!=null)S.l2lmin=Math.max(LL0,num("l2lmin"));if(num("l2l")!=null)S.l2l=Math.min(LL1,num("l2l"));
  if(num("pmin")!=null)S.pmin=num("pmin");if(num("pmax")!=null)S.pmax=num("pmax");if(g("unk")==="1")S.unk=true;
  for(const [k,v] of P0){if(!k.startsWith("x_")||!v)continue;const d=XF.find(x=>x.k===k.slice(2));if(!d)continue;
-  X[d.k]=d.kind==="multi"?new Set(v.split("|")):d.kind==="bool"?true:v}
+  if(d.kind==="bool"){X[d.k]=true;continue}
+  const set=new Set();v.split("|").filter(Boolean).forEach(t=>{if(d.kind==="band"){const n=+t,b=t!==""&&!isNaN(n)?d.bands.find(b=>n>=b[0]&&n<b[1]):d.bands.find(b=>b[2]===t);if(b)set.add(b[2])}else set.add(t)});
+  if(set.size)X[d.k]=set}
 }
 // Everything the filters hold is also kept in the address (replaceState on every change), so a search can be shared,
 // bookmarked, and is still there when the browser's Back button returns from a watch page.
 function restoreExtra(){
  (P0.get("xbrand")||"").split("|").filter(Boolean).forEach(b=>{S.brandEx.add(b);S.brand.delete(b)});
- (P0.get("sizeb")||"").split("|").filter(Boolean).forEach(b=>S.sizeb.add(b));
+const sb=(P0.get("sizeb")||"").split("|").filter(Boolean);   // old links: case-size buckets become a range on the slider
+ if(sb.length&&P0.get("smin")==null&&P0.get("smax")==null){const rs=SIZE_BUCKETS.filter(b=>sb.includes(b[2]));if(rs.length){S.min=Math.max(SZ0,Math.min(...rs.map(r=>r[0])));S.max=Math.min(SZ1,Math.max(...rs.map(r=>isFinite(r[1])?r[1]:SZ1)))}}
  const so=P0.get("sort");if(so&&[...$("sort").options].some(o=>o.value===so))$("sort").value=so;
  const n=+P0.get("n");if(n>PAGE&&n<=5000)SHOW=n;
 }
@@ -319,10 +355,9 @@ function writeParams(){
  const put=(k,v)=>{if(v!==""&&v!=null&&v!==false)p.set(k,v)};
  put("q",($("tq").value||"").trim());
  if(S.brand.size)put("brand",[...S.brand].join("|"));if(S.brandEx.size)put("xbrand",[...S.brandEx].join("|"));
- if(S.sizeb.size)put("sizeb",[...S.sizeb].join("|"));if(S.mat.size)put("mat",[...S.mat].join("|"));
- ["country","lug","mov","disp","comp"].forEach(k=>put(k,S[k]));
+ ["mat","country","lug","mov","disp","comp","wrb"].forEach(k=>{if(S[k].size)put(k,[...S[k]].join("|"))});
  if(S.wr)put("wr",S.wr);
- if(S.min>SZ0)put("smin",S.min);if(S.max<SZ1)put("smax",S.max);if(S.tmin>TH0)put("tmin",S.tmin);if(S.tmax<TH1)put("tmax",S.tmax);if(S.l2l<LL1)put("l2l",S.l2l);
+ if(S.min>SZ0)put("smin",S.min);if(S.max<SZ1)put("smax",S.max);if(S.tmin>TH0)put("tmin",S.tmin);if(S.tmax<TH1)put("tmax",S.tmax);if(S.l2lmin>LL0)put("l2lmin",S.l2lmin);if(S.l2l<LL1)put("l2l",S.l2l);
  if(S.pmin)put("pmin",S.pmin);if(S.pmax)put("pmax",S.pmax);if(S.unk)put("unk",1);
  for(const [k,v] of Object.entries(X))put("x_"+k,v instanceof Set?[...v].join("|"):v===true?1:v);
  if($("sort").value!=="rnd")put("sort",$("sort").value);
@@ -332,11 +367,6 @@ function writeParams(){
 document.addEventListener("click",e=>{if(e.target.id!=="copyLink")return;
  const done=()=>WC.toast("Link copied: it opens this exact search");
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(location.href).then(done,()=>prompt("Copy this link",location.href));else prompt("Copy this link",location.href)});
-function syncControls(){
- const set=(id,v)=>{const e=$(id);if(e)e.value=v};
- set("countrySel",S.country);set("lugSel",S.lug);set("movSel",S.mov);set("dispSel",S.disp);set("compSel",S.comp);set("wr",S.wr);
- f.querySelectorAll("input[data-s=mat]").forEach(c=>c.checked=S.mat.has(c.value));
- f.querySelectorAll("input[data-s=sizeb]").forEach(c=>c.checked=S.sizeb.has(c.value));
-}
+function syncControls(){refreshMs()}
 WC.loadWatches().then(d=>{if(!Array.isArray(d)||!d.length)throw new Error('watches.json has no watches in it. Re-run the scraper and check skipped.txt');d.forEach(w=>{w._r=Math.random();w._img=(w.image||w.image_url||(w.variants||[]).some(v=>v.image||v.image_url))?1:0});W=d;bounds();applyParams();B0.split("|").filter(Boolean).forEach(b=>S.brand.add(b));restoreExtra();buildFilters();if(Q0)setQuery(Q0);render();WC.mountTray(W)}).catch(e=>{$('count').textContent='';$('grid').innerHTML='<div class="none">Could not load watches: '+esc(e.message)+'<br><br>For a local preview run python3 build_site.py, then serve the dist folder (cd dist && python3 -m http.server).</div>'});
 </script></body></html>

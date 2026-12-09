@@ -28,6 +28,8 @@ const FIELDS = [
  ["Origin", "country", "Country", "str"], ["Origin", "price", "Price", "num", "$"],
 ].map(([group, k, label, type, unit]) => ({group, k, label, type, unit}));
 const BY_KEY = Object.fromEntries(FIELDS.map(f => [f.k, f]));
+/** Water-resistance bands for the finder's multi-select: [from (m), up to but not including (m), label]. */
+const WR_BANDS = [[0, 100, "Under 100 m"], [100, 200, "100–199 m"], [200, 300, "200–299 m"], [300, Infinity, "300 m and up"]];
 
 function state(w, k) {
  if ((w.na || []).includes(k)) return "na";
@@ -78,7 +80,7 @@ function filterLink(w, k) {
  if (k === "mat") return q({mat: matOfW(w)});
  if (k === "mov") return q({mov: first});
  if (k === "lug") return q({lug: v});
- if (k === "wr") return q({wr: v});
+ if (k === "wr") { const b = WR_BANDS.find(b => n >= b[0] && n < b[1]); return b ? q({wrb: b[0]}) : null }
  if (k === "display") return q({disp: v});
  if (k === "size" && n) return q({smin: n - 0.5, smax: n + 0.5});
  if (k === "thick" && n) return q({tmin: n - 0.3, tmax: n + 0.3});
@@ -88,6 +90,31 @@ function filterLink(w, k) {
  if ((k === "pr" || k === "freq") && n) return q({["x_" + k]: n});
  return null;
 }
+/** Variant carousel on a watch page: previous/next buttons, dots (or a counter when there are many), swipe and arrow keys.
+ *  root = the .car element; go(i, user) shows variant i; getCur() says which one is showing. Returns {sync(i)}. */
+function carousel(root, n, getCur, go) {
+ if (!root || n < 2) return {sync() {}};
+ const prev = root.querySelector(".carbtn.prev"), next = root.querySelector(".carbtn.next"), dots = root.querySelector(".cardots");
+ root.classList.add("multi");
+ [prev, next, dots].forEach(b => { if (b) b.hidden = false });
+ const many = n > 12;
+ if (dots) dots.innerHTML = many ? `<span class="carcount"></span>` : Array.from({length: n}, (_, i) => `<button type="button" data-i="${i}" aria-label="Show variant ${i + 1} of ${n}"></button>`).join("");
+ const step = d => go((getCur() + d + n) % n, true);
+ if (prev) prev.onclick = e => { e.preventDefault(); step(-1) };
+ if (next) next.onclick = e => { e.preventDefault(); step(1) };
+ if (dots && !many) dots.onclick = e => { const b = e.target.closest("button[data-i]"); if (b) go(+b.dataset.i, true) };
+ root.addEventListener("keydown", e => { if (e.key === "ArrowLeft") { e.preventDefault(); step(-1) } else if (e.key === "ArrowRight") { e.preventDefault(); step(1) } });
+ let x0 = null, swiped = false;
+ root.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; swiped = false }, {passive: true});
+ root.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) { swiped = true; step(dx < 0 ? 1 : -1) } }, {passive: true});
+ root.addEventListener("click", e => { if (swiped) { e.preventDefault(); swiped = false } }, true);   // a swipe is not a click on the maker's link
+ return {sync(i) {
+  if (!dots) return;
+  if (many) { const c = dots.querySelector(".carcount"); if (c) c.textContent = (i + 1) + " / " + n }
+  else dots.querySelectorAll("button").forEach((b, j) => { b.classList.toggle("on", j === i); if (j === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current") });
+ }};
+}
+
 function brandUrl(b) {
  let s = String(b).normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/\+/g, " plus ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
  if (s.length > 80) s = s.slice(0, 80).replace(/-[^-]*$/, "");
@@ -324,10 +351,20 @@ dialog.corr::backdrop{background:rgba(0,0,0,.45)}
 .cf .cbtn button{width:auto;margin:0;padding:9px 16px;border-radius:8px;font:600 14px system-ui,sans-serif;cursor:pointer}
 .cf .pri{background:var(--acc);border:1px solid var(--acc);color:#fff}.cf .sec{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .cf [hidden]{display:none}
+.car{position:relative}
+.carlink{display:flex;align-items:center;justify-content:center;width:100%;height:100%;cursor:pointer;text-decoration:none}
+.carbtn{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;margin:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:26px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;opacity:.92}
+.carbtn[hidden],.cardots[hidden]{display:none}
+.carbtn.prev{left:8px}.carbtn.next{right:8px}.carbtn:hover,.carbtn:focus-visible{border-color:var(--acc);opacity:1}
+.cardots{position:absolute;left:0;right:0;bottom:10px;display:flex;gap:6px;justify-content:center;z-index:2}
+.cardots button{width:8px;height:8px;min-width:0;padding:0;margin:0;border-radius:4px;border:0;background:var(--line);cursor:pointer}
+.cardots button.on{background:var(--acc);width:18px}
+.carcount{font:12px system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1px 9px}
+.car .carlink img{transition:opacity .15s}
 `;
 const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 document.addEventListener("compare-change", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 document.addEventListener("DOMContentLoaded", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 
-window.WC = {filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
+window.WC = {WR_BANDS, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
 })();

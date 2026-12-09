@@ -312,8 +312,9 @@ def test_reference_stored_as_own_field():
 def test_filter_state_is_written_to_the_address_and_read_back():
     """index.html keeps every filter in the URL (writeParams) and restores it on load (applyParams/restoreExtra)."""
     s = open("index.html").read()
-    for key in ("brand", "xbrand", "sizeb", "mat", "smin", "smax", "tmin", "tmax", "l2l", "wr", "unk", "sort", "country", "lug", "mov", "disp", "comp"):
+    for key in ("brand", "xbrand", "mat", "smin", "smax", "tmin", "tmax", "l2lmin", "l2l", "wr", "wrb", "unk", "sort", "country", "lug", "mov", "disp", "comp"):
         assert f'"{key}"' in s.split("function writeParams", 1)[1].split("function syncControls", 1)[0], key
+    assert '"sizeb"' in s.split("function restoreExtra", 1)[1].split("function writeParams", 1)[0]   # old links with case-size buckets still open
     assert "writeParams()" in s.split("function render()", 1)[1].split("function syncCmpButtons", 1)[0]   # on every change
     assert 'id="copyLink"' in s
 

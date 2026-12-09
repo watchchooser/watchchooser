@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Theme preview – Watch Chooser admin</title>
@@ -71,21 +71,14 @@ th{color:var(--mut);font-weight:500}
 .footnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 24px;margin:16px 0 8px;font:13px system-ui,sans-serif}.footnav h4{margin:0 0 6px;font:600 11px system-ui,sans-serif;text-transform:uppercase}.footnav a{display:block;padding:3px 0;text-decoration:none}.copy{margin:10px 0 0}
 </style>
 <link rel="stylesheet" href="/theme.css">
-<style>/* phones: dark background is a clearer navy instead of near-black; everything else unchanged */
-@media(max-width:760px){:root:root[data-theme="dark"]{--bg:#0d2444;--card:#14305a;--chip:#1b3a6a;--line:#27487c;--band:#091a33}}
-@media(max-width:760px) and (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#0d2444;--card:#14305a;--chip:#1b3a6a;--line:#27487c;--band:#091a33}}</style>
+
 </head><body>
 <a class="sitename" href="/">Watch Chooser</a>
 
 <div class="wrap">
   <div class="tools">
     <span>Admin · <a href="/admin">Back to review</a> · This page is only visible after the admin login.</span>
-    <span class="seg" role="group" aria-label="Preview mode">
-      <button type="button" data-m="auto" aria-pressed="false">Auto</button>
-      <button type="button" data-m="light" aria-pressed="false">Light</button>
-      <button type="button" data-m="dark" aria-pressed="true">Dark</button>
-    </span>
-  </div>
+      </div>
 
   <section class="hero">
     <div class="kick">Navy &amp; gold · design preview</div>
@@ -167,7 +160,7 @@ th{color:var(--mut);font-weight:500}
       <div class="act"><button class="btn ok" type="button">Approve</button><button class="btn no" type="button">Reject</button></div></div>
   </section>
 
-  <p class="note" style="margin:46px 0 30px">Everything above uses <code>theme.css</code>. Switching Light/Dark here only changes this page; on the real site it follows each visitor's device setting.</p>
+  <p class="note" style="margin:46px 0 30px">Everything above uses <code>theme.css</code>. The site is always dark, whatever a visitor's device setting is.</p>
 </div>
 
 <footer class="site"><p>Specs were collected from each manufacturer's product pages. <i>Unknown</i> means the maker hasn't published it.</p>
@@ -190,10 +183,6 @@ const WATCHES=[
 function dial(a,b){const m=[...Array(12)].map((_,i)=>{const t=i*Math.PI/6,x1=60+Math.sin(t)*44,y1=60-Math.cos(t)*44,x2=60+Math.sin(t)*(i%3?49:52),y2=60-Math.cos(t)*(i%3?49:52);return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${b}" stroke-width="${i%3?1.6:2.6}" stroke-linecap="round"/>`}).join("");
  return `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#8a8f99"/><circle cx="60" cy="60" r="55" fill="${b}" opacity=".9"/><circle cx="60" cy="60" r="51" fill="${a}"/>${m}<line x1="60" y1="60" x2="60" y2="30" stroke="${b}" stroke-width="3" stroke-linecap="round"/><line x1="60" y1="60" x2="82" y2="68" stroke="${b}" stroke-width="2.2" stroke-linecap="round"/><circle cx="60" cy="60" r="3" fill="${b}"/></svg>`}
 function grid(){document.getElementById("grid").innerHTML=WATCHES.map(([br,nm,sz,mv,pr,[a,b],sw],i)=>`<article class="card"><div class="pic">${dial(a,b)}</div><div class="bd"><div class="br">${br}</div><div class="nm">${nm}</div><div class="sp"><span>Case</span><b>${sz}</b><span>Movement</span><b>${mv}</b></div><div class="vs">${sw.map((c,j)=>`<span class="sw${j?"":" on"}"><i style="background:${c}"></i></span>`).join("")}</div><div class="cact"><span class="price">${pr}</span><a href="#" style="font-weight:600;text-decoration:none">Maker site →</a></div></div></article>`).join("")}
-document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  const m=b.dataset.m; if(m==="auto")document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",m);
-  palette();});
 palette();grid();
 </script>
 </body></html>

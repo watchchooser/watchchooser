@@ -81,16 +81,19 @@ function renderWatch(w){
  const hasVariants=w.variants&&w.variants.length>0;
  const vlist=hasVariants?w.variants:[{name:w.name,image:w.image,image_url:w.image_url,price:w.price,available:w.us_verified!==false}];
  let active=0;
+ const link=()=>vlist[active].url||w.url;
+ const many=hasVariants&&w.variants.length>1;
+ const carHTML=()=>`<div class="pic car" id="car"><a class="carlink" id="carLink" href="${esc(link())}" target="_blank" rel="noopener" aria-label="${esc(w.brand+" "+w.name)} on the maker's site">${picHTML(w,mainSrc())}</a>${many?`<button type="button" class="carbtn prev" aria-label="Previous variant" hidden>‹</button><button type="button" class="carbtn next" aria-label="Next variant" hidden>›</button><div class="cardots" hidden></div>`:""}</div>`;
  const mainSrc=()=>vlist[active].image||vlist[active].image_url||w.image||w.image_url;
  const swatches=hasVariants&&w.variants.length>1?`<div class="vc">${w.variants.length} variant${w.variants.length>1?"s":""}${w.option_names&&w.option_names.length?" · "+esc(w.option_names.join(" / ")):""}</div><div class="vs" role="group" aria-label="${esc((w.option_names&&w.option_names[0])||"Variants")}">${vlist.map((v,j)=>{const src=v.image||v.image_url;
    return `<button type="button" class="sw${j?"":" on"}" data-v="${j}" aria-pressed="${j?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div>`:"";
  app.innerHTML=`<header style="padding-top:0"><div class="br"><a href="${WC.brandUrl(w.brand)}">${esc(w.brand)}</a></div><h1>${esc(w.name)}</h1>${WC.correctedBadge(w)}</header>
 <main>
-<div><div class="pic">${picHTML(w,mainSrc())}</div>${swatches}<div class="vn" id="vn">${hasVariants?esc(vLabel(vlist[0])):""}</div><div class="price" id="price">${priceStr(w,vlist[0].price??w.price)??""}</div></div>
+<div>${carHTML()}${swatches}<div class="vn" id="vn">${hasVariants?esc(vLabel(vlist[0])):""}</div><div class="price" id="price">${priceStr(w,vlist[0].price??w.price)??""}</div></div>
 <div><div class="sp">${["country","size","l2l","thick","lug","mat","mov","wr"].map(k=>`<span>${WC.BY_KEY[k].label}</span><b>${WC.cell(w,k)}</b>`).join("")}</div>
-<div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div>
+<div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}</div>
 <div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false"></button><button type="button" id="fixBtn">Suggest a correction</button></div>
-<a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">View on maker's site →</a>${(w.offers||[]).filter(o=>o.url&&o.price).length?`<ul class="offers"><li class="oh">Also sold at</li>${w.offers.filter(o=>o.url&&o.price).map(o=>`<li><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.store)}</a> ${o.from?"from ":""}${priceStr({currency:o.currency},o.price)}</li>`).join("")}</ul>`:""}</div>
+<a class="maker" href="${esc(link())}" target="_blank" rel="noopener">View on maker's site →</a>${(w.offers||[]).filter(o=>o.url&&o.price).length?`<ul class="offers"><li class="oh">Also sold at</li>${w.offers.filter(o=>o.url&&o.price).map(o=>`<li><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.store)}</a> ${o.from?"from ":""}${priceStr({currency:o.currency},o.price)}</li>`).join("")}</ul>`:""}</div>
 <section class="specs" aria-label="Full specifications">${specSheet(w)}
 <p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet &nbsp;·&nbsp; <span class="st-na">N/A</span> = doesn't apply to this watch &nbsp;·&nbsp; <sup class="srcm">c</sup> from the movement calibre's published spec &nbsp;·&nbsp; <sup class="srcm">✓</sup> community-corrected &nbsp;·&nbsp; <sup class="srcm">†</sup> from a review or reference site (hover for the source)</p>${WC.attribution(w)}</section>
 </main>`;
@@ -100,14 +103,17 @@ function renderWatch(w){
  cb.onclick=()=>WC.cmpToggle(w.id,w);
  document.getElementById("fixBtn").onclick=()=>WC.openCorrection(w);
  app.querySelectorAll(".ed").forEach(b=>b.onclick=()=>WC.openCorrection(w,b.dataset.k));
- if(hasVariants&&w.variants.length>1){
-  app.querySelectorAll(".sw").forEach(btn=>btn.addEventListener("click",()=>{
-   active=+btn.dataset.v;
-   app.querySelectorAll(".sw").forEach(x=>{const on=x===btn;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
-   app.querySelector(".pic").innerHTML=picHTML(w,mainSrc());
-   document.getElementById("vn").textContent=vLabel(vlist[active]);
-   document.getElementById("price").textContent=priceStr(w,vlist[active].price??w.price)??"";
-  }));
+ if(many){
+  const show=i=>{active=i;
+   app.querySelectorAll(".sw").forEach((x,j)=>{const on=j===i;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
+   const a=document.getElementById("carLink");a.innerHTML=picHTML(w,mainSrc());a.href=link();
+   const mk=app.querySelector("a.maker");if(mk)mk.href=link();
+   document.getElementById("vn").textContent=vLabel(vlist[i]);
+   document.getElementById("price").textContent=priceStr(w,vlist[i].price??w.price)??"";
+   car.sync(i)};
+  const car=WC.carousel(document.getElementById("car"),vlist.length,()=>active,i=>show(i));
+  car.sync(0);
+  app.querySelectorAll(".sw").forEach(btn=>btn.addEventListener("click",()=>show(+btn.dataset.v)));
  }
 }
 const id=new URLSearchParams(location.search).get("id");

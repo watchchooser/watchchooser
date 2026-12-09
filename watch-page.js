@@ -18,20 +18,27 @@
  const img = v => v.image ? "/" + v.image.replace(/^\//, "") : v.image_url || (w.image ? "/" + w.image.replace(/^\//, "") : w.image_url);
  const priceStr = p => p == null ? "" : (w.currency && w.currency !== "USD" ? w.currency + " " : "$") + Number(p).toLocaleString() + (w.currency && w.currency !== "USD" && w.fx ? " ($" + Math.round(p * w.fx).toLocaleString() + ")" : "");
  let cur = 0;
+ const link = v => v.url || w.url;
+ const preload = i => { const v = vs[i]; if (v && img(v)) new Image().src = img(v) };
+ let car = {sync() {}};
  // Pick colourway i: picture, name, price, maker link, and the specs that differ for it (dial material, colour...).
  function show(i, remember) {
   const v = vs[i]; if (!v) return;
   cur = i;
   document.querySelectorAll(".vs .sw").forEach(x => { const on = +x.dataset.v === i; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false") });
-  const m = $("mainImg"); if (m && img(v)) m.src = img(v);
+  const m = $("mainImg"); if (m && img(v)) { m.src = img(v); m.alt = w.brand + " " + v.name }
+  const cl = $("carLink"); if (cl) cl.href = link(v);
+  car.sync(i); preload((i + 1) % vs.length); preload((i - 1 + vs.length) % vs.length);
   if ($("vn")) $("vn").textContent = v.name + (v.available === false ? " · sold out" : "");
   if ($("price")) $("price").textContent = priceStr(v.price ?? w.price);
-  const mk = $("makerLink"); if (mk) mk.href = v.url || w.url;
+  const mk = $("makerLink"); if (mk) mk.href = link(v);
   const vw = WC.vview(w, i);
   document.querySelectorAll("[data-k]").forEach(el => { if (el.tagName === "TD" || el.tagName === "DD") el.innerHTML = WC.cell(vw, el.dataset.k) });
   if (remember && v.s) { const u = new URL(location.href); if (i) u.searchParams.set("v", v.s); else u.searchParams.delete("v"); history.replaceState(null, "", u) }
  }
  document.querySelectorAll(".vs .sw").forEach(btn => btn.addEventListener("click", () => show(+btn.dataset.v, true)));
+ car = WC.carousel($("car"), vs.length, () => cur, (i, user) => { show(i, true); if (user) { const b = document.querySelector(`.vs .sw[data-v="${i}"]`); if (b && b.scrollIntoView) b.scrollIntoView({block: "nearest", inline: "nearest"}) } });
+ car.sync(0);
  const want = WC.vindex(w, new URLSearchParams(location.search).get("v"));
  if (want > 0) { show(want, false); const b = document.querySelector(`.vs .sw[data-v="${want}"]`); if (b && b.scrollIntoView) b.scrollIntoView({block: "nearest", inline: "nearest"}) }
  WC.applyOverrides([w]).then(() => {

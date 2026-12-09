@@ -516,9 +516,14 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
         return f"<h3>{esc(g)}</h3><table>{rows}</table>"
     same, other = similar(w, brand_pages, bucket)
     ins = insights.lines(w)
+    # The picture is a link to the maker's site; on a watch with variants it is also a carousel (buttons are revealed by watch-page.js)
+    pic = (f'<img id="mainImg" src="{esc(main_img)}" alt="{esc(core)}" width="420" height="320" fetchpriority="high">' if main_img else "")
+    car_html = (f'<div class="bigpic car" id="car"><a class="carlink" id="carLink" href="{esc(vlist[0].get("url") or w["url"])}" target="_blank" rel="noopener" aria-label="View {esc(core)} on {esc(w["brand"])}\'s site">{pic}</a>'
+                + ('<button type="button" class="carbtn prev" aria-label="Previous variant" hidden>‹</button><button type="button" class="carbtn next" aria-label="Next variant" hidden>›</button><div class="cardots" hidden></div>' if len(variants) > 1 else "")
+                + "</div>")
     explore = watch_landings(w, published)
     body = (f'<main class="watch"><header class="wh"><div class="br"><a href="/brands/{slug(w["brand"])}/">{esc(w["brand"])}</a></div><h1>{esc(core)}{esc(twin)}</h1></header>'
-            f'<div class="wgrid"><div><div class="bigpic">' + (f'<img id="mainImg" src="{esc(main_img)}" alt="{esc(core)}" width="420" height="320" fetchpriority="high">' if main_img else "") + "</div>"
+            f'<div class="wgrid"><div>' + car_html + ""
             + sw + f'<div class="price" id="price">{esc(price_str(w, price0))}</div></div>'
             f'<div><dl class="keyspec">{key}</dl>' + (f'<div class="tg">{tags}</div>' if tags else "")
             + '<div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false" hidden>+ Add to compare</button><button type="button" id="fixBtn" hidden>Suggest a correction</button></div>'
@@ -644,6 +649,7 @@ def landing_page(l, matched_all, matched_pages, published, by_path):
 def browse_block(published, top_brands):
     groups = collections.OrderedDict()
     for l in published:
+        if not l.get("browse", True): continue          # buildable with the finder's own filters: not listed here
         groups.setdefault(l["group"], []).append(l)
     out = ['<section class="browse" aria-labelledby="browse-h"><h2 id="browse-h">Browse watches by specification</h2><div class="bgroups">']
     for g, ls in groups.items():
@@ -776,7 +782,8 @@ def build(dist, watches, brands_json="brands.json"):
         write(dist, l["path"], landing_page(l, *matches[l["path"]], published, by_path))
     # browse hub
     groups = collections.OrderedDict()
-    for l in published: groups.setdefault(l["group"], []).append(l)
+    for l in published:
+        if l.get("browse", True): groups.setdefault(l["group"], []).append(l)
     body = ('<main class="list-page"><h1>Browse watches by specification</h1><p class="lede">Curated collections built from the specs makers publish: case material, movement, '
             "complications, size, thickness, water resistance, price and where the brand is based.</p>"
             + "".join(f"<h2>{esc(g)}</h2>" + a_list([(l["h1"], l["path"], f"{len(matches[l['path']][0]):,}") for l in ls]) for g, ls in groups.items()) + "</main>")

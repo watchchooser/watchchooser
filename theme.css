@@ -5,32 +5,17 @@
 
 :root:root{
   --navy:#0b1f3a; --navy-2:#14305a; --gold:#c9a24b; --gold-hi:#e8cd7e;
-  --bg:#f6f3ec; --card:#ffffff; --ink:#0e1a2e; --mut:#566176; --line:#e3ddcd;
-  --acc:#8a6a16; --chip:#eee8d9; --bad:#a63a2a; --ok:#2f6b4a; --hi:#faf0d4;
-  --btn:#0b1f3a; --btn-ink:#e8cd7e; --band:#0b1f3a; --band-ink:#e8cd7e; --band-mut:#aab6cc;
-  --shadow:0 1px 2px rgba(11,31,58,.06),0 8px 24px rgba(11,31,58,.07);
-  --shadow-up:0 2px 4px rgba(11,31,58,.08),0 14px 32px rgba(11,31,58,.13);
-  --serif:Georgia,'Iowan Old Style','Palatino Linotype',serif;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root:root:not([data-theme="light"]){
-    --bg:#08111f; --card:#0f1d33; --ink:#f3eee1; --mut:#9aa7bd; --line:#1d2f4e;
-    --acc:#d6b35f; --chip:#15263f; --bad:#e8806a; --ok:#86c79a; --hi:#1f2a3a;
-    --btn:#1a3763; --btn-ink:#f0d88f; --band:#050c18; --band-ink:#e8cd7e; --band-mut:#8fa0bb;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
-    --shadow-up:0 2px 4px rgba(0,0,0,.35),0 16px 36px rgba(0,0,0,.4);
-    color-scheme:dark;
-  }
-}
-:root:root[data-theme="dark"]{
+  /* Always dark: this overrides a visitor's light/dark device setting on every device. */
   --bg:#08111f; --card:#0f1d33; --ink:#f3eee1; --mut:#9aa7bd; --line:#1d2f4e;
   --acc:#d6b35f; --chip:#15263f; --bad:#e8806a; --ok:#86c79a; --hi:#1f2a3a;
   --btn:#1a3763; --btn-ink:#f0d88f; --band:#050c18; --band-ink:#e8cd7e; --band-mut:#8fa0bb;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
   --shadow-up:0 2px 4px rgba(0,0,0,.35),0 16px 36px rgba(0,0,0,.4);
+  --serif:Georgia,'Iowan Old Style','Palatino Linotype',serif;
   color-scheme:dark;
 }
+/* phones: a clearer navy background instead of near-black */
+@media(max-width:760px){:root:root{--bg:#0d2444;--card:#14305a;--chip:#1b3a6a;--line:#27487c;--band:#091a33}}
 
 html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 body{background:var(--bg);color:var(--ink)}
@@ -79,9 +64,7 @@ h1+.lede,.list-page h1{position:relative}
 button{border-radius:10px;transition:border-color .15s,background .15s,color .15s}
 button:hover{border-color:var(--gold)}
 .acts button,.linkbtn,.btn{border-radius:10px}
-.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
-:root:root[data-theme="dark"] .btn.ok{color:#08111f}
-@media (prefers-color-scheme:dark){:root:root:not([data-theme="light"]) .btn.ok{color:#08111f}}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#08111f}
 .btn.no{border-radius:10px}
 
 /* ---------- panels, cards ---------- */
@@ -112,9 +95,7 @@ aside h3:first-child{margin-top:0}
 /* ---------- form controls ---------- */
 select,input[type=search],input[type=text],input[type=url],input[type=email],textarea,.bsearch{border-radius:10px;border-color:var(--line)}
 select:focus,input:focus,textarea:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(201,162,75,.25)}
-input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--navy-2)}
-:root:root[data-theme="dark"] input[type=checkbox],:root:root[data-theme="dark"] input[type=radio]{accent-color:var(--gold)}
-@media (prefers-color-scheme:dark){:root:root:not([data-theme="light"]) input[type=checkbox],:root:root:not([data-theme="light"]) input[type=radio]{accent-color:var(--gold)}}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--gold)}
 .dual::before{background:linear-gradient(90deg,var(--line),var(--gold),var(--line));height:4px;border-radius:2px}
 .dual input[type=range]::-webkit-slider-thumb{background:var(--gold);border:2px solid var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .dual input[type=range]::-moz-range-thumb{background:var(--gold);border:2px solid var(--navy)}
@@ -156,8 +137,6 @@ footer .footnav a{color:var(--band-mut)}footer .footnav a:hover{color:var(--gold
 footer .copy{color:var(--band-mut)}
 footer b,footer i{color:#fff}
 
-@media(max-width:760px){:root:root[data-theme="dark"]{--bg:#0d2444;--card:#14305a;--chip:#1b3a6a;--line:#27487c;--band:#091a33}}
-@media(max-width:760px) and (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#0d2444;--card:#14305a;--chip:#1b3a6a;--line:#27487c;--band:#091a33}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.card:hover{transform:none}}
 @media (max-width:640px){
   a.sitename{letter-spacing:.26em;font-size:14px;padding:14px 10px 12px}
