@@ -113,6 +113,7 @@ def main(dist="dist"):
     for page in PAGES:
         if pathlib.Path(page).exists(): shutil.copy(page, dist / page)
     if pathlib.Path("images").is_dir(): shutil.copytree("images", dist / "images")
+    if pathlib.Path("flags").is_dir(): shutil.copytree("flags", dist / "flags")   # one SVG per country on the site (flag-icons, MIT)
     if pathlib.Path("admin-theme-preview.html").exists():        # design test page: /admin/theme-preview (admin login only)
         (dist / "admin").mkdir(exist_ok=True)
         shutil.copy("admin-theme-preview.html", dist / "admin" / "theme-preview.html")

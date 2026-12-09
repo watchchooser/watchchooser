@@ -357,12 +357,11 @@ COUNTRY_CODE = {"Albania": "al", "Australia": "au", "Austria": "at", "Bahrain": 
     "United Kingdom": "gb", "United States": "us", "Vietnam": "vn"}
 
 def flag_html(country):
-    """The country's flag as a small image (flag emoji don't draw on Windows), with the emoji as its alt text."""
+    """The country's flag as a small image from /flags (flag emoji don't draw on Windows), with the emoji as its alt text."""
     c = COUNTRY_CODE.get(country)
     if not c: return ""
     emoji = "".join(chr(0x1F1E6 + ord(x) - 97) for x in c) if len(c) == 2 else ""
-    return (f'<img class="flag" src="https://flagcdn.com/24x18/{c}.png" srcset="https://flagcdn.com/48x36/{c}.png 2x" width="24" height="18" alt="{esc(emoji)}" '
-            f'loading="lazy"> ')
+    return f'<img class="flag" src="/flags/{c}.svg" width="24" height="18" alt="{esc(emoji)}" loading="lazy"> '
 
 def glance(s, country=None):
     """The overview box. Labels are plural because each row covers a range or a set of values; no medians or percentages."""

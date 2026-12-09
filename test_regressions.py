@@ -263,7 +263,7 @@ def test_brand_directory_and_brand_page_count_the_same_watches(tmp_path):
     directory = (tmp_path / "brands/index.html").read_text()
     page = (tmp_path / "brands/acme/index.html").read_text()
     assert "8 watches" in directory and "<dt>Watches</dt><dd>8</dd>" in page
-    assert page.index("<dt>Country</dt>") < page.index("<dt>Watches</dt>") and "flagcdn.com/24x18/jp.png" in page   # country first, with its flag
+    assert page.index("<dt>Country</dt>") < page.index("<dt>Watches</dt>") and "/flags/jp.svg" in page   # country first, with its flag
     for gone in ("median", "%", "Most common", "We list", "is a watch brand"): assert gone not in page.split("<main", 1)[1].split("</dl>", 1)[0], gone
     assert "<dt>Case diameters</dt>" in page and "<dt>Calibres</dt>" in page and 'class="sortable"' not in page   # all 5 watches are in the top grid: no table
 
@@ -451,3 +451,10 @@ def test_built_site_names_do_not_repeat_the_brand(tmp_path):
     # strip_brand is applied by build_site after grouping; check the wiring and that grouping still sees the full name
     src = open("build_site.py").read()
     assert "quality.strip_brand" in src and src.index("variants.group(watches)") < src.index("quality.strip_brand")
+
+
+def test_every_country_flag_is_hosted_here():
+    import seo_build as S, pathlib
+    for country, code in S.COUNTRY_CODE.items():
+        assert pathlib.Path("flags", f"{code}.svg").exists(), country
+    assert "http" not in S.flag_html("Switzerland").split("src=")[1].split()[0]      # no outside host
