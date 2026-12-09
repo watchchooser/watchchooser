@@ -151,8 +151,10 @@ def privacy():
           "<li><b>Technical data.</b> Our host, Cloudflare, processes standard request data (such as IP address, browser type and the "
           "pages requested) to deliver the Site and protect it from abuse. If a bot check is shown on the corrections form, it is "
           "provided by Cloudflare Turnstile.</li></ul>"
-          "<p>We don't currently use analytics, advertising trackers or cookies of our own. If that changes, for example if we add "
-          "advertising, we'll update this policy first and ask for consent where the law requires it.</p>"),
+          "<p>With your consent we use Google Analytics (Google LLC) to count visits and see which pages are useful. It sets cookies and "
+          "receives your IP address (shortened) and page views. We only load it after you press Accept, and we don't load it if your browser sends a Global Privacy Control or Do Not Track signal. "
+          "<button type=\"button\" onclick=\"window.wcConsentReset&&wcConsentReset()\">Change your analytics choice</button></p>"
+          "<p>We don't use advertising trackers. If that changes, for example if we add advertising, we'll update this policy first and ask for consent where the law requires it.</p>"),
          ("How we use it",
           "<p>To review and publish corrections, reply to you, run and secure the Site, and prevent spam and abuse. Published corrections "
           "show the corrected value and its source, never your email address.</p>"),

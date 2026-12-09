@@ -117,3 +117,45 @@ def test_site_pages_and_footer():
     for make in SP.ALL:
         path, title, desc, body = make()
         assert path in SP.PATHS and "<h1>" in body and "@watchchooser.com" not in body   # addresses filled in by script
+
+
+def test_short_name_keeps_short_names_and_cuts_long_ones():
+    import seo_build as sb
+    assert sb.short_name("Seiko 5 Sports SRPD", 54) == "Seiko 5 Sports SRPD"
+    long = "Addiesdive Men's Quartz Analog Watch with Square Dial Leather Strap（MY-RM05）"
+    out = sb.short_name(long, 54)
+    assert len(out) <= 54 and "（" not in out and not out.endswith((" ", "|", "-", "("))
+    assert out.startswith("Addiesdive Men's Quartz Analog")
+
+
+def test_short_name_keeps_whole_pipe_segments():
+    import seo_build as sb
+    out = sb.short_name("1903 First Flight 40 | Black | Second Wave | Limited Edition Dive Watch Special", 45)
+    assert out == "1903 First Flight 40 | Black | Second Wave"
+
+
+def test_short_name_never_leaves_open_bracket():
+    import seo_build as sb
+    out = sb.short_name("Brand Chronograph Automatic Watch (Sapphire Crystal 200m Water Resistant)", 45)
+    assert "(" not in out or out.count("(") == out.count(")")
+    assert len(out) <= 45
+
+
+def test_short_name_handles_tiny_or_negative_limits():
+    import seo_build as sb
+    assert len(sb.short_name("Brand Model Name", -5)) <= 1
+    assert sb.short_name("", 10) == ""
+    assert len(sb.short_name("A very long watch name indeed", 3)) <= 3
+
+
+def test_shortened_titles_stay_unique():
+    import seo_build as sb
+    sb.TITLES.clear()
+    base = "Memphis Belle Ardito 500 Acciaio Quadrante Nero Indici"
+    a = dict(brand="Memphis Belle", name=base + " Tan e Cinturino Camouflage Edizione", p="/brands/x/a/")
+    b = dict(brand="Memphis Belle", name=base + " Bianchi e Cinturino Gomma FKM Edizione", p="/brands/x/b/")
+    ta = sb.short_name(sb.display_name(a), sb.TITLE_MAX - 6)
+    tb = sb.short_name(sb.display_name(b), sb.TITLE_MAX - 6)
+    assert ta == tb                      # the cut makes them identical...
+    assert sb.TITLES.setdefault(ta + " Specs", a["p"]) == a["p"]
+    assert sb.TITLES.setdefault(tb + " Specs", b["p"]) != b["p"]   # ...and the registry spots the collision

@@ -38,6 +38,7 @@ on:
       - watch-page.js
       - site.css
       - theme.css
+      - analytics.js
       - admin-theme-preview.html
       - watch-page.js
       - .github/workflows/deploy.yml

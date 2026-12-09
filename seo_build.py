@@ -184,6 +184,7 @@ def display_name(w):
 def plan(watches, reserved_files):
     """Choose which watches get a static page and give each a URL. Sets w['p'] (path) on every watch that
     has (or shares) a page, so the finder can link straight to it."""
+    TITLES.clear()
     cands = [w for w in watches if w.get("brand") and w.get("name") and img_of(w) and not is_accessory(w) and score(w) >= MIN_SCORE]
     # exact duplicates: same brand + name + key specs -> one page
     groups = collections.defaultdict(list)
@@ -286,9 +287,35 @@ def feedback_page():
     return page("/feedback/", "Feedback and contact", "Send feedback, questions, missing brands or ideas to the Watch Chooser team.",
                 body + script, [("Home", "/"), ("Feedback", "/feedback/")])
 
+TITLE_MAX = 60
+TITLES = {}   # shortened watch titles already used (path by title), so shortening never makes two pages share one
+
+def short_name(name, limit):
+    """Shorten a retailer product name to at most `limit` characters for a page title: full-width brackets made plain, whole
+    ' | ' segments kept while they fit, otherwise cut at a word boundary with dangling separators and open brackets removed."""
+    limit = max(limit, 1)
+    s = re.sub(r"\s+", " ", (name or "").replace("\uff08", "(").replace("\uff09", ")")).strip()
+    if len(s) <= limit:
+        return s
+    parts = [x.strip() for x in s.split(" | ") if x.strip()]
+    if len(parts) > 1 and len(parts[0]) <= limit:
+        out = parts[0]
+        for x in parts[1:]:
+            if len(out) + 3 + len(x) > limit:
+                break
+            out += " | " + x
+        return out
+    cut = s[:limit]
+    if s[limit:limit + 1] not in ("", " "):
+        cut = cut.rsplit(" ", 1)[0] if " " in cut else cut
+    cut = cut.rstrip(" |-\u2013\u2014,:;/&+")
+    if cut.count("(") > cut.count(")"):
+        cut = cut[:cut.rfind("(")].rstrip(" |-\u2013\u2014,:;/&+")
+    return cut
+
 def title_tag(t):
     full = f"{t} | {NAME}"
-    return full if len(full) <= 70 else t
+    return full if len(full) <= 62 else t
 
 def ld(obj):
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
@@ -313,7 +340,7 @@ def page(path, title, desc, body, crumbs=None, jsonld=(), noindex=False, og_imag
         head.append(f'<meta property="og:image" content="{esc(abs_url(og_image))}">')
     lds = list(jsonld) + ([crumbs_ld(crumbs)] if crumbs else [])
     return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            + "\n".join(head) + '\n<link rel="stylesheet" href="/site.css">\n<link rel="stylesheet" href="/theme.css">\n' + "".join(ld(x) for x in lds) + scripts + "</head><body>\n" + NAV
+            + "\n".join(head) + '\n<link rel="stylesheet" href="/site.css">\n<link rel="stylesheet" href="/theme.css">\n' + "".join(ld(x) for x in lds) + scripts + '<script src="/analytics.js" defer></script>' + "</head><body>\n" + NAV
             + (crumbs_html(crumbs) if crumbs else "") + "\n" + body + "\n" + FOOT + "\n</body></html>\n")
 
 def write(dist, path, text):
@@ -498,6 +525,11 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
         title = f"{core}: Specs & Dimensions"
     else:
         title = f"{core} Specs"
+    if len(title) > TITLE_MAX:   # retailer names can be very long; keep the title within what search results show
+        t2 = twin if TITLE_MAX - 6 - len(twin) >= 24 else ""   # the twin tag only goes in the title when there is room for it
+        title = f"{short_name(core, TITLE_MAX - 6 - len(t2))}{t2} Specs"
+        if TITLES.setdefault(title, w["p"]) != w["p"]:       # shortening made it identical to another watch's title: keep this one's full wording
+            title = f"{core}{twin} Specs"
     d = [f"{num(w['size'])} mm" + (f" {w['mat'].lower()}" if has(w, "mat") else "") + " case" if has(w, "size") else ""]
     d += [f"{num(w['thick'])} mm thick" if has(w, "thick") else "", f"{num(w['l2l'])} mm lug-to-lug" if has(w, "l2l") else "",
           f"{num(w['lug'])} mm lugs" if has(w, "lug") else "", (w["mov"].lower() + (f" {w['mov_model']}" if has(w, "mov_model") else "") + " movement") if has(w, "mov") else "",
@@ -518,7 +550,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
         sw = (f'<div class="vc">{len(variants)} variants' + (" · " + esc(" / ".join(w["option_names"])) if w.get("option_names") else "") + "</div>"
               f'<div class="vs" role="group" aria-label="{esc(label)}">' + "".join(
                   f'<button type="button" class="sw{" on" if j == 0 else ""}" data-v="{j}" aria-pressed="{"true" if j == 0 else "false"}" title="{esc(v.get("name"))}" aria-label="{esc(v.get("name"))}">'
-                  + (f'<img src="{esc(img_of(w, v))}" alt="" loading="lazy" width="44" height="44">' if img_of(w, v) else esc(v.get("name"))) + "</button>" for j, v in enumerate(variants[:80]))
+                  + (f'<img src="{esc(img_of(w, v))}" alt="{esc(v.get("name") or core)}" loading="lazy" width="44" height="44">' if img_of(w, v) else esc(v.get("name"))) + "</button>" for j, v in enumerate(variants[:80]))
               + "</div>" + f'<div class="vn" id="vn">{esc(variants[0].get("name"))}</div>')
     key = "".join(f'<dt>{esc(BY_KEY[k]["label"])}</dt><dd data-k="{k}">{cell(w, k)}</dd>' for k in ("country", "size", "l2l", "thick", "lug", "mat", "mov", "wr") if k in BY_KEY)
     tags = "".join(f'<span>{esc(c)}</span>' for c in (w.get("comps") or []))
@@ -839,7 +871,7 @@ def build(dist, watches, brands_json="brands.json"):
                                       + "".join(f"<sitemap><loc>{SITE}/sitemaps/{n}</loc></sitemap>\n" for n in ["pages.xml"] + names) + "</sitemapindex>\n")
     (dist / "robots.txt").write_text(robots_txt())
     (dist / "_headers").write_text("/admin*\n  X-Robots-Tag: noindex\n/_wdata/*\n  X-Robots-Tag: noindex\n/api/*\n  X-Robots-Tag: noindex\n/watch*\n  X-Robots-Tag: noindex\n/compare*\n  X-Robots-Tag: noindex\n"
-                                   "/site.css\n  Cache-Control: public, max-age=86400\n/theme.css\n  Cache-Control: public, max-age=300\n/fields.js\n  Cache-Control: public, max-age=300\n/watch-page.js\n  Cache-Control: public, max-age=300\n")
+                                   "/site.css\n  Cache-Control: public, max-age=86400\n/theme.css\n  Cache-Control: public, max-age=300\n/fields.js\n  Cache-Control: public, max-age=300\n/watch-page.js\n  Cache-Control: public, max-age=300\n/analytics.js\n  Cache-Control: public, max-age=300\n")
     if os.environ.get("SITE_PUBLIC") == "1" and not SITE_LOCKED:
         # once the preview login is gone, only admin + API (and on-request watch pages) need the Functions middleware; static pages are served
         # directly (faster, and they no longer count against the free plan's daily Functions requests)
