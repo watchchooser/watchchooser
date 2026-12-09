@@ -31,7 +31,7 @@ TERMS = {
   (r"datum(?:sanzeige)?", "Date"), (r"wochentag", "Day"), (r"mondphase", "Moonphase"), (r"zweite zeitzone|zeitzone", "GMT"), (r"stoppuhr", "Chronograph"),
  ],
  "fr": [
-  (r"diamètre", _D), (r"épaisseur", "Thickness"), (r"hauteur", "Height"),
+  (r"diamètre(?: du| de)? boîtier|diamètre", _D), (r"épaisseur(?: du| de)? boîtier|épaisseur", "Thickness"), (r"hauteur(?: du| de)? boîtier|hauteur", "Height"),
   (r"largeur (?:entre (?:les )?cornes|d['’]entrecorne|d['’]attache|de cornes|de bracelet|du bracelet)|entre-?cornes", "Lug width"),
   (r"longueur (?:totale|corne à corne)|corne à corne", "Lug to lug"),
   (r"étanchéité|étanche", "Water resistance"), (r"matière du boîtier|matériau du boîtier|matière|matériau", "Case material"), (r"fond de boîtier|fond", "Caseback"), (r"boîtier", "Case"),
@@ -42,7 +42,7 @@ TERMS = {
   (r"phase de lune|phases de lune", "Moonphase"), (r"second fuseau|deuxième fuseau|fuseau horaire", "GMT"), (r"chronographe", "Chronograph"),
  ],
  "it": [
-  (r"diametro", _D), (r"spessore", "Thickness"), (r"altezza", "Height"),
+  (r"diametro(?: della)? cassa|diametro", _D), (r"spessore(?: della)? cassa|spessore", "Thickness"), (r"altezza", "Height"),
   (r"larghezza (?:delle )?(?:anse|ansa|cinturino)|larghezza", "Lug width"), (r"lunghezza (?:totale|da ansa ad ansa)|interasse", "Lug to lug"),
   (r"impermeabilità|impermeabile|resistenza all['’]acqua", "Water resistance"), (r"materiale (?:della )?cassa|materiale", "Case material"), (r"fondello", "Caseback"), (r"cassa", "Case"),
   (r"movimento|calibro", "Movement"), (r"riserva di carica", "Power reserve"),
@@ -52,7 +52,7 @@ TERMS = {
   (r"fasi lunari|fase lunare", "Moonphase"), (r"fuso orario|secondo fuso", "GMT"), (r"cronografo", "Chronograph"), (r"data", "Date"), (r"giorno", "Day"),
  ],
  "es": [
-  (r"diámetro", _D), (r"grosor|espesor", "Thickness"), (r"altura", "Height"),
+  (r"diámetro(?: de(?: la)?)? caja|diámetro", _D), (r"(?:grosor|espesor)(?: de(?: la)?)? caja|grosor|espesor", "Thickness"), (r"altura", "Height"),
   (r"ancho (?:de (?:las )?)?(?:asas?|cuernos|correa)|anchura (?:de )?(?:asas?|correa)", "Lug width"), (r"distancia entre asas|longitud total|de asa a asa", "Lug to lug"),
   (r"resistencia al agua|sumergible|hermético|estanqueidad", "Water resistance"), (r"material de (?:la )?caja|material", "Case material"), (r"fondo de caja|fondo", "Caseback"), (r"caja", "Case"),
   (r"movimiento|calibre", "Movement"), (r"reserva de marcha", "Power reserve"),
@@ -62,7 +62,7 @@ TERMS = {
   (r"fase lunar|fases lunares", "Moonphase"), (r"huso horario|segundo huso", "GMT"), (r"cronógrafo", "Chronograph"), (r"fecha", "Date"), (r"día", "Day"),
  ],
  "pt": [
-  (r"diâmetro", _D), (r"espessura", "Thickness"), (r"altura", "Height"),
+  (r"diâmetro(?: da)? caixa|diâmetro", _D), (r"espessura(?: da)? caixa|espessura", "Thickness"), (r"altura", "Height"),
   (r"largura (?:da |das )?(?:asas?|pulseira|alça)|largura", "Lug width"), (r"comprimento total|de asa a asa", "Lug to lug"),
   (r"resistência à água|resistência a água|à prova d['’]água|impermeabilidade", "Water resistance"), (r"material (?:da )?caixa|material", "Case material"), (r"fundo", "Caseback"), (r"caixa", "Case"),
   (r"movimento|calibre", "Movement"), (r"reserva de marcha", "Power reserve"),
@@ -175,11 +175,30 @@ def detect(text):
     best = max(counts, key=counts.get)
     return best if counts[best] >= 3 and counts[best] > en * 1.3 else "en"
 
+# Measurement labels that are never English words: translated even when the page as a whole reads as English
+# (an English menu around a German spec table: "Maße: Durchmesser 42 mm, Höhe 13,6 mm").
+_SAFE_EN = {"Diameter", "Height", "Thickness", "Lug width", "Lug to lug", "Water resistance"}
+_SAFE_SKIP = {"diameter", "altura", "hoogte"}   # English already, or too common in English text
+def _safe_rules():
+    out = []
+    for code, rules in TERMS.items():
+        if code in ("ja", "zh"): continue
+        for pat, en in rules:
+            if en in _SAFE_EN and pat not in _SAFE_SKIP:
+                out.append((re.compile(r"(?<![^\W\d_])(?:%s)(?![^\W\d_])" % pat, re.I), en))
+    return out
+_SAFE = None
+
 def to_english(text, lang=None):
     """Spec labels and common values rewritten in English; numbers and everything else are left as they are."""
+    global _SAFE
     if not text: return text
     lang = lang or detect(text)
-    if lang == "en" or lang not in TERMS: return text
+    if lang == "en" or lang not in TERMS:
+        if _SAFE is None: _SAFE = _safe_rules()
+        out = text
+        for rx, en in _SAFE: out = rx.sub(en, out)
+        return out
     out = text
     for rx, en in _rx(lang):
         out = rx.sub(en, out)

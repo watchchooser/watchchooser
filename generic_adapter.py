@@ -238,8 +238,10 @@ def product_from_page(url, html):
     text = "\n".join([htmlmod.unescape(name), desc, props, S.spec_text(en) if en else "", S.spec_text(html)])[:30000]
     text = htmlmod.unescape(re.sub(r"[ \t]+", " ", text))
     image = urljoin(url, image) if image else None
+    meta = re.search(r'<meta[^>]+(?:name|property)="(?:og:)?description"[^>]+content="([^"]{10,600})"', html or "", re.I)
+    prose = "\n".join([htmlmod.unescape(name), desc, htmlmod.unescape(meta.group(1)) if meta else ""])   # the product's own words, no menus
     return {"name": htmlmod.unescape(name).strip(), "price": price, "currency": cur, "available": _avail(avail),
-            "image_url": image, "images": gallery or ([image] if image else []), "variants": variants, "text": text}
+            "image_url": image, "images": gallery or ([image] if image else []), "variants": variants, "text": text, "prose": prose}
 
 def wc_variants(base, p):
     """Variable WooCommerce products: one request per variation (capped) for its price, stock and photo."""
@@ -281,6 +283,7 @@ def wc_products(base):
 
 def _record(brand, url, d, country=None):
     specs = S.parse_specs(d["text"], d["name"])
+    if specs.get("size") is None and d.get("prose"): specs["size"] = S.free_size(d["prose"])
     variants = d.get("variants") or []
     primary = d.get("image_url") or next((v["image_url"] for v in variants if v.get("image_url")), None)
     return S.enrich_record({"brand": brand, "name": d["name"], "url": url, "price": d["price"], "available": d["available"],

@@ -126,7 +126,7 @@ def _mm(t, labels, lo, hi, unitless=False, before=False, not_before=None):
     case diameter (28-55), even when a site lists them under one 'Case size' label."""
     num = r"(\d{1,3}(?:[.,]\d{1,2})?)"
     for m in re.finditer(labels, t, re.I):
-        n = re.search(num + r"\s*(mm)?", t[m.end(): m.end() + 40])
+        n = re.search(num + r"\s*(mm)?", t[m.end(): m.end() + 40], re.I)
         if n and re.search(r"[A-Za-z]{4,}", re.sub(r"\([^)]*\)", "", t[m.end(): m.end() + n.start()])):
             continue  # another label sits between this label and the number
         if n and not_before and re.match(not_before, t[m.end() + n.end(): m.end() + n.end() + 24], re.I):
@@ -140,6 +140,38 @@ def _mm(t, labels, lo, hi, unitless=False, before=False, not_before=None):
             if lo <= v <= hi: return v
     return None
 
+_N = r"(\d{2}(?:[.,]\d{1,2})?)"
+def _dims(t):
+    """Case dimensions given together: 'Diameter/thickness 42.00mm/11.70mm', 'Case size: 43 × 50.5 × 15.5 mm (W × H × T)',
+    'Dimensioni della cassa 40 x 47 x 13 mm', 'Case size - 39*46.5MM', 'Size: 38,5 x 43 mm'."""
+    f = lambda x: float(x.replace(",", "."))
+    m = re.search(r"diameter\s*/\s*(?:thickness|height)\W{0,6}" + _N + r"\s*mm\s*/\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*mm", t, re.I)
+    if m and 20 <= f(m.group(1)) <= 55 and 4 <= f(m.group(2)) <= 20: return {"size": f(m.group(1)), "thick": f(m.group(2))}
+    lab = r"(?:case\s*)?(?:size|dimensions?|dimensioni(?: della cassa)?|maße|abmessungen|measurements?)"
+    x = r"\s*[x×*]\s*"
+    m = re.search(lab + r"[^\d]{0,12}" + _N + x + _N + r"(?:" + x + r"(\d{1,2}(?:[.,]\d{1,2})?))?\s*mm", t, re.I)
+    if not m: return {}
+    a, b = f(m.group(1)), f(m.group(2)); c = f(m.group(3)) if m.group(3) else None
+    out = {}
+    if 20 <= a <= 55: out["size"] = a
+    if 30 <= b <= 65 and b >= a: out["l2l"] = b
+    if c is not None and 4 <= c <= 20: out["thick"] = c
+    return out
+
+def free_size(text):
+    """Last resort for a description with no spec labels: one case size stated in prose ('these trendy 40mm mecha-quartz',
+    'an elegant 36 mm octagonal watch'). Used only when exactly one plausible value is mentioned, ignoring strap, lug,
+    tourbillon and box sizes."""
+    t = text_of(text) if "<" in (text or "") else (text or "")
+    vals = set()
+    for m in re.finditer(r"(\d{2}(?:[.,]\d)?)\s?mm\b", t, re.I):
+        after, before = t[m.end(): m.end() + 30].lower(), t[max(0, m.start() - 30): m.start()].lower()
+        if re.search(r"^\W{0,3}(?:wide\s+)?(?:strap|band|bracelet|lug|nato|rubber|leather|tourbillon|box|buckle|clasp)|^\s*(?:tall|long|high)", after): continue
+        if re.search(r"(?:strap|band|bracelet|lugs?|tourbillon|box|buckle|width of|crown)\W{0,3}(?:\w+\W{1,3})?$", before): continue
+        v = float(m.group(1).replace(",", "."))
+        if 26 <= v <= 55: vals.add(v)
+    return vals.pop() if len(vals) == 1 else None
+
 def parse_specs(raw, title=""):
     title = title or ""
     """Pull the filterable specs out of free text. Unknown stays None."""
@@ -147,12 +179,19 @@ def parse_specs(raw, title=""):
     t = text_of(raw) if "<" in raw else raw
     t = lang.to_english(t)                # a page in another language: its spec labels read as English (lang.py)
     s = {}
-    s["size"] = _mm(t, r"diameter|case\s*width|case\s*size", 28, 55, not_before=r"\s*(?:lug[- ]?to[- ]?lug|l2l)\b(?!\s*[:=\-\u2013]?\s*\d)") \
+    t = re.sub(r"[\u00d8\u2300]\s*(?=\d)", "Diameter ", t)          # "Ø42mm", "⌀ 42 mm"
+    dims = _dims(t)
+    NB = r"\s*(?:lug[- ]?to[- ]?lug|l2l)\b(?!\s*[:=\-\u2013]?\s*\d)"
+    s["size"] = _mm(t, r"(?<!\()(?<!opening )(?<!dial )(?<!glass )(?<!crystal )(?<!tourbillon )(?<!balance )diameter|case\s*width|case\s*size", 28, 55, not_before=NB) \
+        or dims.get("size") \
+        or _mm(t, r"(?<!\()(?<!opening )(?<!dial )(?<!glass )(?<!crystal )(?<!tourbillon )(?<!balance )diameter", 20, 55, not_before=NB) \
+        or _mm(t, r"case\s*:|case\s*measures", 20, 55) \
+        or _mm(t, r"\bsize(?:\s*approx(?:imately|\.)?)?(?=\s*[:\-\u2013]|\s+approx|\s+\d)|(?<!strap )(?<!band )(?<!lug )(?<!bracelet )\bwidth\s*:", 28, 55, not_before=NB) \
         or _mm(title, r"(?!)", 28, 55, before=False) \
         or next((float(x) for x in re.findall(r"(\d{2}(?:\.\d)?)\s*mm", title) if 28 <= float(x) <= 55), None) \
         or _mm(t, r"case|diameter", 28, 55, before=True)
-    s["l2l"] = _mm(t, r"lug[- ]?to[- ]?lug|\bl2l\b|lug\s*length|case\s*length", 35, 65, before=True)
-    s["thick"] = _mm(t, r"thickness|case\s*height|\bheight\b|\bthick\b", 5, 20, before=True)
+    s["l2l"] = _mm(t, r"lug[- ]?to[- ]?lug|\bl2l\b|lug\s*length|case\s*length|length over lugs|length between lugs", 35, 65, before=True) or dims.get("l2l")
+    s["thick"] = _mm(t, r"thickness|case\s*height|\bheight\b|\bthick\b", 5, 20, before=True) or dims.get("thick")
     s["lug"] = _mm(t, r"lug\s*width|distance between lugs|strap\s*(?:size|width)|lug\s*size", 12, 30, unitless=True, before=True)
     if s["lug"] is None:  # "20mm Genuine leather/stainless steel band", "Band width: 20mm"
         for pat in (r"(\d{2}(?:\.\d)?)\s*mm[^\n]{0,40}?\b(?:band|strap|bracelet)\b",
@@ -307,10 +346,56 @@ def page_lines(html):
     lines = (re.sub(r"\s+", " ", l).strip() for l in soup.get_text("\n").split("\n"))
     return [l for l in lines if l]
 
+_UNESC = [("\\u003c", "<"), ("\\u003e", ">"), ("\\u0026", "&"), ('\\"', '"'), ("\\/", "/"), ("\\r", " "), ("\\n", " "), ("\\t", " ")]
+_PAIR_LABEL = re.compile(r"diam|size|width|thick|height|lug|length|water|resist|case|material|movement|calib|crystal|glass|power|weight|strap|band|"
+                         r"durchm|höhe|gehäuse|diamètre|épaisseur|diametro|spessore|diámetro|grosor|dimension|maße|abmessung", re.I)
+def _clean(x):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip(" :")
+
+def spec_pairs(page):
+    """Label/value pairs the page states outright, as 'Label: value' lines: table rows (also ones held inside JSON
+    for variant pickers), label/value elements (Shopify metafields), and Wix rich-text blocks. A bare number under a
+    millimetre label gets its unit: 'Case Size (mm) | 50.0' -> 'Case Size: 50.0 mm', 'Diameter | 35' -> 'Diameter: 35 mm'."""
+    h = page or ""
+    for a, b in _UNESC: h = h.replace(a, b)
+    h = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), h)
+    h = re.sub(r"(?is)<(script|style)\b[^>]*>(?=\s*[^{\[\s])", "", h)   # keep JSON payloads, drop code
+    pairs = []
+    for m in re.finditer(r"(?is)<tr\b[^>]*>\s*<t[hd]\b[^>]*>(.{1,200}?)</t[hd]>\s*<td\b[^>]*>(.{1,300}?)</td>", h):
+        pairs.append((_clean(m.group(1)), _clean(m.group(2))))
+    for m in re.finditer(r'(?is)class="[^"]*(?:label|name|title|key)[^"]*"[^>]*>([^<]{2,50})</\w+>\s*<\w+[^>]*class="[^"]*value[^"]*"[^>]*>(.{1,200}?)</', h):
+        pairs.append((_clean(m.group(1)), _clean(m.group(2))))
+    for m in re.finditer(r"(?is)<dt\b[^>]*>(.{1,120}?)</dt>\s*<dd\b[^>]*>(.{1,300}?)</dd>", h):
+        pairs.append((_clean(m.group(1)), _clean(m.group(2))))
+    wix = [html.unescape(x) for x in re.findall(r'"textData":\{"text":"([^"]{1,300})"', h)]   # Wix: label and value are separate text nodes
+    out, seen = [], set()
+    for lab, val in pairs:
+        if not lab or not val or len(lab) > 60 or not _PAIR_LABEL.search(lab): continue
+        if re.fullmatch(r"\d{1,3}(?:[.,]\d{1,2})?", val) and re.search(r"\(mm\)|\bmm\b|diam|thick|height|width|size|lug|durchm|höhe|diamètre|épaisseur", lab, re.I):
+            val += " mm"
+        lab = re.sub(r"\s*\((?:mm|in mm)\)", "", lab, flags=re.I)
+        line = f"{lab}: {val}"
+        if line.lower() not in seen: seen.add(line.lower()); out.append(line)
+    if wix:
+        got = {}
+        for w in wix:
+            mm = re.fullmatch(r"\s*(\d{2}(?:[.,]\d{1,2})?)\s*mm\s*", w)
+            if not mm: out.append(w) if len(w) < 200 else None; continue
+            v = float(mm.group(1).replace(",", "."))
+            if "size" not in got and 20 <= v <= 55: got["size"] = 1; out.append(f"Diameter: {w.strip()}")
+            elif "size" in got and "thick" not in got and 5 <= v <= 20: got["thick"] = 1; out.append(f"Thickness: {w.strip()}")
+            else: out.append(w)
+    return "\n".join(out)
+
 def spec_text(html):
     """The specs block of a rendered product page ("THE DETAILS", "Specifications", ...).
     Shopify's products.json only carries the marketing description; many themes render the
     real specs in a separate section, so they have to come from the page itself."""
+    pairs = spec_pairs(html)
+    body = _spec_block(html)
+    return (pairs + "\n" + body) if pairs else body
+
+def _spec_block(html):
     lines = page_lines(html)
     def block(i, n=80):
         out = []
@@ -358,7 +443,7 @@ def shopify_variants(p):
     if len(out) == 1 and out[0]["name"] in ("Default Title", ""): return []
     return out
 
-LANG_VERSION = 1     # records read since lang.py (non-English pages) carry lang_v; older ones with no size at all are re-read once
+LANG_VERSION = 2     # bump when parsing improves: records with no size and no thickness are re-read once (2: table rows, dimension strings, Wix, tags, prose)
 PARSER_VERSION = 1   # bump when parse_specs/spec_text change, so the next scrape re-reads every product page
 
 def load_previous(path="watches.json"):
@@ -411,12 +496,18 @@ def english_of(url, html):
 
 def to_record(brand, base, p, currency=None, page_html=None, country=None, page_html_en=None):
     title = p.get("title") or ""
-    body = parse_specs(p.get("body_html"), title)
+    tags = p.get("tags") or []
+    tags = tags.split(",") if isinstance(tags, str) else tags
+    tag_text = "\n".join(t.strip() for t in tags if ":" in t)        # spec tags: "Width: 37mm", "Movement: quartz"
+    body = parse_specs((p.get("body_html") or "") + ("\n" + tag_text if tag_text else ""), title)
     specs, source = body, "description"
     if page_html:
         specs, source = merge_specs(parse_specs(spec_text(page_html), title), body), "page"
         if page_html_en:                                # the same page in English: its values win, the native page fills gaps
             specs = merge_specs(parse_specs(spec_text(page_html_en), title), specs)
+    if specs.get("size") is None:                       # nothing labelled: one size stated in the description or the page summary
+        meta = re.search(r'<meta[^>]+(?:name|property)="(?:og:)?description"[^>]+content="([^"]{10,600})"', page_html or "", re.I)
+        specs["size"] = free_size(title) or free_size((p.get("body_html") or "") + "\n" + (html.unescape(meta.group(1)) if meta else ""))
     variants = shopify_variants(p)
     prices = [float(v["price"]) for v in p.get("variants", []) if v.get("price")]
     price = min(prices) if prices else None
