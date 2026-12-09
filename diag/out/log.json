@@ -1,87 +1,19 @@
 [
  {
-  "url": "https://www.adinawatches.com.au/product/ladies-100m-oceaneer-cm56-t1xb/",
-  "key": "fc476db751",
+  "url": "https://mezeiwatchcompany.com/online-store/ols/products/maroon-fume-limited-edition",
+  "key": "21a8bf963a",
   "kind": "html",
   "status": 200,
-  "bytes": 189255,
-  "final": "https://www.adinawatches.com.au/product/ladies-100m-oceaneer-cm56-t1xb/",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": 100,
-   "mov": null,
-   "mat": "Stainless steel"
-  }
+  "bytes": 119759,
+  "final": "https://mezeiwatchcompany.com/online-store/ols/products/maroon-fume-limited-edition"
  },
  {
-  "url": "https://www.adinawatches.com.au/product/adina_oceaneer_sports_watch_nk129_s2xb/",
-  "key": "966aa1d0c4",
-  "kind": "html",
-  "status": 200,
-  "bytes": 194124,
-  "final": "https://www.adinawatches.com.au/product/adina_oceaneer_sports_watch_nk129_s2xb/",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": 100,
-   "mov": null,
-   "mat": "Stainless steel"
-  }
- },
- {
-  "url": "https://mdm-uhren.ch/p/l3/",
-  "key": "4c2bb8edd3",
-  "kind": "html",
-  "status": 200,
-  "bytes": 475530,
-  "final": "https://mdm-uhren.ch/p/l3/",
-  "parsed": {
-   "size": 40.5,
-   "thick": 12.99,
-   "lug": null,
-   "l2l": 47.7,
-   "wr": null,
-   "mov": "Automatic",
-   "mat": null
-  }
- },
- {
-  "url": "https://mdm-uhren.ch/p/chrono-modern-rattrapante-rot/",
-  "key": "c12dd36d5a",
-  "kind": "html",
-  "status": 200,
-  "bytes": 479965,
-  "final": "https://mdm-uhren.ch/p/chrono-modern-rattrapante-rot/",
-  "parsed": {
-   "size": 45.0,
-   "thick": null,
-   "lug": null,
-   "l2l": 53.5,
-   "wr": 100,
-   "mov": "Automatic",
-   "mat": null
-  }
- },
- {
-  "url": "https://bellross.com/products/br-05-kintsugi-black-ceramic",
-  "key": "c5935ca697",
-  "kind": "html",
-  "status": 404,
-  "bytes": 1771763,
-  "final": "https://bellross.com/products/br-05-kintsugi-black-ceramic"
- },
- {
-  "url": "https://bellross.com/products/br-05-kintsugi-black-ceramic.js",
-  "key": "c5935ca697",
+  "url": "https://mezeiwatchcompany.com/online-store/ols/products/maroon-fume-limited-edition.js",
+  "key": "21a8bf963a",
   "kind": "json",
   "status": 404,
-  "bytes": 0,
-  "final": "https://bellross.com/products/br-05-kintsugi-black-ceramic.js",
+  "bytes": 24,
+  "final": "https://mezeiwatchcompany.com/online-store/ols/products/maroon-fume-limited-edition.js",
   "parsed": {
    "size": null,
    "thick": null,
@@ -93,911 +25,692 @@
   }
  },
  {
-  "url": "https://bellross.com/products/br-05-air-france-a220",
-  "key": "a7705b5cf9",
+  "url": "https://www.driftelement.com/products/nitro-gold-series",
+  "key": "5c6f28893c",
   "kind": "html",
   "status": 200,
-  "bytes": 1831665,
-  "final": "https://bellross.com/products/br-05-air-france-a220"
+  "bytes": 789690,
+  "final": "https://www.driftelement.com/products/nitro-gold-series"
  },
  {
-  "url": "https://bellross.com/products/br-05-air-france-a220.js",
-  "key": "a7705b5cf9",
+  "url": "https://www.driftelement.com/products/nitro-gold-series.js",
+  "key": "5c6f28893c",
   "kind": "json",
   "status": 200,
-  "bytes": 5687,
-  "final": "https://bellross.com/products/br-05-air-france-a220.js",
+  "bytes": 2982,
+  "final": "https://www.driftelement.com/products/nitro-gold-series.js",
   "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
+   "size": 42.0,
+   "thick": 12.0,
+   "lug": 22.0,
    "l2l": null,
-   "wr": null,
-   "mov": null,
-   "mat": null
-  }
- },
- {
-  "url": "https://theoremawatches.com/products/dual-time-copenhagen-by-theorema-germany-gm-111-13-red",
-  "key": "53466cd5f2",
-  "kind": "html",
-  "status": 200,
-  "bytes": 278012,
-  "final": "https://theoremawatches.com/products/dual-time-copenhagen-by-theorema-germany-gm-111-13-red"
- },
- {
-  "url": "https://theoremawatches.com/products/dual-time-copenhagen-by-theorema-germany-gm-111-13-red.js",
-  "key": "53466cd5f2",
-  "kind": "json",
-  "status": 200,
-  "bytes": 7860,
-  "final": "https://theoremawatches.com/products/dual-time-copenhagen-by-theorema-germany-gm-111-13-red.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": 50,
-   "mov": "Automatic",
-   "mat": "Stainless steel"
-  }
- },
- {
-  "url": "https://theoremawatches.com/products/macau-3011-8",
-  "key": "e8569d8baf",
-  "kind": "html",
-  "status": 200,
-  "bytes": 273923,
-  "final": "https://theoremawatches.com/products/macau-3011-8"
- },
- {
-  "url": "https://theoremawatches.com/products/macau-3011-8.js",
-  "key": "e8569d8baf",
-  "kind": "json",
-  "status": 200,
-  "bytes": 12658,
-  "final": "https://theoremawatches.com/products/macau-3011-8.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": 50,
-   "mov": "Automatic",
-   "mat": "Stainless steel"
-  }
- },
- {
-  "url": "https://www.oblvlowatches.com/product/automatic-white-dial-rose-gold-watch-for-men-vmq-pwwl",
-  "key": "967634f44a",
-  "kind": "html",
-  "status": 200,
-  "bytes": 289142,
-  "final": "https://www.oblvlowatches.com/product/automatic-white-dial-rose-gold-watch-for-men-vmq-pwwl",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
-   "mov": "Automatic",
-   "mat": "Stainless steel"
-  }
- },
- {
-  "url": "https://www.oblvlowatches.com/product/bw-ylbl",
-  "key": "4fad6a685a",
-  "kind": "html",
-  "status": 200,
-  "bytes": 271314,
-  "final": "https://www.oblvlowatches.com/product/bw-ylbl",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
+   "wr": 30,
    "mov": "Quartz",
    "mat": null
   }
  },
  {
-  "url": "https://corrigia.com/products/custom-made-l11-italiana",
-  "key": "bcb607b729",
+  "url": "https://www.proximawatches.com/index.php?route=common/home",
+  "key": "eb9909c10e",
   "kind": "html",
   "status": 200,
-  "bytes": 785475,
-  "final": "https://corrigia.com/en-usa/products/custom-made-l11-italiana"
- },
- {
-  "url": "https://corrigia.com/products/custom-made-l11-italiana.js",
-  "key": "bcb607b729",
-  "kind": "json",
-  "status": 200,
-  "bytes": 40625,
-  "final": "https://corrigia.com/products/custom-made-l11-italiana.js",
+  "bytes": 526347,
+  "final": "https://www.proximawatches.com/index.php?route=common/home",
   "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": 19.0,
-   "l2l": null,
-   "wr": null,
-   "mov": null,
-   "mat": null
-  }
- },
- {
-  "url": "https://corrigia.com/products/custom-made-l10-regia-marina",
-  "key": "864dcd1484",
-  "kind": "html",
-  "status": 200,
-  "bytes": 774300,
-  "final": "https://corrigia.com/en-usa/products/custom-made-l10-regia-marina"
- },
- {
-  "url": "https://corrigia.com/products/custom-made-l10-regia-marina.js",
-  "key": "864dcd1484",
-  "kind": "json",
-  "status": 200,
-  "bytes": 39058,
-  "final": "https://corrigia.com/products/custom-made-l10-regia-marina.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": 19.0,
-   "l2l": null,
-   "wr": null,
-   "mov": null,
-   "mat": null
-  }
- },
- {
-  "url": "https://www.armandnicolet.com/product-page/a487agn-nr-gg2710n",
-  "key": "2a4644bf48",
-  "kind": "html",
-  "status": 200,
-  "bytes": 1976165,
-  "final": "https://www.armandnicolet.com/product-page/a487agn-nr-gg2710n",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
-   "mov": "Automatic",
-   "mat": "Ceramic"
-  }
- },
- {
-  "url": "https://www.armandnicolet.com/product-page/a151saa-sp-ma150",
-  "key": "5e2b434e0e",
-  "kind": "html",
-  "status": 200,
-  "bytes": 1976847,
-  "final": "https://www.armandnicolet.com/product-page/a151saa-sp-ma150",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
-   "mov": "Quartz",
-   "mat": "Stainless steel"
-  }
- },
- {
-  "url": "https://spechtandsohne.com/product/avant-garde-gray-edition/",
-  "key": "db0e058c1c",
-  "kind": "html",
-  "status": 200,
-  "bytes": 489411,
-  "final": "https://spechtandsohne.com/product/avant-garde-gray-edition/",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
-   "mov": "Quartz",
-   "mat": "Stainless steel"
-  }
- },
- {
-  "url": "https://spechtandsohne.com/product/architekt-white-edition/",
-  "key": "616b0bb0be",
-  "kind": "html",
-  "status": 200,
-  "bytes": 501300,
-  "final": "https://spechtandsohne.com/product/architekt-white-edition/",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": 50,
-   "mov": "Automatic",
-   "mat": "Stainless steel"
-  }
- },
- {
-  "url": "https://www.kelton.fr/products/montre-jungle-sumatra",
-  "key": "589157faf4",
-  "kind": "html",
-  "status": 200,
-  "bytes": 609132,
-  "final": "https://www.kelton.fr/en/products/jungle-sumatra-watch"
- },
- {
-  "url": "https://www.kelton.fr/products/montre-jungle-sumatra.js",
-  "key": "589157faf4",
-  "kind": "json",
-  "status": 200,
-  "bytes": 4951,
-  "final": "https://www.kelton.fr/products/montre-jungle-sumatra.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": 18.0,
-   "l2l": null,
-   "wr": null,
-   "mov": "Quartz",
-   "mat": null
-  }
- },
- {
-  "url": "https://www.kelton.fr/products/montre-chapal-chronographe-1972-skyblue",
-  "key": "48d584eb5b",
-  "kind": "html",
-  "status": 200,
-  "bytes": 587693,
-  "final": "https://www.kelton.fr/en/products/chronograph-1972-skyblue-chapal-watch"
- },
- {
-  "url": "https://www.kelton.fr/products/montre-chapal-chronographe-1972-skyblue.js",
-  "key": "48d584eb5b",
-  "kind": "json",
-  "status": 200,
-  "bytes": 3771,
-  "final": "https://www.kelton.fr/products/montre-chapal-chronographe-1972-skyblue.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
+   "size": 42.0,
+   "thick": 11.2,
    "lug": 20.0,
-   "l2l": null,
-   "wr": null,
+   "l2l": 45.0,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://aryonwatches.com/products/aryon-waves-automatic-terra",
+  "key": "b48bbeaa15",
+  "kind": "html",
+  "status": 200,
+  "bytes": 458291,
+  "final": "https://aryonwatches.com/products/aryon-waves-automatic-terra"
+ },
+ {
+  "url": "https://aryonwatches.com/products/aryon-waves-automatic-terra.js",
+  "key": "b48bbeaa15",
+  "kind": "json",
+  "status": 200,
+  "bytes": 7772,
+  "final": "https://aryonwatches.com/products/aryon-waves-automatic-terra.js",
+  "parsed": {
+   "size": 42.0,
+   "thick": 11.0,
+   "lug": null,
+   "l2l": 45.0,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.batiscafo.store/product-page/titanium-meteorite-dial-batiscafo-zero47-1000",
+  "key": "592aa28d07",
+  "kind": "html",
+  "status": 200,
+  "bytes": 1486499,
+  "final": "https://www.batiscafo.store/product-page/titanium-meteorite-dial-batiscafo-zero47-1000",
+  "parsed": {
+   "size": 47.0,
+   "thick": 15.8,
+   "lug": 24.0,
+   "l2l": 45.3,
+   "wr": 1000,
+   "mov": "Automatic",
+   "mat": null
+  }
+ },
+ {
+  "url": "https://www.zealandic.co.nz/products/iceborne-burgundy",
+  "key": "359a1a4c3d",
+  "kind": "html",
+  "status": 200,
+  "bytes": 1165634,
+  "final": "https://www.zealandic.co.nz/products/iceborne-burgundy"
+ },
+ {
+  "url": "https://www.zealandic.co.nz/products/iceborne-burgundy.js",
+  "key": "359a1a4c3d",
+  "kind": "json",
+  "status": 200,
+  "bytes": 18363,
+  "final": "https://www.zealandic.co.nz/products/iceborne-burgundy.js",
+  "parsed": {
+   "size": 39.0,
+   "thick": 12.0,
+   "lug": 20.0,
+   "l2l": 47.0,
+   "wr": 200,
    "mov": null,
    "mat": "Stainless steel"
   }
  },
  {
-  "url": "https://www.artya.com/product-page/curvy-purity-tourbillon-jade-watch",
-  "key": "2660b5c2c4",
+  "url": "https://bruviktime.com/products/bruvik-fjord-n2-0-sognefjorden",
+  "key": "ebb5eeda10",
   "kind": "html",
   "status": 200,
-  "bytes": 1984592,
-  "final": "https://www.artya.com/product-page/curvy-purity-tourbillon-jade-watch",
+  "bytes": 349196,
+  "final": "https://bruviktime.com/products/bruvik-fjord-n2-0-sognefjorden"
+ },
+ {
+  "url": "https://bruviktime.com/products/bruvik-fjord-n2-0-sognefjorden.js",
+  "key": "ebb5eeda10",
+  "kind": "json",
+  "status": 200,
+  "bytes": 8519,
+  "final": "https://bruviktime.com/products/bruvik-fjord-n2-0-sognefjorden.js",
+  "parsed": {
+   "size": 40.0,
+   "thick": 10.3,
+   "lug": null,
+   "l2l": 46.0,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.oblvlowatches.com/product/hm-series44mmsteel-with-rubber-automaticblack-dial-hm-gt-d-bbbr",
+  "key": "30e77388a8",
+  "kind": "html",
+  "status": 200,
+  "bytes": 297818,
+  "final": "https://www.oblvlowatches.com/product/hm-series44mmsteel-with-rubber-automaticblack-dial-hm-gt-d-bbbr",
+  "parsed": {
+   "size": 44.0,
+   "thick": 12.0,
+   "lug": null,
+   "l2l": null,
+   "wr": null,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.azimuthwatch.com/product-page/back-in-time",
+  "key": "2a29c9ced4",
+  "kind": "html",
+  "status": 200,
+  "bytes": 2007335,
+  "final": "https://www.azimuthwatch.com/product-page/back-in-time",
   "parsed": {
    "size": null,
-   "thick": null,
+   "thick": 5.7,
    "lug": null,
    "l2l": null,
    "wr": 30,
-   "mov": null,
-   "mat": null
-  }
- },
- {
-  "url": "https://www.artya.com/product-page/aquasaphir-blue-wave",
-  "key": "4b534a47bb",
-  "kind": "html",
-  "status": 200,
-  "bytes": 1983859,
-  "final": "https://www.artya.com/product-page/aquasaphir-blue-wave",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
    "mov": "Automatic",
-   "mat": null
+   "mat": "Stainless steel"
   }
  },
  {
-  "url": "https://rockwelltime.com/products/coliseum-fit-army-red-watch",
-  "key": "f12f1bc71f",
+  "url": "https://www.vertigowatches.com/products/vertigo-viator-gmt-il-verde",
+  "key": "cdda6a8745",
   "kind": "html",
   "status": 200,
-  "bytes": 583655,
-  "final": "https://rockwelltime.com/products/coliseum-fit-army-red-watch"
+  "bytes": 1064039,
+  "final": "https://www.vertigowatches.com/en/products/vertigo-viator-gmt-il-verde"
  },
  {
-  "url": "https://rockwelltime.com/products/coliseum-fit-army-red-watch.js",
-  "key": "f12f1bc71f",
+  "url": "https://www.vertigowatches.com/products/vertigo-viator-gmt-il-verde.js",
+  "key": "cdda6a8745",
   "kind": "json",
   "status": 200,
-  "bytes": 12926,
-  "final": "https://rockwelltime.com/products/coliseum-fit-army-red-watch.js",
+  "bytes": 8110,
+  "final": "https://www.vertigowatches.com/products/vertigo-viator-gmt-il-verde.js",
   "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": 100,
-   "mov": "Automatic",
-   "mat": null
-  }
- },
- {
-  "url": "https://rockwelltime.com/products/99-silver-gold",
-  "key": "1308acd6e8",
-  "kind": "html",
-  "status": 200,
-  "bytes": 516195,
-  "final": "https://rockwelltime.com/products/99-silver-gold"
- },
- {
-  "url": "https://rockwelltime.com/products/99-silver-gold.js",
-  "key": "1308acd6e8",
-  "kind": "json",
-  "status": 200,
-  "bytes": 4536,
-  "final": "https://rockwelltime.com/products/99-silver-gold.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
-   "mov": null,
-   "mat": null
-  }
- },
- {
-  "url": "https://be.slow-watches.com/product/solar-03/",
-  "key": "51833804f1",
-  "kind": "html",
-  "status": 200,
-  "bytes": 234012,
-  "final": "https://be.slow-watches.com/product/solar-03/",
-  "parsed": {
-   "size": 40.0,
-   "thick": 10.0,
-   "lug": null,
-   "l2l": 40.0,
-   "wr": 50,
-   "mov": "Solar",
-   "mat": null
-  }
- },
- {
-  "url": "https://be.slow-watches.com/product/solar-05/",
-  "key": "d578d7a235",
-  "kind": "html",
-  "status": 200,
-  "bytes": 235724,
-  "final": "https://be.slow-watches.com/product/solar-05/",
-  "parsed": {
-   "size": 40.0,
-   "thick": 10.0,
-   "lug": null,
-   "l2l": 40.0,
-   "wr": 50,
-   "mov": "Solar",
-   "mat": null
-  }
- },
- {
-  "url": "https://mrjoneswatches.com/products/m1",
-  "key": "021c41445a",
-  "kind": "html",
-  "status": 200,
-  "bytes": 351246,
-  "final": "https://mrjoneswatches.com/products/m1"
- },
- {
-  "url": "https://mrjoneswatches.com/products/m1.js",
-  "key": "021c41445a",
-  "kind": "json",
-  "status": 200,
-  "bytes": 11900,
-  "final": "https://mrjoneswatches.com/products/m1.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
-   "mov": "Quartz",
-   "mat": null
-  }
- },
- {
-  "url": "https://mrjoneswatches.com/products/starcatcher-1",
-  "key": "5a7eb33d91",
-  "kind": "html",
-  "status": 200,
-  "bytes": 305987,
-  "final": "https://mrjoneswatches.com/products/starcatcher-1"
- },
- {
-  "url": "https://mrjoneswatches.com/products/starcatcher-1.js",
-  "key": "5a7eb33d91",
-  "kind": "json",
-  "status": 200,
-  "bytes": 11165,
-  "final": "https://mrjoneswatches.com/products/starcatcher-1.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
-   "mov": "Quartz",
-   "mat": null
-  }
- },
- {
-  "url": "https://undone.com/products/vintage-killy-sport-orange",
-  "key": "f0ef9a9cbe",
-  "kind": "html",
-  "status": 200,
-  "bytes": 562479,
-  "final": "https://undone.com/products/urban-vintage-killy"
- },
- {
-  "url": "https://undone.com/products/vintage-killy-sport-orange.js",
-  "key": "f0ef9a9cbe",
-  "kind": "json",
-  "status": 404,
-  "bytes": 0,
-  "final": "https://undone.com/products/vintage-killy-sport-orange.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
-   "mov": "Meca-quartz",
-   "mat": null
-  }
- },
- {
-  "url": "https://undone.com/products/vintage-killy-rally",
-  "key": "acfa49ee90",
-  "kind": "html",
-  "status": 200,
-  "bytes": 533289,
-  "final": "https://undone.com/products/vintage-killy-rally"
- },
- {
-  "url": "https://undone.com/products/vintage-killy-rally.js",
-  "key": "acfa49ee90",
-  "kind": "json",
-  "status": 200,
-  "bytes": 5312,
-  "final": "https://undone.com/products/vintage-killy-rally.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
-   "mov": "Meca-quartz",
-   "mat": null
-  }
- },
- {
-  "url": "https://nubeowatches.com/products/aluminaut-automatic-aqua-pulse-nb-6115-ii",
-  "key": "4c1179538e",
-  "kind": "html",
-  "status": 200,
-  "bytes": 636814,
-  "final": "https://nubeowatches.com/products/aluminaut-automatic-aqua-pulse-nb-6115-ii"
- },
- {
-  "url": "https://nubeowatches.com/products/aluminaut-automatic-aqua-pulse-nb-6115-ii.js",
-  "key": "4c1179538e",
-  "kind": "json",
-  "status": 200,
-  "bytes": 4743,
-  "final": "https://nubeowatches.com/products/aluminaut-automatic-aqua-pulse-nb-6115-ii.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
+   "size": 39.0,
+   "thick": 14.2,
    "lug": 20.0,
-   "l2l": null,
-   "wr": 1000,
-   "mov": "Automatic",
-   "mat": "Stainless steel"
-  }
- },
- {
-  "url": "https://nubeowatches.com/products/ventana-automatic-star-trek-starfleet-limited-edition-ops-red-nb-6104-03",
-  "key": "9e04b43e13",
-  "kind": "html",
-  "status": 200,
-  "bytes": 622120,
-  "final": "https://nubeowatches.com/products/ventana-automatic-star-trek-starfleet-limited-edition-ops-red-nb-6104-03"
- },
- {
-  "url": "https://nubeowatches.com/products/ventana-automatic-star-trek-starfleet-limited-edition-ops-red-nb-6104-03.js",
-  "key": "9e04b43e13",
-  "kind": "json",
-  "status": 200,
-  "bytes": 6396,
-  "final": "https://nubeowatches.com/products/ventana-automatic-star-trek-starfleet-limited-edition-ops-red-nb-6104-03.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": 24.0,
-   "l2l": null,
-   "wr": 1000,
-   "mov": "Automatic",
-   "mat": "Stainless steel"
-  }
- },
- {
-  "url": "https://rgmt.co/products/everlight-sdv-automatic-grey-rg-8012-44-set-c-03",
-  "key": "aef94a1fc5",
-  "kind": "html",
-  "status": 200,
-  "bytes": 355756,
-  "final": "https://rgmt.co/products/everlight-sdv-automatic-grey-rg-8012-44-set-c-03"
- },
- {
-  "url": "https://rgmt.co/products/everlight-sdv-automatic-grey-rg-8012-44-set-c-03.js",
-  "key": "aef94a1fc5",
-  "kind": "json",
-  "status": 200,
-  "bytes": 3122,
-  "final": "https://rgmt.co/products/everlight-sdv-automatic-grey-rg-8012-44-set-c-03.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
+   "l2l": 46.0,
    "wr": 300,
    "mov": "Automatic",
    "mat": "Stainless steel"
   }
  },
  {
-  "url": "https://rgmt.co/products/himars-skeleton-automatic-grey-rg-8063-66",
-  "key": "0e8b3ede5e",
+  "url": "https://hoffmanwatches.com/products/pine2",
+  "key": "258851071e",
   "kind": "html",
   "status": 200,
-  "bytes": 371651,
-  "final": "https://rgmt.co/products/himars-skeleton-automatic-grey-rg-8063-66"
+  "bytes": 653885,
+  "final": "https://hoffmanwatches.com/products/pine2"
  },
  {
-  "url": "https://rgmt.co/products/himars-skeleton-automatic-grey-rg-8063-66.js",
-  "key": "0e8b3ede5e",
+  "url": "https://hoffmanwatches.com/products/pine2.js",
+  "key": "258851071e",
   "kind": "json",
   "status": 200,
-  "bytes": 5076,
-  "final": "https://rgmt.co/products/himars-skeleton-automatic-grey-rg-8063-66.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": 100,
-   "mov": "Automatic",
-   "mat": "Stainless steel"
-  }
- },
- {
-  "url": "https://benlydesignwatch.com/products/lighthouse-n",
-  "key": "4ac8e458ce",
-  "kind": "html",
-  "status": 200,
-  "bytes": 539953,
-  "final": "https://benlydesignwatch.com/products/lighthouse-n"
- },
- {
-  "url": "https://benlydesignwatch.com/products/lighthouse-n.js",
-  "key": "4ac8e458ce",
-  "kind": "json",
-  "status": 200,
-  "bytes": 17123,
-  "final": "https://benlydesignwatch.com/products/lighthouse-n.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": 13.5,
-   "l2l": null,
-   "wr": 50,
-   "mov": "Quartz",
-   "mat": "Stainless steel"
-  }
- },
- {
-  "url": "https://benlydesignwatch.com/products/steel-tank",
-  "key": "150b56744f",
-  "kind": "html",
-  "status": 200,
-  "bytes": 493977,
-  "final": "https://benlydesignwatch.com/products/steel-tank"
- },
- {
-  "url": "https://benlydesignwatch.com/products/steel-tank.js",
-  "key": "150b56744f",
-  "kind": "json",
-  "status": 200,
-  "bytes": 11756,
-  "final": "https://benlydesignwatch.com/products/steel-tank.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": 13.5,
-   "l2l": null,
-   "wr": 50,
-   "mov": "Automatic",
-   "mat": "Stainless steel"
-  }
- },
- {
-  "url": "https://tsarbomba.com/products/tb8218cm",
-  "key": "411bf76c44",
-  "kind": "html",
-  "status": 200,
-  "bytes": 965358,
-  "final": "https://tsarbomba.com/products/tb8218cm"
- },
- {
-  "url": "https://tsarbomba.com/products/tb8218cm.js",
-  "key": "411bf76c44",
-  "kind": "json",
-  "status": 200,
-  "bytes": 14327,
-  "final": "https://tsarbomba.com/products/tb8218cm.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": 100,
-   "mov": "Automatic",
-   "mat": null
-  }
- },
- {
-  "url": "https://tsarbomba.com/products/tb8208cf-mc-us",
-  "key": "925797066d",
-  "kind": "html",
-  "status": 200,
-  "bytes": 913732,
-  "final": "https://tsarbomba.com/products/tb8208cf-mc-us"
- },
- {
-  "url": "https://tsarbomba.com/products/tb8208cf-mc-us.js",
-  "key": "925797066d",
-  "kind": "json",
-  "status": 200,
-  "bytes": 28130,
-  "final": "https://tsarbomba.com/products/tb8208cf-mc-us.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": 50,
-   "mov": "Automatic",
-   "mat": null
-  }
- },
- {
-  "url": "https://www.revelot.com/products/terra-38-nishikigoi-arrival-may-june",
-  "key": "b8968ebaf9",
-  "kind": "html",
-  "status": 200,
-  "bytes": 581364,
-  "final": "https://www.revelot.com/products/terra-38-nishikigoi-arrival-may-june"
- },
- {
-  "url": "https://www.revelot.com/products/terra-38-nishikigoi-arrival-may-june.js",
-  "key": "b8968ebaf9",
-  "kind": "json",
-  "status": 200,
-  "bytes": 8827,
-  "final": "https://www.revelot.com/products/terra-38-nishikigoi-arrival-may-june.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": 100,
-   "mov": "Automatic",
-   "mat": "Stainless steel"
-  }
- },
- {
-  "url": "https://www.revelot.com/products/hexmariner-39-light-cnc",
-  "key": "558304733e",
-  "kind": "html",
-  "status": 200,
-  "bytes": 420614,
-  "final": "https://www.revelot.com/products/hexmariner-39-light-cnc"
- },
- {
-  "url": "https://www.revelot.com/products/hexmariner-39-light-cnc.js",
-  "key": "558304733e",
-  "kind": "json",
-  "status": 200,
-  "bytes": 6546,
-  "final": "https://www.revelot.com/products/hexmariner-39-light-cnc.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": 200,
-   "mov": "Quartz",
-   "mat": "Carbon"
-  }
- },
- {
-  "url": "https://atlanticwatches.ch/fr/shop/montres-pour-hommes/seasport-chronograph/seasport-chronograph-anthracite/",
-  "key": "fb171c5aa0",
-  "kind": "html",
-  "status": 200,
-  "bytes": 181821,
-  "final": "https://atlanticwatches.ch/fr/shop/montres-pour-hommes/seasport-chronograph/seasport-chronograph-anthracite/",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
-   "mov": null,
-   "mat": null
-  }
- },
- {
-  "url": "https://atlanticwatches.ch/de/shop/herren-uhren/seasport-chrono-de/seasport-chronograph-anthrazit/",
-  "key": "f837c333d9",
-  "kind": "html",
-  "status": 200,
-  "bytes": 179135,
-  "final": "https://atlanticwatches.ch/de/shop/herren-uhren/seasport-chrono-de/seasport-chronograph-anthrazit/",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
-   "mov": null,
-   "mat": null
-  }
- },
- {
-  "url": "https://ikepod.com/products/megapode-chrono-neuve-de-stock",
-  "key": "3041d0cc96",
-  "kind": "html",
-  "status": 200,
-  "bytes": 214819,
-  "final": "https://ikepod.com/en-us/products/megapode-chrono-nos"
- },
- {
-  "url": "https://ikepod.com/products/megapode-chrono-neuve-de-stock.js",
-  "key": "3041d0cc96",
-  "kind": "json",
-  "status": 200,
-  "bytes": 4340,
-  "final": "https://ikepod.com/products/megapode-chrono-neuve-de-stock.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
-   "mov": null,
-   "mat": null
-  }
- },
- {
-  "url": "https://ikepod.com/products/seaslug-neuve-de-stock",
-  "key": "ab8259b91f",
-  "kind": "html",
-  "status": 200,
-  "bytes": 210580,
-  "final": "https://ikepod.com/en-us/products/seaslug-new-old-stock"
- },
- {
-  "url": "https://ikepod.com/products/seaslug-neuve-de-stock.js",
-  "key": "ab8259b91f",
-  "kind": "json",
-  "status": 200,
-  "bytes": 2819,
-  "final": "https://ikepod.com/products/seaslug-neuve-de-stock.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
-   "mov": "Automatic",
-   "mat": null
-  }
- },
- {
-  "url": "https://waidzeit.eu/products/confidence-chronograph",
-  "key": "3a02e518cb",
-  "kind": "html",
-  "status": 200,
-  "bytes": 438249,
-  "final": "https://waidzeit.eu/products/confidence-chronograph"
- },
- {
-  "url": "https://waidzeit.eu/products/confidence-chronograph.js",
-  "key": "3a02e518cb",
-  "kind": "json",
-  "status": 200,
-  "bytes": 9160,
-  "final": "https://waidzeit.eu/products/confidence-chronograph.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
-   "mov": "Automatic",
-   "mat": null
-  }
- },
- {
-  "url": "https://waidzeit.eu/products/courage-chronograph",
-  "key": "441c72e416",
-  "kind": "html",
-  "status": 200,
-  "bytes": 435998,
-  "final": "https://waidzeit.eu/products/courage-chronograph"
- },
- {
-  "url": "https://waidzeit.eu/products/courage-chronograph.js",
-  "key": "441c72e416",
-  "kind": "json",
-  "status": 200,
-  "bytes": 8898,
-  "final": "https://waidzeit.eu/products/courage-chronograph.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": null,
-   "mov": "Automatic",
-   "mat": "Stainless steel"
-  }
- },
- {
-  "url": "https://meistersinger.com/de/produkt/edition-pangaea/",
-  "key": "a319002223",
-  "kind": "html",
-  "status": 200,
-  "bytes": 409911,
-  "final": "https://meistersinger.com/de/produkt/edition-pangaea/",
+  "bytes": 6317,
+  "final": "https://hoffmanwatches.com/products/pine2.js",
   "parsed": {
    "size": 40.0,
-   "thick": 11.7,
+   "thick": 12.0,
    "lug": 20.0,
    "l2l": null,
    "wr": 50,
-   "mov": null,
-   "mat": "Stainless steel"
+   "mov": "Quartz",
+   "mat": null
   }
  },
  {
-  "url": "https://meistersinger.com/de/produkt/edition-panthero-jumping-hour-guillochage-blau/",
-  "key": "08499228c5",
+  "url": "https://arcanaut.watch/products/arc-ii-fordite-old-original",
+  "key": "7327a83a71",
   "kind": "html",
   "status": 200,
-  "bytes": 416854,
-  "final": "https://meistersinger.com/de/produkt/edition-panthero-jumping-hour-guillochage-blau/",
+  "bytes": 798980,
+  "final": "https://arcanaut.watch/products/arc-ii-fordite-old-original"
+ },
+ {
+  "url": "https://arcanaut.watch/products/arc-ii-fordite-old-original.js",
+  "key": "7327a83a71",
+  "kind": "json",
+  "status": 200,
+  "bytes": 7307,
+  "final": "https://arcanaut.watch/products/arc-ii-fordite-old-original.js",
   "parsed": {
    "size": 40.5,
-   "thick": 11.25,
+   "thick": 14.0,
+   "lug": null,
+   "l2l": 37.0,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": null
+  }
+ },
+ {
+  "url": "https://www.bonestgattiwatches.com/products/bg9905-skeleton-tonneau-watch",
+  "key": "419a1b4ad6",
+  "kind": "html",
+  "status": 200,
+  "bytes": 542248,
+  "final": "https://www.bonestgattiwatches.com/products/bg9905-skeleton-tonneau-watch"
+ },
+ {
+  "url": "https://www.bonestgattiwatches.com/products/bg9905-skeleton-tonneau-watch.js",
+  "key": "419a1b4ad6",
+  "kind": "json",
+  "status": 200,
+  "bytes": 14112,
+  "final": "https://www.bonestgattiwatches.com/products/bg9905-skeleton-tonneau-watch.js",
+  "parsed": {
+   "size": 45.0,
+   "thick": 15.0,
+   "lug": 30.0,
+   "l2l": null,
+   "wr": 30,
+   "mov": "Automatic",
+   "mat": null
+  }
+ },
+ {
+  "url": "https://serketwatch.com/products/reef-diver-2-0-swiss-automatic-stainless-steel-black",
+  "key": "6a4d0618ad",
+  "kind": "html",
+  "status": 200,
+  "bytes": 546661,
+  "final": "https://serketwatch.com/products/reef-diver-2-0-swiss-automatic-stainless-steel-black"
+ },
+ {
+  "url": "https://serketwatch.com/products/reef-diver-2-0-swiss-automatic-stainless-steel-black.js",
+  "key": "6a4d0618ad",
+  "kind": "json",
+  "status": 200,
+  "bytes": 12775,
+  "final": "https://serketwatch.com/products/reef-diver-2-0-swiss-automatic-stainless-steel-black.js",
+  "parsed": {
+   "size": 46.0,
+   "thick": 14.0,
+   "lug": 24.0,
+   "l2l": 52.0,
+   "wr": 300,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.sablierwatches.com/products/grand-cru-ii-39mm-champagne-unisex",
+  "key": "6d092ea5f5",
+  "kind": "html",
+  "status": 200,
+  "bytes": 161914,
+  "final": "https://www.sablierwatches.com/products/grand-cru-ii-39mm-champagne-unisex"
+ },
+ {
+  "url": "https://www.sablierwatches.com/products/grand-cru-ii-39mm-champagne-unisex.js",
+  "key": "6d092ea5f5",
+  "kind": "json",
+  "status": 200,
+  "bytes": 21318,
+  "final": "https://www.sablierwatches.com/products/grand-cru-ii-39mm-champagne-unisex.js",
+  "parsed": {
+   "size": 39.0,
+   "thick": 11.5,
+   "lug": 20.0,
+   "l2l": null,
+   "wr": 50,
+   "mov": "Automatic",
+   "mat": null
+  }
+ },
+ {
+  "url": "https://bamfordlondon.com/products/b80-adventure-green-blue",
+  "key": "5ca5408641",
+  "kind": "html",
+  "status": 200,
+  "bytes": 295062,
+  "final": "https://bamfordlondon.com/products/b80-adventure-green-blue"
+ },
+ {
+  "url": "https://bamfordlondon.com/products/b80-adventure-green-blue.js",
+  "key": "5ca5408641",
+  "kind": "json",
+  "status": 200,
+  "bytes": 1861,
+  "final": "https://bamfordlondon.com/products/b80-adventure-green-blue.js",
+  "parsed": {
+   "size": 39.0,
+   "thick": 10.5,
+   "lug": 20.0,
+   "l2l": null,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": "Titanium"
+  }
+ },
+ {
+  "url": "https://www.heronwatches.com/products/mirabel-gmt-black",
+  "key": "91bf44bd9b",
+  "kind": "html",
+  "status": 200,
+  "bytes": 464076,
+  "final": "https://www.heronwatches.com/products/mirabel-gmt-black"
+ },
+ {
+  "url": "https://www.heronwatches.com/products/mirabel-gmt-black.js",
+  "key": "91bf44bd9b",
+  "kind": "json",
+  "status": 200,
+  "bytes": 6375,
+  "final": "https://www.heronwatches.com/products/mirabel-gmt-black.js",
+  "parsed": {
+   "size": 37.5,
+   "thick": 10.0,
+   "lug": 20.0,
+   "l2l": null,
+   "wr": 50,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.brellum.swiss/en/shop/pandial/pandial-marina-bicompax-titanium.html",
+  "key": "bd71b80b16",
+  "kind": "html",
+  "status": 200,
+  "bytes": 205684,
+  "final": "https://www.brellum.swiss/en/shop/pandial/pandial-marina-bicompax-titanium.html",
+  "parsed": {
+   "size": 43.0,
+   "thick": 15.9,
+   "lug": 22.0,
+   "l2l": 51.5,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": "Titanium"
+  }
+ },
+ {
+  "url": "https://schofieldwatchcompany.com/shop/obscura/",
+  "key": "4b2ad17490",
+  "kind": "html",
+  "status": 200,
+  "bytes": 226258,
+  "final": "https://schofieldwatchcompany.com/shop/obscura/",
+  "parsed": {
+   "size": 44.0,
+   "thick": 15.0,
+   "lug": null,
+   "l2l": 52.7,
+   "wr": 200,
+   "mov": "Manual",
+   "mat": null
+  }
+ },
+ {
+  "url": "https://ba111od.com/products/chapter-7-chronometer-white",
+  "key": "d58eaf6b1c",
+  "kind": "html",
+  "status": 200,
+  "bytes": 788871,
+  "final": "https://ba111od.com/products/chapter-7-chronometer-white"
+ },
+ {
+  "url": "https://ba111od.com/products/chapter-7-chronometer-white.js",
+  "key": "d58eaf6b1c",
+  "kind": "json",
+  "status": 200,
+  "bytes": 10100,
+  "final": "https://ba111od.com/products/chapter-7-chronometer-white.js",
+  "parsed": {
+   "size": 40.0,
+   "thick": 10.5,
+   "lug": null,
+   "l2l": 47.0,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://tandoriowatch.com/products/corgeut-3021d-dress-watch",
+  "key": "20b1014b30",
+  "kind": "html",
+  "status": 200,
+  "bytes": 711160,
+  "final": "https://tandoriowatch.com/products/corgeut-3021d-dress-watch"
+ },
+ {
+  "url": "https://tandoriowatch.com/products/corgeut-3021d-dress-watch.js",
+  "key": "20b1014b30",
+  "kind": "json",
+  "status": 200,
+  "bytes": 8358,
+  "final": "https://tandoriowatch.com/products/corgeut-3021d-dress-watch.js",
+  "parsed": {
+   "size": 41.0,
+   "thick": 12.3,
+   "lug": null,
+   "l2l": null,
+   "wr": 50,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.hanhart.com/produkt/pioneer-preventor-hd12-schwarz-39-mm/",
+  "key": "3e21a5ea22",
+  "kind": "html",
+  "status": 200,
+  "bytes": 605401,
+  "final": "https://www.hanhart.com/produkt/pioneer-preventor-hd12-schwarz-39-mm/?v=15fc885b9ab6",
+  "parsed": {
+   "size": 39.0,
+   "thick": 10.5,
+   "lug": 20.0,
+   "l2l": 46.0,
+   "wr": 150,
+   "mov": "Automatic",
+   "mat": null
+  }
+ },
+ {
+  "url": "https://bombfrog.eu/products/bt25-black-edition-nato-strap-eod",
+  "key": "fd8feca0e2",
+  "kind": "html",
+  "status": 200,
+  "bytes": 573883,
+  "final": "https://bombfrog.eu/products/bt25-black-edition-nato-strap-eod"
+ },
+ {
+  "url": "https://bombfrog.eu/products/bt25-black-edition-nato-strap-eod.js",
+  "key": "fd8feca0e2",
+  "kind": "json",
+  "status": 200,
+  "bytes": 5619,
+  "final": "https://bombfrog.eu/products/bt25-black-edition-nato-strap-eod.js",
+  "parsed": {
+   "size": 51.0,
+   "thick": 16.0,
+   "lug": 22.0,
+   "l2l": null,
+   "wr": 500,
+   "mov": "Automatic",
+   "mat": null
+  }
+ },
+ {
+  "url": "https://rgmt.co/products/all-brite-automatic-rg-8056-11",
+  "key": "188d465194",
+  "kind": "html",
+  "status": 200,
+  "bytes": 367671,
+  "final": "https://rgmt.co/products/all-brite-automatic-rg-8056-11"
+ },
+ {
+  "url": "https://rgmt.co/products/all-brite-automatic-rg-8056-11.js",
+  "key": "188d465194",
+  "kind": "json",
+  "status": 200,
+  "bytes": 4613,
+  "final": "https://rgmt.co/products/all-brite-automatic-rg-8056-11.js",
+  "parsed": {
+   "size": null,
+   "thick": 18.0,
+   "lug": 26.0,
+   "l2l": null,
+   "wr": 1000,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://asteriskwatches.com/products/mars-rover-amr-1169-07l-watch",
+  "key": "baa06dbd9e",
+  "kind": "html",
+  "status": 200,
+  "bytes": 326527,
+  "final": "https://asteriskwatches.com/products/mars-rover-amr-1169-07l-watch"
+ },
+ {
+  "url": "https://asteriskwatches.com/products/mars-rover-amr-1169-07l-watch.js",
+  "key": "baa06dbd9e",
+  "kind": "json",
+  "status": 200,
+  "bytes": 7836,
+  "final": "https://asteriskwatches.com/products/mars-rover-amr-1169-07l-watch.js",
+  "parsed": {
+   "size": 38.0,
+   "thick": 11.0,
+   "lug": 18.0,
+   "l2l": 46.0,
+   "wr": 50,
+   "mov": null,
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://haldorwatches.com/products/haldor-armis-hhc",
+  "key": "bb5ffc2020",
+  "kind": "html",
+  "status": 200,
+  "bytes": 516231,
+  "final": "https://haldorwatches.com/products/haldor-armis-hhc"
+ },
+ {
+  "url": "https://haldorwatches.com/products/haldor-armis-hhc.js",
+  "key": "bb5ffc2020",
+  "kind": "json",
+  "status": 200,
+  "bytes": 9618,
+  "final": "https://haldorwatches.com/products/haldor-armis-hhc.js",
+  "parsed": {
+   "size": 42.0,
+   "thick": 14.9,
+   "lug": 22.0,
+   "l2l": null,
+   "wr": 2010,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.artefktwatches.com/products/versa-xc-blue-hour",
+  "key": "77f46bfe84",
+  "kind": "html",
+  "status": 200,
+  "bytes": 257269,
+  "final": "https://www.artefktwatches.com/products/versa-xc-blue-hour"
+ },
+ {
+  "url": "https://www.artefktwatches.com/products/versa-xc-blue-hour.js",
+  "key": "77f46bfe84",
+  "kind": "json",
+  "status": 200,
+  "bytes": 5493,
+  "final": "https://www.artefktwatches.com/products/versa-xc-blue-hour.js",
+  "parsed": {
+   "size": 36.0,
+   "thick": 10.5,
+   "lug": null,
+   "l2l": 47.5,
+   "wr": 200,
+   "mov": null,
+   "mat": null
+  }
+ },
+ {
+  "url": "https://danhenrywatches.com/products/1975-skin-diver-watch#quartz",
+  "key": "e315051c80",
+  "kind": "html",
+  "status": 200,
+  "bytes": 1437711,
+  "final": "https://danhenrywatches.com/products/1975-skin-diver-watch#quartz"
+ },
+ {
+  "url": "https://danhenrywatches.com/products/1975-skin-diver-watch#quartz.js",
+  "key": "e315051c80",
+  "kind": "json",
+  "status": 200,
+  "bytes": 1433335,
+  "final": "https://danhenrywatches.com/products/1975-skin-diver-watch#quartz.js",
+  "parsed": {
+   "size": 39.0,
+   "thick": 20.0,
+   "lug": 20.0,
+   "l2l": 42.0,
+   "wr": 150,
+   "mov": "Meca-quartz",
+   "mat": null
+  }
+ },
+ {
+  "url": "https://marcandsons.de/products/black-dlc-42-0-mm",
+  "key": "7d33ed68f2",
+  "kind": "html",
+  "status": 200,
+  "bytes": 357644,
+  "final": "https://marcandsons.de/products/black-dlc-42-0-mm"
+ },
+ {
+  "url": "https://marcandsons.de/products/black-dlc-42-0-mm.js",
+  "key": "7d33ed68f2",
+  "kind": "json",
+  "status": 200,
+  "bytes": 16077,
+  "final": "https://marcandsons.de/products/black-dlc-42-0-mm.js",
+  "parsed": {
+   "size": 42.0,
+   "thick": 13.0,
+   "lug": 14.0,
+   "l2l": null,
+   "wr": 500,
+   "mov": "Automatic",
+   "mat": null
+  }
+ },
+ {
+  "url": "https://sangamonwatches.com/products/new-pre-sales-independence-blue-white",
+  "key": "262f1f57f8",
+  "kind": "html",
+  "status": 200,
+  "bytes": 181250,
+  "final": "https://sangamonwatches.com/products/new-pre-sales-independence-blue-white"
+ },
+ {
+  "url": "https://sangamonwatches.com/products/new-pre-sales-independence-blue-white.js",
+  "key": "262f1f57f8",
+  "kind": "json",
+  "status": 200,
+  "bytes": 6415,
+  "final": "https://sangamonwatches.com/products/new-pre-sales-independence-blue-white.js",
+  "parsed": {
+   "size": 40.0,
+   "thick": 12.0,
+   "lug": 22.0,
+   "l2l": 46.0,
+   "wr": 50,
+   "mov": "Quartz",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://depancel.com/products/allure-valjoux-92-worn-wound",
+  "key": "97bacb1190",
+  "kind": "html",
+  "status": 200,
+  "bytes": 511195,
+  "final": "https://depancel.com/products/allure-valjoux-92-worn-wound"
+ },
+ {
+  "url": "https://depancel.com/products/allure-valjoux-92-worn-wound.js",
+  "key": "97bacb1190",
+  "kind": "json",
+  "status": 200,
+  "bytes": 6919,
+  "final": "https://depancel.com/products/allure-valjoux-92-worn-wound.js",
+  "parsed": {
+   "size": 39.0,
+   "thick": 13.0,
    "lug": 20.0,
    "l2l": null,
    "wr": 50,
@@ -1006,133 +719,174 @@
   }
  },
  {
-  "url": "https://www.archimede-watches.com/Pilot-Chronograph-.-LDB",
-  "key": "0762710865",
+  "url": "https://www.abart.com/products/white-dual-dial-golden-stainless-steel-mesh",
+  "key": "94bcac8bd1",
   "kind": "html",
   "status": 200,
-  "bytes": 400609,
-  "final": "https://www.archimede-watches.com/Pilot-Chronograph-.-LDB",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": 50,
-   "mov": null,
-   "mat": null
-  }
+  "bytes": 761168,
+  "final": "https://www.abart.com/products/white-dual-dial-golden-stainless-steel-mesh"
  },
  {
-  "url": "https://www.archimede-watches.com/Pilot-42-H-PVD-.-S-.-LS",
-  "key": "cf0ac33ba3",
-  "kind": "html",
-  "status": 200,
-  "bytes": 371301,
-  "final": "https://www.archimede-watches.com/Pilot-42-H-PVD-.-S-.-LS",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": null,
-   "wr": 50,
-   "mov": null,
-   "mat": null
-  }
- },
- {
-  "url": "https://www.venezianico.com/products/nereide-opale-blu-limited-edition",
-  "key": "9f9f16cb27",
-  "kind": "html",
-  "status": 200,
-  "bytes": 297226,
-  "final": "https://www.venezianico.com/products/nereide-opale-blu-limited-edition"
- },
- {
-  "url": "https://www.venezianico.com/products/nereide-opale-blu-limited-edition.js",
-  "key": "9f9f16cb27",
+  "url": "https://www.abart.com/products/white-dual-dial-golden-stainless-steel-mesh.js",
+  "key": "94bcac8bd1",
   "kind": "json",
   "status": 200,
-  "bytes": 6067,
-  "final": "https://www.venezianico.com/products/nereide-opale-blu-limited-edition.js",
+  "bytes": 7340,
+  "final": "https://www.abart.com/products/white-dual-dial-golden-stainless-steel-mesh.js",
   "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": 49.0,
-   "wr": 200,
-   "mov": "Automatic",
+   "size": 36.0,
+   "thick": 6.0,
+   "lug": 18.0,
+   "l2l": null,
+   "wr": 30,
+   "mov": "Quartz",
    "mat": "Stainless steel"
   }
  },
  {
-  "url": "https://www.venezianico.com/products/nereide-42-3321515c",
-  "key": "ae826a2242",
+  "url": "https://chotovelli.com/products/tool-pilot-3400-4",
+  "key": "3c5f89153e",
   "kind": "html",
   "status": 200,
-  "bytes": 282896,
-  "final": "https://www.venezianico.com/products/nereide-42-3321515c"
+  "bytes": 482473,
+  "final": "https://chotovelli.com/products/tool-pilot-3400-4"
  },
  {
-  "url": "https://www.venezianico.com/products/nereide-42-3321515c.js",
-  "key": "ae826a2242",
+  "url": "https://chotovelli.com/products/tool-pilot-3400-4.js",
+  "key": "3c5f89153e",
   "kind": "json",
   "status": 200,
-  "bytes": 5469,
-  "final": "https://www.venezianico.com/products/nereide-42-3321515c.js",
+  "bytes": 9705,
+  "final": "https://chotovelli.com/products/tool-pilot-3400-4.js",
   "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
-   "l2l": 49.0,
-   "wr": 200,
-   "mov": "Automatic",
-   "mat": "Stainless steel"
-  }
- },
- {
-  "url": "https://avi-8.com/products/dambuster-chadwick-meca-quartz-coal-black-av-4113-03",
-  "key": "25369f651b",
-  "kind": "html",
-  "status": 200,
-  "bytes": 447380,
-  "final": "https://avi-8.com/products/dambuster-chadwick-meca-quartz-coal-black-av-4113-03"
- },
- {
-  "url": "https://avi-8.com/products/dambuster-chadwick-meca-quartz-coal-black-av-4113-03.js",
-  "key": "25369f651b",
-  "kind": "json",
-  "status": 200,
-  "bytes": 8254,
-  "final": "https://avi-8.com/products/dambuster-chadwick-meca-quartz-coal-black-av-4113-03.js",
-  "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": 22.0,
+   "size": 42.0,
+   "thick": 13.0,
+   "lug": 18.0,
    "l2l": null,
-   "wr": 50,
+   "wr": 100,
    "mov": "Meca-quartz",
    "mat": "Stainless steel"
   }
  },
  {
-  "url": "https://avi-8.com/products/hawker-hurricane-kent-automatic-stanton-av-4094-04",
-  "key": "18bca3e221",
+  "url": "https://www.marloewatchcompany.com/products/astro-eagle",
+  "key": "3df5c266fd",
   "kind": "html",
   "status": 200,
-  "bytes": 426757,
-  "final": "https://avi-8.com/products/hawker-hurricane-kent-automatic-stanton-av-4094-04"
+  "bytes": 1114658,
+  "final": "https://www.marloewatchcompany.com/products/astro-eagle"
  },
  {
-  "url": "https://avi-8.com/products/hawker-hurricane-kent-automatic-stanton-av-4094-04.js",
-  "key": "18bca3e221",
+  "url": "https://www.marloewatchcompany.com/products/astro-eagle.js",
+  "key": "3df5c266fd",
   "kind": "json",
   "status": 200,
-  "bytes": 5161,
-  "final": "https://avi-8.com/products/hawker-hurricane-kent-automatic-stanton-av-4094-04.js",
+  "bytes": 5740,
+  "final": "https://www.marloewatchcompany.com/products/astro-eagle.js",
   "parsed": {
-   "size": null,
-   "thick": null,
+   "size": 38.0,
+   "thick": 10.65,
    "lug": null,
+   "l2l": null,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": null
+  }
+ },
+ {
+  "url": "https://feynman.watch/products/feynman-cove-eclipse-pre-order",
+  "key": "bb4b584148",
+  "kind": "html",
+  "status": 200,
+  "bytes": 346391,
+  "final": "https://feynman.watch/products/feynman-cove-eclipse-pre-order"
+ },
+ {
+  "url": "https://feynman.watch/products/feynman-cove-eclipse-pre-order.js",
+  "key": "bb4b584148",
+  "kind": "json",
+  "status": 200,
+  "bytes": 8367,
+  "final": "https://feynman.watch/products/feynman-cove-eclipse-pre-order.js",
+  "parsed": {
+   "size": 40.0,
+   "thick": 12.8,
+   "lug": 20.0,
+   "l2l": 46.0,
+   "wr": 200,
+   "mov": "Automatic",
+   "mat": null
+  }
+ },
+ {
+  "url": "https://campwatches.com/products/atlantic-blue",
+  "key": "f21ee3f531",
+  "kind": "html",
+  "status": 200,
+  "bytes": 508989,
+  "final": "https://campwatches.com/products/atlantic-blue"
+ },
+ {
+  "url": "https://campwatches.com/products/atlantic-blue.js",
+  "key": "f21ee3f531",
+  "kind": "json",
+  "status": 200,
+  "bytes": 11206,
+  "final": "https://campwatches.com/products/atlantic-blue.js",
+  "parsed": {
+   "size": 39.0,
+   "thick": 10.0,
+   "lug": 20.0,
+   "l2l": 47.2,
+   "wr": 100,
+   "mov": "Manual",
+   "mat": null
+  }
+ },
+ {
+  "url": "https://furlanmarri.com/products/bronzo-rosso",
+  "key": "b458c7db95",
+  "kind": "html",
+  "status": 200,
+  "bytes": 302080,
+  "final": "https://www.furlanmarri.com/products/bronzo-rosso"
+ },
+ {
+  "url": "https://furlanmarri.com/products/bronzo-rosso.js",
+  "key": "b458c7db95",
+  "kind": "json",
+  "status": 404,
+  "bytes": 116896,
+  "final": "https://www.furlanmarri.com/products/bronzo-rosso.js",
+  "parsed": {
+   "size": 38.0,
+   "thick": 11.5,
+   "lug": null,
+   "l2l": 46.0,
+   "wr": 50,
+   "mov": "Meca-quartz",
+   "mat": "Bronze"
+  }
+ },
+ {
+  "url": "https://omnis-watches.com/products/omnis-infinity-tourbillon",
+  "key": "82bdefc292",
+  "kind": "html",
+  "status": 200,
+  "bytes": 417133,
+  "final": "https://omnis-watches.com/en/products/omnis-infinity-tourbillon"
+ },
+ {
+  "url": "https://omnis-watches.com/products/omnis-infinity-tourbillon.js",
+  "key": "82bdefc292",
+  "kind": "json",
+  "status": 200,
+  "bytes": 10705,
+  "final": "https://omnis-watches.com/products/omnis-infinity-tourbillon.js",
+  "parsed": {
+   "size": 41.0,
+   "thick": 11.75,
+   "lug": 20.0,
    "l2l": null,
    "wr": null,
    "mov": "Automatic",
@@ -1140,203 +894,981 @@
   }
  },
  {
-  "url": "https://www.watchcraft.com/products/aleph-hamsa-sterling-silver-watch",
-  "key": "b168f07495",
+  "url": "https://www.ceonwatches.com/pt/imprensa/",
+  "key": "bf39eff27f",
   "kind": "html",
   "status": 200,
-  "bytes": 317513,
-  "final": "https://www.watchcraft.com/products/aleph-hamsa-sterling-silver-watch"
- },
- {
-  "url": "https://www.watchcraft.com/products/aleph-hamsa-sterling-silver-watch.js",
-  "key": "b168f07495",
-  "kind": "json",
-  "status": 200,
-  "bytes": 13512,
-  "final": "https://www.watchcraft.com/products/aleph-hamsa-sterling-silver-watch.js",
+  "bytes": 111903,
+  "final": "https://www.ceonwatches.com/pt/imprensa/",
   "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": 12.0,
-   "l2l": null,
+   "size": 44.0,
+   "thick": 6.0,
+   "lug": null,
+   "l2l": 44.0,
    "wr": null,
-   "mov": "Quartz",
-   "mat": "Brass"
+   "mov": "Manual",
+   "mat": null
   }
  },
  {
-  "url": "https://www.watchcraft.com/products/aleph-hamsa-handcrafted-copper-watch",
-  "key": "f68a1dba5c",
+  "url": "https://www.bremoir.com/products/south-beach-riptide-black",
+  "key": "d7145914db",
   "kind": "html",
   "status": 200,
-  "bytes": 355181,
-  "final": "https://www.watchcraft.com/products/aleph-hamsa-handcrafted-copper-watch"
+  "bytes": 360946,
+  "final": "https://www.bremoir.com/products/south-beach-riptide-black"
  },
  {
-  "url": "https://www.watchcraft.com/products/aleph-hamsa-handcrafted-copper-watch.js",
-  "key": "f68a1dba5c",
+  "url": "https://www.bremoir.com/products/south-beach-riptide-black.js",
+  "key": "d7145914db",
   "kind": "json",
   "status": 200,
-  "bytes": 11354,
-  "final": "https://www.watchcraft.com/products/aleph-hamsa-handcrafted-copper-watch.js",
+  "bytes": 7486,
+  "final": "https://www.bremoir.com/products/south-beach-riptide-black.js",
   "parsed": {
-   "size": null,
-   "thick": null,
+   "size": 41.5,
+   "thick": 8.4,
+   "lug": 20.0,
+   "l2l": 41.5,
+   "wr": 50,
+   "mov": "Manual",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.bernywatch.com/products/berny-men-quartz-chronograph-field-watch-2806m",
+  "key": "e159cad959",
+  "kind": "html",
+  "status": 200,
+  "bytes": 831374,
+  "final": "https://www.bernywatch.com/products/berny-men-quartz-chronograph-field-watch-2806m"
+ },
+ {
+  "url": "https://www.bernywatch.com/products/berny-men-quartz-chronograph-field-watch-2806m.js",
+  "key": "e159cad959",
+  "kind": "json",
+  "status": 200,
+  "bytes": 6938,
+  "final": "https://www.bernywatch.com/products/berny-men-quartz-chronograph-field-watch-2806m.js",
+  "parsed": {
+   "size": 35.5,
+   "thick": 9.0,
+   "lug": 18.0,
+   "l2l": null,
+   "wr": 50,
+   "mov": "Quartz",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.gaw-gruppoarditowatches.com/it/prodotto/numerozero-nuova-edizione/",
+  "key": "c95727eea4",
+  "kind": "html",
+  "status": 200,
+  "bytes": 97525,
+  "final": "https://www.gaw-gruppoarditowatches.com/it/prodotto/numerozero-nuova-edizione/",
+  "parsed": {
+   "size": 44.0,
+   "thick": 17.0,
+   "lug": 22.0,
+   "l2l": null,
+   "wr": 1700,
+   "mov": "Automatic",
+   "mat": "Titanium"
+  }
+ },
+ {
+  "url": "https://www.vianiwatches.com/products/orchid",
+  "key": "fb4d15f70f",
+  "kind": "html",
+  "status": 200,
+  "bytes": 1548055,
+  "final": "https://www.vianiwatches.com/products/orchid"
+ },
+ {
+  "url": "https://www.vianiwatches.com/products/orchid.js",
+  "key": "fb4d15f70f",
+  "kind": "json",
+  "status": 200,
+  "bytes": 8414,
+  "final": "https://www.vianiwatches.com/products/orchid.js",
+  "parsed": {
+   "size": 39.0,
+   "thick": 10.7,
+   "lug": 20.0,
+   "l2l": 45.0,
+   "wr": 50,
+   "mov": "Solar",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://yema.com/products/yema-wristmaster-slim-small-seconds-cmm-29-camo-76-26-29-09-sn-m",
+  "key": "b193e4d57f",
+  "kind": "html",
+  "status": 200,
+  "bytes": 554816,
+  "final": "https://yema.com/products/yema-wristmaster-slim-small-seconds-cmm-29-camo-76-26-29-09-sn-m"
+ },
+ {
+  "url": "https://yema.com/products/yema-wristmaster-slim-small-seconds-cmm-29-camo-76-26-29-09-sn-m.js",
+  "key": "b193e4d57f",
+  "kind": "json",
+  "status": 200,
+  "bytes": 5744,
+  "final": "https://yema.com/products/yema-wristmaster-slim-small-seconds-cmm-29-camo-76-26-29-09-sn-m.js",
+  "parsed": {
+   "size": 39.0,
+   "thick": 9.0,
+   "lug": null,
+   "l2l": null,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://seaholmautomatic.com/products/united-states-border-patrol-centennial-offshore-dive-watch",
+  "key": "df6891e5c6",
+  "kind": "html",
+  "status": 200,
+  "bytes": 238430,
+  "final": "https://seaholmautomatic.com/products/united-states-border-patrol-centennial-offshore-dive-watch"
+ },
+ {
+  "url": "https://seaholmautomatic.com/products/united-states-border-patrol-centennial-offshore-dive-watch.js",
+  "key": "df6891e5c6",
+  "kind": "json",
+  "status": 200,
+  "bytes": 3722,
+  "final": "https://seaholmautomatic.com/products/united-states-border-patrol-centennial-offshore-dive-watch.js",
+  "parsed": {
+   "size": 41.0,
+   "thick": 14.6,
+   "lug": null,
+   "l2l": 50.5,
+   "wr": 200,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://eu.mavenwatches.com/products/mus-solar-c-02-offwhite",
+  "key": "f0969504c0",
+  "kind": "html",
+  "status": 200,
+  "bytes": 663190,
+  "final": "https://eu.mavenwatches.com/products/mus-solar-c-02-offwhite"
+ },
+ {
+  "url": "https://eu.mavenwatches.com/products/mus-solar-c-02-offwhite.js",
+  "key": "f0969504c0",
+  "kind": "json",
+  "status": 200,
+  "bytes": 13017,
+  "final": "https://eu.mavenwatches.com/products/mus-solar-c-02-offwhite.js",
+  "parsed": {
+   "size": 40.0,
+   "thick": 13.2,
+   "lug": 20.0,
+   "l2l": 50.0,
+   "wr": 100,
+   "mov": "Solar",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.tenelevennine.com/products/researcher",
+  "key": "c3c393a518",
+  "kind": "html",
+  "status": 200,
+  "bytes": 226419,
+  "final": "https://www.tenelevennine.com/products/researcher"
+ },
+ {
+  "url": "https://www.tenelevennine.com/products/researcher.js",
+  "key": "c3c393a518",
+  "kind": "json",
+  "status": 200,
+  "bytes": 14264,
+  "final": "https://www.tenelevennine.com/products/researcher.js",
+  "parsed": {
+   "size": 38.0,
+   "thick": 11.0,
+   "lug": 20.0,
+   "l2l": 46.8,
+   "wr": 200,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://studiosarpaneva.com/products/stardust-nostromo",
+  "key": "9e17b01ec5",
+  "kind": "html",
+  "status": 200,
+  "bytes": 231483,
+  "final": "https://studiosarpaneva.com/products/stardust-nostromo"
+ },
+ {
+  "url": "https://studiosarpaneva.com/products/stardust-nostromo.js",
+  "key": "9e17b01ec5",
+  "kind": "json",
+  "status": 200,
+  "bytes": 10408,
+  "final": "https://studiosarpaneva.com/products/stardust-nostromo.js",
+  "parsed": {
+   "size": 42.0,
+   "thick": 10.0,
+   "lug": 22.0,
+   "l2l": null,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": "Titanium"
+  }
+ },
+ {
+  "url": "https://www.ovd.com.hk/ja/product-page/vx04",
+  "key": "084edbde96",
+  "kind": "html",
+  "status": 200,
+  "bytes": 1144973,
+  "final": "https://www.ovd.com.hk/ja/product-page/vx04",
+  "parsed": {
+   "size": 39.0,
+   "thick": 10.6,
+   "lug": null,
+   "l2l": 44.0,
+   "wr": 200,
+   "mov": null,
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.makarawatches.com/products/sea-turtle-ii-bronze",
+  "key": "0d029e78e5",
+  "kind": "html",
+  "status": 200,
+  "bytes": 807884,
+  "final": "https://www.makarawatches.com/products/sea-turtle-ii-bronze"
+ },
+ {
+  "url": "https://www.makarawatches.com/products/sea-turtle-ii-bronze.js",
+  "key": "0d029e78e5",
+  "kind": "json",
+  "status": 200,
+  "bytes": 3444,
+  "final": "https://www.makarawatches.com/products/sea-turtle-ii-bronze.js",
+  "parsed": {
+   "size": 44.0,
+   "thick": 17.0,
+   "lug": 24.0,
+   "l2l": 52.0,
+   "wr": 300,
+   "mov": "Automatic",
+   "mat": "Bronze"
+  }
+ },
+ {
+  "url": "https://indiewatch.com/delphos/delphos-bl",
+  "key": "807c797e8e",
+  "kind": "html",
+  "status": 200,
+  "bytes": 298421,
+  "final": "https://indiewatch.com/delphos/delphos-bl",
+  "parsed": {
+   "size": 44.0,
+   "thick": 10.2,
+   "lug": 24.0,
+   "l2l": null,
+   "wr": 50,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.ferrowatches.com/products/distinct-2-blue",
+  "key": "da34dc42fe",
+  "kind": "html",
+  "status": 200,
+  "bytes": 500840,
+  "final": "https://www.ferrowatches.com/products/distinct-2-blue"
+ },
+ {
+  "url": "https://www.ferrowatches.com/products/distinct-2-blue.js",
+  "key": "da34dc42fe",
+  "kind": "json",
+  "status": 200,
+  "bytes": 6158,
+  "final": "https://www.ferrowatches.com/products/distinct-2-blue.js",
+  "parsed": {
+   "size": 44.0,
+   "thick": 11.0,
+   "lug": 22.0,
+   "l2l": null,
+   "wr": 100,
+   "mov": "Quartz",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://ixdao.watch/products/2025-new-ixdao-39mm-pilot-men-quartz-watches-peregrine-falcon-series-vk64-sapphire-stainless-steel-sports-chronograph-10bar-c3",
+  "key": "ed99c54825",
+  "kind": "html",
+  "status": 200,
+  "bytes": 734548,
+  "final": "https://ixdao.watch/products/2025-new-ixdao-39mm-pilot-men-quartz-watches-peregrine-falcon-series-vk64-sapphire-stainless-steel-sports-chronograph-10bar-c3"
+ },
+ {
+  "url": "https://ixdao.watch/products/2025-new-ixdao-39mm-pilot-men-quartz-watches-peregrine-falcon-series-vk64-sapphire-stainless-steel-sports-chronograph-10bar-c3.js",
+  "key": "ed99c54825",
+  "kind": "json",
+  "status": 200,
+  "bytes": 19267,
+  "final": "https://ixdao.watch/products/2025-new-ixdao-39mm-pilot-men-quartz-watches-peregrine-falcon-series-vk64-sapphire-stainless-steel-sports-chronograph-10bar-c3.js",
+  "parsed": {
+   "size": 39.0,
+   "thick": 11.8,
+   "lug": 20.0,
+   "l2l": null,
+   "wr": 100,
+   "mov": "Meca-quartz",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://beyondboringbrand.com/products/cascade-canyon",
+  "key": "de0b8a7e8c",
+  "kind": "html",
+  "status": 200,
+  "bytes": 297953,
+  "final": "https://beyondboringbrand.com/products/cascade-canyon"
+ },
+ {
+  "url": "https://beyondboringbrand.com/products/cascade-canyon.js",
+  "key": "de0b8a7e8c",
+  "kind": "json",
+  "status": 200,
+  "bytes": 4111,
+  "final": "https://beyondboringbrand.com/products/cascade-canyon.js",
+  "parsed": {
+   "size": 41.0,
+   "thick": 11.5,
+   "lug": 22.0,
+   "l2l": null,
+   "wr": 100,
+   "mov": "Quartz",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.makinawatches.com/product-page/m33-zero-g",
+  "key": "f32afc1c27",
+  "kind": "html",
+  "status": 200,
+  "bytes": 1377387,
+  "final": "https://www.makinawatches.com/product-page/m33-zero-g",
+  "parsed": {
+   "size": 38.0,
+   "thick": 7.5,
    "lug": null,
    "l2l": null,
    "wr": null,
    "mov": "Quartz",
-   "mat": "Brass"
+   "mat": "Stainless steel"
   }
  },
  {
-  "url": "https://lamberti-orologiai.com/products/lamberti-orologiai-ref-23925nn-doppietto-gmt-automatico-zaffiro-100mt",
-  "key": "0013c31af1",
+  "url": "https://wolbrook.com/products/skindiver-professional-tool-watch-white-lum-black-dial",
+  "key": "ab1c25b2ca",
   "kind": "html",
   "status": 200,
-  "bytes": 368625,
-  "final": "https://lamberti-orologiai.com/products/lamberti-orologiai-ref-23925nn-doppietto-gmt-automatico-zaffiro-100mt"
+  "bytes": 1032567,
+  "final": "https://wolbrook.com/products/skindiver-professional-tool-watch-white-lum-black-dial"
  },
  {
-  "url": "https://lamberti-orologiai.com/products/lamberti-orologiai-ref-23925nn-doppietto-gmt-automatico-zaffiro-100mt.js",
-  "key": "0013c31af1",
+  "url": "https://wolbrook.com/products/skindiver-professional-tool-watch-white-lum-black-dial.js",
+  "key": "ab1c25b2ca",
   "kind": "json",
   "status": 200,
-  "bytes": 7390,
-  "final": "https://lamberti-orologiai.com/products/lamberti-orologiai-ref-23925nn-doppietto-gmt-automatico-zaffiro-100mt.js",
+  "bytes": 23363,
+  "final": "https://wolbrook.com/products/skindiver-professional-tool-watch-white-lum-black-dial.js",
   "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
+   "size": 48.0,
+   "thick": 20.0,
+   "lug": 20.0,
    "l2l": null,
-   "wr": null,
+   "wr": 120,
    "mov": "Automatic",
    "mat": null
   }
  },
  {
-  "url": "https://lamberti-orologiai.com/products/lamberti-orologiai-ref-23925b-doppietto-automatico-zaffiro-100mt",
-  "key": "f221eb243d",
+  "url": "https://vapaus.co/products/veli-1950-atomic-orange",
+  "key": "a1f0a0ea04",
   "kind": "html",
   "status": 200,
-  "bytes": 367173,
-  "final": "https://lamberti-orologiai.com/products/lamberti-orologiai-ref-23925b-doppietto-automatico-zaffiro-100mt"
+  "bytes": 390870,
+  "final": "https://vapaus.co/products/veli-1950-atomic-orange"
  },
  {
-  "url": "https://lamberti-orologiai.com/products/lamberti-orologiai-ref-23925b-doppietto-automatico-zaffiro-100mt.js",
-  "key": "f221eb243d",
+  "url": "https://vapaus.co/products/veli-1950-atomic-orange.js",
+  "key": "a1f0a0ea04",
   "kind": "json",
   "status": 200,
-  "bytes": 7191,
-  "final": "https://lamberti-orologiai.com/products/lamberti-orologiai-ref-23925b-doppietto-automatico-zaffiro-100mt.js",
+  "bytes": 5097,
+  "final": "https://vapaus.co/products/veli-1950-atomic-orange.js",
   "parsed": {
-   "size": null,
-   "thick": null,
-   "lug": null,
+   "size": 38.0,
+   "thick": 6.85,
+   "lug": 20.0,
    "l2l": null,
    "wr": null,
+   "mov": "Manual",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://nadirwatches.com/products/nadir-vespera-grey",
+  "key": "d71c6b3abd",
+  "kind": "html",
+  "status": 200,
+  "bytes": 689603,
+  "final": "https://nadirwatches.com/products/nadir-vespera-grey"
+ },
+ {
+  "url": "https://nadirwatches.com/products/nadir-vespera-grey.js",
+  "key": "d71c6b3abd",
+  "kind": "json",
+  "status": 200,
+  "bytes": 12277,
+  "final": "https://nadirwatches.com/products/nadir-vespera-grey.js",
+  "parsed": {
+   "size": 42.0,
+   "thick": 12.3,
+   "lug": 20.0,
+   "l2l": 47.0,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://steeldive.com/products/steeldive-official-sd1981-stainless-steel-bezel-43.8mm-case-200m-waterproof-sapphire-glass-nh35-automatic-mens-dive-watches",
+  "key": "cafc79f8fb",
+  "kind": "html",
+  "status": 200,
+  "bytes": 834076,
+  "final": "https://steeldive.com/products/steeldive-official-sd1981-stainless-steel-bezel-43.8mm-case-200m-waterproof-sapphire-glass-nh35-automatic-mens-dive-watches"
+ },
+ {
+  "url": "https://steeldive.com/products/steeldive-official-sd1981-stainless-steel-bezel-43.8mm-case-200m-waterproof-sapphire-glass-nh35-automatic-mens-dive-watches.js",
+  "key": "cafc79f8fb",
+  "kind": "json",
+  "status": 404,
+  "bytes": 514754,
+  "final": "https://steeldive.com/products/steeldive-official-sd1981-stainless-steel-bezel-43.8mm-case-200m-waterproof-sapphire-glass-nh35-automatic-mens-dive-watches.js",
+  "parsed": {
+   "size": 43.8,
+   "thick": 13.5,
+   "lug": 20.0,
+   "l2l": null,
+   "wr": 200,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.maenwatches.com/products/manhattan-37-m2-1-4",
+  "key": "50ce7c4ba0",
+  "kind": "html",
+  "status": 200,
+  "bytes": 808552,
+  "final": "https://www.maenwatches.com/products/manhattan-37-m2-1-4"
+ },
+ {
+  "url": "https://www.maenwatches.com/products/manhattan-37-m2-1-4.js",
+  "key": "50ce7c4ba0",
+  "kind": "json",
+  "status": 200,
+  "bytes": 5986,
+  "final": "https://www.maenwatches.com/products/manhattan-37-m2-1-4.js",
+  "parsed": {
+   "size": 37.0,
+   "thick": 9.3,
+   "lug": null,
+   "l2l": null,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://vorticwatches.com/products/the-springfield-425-46mm",
+  "key": "180bff2d58",
+  "kind": "html",
+  "status": 200,
+  "bytes": 644889,
+  "final": "https://vorticwatches.com/products/the-springfield-425-46mm"
+ },
+ {
+  "url": "https://vorticwatches.com/products/the-springfield-425-46mm.js",
+  "key": "180bff2d58",
+  "kind": "json",
+  "status": 200,
+  "bytes": 10123,
+  "final": "https://vorticwatches.com/products/the-springfield-425-46mm.js",
+  "parsed": {
+   "size": 47.0,
+   "thick": 12.0,
+   "lug": 22.0,
+   "l2l": 55.0,
+   "wr": 10,
+   "mov": "Manual",
+   "mat": "Titanium"
+  }
+ },
+ {
+  "url": "https://www.ekwatch.com/products/ekl-1919-sr",
+  "key": "883ece02b2",
+  "kind": "html",
+  "status": 200,
+  "bytes": 648466,
+  "final": "https://www.ekwatch.com/products/ekl-1919-sr"
+ },
+ {
+  "url": "https://www.ekwatch.com/products/ekl-1919-sr.js",
+  "key": "883ece02b2",
+  "kind": "json",
+  "status": 200,
+  "bytes": 5443,
+  "final": "https://www.ekwatch.com/products/ekl-1919-sr.js",
+  "parsed": {
+   "size": 33.0,
+   "thick": 7.0,
+   "lug": 20.0,
+   "l2l": 40.0,
+   "wr": 50,
+   "mov": "Solar",
+   "mat": null
+  }
+ },
+ {
+  "url": "https://norqain.com/products/freedom-chrono-40mm-enjoy-life-sprinkles-blue",
+  "key": "162b854b2d",
+  "kind": "html",
+  "status": 200,
+  "bytes": 728095,
+  "final": "https://norqain.com/products/freedom-chrono-40mm-enjoy-life-sprinkles-blue"
+ },
+ {
+  "url": "https://norqain.com/products/freedom-chrono-40mm-enjoy-life-sprinkles-blue.js",
+  "key": "162b854b2d",
+  "kind": "json",
+  "status": 200,
+  "bytes": 6509,
+  "final": "https://norqain.com/products/freedom-chrono-40mm-enjoy-life-sprinkles-blue.js",
+  "parsed": {
+   "size": 40.0,
+   "thick": 14.9,
+   "lug": null,
+   "l2l": 49.2,
+   "wr": 100,
    "mov": "Automatic",
    "mat": null
   }
  },
  {
-  "url": "https://march-lab.com/products/montre-am2-slim-electrique-steel",
-  "key": "d43088fa10",
+  "url": "https://drydenwatchco.com/products/dryden-pathfinder-automatic-diver-magenta-fume",
+  "key": "7d6a9f1fda",
   "kind": "html",
   "status": 200,
-  "bytes": 689969,
-  "final": "https://march-lab.com/en-us/products/montre-am2-slim-electrique-steel"
+  "bytes": 251035,
+  "final": "https://drydenwatchco.com/products/dryden-pathfinder-automatic-diver-magenta-fume"
  },
  {
-  "url": "https://march-lab.com/products/montre-am2-slim-electrique-steel.js",
-  "key": "d43088fa10",
+  "url": "https://drydenwatchco.com/products/dryden-pathfinder-automatic-diver-magenta-fume.js",
+  "key": "7d6a9f1fda",
   "kind": "json",
   "status": 200,
-  "bytes": 11384,
-  "final": "https://march-lab.com/products/montre-am2-slim-electrique-steel.js",
+  "bytes": 11857,
+  "final": "https://drydenwatchco.com/products/dryden-pathfinder-automatic-diver-magenta-fume.js",
   "parsed": {
-   "size": null,
-   "thick": null,
+   "size": 41.0,
+   "thick": 11.8,
+   "lug": 20.0,
+   "l2l": 47.0,
+   "wr": 200,
+   "mov": null,
+   "mat": "Ceramic"
+  }
+ },
+ {
+  "url": "https://uglywatchco.com/products/sc-jh1_blue_ceramic",
+  "key": "0088b0a70c",
+  "kind": "html",
+  "status": 200,
+  "bytes": 232965,
+  "final": "https://uglywatchco.com/products/sc-jh1_blue_ceramic"
+ },
+ {
+  "url": "https://uglywatchco.com/products/sc-jh1_blue_ceramic.js",
+  "key": "0088b0a70c",
+  "kind": "json",
+  "status": 200,
+  "bytes": 7589,
+  "final": "https://uglywatchco.com/products/sc-jh1_blue_ceramic.js",
+  "parsed": {
+   "size": 39.0,
+   "thick": 11.3,
+   "lug": null,
+   "l2l": 47.0,
+   "wr": 50,
+   "mov": "Automatic",
+   "mat": "Ceramic"
+  }
+ },
+ {
+  "url": "https://sansarretwatch.com/products/prism-saros-reflection",
+  "key": "0e38fb5ea5",
+  "kind": "html",
+  "status": 200,
+  "bytes": 500802,
+  "final": "https://sansarretwatch.com/products/prism-saros-reflection"
+ },
+ {
+  "url": "https://sansarretwatch.com/products/prism-saros-reflection.js",
+  "key": "0e38fb5ea5",
+  "kind": "json",
+  "status": 200,
+  "bytes": 10119,
+  "final": "https://sansarretwatch.com/products/prism-saros-reflection.js",
+  "parsed": {
+   "size": 32.0,
+   "thick": 6.5,
+   "lug": 18.0,
+   "l2l": 37.0,
+   "wr": 50,
+   "mov": "Quartz",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.archimede-watches.com/Pilot-45-A-.-S.M",
+  "key": "d568f211b0",
+  "kind": "html",
+  "status": 200,
+  "bytes": 419356,
+  "final": "https://www.archimede-watches.com/Pilot-45-A-.-S.M",
+  "parsed": {
+   "size": 45.0,
+   "thick": 10.5,
    "lug": null,
    "l2l": null,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": null
+  }
+ },
+ {
+  "url": "https://www.benaruswatch.com/product-page/zulu-gmt-v2",
+  "key": "51ae6d7c65",
+  "kind": "html",
+  "status": 200,
+  "bytes": 1326420,
+  "final": "https://www.benaruswatch.com/product-page/zulu-gmt-v2",
+  "parsed": {
+   "size": 41.5,
+   "thick": 15.1,
+   "lug": 20.0,
+   "l2l": 47.0,
    "wr": null,
+   "mov": null,
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://nfwonline.com/products/the-new-shumate-diver-16020-brushed-steel",
+  "key": "46b7e862cf",
+  "kind": "html",
+  "status": 200,
+  "bytes": 222353,
+  "final": "https://nfwonline.com/products/the-new-shumate-diver-16020-brushed-steel"
+ },
+ {
+  "url": "https://nfwonline.com/products/the-new-shumate-diver-16020-brushed-steel.js",
+  "key": "46b7e862cf",
+  "kind": "json",
+  "status": 200,
+  "bytes": 7505,
+  "final": "https://nfwonline.com/products/the-new-shumate-diver-16020-brushed-steel.js",
+  "parsed": {
+   "size": 44.0,
+   "thick": 15.4,
+   "lug": 24.0,
+   "l2l": null,
+   "wr": 500,
+   "mov": "Automatic",
+   "mat": "Ceramic"
+  }
+ },
+ {
+  "url": "https://ninov.watch/products/ninov-nv02-provocateur-4",
+  "key": "ba6e4d4049",
+  "kind": "html",
+  "status": 200,
+  "bytes": 873851,
+  "final": "https://ninov.watch/products/ninov-nv02-provocateur-4"
+ },
+ {
+  "url": "https://ninov.watch/products/ninov-nv02-provocateur-4.js",
+  "key": "ba6e4d4049",
+  "kind": "json",
+  "status": 200,
+  "bytes": 2481,
+  "final": "https://ninov.watch/products/ninov-nv02-provocateur-4.js",
+  "parsed": {
+   "size": 40.0,
+   "thick": 11.5,
+   "lug": 20.0,
+   "l2l": 50.6,
+   "wr": 50,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.sundayswatchclub.com/products/denali",
+  "key": "d687b40162",
+  "kind": "html",
+  "status": 200,
+  "bytes": 174262,
+  "final": "https://www.sundayswatchclub.com/products/denali"
+ },
+ {
+  "url": "https://www.sundayswatchclub.com/products/denali.js",
+  "key": "d687b40162",
+  "kind": "json",
+  "status": 200,
+  "bytes": 4921,
+  "final": "https://www.sundayswatchclub.com/products/denali.js",
+  "parsed": {
+   "size": 45.0,
+   "thick": 12.0,
+   "lug": 24.0,
+   "l2l": null,
+   "wr": 30,
    "mov": "Quartz",
    "mat": null
   }
  },
  {
-  "url": "https://march-lab.com/products/montre-am2-slim-electrique-ocean",
-  "key": "0f72f60dfe",
+  "url": "https://balticus-watches.com/products/balticus-stardust-chrono-wisla-krakow-120-lecie-numer-110-120",
+  "key": "73d7b670b6",
   "kind": "html",
   "status": 200,
-  "bytes": 698605,
-  "final": "https://march-lab.com/en-us/products/montre-am2-slim-electrique-ocean"
+  "bytes": 406494,
+  "final": "https://balticus-watches.com/en/products/balticus-stardust-chrono-wisla-krakow-120-lecie-numer-110-120"
  },
  {
-  "url": "https://march-lab.com/products/montre-am2-slim-electrique-ocean.js",
-  "key": "0f72f60dfe",
+  "url": "https://balticus-watches.com/products/balticus-stardust-chrono-wisla-krakow-120-lecie-numer-110-120.js",
+  "key": "73d7b670b6",
   "kind": "json",
   "status": 200,
-  "bytes": 11687,
-  "final": "https://march-lab.com/products/montre-am2-slim-electrique-ocean.js",
+  "bytes": 10499,
+  "final": "https://balticus-watches.com/products/balticus-stardust-chrono-wisla-krakow-120-lecie-numer-110-120.js",
+  "parsed": {
+   "size": 42.0,
+   "thick": 12.0,
+   "lug": null,
+   "l2l": 44.0,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.brunmontagne.com/products/connector-grijs",
+  "key": "4a2bdcaba3",
+  "kind": "html",
+  "status": 200,
+  "bytes": 417649,
+  "final": "https://www.brunmontagne.com/nl-us/products/connector-grijs"
+ },
+ {
+  "url": "https://www.brunmontagne.com/products/connector-grijs.js",
+  "key": "4a2bdcaba3",
+  "kind": "json",
+  "status": 200,
+  "bytes": 3782,
+  "final": "https://www.brunmontagne.com/products/connector-grijs.js",
   "parsed": {
    "size": null,
    "thick": null,
    "lug": null,
    "l2l": null,
-   "wr": null,
+   "wr": 100,
+   "mov": null,
+   "mat": "Titanium"
+  }
+ },
+ {
+  "url": "https://leffamsterdam.com/product/tube-watch-s42-date-steel-with-pearl-case/",
+  "key": "45eb0143a8",
+  "kind": "html",
+  "status": 200,
+  "bytes": 294124,
+  "final": "https://leffamsterdam.com/product/tube-watch-s42-date-steel-with-pearl-case/",
+  "parsed": {
+   "size": 42.0,
+   "thick": 11.8,
+   "lug": null,
+   "l2l": null,
+   "wr": 100,
    "mov": "Quartz",
-   "mat": null
+   "mat": "Stainless steel"
   }
  },
  {
-  "url": "https://laps.fr/products/prima-astra-argent-femme",
-  "key": "d777659177",
+  "url": "https://www.tincantime.com/products/cave-diver-ss-1-in-black",
+  "key": "301ef9aedb",
   "kind": "html",
   "status": 200,
-  "bytes": 337919,
-  "final": "https://laps.fr/en/products/prima-astra-argent-femme"
+  "bytes": 327490,
+  "final": "https://www.tincantime.com/products/cave-diver-ss-1-in-black"
  },
  {
-  "url": "https://laps.fr/products/prima-astra-argent-femme.js",
-  "key": "d777659177",
+  "url": "https://www.tincantime.com/products/cave-diver-ss-1-in-black.js",
+  "key": "301ef9aedb",
   "kind": "json",
   "status": 200,
-  "bytes": 12615,
-  "final": "https://laps.fr/products/prima-astra-argent-femme.js",
+  "bytes": 8635,
+  "final": "https://www.tincantime.com/products/cave-diver-ss-1-in-black.js",
   "parsed": {
-   "size": null,
-   "thick": null,
+   "size": 41.5,
+   "thick": 13.8,
+   "lug": 20.0,
+   "l2l": 50.0,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.byopwatches.com/product-page/byop-iceman",
+  "key": "152e02b3ae",
+  "kind": "html",
+  "status": 200,
+  "bytes": 1607616,
+  "final": "https://www.byopwatches.com/product-page/byop-iceman",
+  "parsed": {
+   "size": 40.0,
+   "thick": 20.0,
+   "lug": 20.0,
+   "l2l": 48.0,
+   "wr": 100,
+   "mov": "Automatic",
+   "mat": "Ceramic"
+  }
+ },
+ {
+  "url": "https://www.boldrsupply.co/products/odyssey-bronze-aventurine",
+  "key": "4e5db7cc43",
+  "kind": "html",
+  "status": 200,
+  "bytes": 479837,
+  "final": "https://www.boldrsupply.co/products/odyssey-bronze-aventurine"
+ },
+ {
+  "url": "https://www.boldrsupply.co/products/odyssey-bronze-aventurine.js",
+  "key": "4e5db7cc43",
+  "kind": "json",
+  "status": 200,
+  "bytes": 6076,
+  "final": "https://www.boldrsupply.co/products/odyssey-bronze-aventurine.js",
+  "parsed": {
+   "size": 45.5,
+   "thick": 16.0,
+   "lug": 22.0,
+   "l2l": 52.0,
+   "wr": 500,
+   "mov": "Automatic",
+   "mat": "Bronze"
+  }
+ },
+ {
+  "url": "https://matermade.com/products/ranger-steel",
+  "key": "8ba0791e60",
+  "kind": "html",
+  "status": 200,
+  "bytes": 320653,
+  "final": "https://matermade.com/products/ranger-steel"
+ },
+ {
+  "url": "https://matermade.com/products/ranger-steel.js",
+  "key": "8ba0791e60",
+  "kind": "json",
+  "status": 200,
+  "bytes": 4468,
+  "final": "https://matermade.com/products/ranger-steel.js",
+  "parsed": {
+   "size": 39.0,
+   "thick": 10.0,
+   "lug": 20.0,
+   "l2l": 47.0,
+   "wr": 100,
+   "mov": "Solar",
+   "mat": "Stainless steel"
+  }
+ },
+ {
+  "url": "https://www.splitwatches.com/products/spree",
+  "key": "52b1218a3d",
+  "kind": "html",
+  "status": 200,
+  "bytes": 346314,
+  "final": "https://www.splitwatches.com/products/spree"
+ },
+ {
+  "url": "https://www.splitwatches.com/products/spree.js",
+  "key": "52b1218a3d",
+  "kind": "json",
+  "status": 200,
+  "bytes": 3131,
+  "final": "https://www.splitwatches.com/products/spree.js",
+  "parsed": {
+   "size": 40.0,
+   "thick": 12.9,
    "lug": null,
    "l2l": null,
-   "wr": 30,
+   "wr": 100,
    "mov": null,
    "mat": null
   }
  },
  {
-  "url": "https://laps.fr/products/signature-lucha-oro-homme",
-  "key": "4daee99593",
+  "url": "https://luminox.com/products/pacific-diver-ripple-dive-watch-39mm-3124m",
+  "key": "6d0a5ae596",
   "kind": "html",
   "status": 200,
-  "bytes": 337303,
-  "final": "https://laps.fr/en/products/signature-lucha-oro-homme"
+  "bytes": 519477,
+  "final": "https://luminox.com/products/pacific-diver-ripple-dive-watch-39mm-3124m"
  },
  {
-  "url": "https://laps.fr/products/signature-lucha-oro-homme.js",
-  "key": "4daee99593",
+  "url": "https://luminox.com/products/pacific-diver-ripple-dive-watch-39mm-3124m.js",
+  "key": "6d0a5ae596",
   "kind": "json",
   "status": 200,
-  "bytes": 17560,
-  "final": "https://laps.fr/products/signature-lucha-oro-homme.js",
+  "bytes": 9266,
+  "final": "https://luminox.com/products/pacific-diver-ripple-dive-watch-39mm-3124m.js",
   "parsed": {
    "size": null,
    "thick": null,
    "lug": null,
    "l2l": null,
-   "wr": 30,
-   "mov": null,
-   "mat": null
+   "wr": 200,
+   "mov": "Quartz",
+   "mat": "Stainless steel"
   }
  }
 ]
