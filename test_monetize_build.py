@@ -17,9 +17,11 @@ def test_check_flags_unknown_brands_and_chrono24():
     assert any("Nope" in m for m in msgs) and any("Typo Watch Co" in m for m in msgs) and any("Chrono24" in m for m in msgs)
     assert not any("Seiko" in m for m in msgs)
 
-def test_shipped_config_has_nothing_switched_on():
+def test_shipped_config_shows_no_ads_yet():
     cfg = mb.load(pathlib.Path(__file__).with_name("monetize.json"))
-    assert not mb.ads_txt(cfg)
+    # the publisher id is set (it writes ads.txt) but no ad unit is created yet, so no ad shows
+    assert mb.ads_txt(cfg) == "google.com, pub-7455278552185023, DIRECT, f08c47fec0942fa0\n"
+    assert not any(cfg["ads"]["slots"].values())
     assert not any(r.get("enabled") for r in cfg["affiliate"]["retailers"])
     assert all(b["until"] < "2026" for b in cfg["featured"]["brands"])
     assert not any("chrono24" in json.dumps(r).lower() for r in cfg["affiliate"]["retailers"])

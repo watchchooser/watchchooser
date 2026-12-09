@@ -31,7 +31,7 @@
   "ads": {
     "_help": "Google AdSense. 'client' is your publisher id (ca-pub-...). Create one display ad unit per slot in AdSense and paste its slot id; a slot left empty shows nothing. grid_every = put an ad row after every N watch cards in the finder.",
     "provider": "adsense",
-    "client": "",
+    "client": "ca-pub-7455278552185023",
     "grid_every": 12,
     "slots": {
       "grid": "",
