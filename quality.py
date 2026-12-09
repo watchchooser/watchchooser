@@ -147,6 +147,39 @@ def name_from_url(url):
     if not words or not any(re.search(r"[a-z]{2}", x, re.I) for x in words): return None
     return " ".join(x.upper() if re.search(r"\d", x) and re.search(r"[a-z]", x, re.I) else x.capitalize() for x in words)
 
+# Applied by build_site once colourways are grouped (grouping and de-duplication still see the full name).
+# The brand is shown beside every watch name (cards, tables, page headings), so a product name that starts with it repeats it:
+# 'ADDIESDIVE 41mm Sports Quartz Watch' under the brand Addiesdive. Some shops use a second spelling of the brand as a line name.
+BRAND_NAME_EXTRA = {"Addiesdive": ["Addiesdive", "Addiesive", "Addieskin", "Addies"]}   # spellings and sub-lines used by the shop
+_BRAND_SUFFIX = re.compile(r"\s+(watch(es)?(\s+(co\.?|company|ltd\.?))?|timepieces|orologiai)$", re.I)
+_BRAND_SEP = " \t-–—:|·.,/_"
+
+def brand_forms(brand):
+    b = re.sub(r"\s+", " ", (brand or "").strip())
+    forms = {b, _BRAND_SUFFIX.sub("", b)} | set(BRAND_NAME_EXTRA.get(b, []))
+    return sorted((f for f in forms if len(f) >= 3), key=len, reverse=True)
+
+def strip_brand(name, brand):
+    """The product name without a leading brand: 'Glycine Men's Lagunare 42mm' -> "Men's Lagunare 42mm".
+    Left alone when nothing meaningful would remain, or the brand is part of a collaboration ('Timex x Jacquie Aiche')."""
+    n = re.sub(r"\s+", " ", (name or "").strip())
+    for f in brand_forms(brand):
+        pat = r"[\W_]*" + r"[\s\-_]*".join(re.escape(t) for t in re.split(r"[\s\-_]+", f)) + r"(?:[®™℠]+|(?=$|[\s\-–—:|·.,/_]))"
+        m = re.match(pat, n, re.I)
+        if not m: continue
+        rest = n[m.end():].lstrip(_BRAND_SEP)
+        if len(rest) < 3 or re.match(r"x\s", rest, re.I) or not re.search(r"[A-Za-z0-9]", rest): return n
+        if re.match(r"[A-Za-z]{1,2}(\s|$)", rest): return n          # 'Slow Mo 17': the brand's own model name starts with it
+        return rest[0].upper() + rest[1:] if rest[0].islower() else rest
+    return n
+
+def strip_brand_anywhere(name, brand):
+    """Brands whose shop puts the name in the middle of titles too ('EarlyBird ADDIESDIVE 37mm ...') lose it there as well."""
+    if brand not in BRAND_NAME_EXTRA: return name
+    pat = r"\b(?:" + "|".join(re.escape(x) for x in BRAND_NAME_EXTRA[brand]) + r")[®™℠]*\s*"
+    out = re.sub(pat, "", name or "", flags=re.I)
+    return re.sub(r"\s+", " ", out).strip(_BRAND_SEP) or name
+
 def clean(w):
     """Tidy the product name in place. The shop's own title stays in `listing_title` when it differs.
     A name that is only the brand ('Tourby Watches', 'GoS watches': the shop's page title, not the product's) is

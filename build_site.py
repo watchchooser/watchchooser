@@ -98,6 +98,15 @@ def main(dist="dist"):
     for w in watches:                                  # the model is the name without its trailing reference
         m = quality.model_of(w)
         if m and m != w.get("name"): w["model"] = m      # only when it differs from the name: no repeated data
+    for w in watches:                                  # the brand is shown beside the name everywhere: don't repeat it inside the name
+        for k in ("name", "model"):
+            if not w.get(k): continue
+            short = quality.strip_brand_anywhere(quality.strip_brand(w[k], w.get("brand")), w.get("brand"))
+            if short != w.get(k):
+                if k == "name": w.setdefault("listing_title", w["name"])
+                w[k] = short
+        for v in w.get("variants") or []:
+            if v.get("name"): v["name"] = quality.strip_brand_anywhere(v["name"], w.get("brand"))
     watches, held, dropped = review.split(watches, decisions)   # suspect listings wait for the admin
     held += not_watches; dropped += nw_dropped
     print(f"held {len(held)} suspect listings for review in /admin; {dropped} removed by the admin")

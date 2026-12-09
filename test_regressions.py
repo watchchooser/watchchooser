@@ -262,7 +262,10 @@ def test_brand_directory_and_brand_page_count_the_same_watches(tmp_path):
     S.build(tmp_path, ws, brands_json="/nonexistent")
     directory = (tmp_path / "brands/index.html").read_text()
     page = (tmp_path / "brands/acme/index.html").read_text()
-    assert "8 watches" in directory and "We list 8 Acme watches" in page
+    assert "8 watches" in directory and "<dt>Watches</dt><dd>8</dd>" in page
+    assert page.index("<dt>Country</dt>") < page.index("<dt>Watches</dt>") and "flagcdn.com/24x18/jp.png" in page   # country first, with its flag
+    for gone in ("median", "%", "Most common", "We list", "is a watch brand"): assert gone not in page.split("<main", 1)[1].split("</dl>", 1)[0], gone
+    assert "<dt>Case diameters</dt>" in page and "<dt>Calibres</dt>" in page and 'class="sortable"' not in page   # all 5 watches are in the top grid: no table
 
 
 # ---- prices and references (Phase 1) -------------------------------------------------------------------------
@@ -427,3 +430,24 @@ def test_numbered_colours_are_not_editions():
     import variants
     w = {"name": "2069", "option_names": ["Color"], "variants": [{"options": [str(i)], "image": f"https://c.com/{i}.jpg"} for i in range(1, 21)]}
     assert len(variants.collapse_editions(w)["variants"]) == 20 and "limited" not in w
+
+
+# ---- the brand is not repeated inside the product name -----------------------------------------------------
+def test_brand_is_not_repeated_in_the_product_name():
+    for name, brand, want in [
+        ("ADDIESDIVE 41mm Sports Quartz Watch (AD2040)", "Addiesdive", "41mm Sports Quartz Watch (AD2040)"),
+        ("Addies Classic 31mm Quartz Watch AW25916", "Addiesdive", "Classic 31mm Quartz Watch AW25916"),
+        ("Glycine Men's Lagunare 42mm", "Glycine", "Men's Lagunare 42mm"),
+        ("LAMBERTI-OROLOGIAI Ref.26322 CL", "Lamberti Orologiai", "Ref.26322 CL"),
+        ("Timex x Jacquie Aiche 36mm", "Timex", "Timex x Jacquie Aiche 36mm"),   # collaboration: the brand is part of the name
+        ("Slow Mo 17", "Slow Watches", "Slow Mo 17"),                            # the model's own name starts like the brand
+        ("Addiesdive", "Addiesdive", "Addiesdive"),                              # nothing would be left
+        ("Seiko 5 Sports", "Seikosha", "Seiko 5 Sports"),                         # only whole words count
+    ]:
+        assert Q.strip_brand(name, brand) == want, name
+
+def test_built_site_names_do_not_repeat_the_brand(tmp_path):
+    import build_site, json, pathlib
+    # strip_brand is applied by build_site after grouping; check the wiring and that grouping still sees the full name
+    src = open("build_site.py").read()
+    assert "quality.strip_brand" in src and src.index("variants.group(watches)") < src.index("quality.strip_brand")

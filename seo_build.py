@@ -348,25 +348,38 @@ def summary_stats(ws):
         s[k] = c.most_common(4)
     return s
 
-def glance(s):
-    rows = [("Watches", f"{s['n']:,}" + (f" from {s['brands']:,} brands" if s["brands"] > 1 else ""))]
-    if s["size"]:
-        lo, md, hi, _ = s["size"]; rows.append(("Case diameter", f"{num(lo)}–{num(hi)} mm (median {num(md)} mm)"))
-    if s["thick"]:
-        lo, md, hi, _ = s["thick"]; rows.append(("Thickness", f"{num(lo)}–{num(hi)} mm (median {num(md)} mm)"))
-    if s["l2l"]:
-        lo, md, hi, _ = s["l2l"]; rows.append(("Lug to lug", f"{num(lo)}–{num(hi)} mm (median {num(md)} mm)"))
+COUNTRY_CODE = {"Albania": "al", "Australia": "au", "Austria": "at", "Bahrain": "bh", "Belgium": "be", "Botswana": "bw", "Brazil": "br", "Bulgaria": "bg", "Canada": "ca",
+    "Chile": "cl", "China": "cn", "Croatia": "hr", "Czech Republic": "cz", "Denmark": "dk", "Egypt": "eg", "Estonia": "ee", "Finland": "fi", "France": "fr", "Georgia": "ge",
+    "Germany": "de", "Ghana": "gh", "Greece": "gr", "Hong Kong": "hk", "Hungary": "hu", "India": "in", "Indonesia": "id", "Ireland": "ie", "Isle of Man": "im", "Italy": "it",
+    "Japan": "jp", "Kuwait": "kw", "Lebanon": "lb", "Malaysia": "my", "Mexico": "mx", "Nepal": "np", "Netherlands": "nl", "New Zealand": "nz", "Nigeria": "ng",
+    "Northern Ireland": "gb-nir", "Norway": "no", "Philippines": "ph", "Poland": "pl", "Portugal": "pt", "Qatar": "qa", "Singapore": "sg", "Slovenia": "si", "South Africa": "za",
+    "South Korea": "kr", "Spain": "es", "Sweden": "se", "Switzerland": "ch", "Taiwan": "tw", "Thailand": "th", "Turkey": "tr", "Ukraine": "ua", "United Arab Emirates": "ae",
+    "United Kingdom": "gb", "United States": "us", "Vietnam": "vn"}
+
+def flag_html(country):
+    """The country's flag as a small image (flag emoji don't draw on Windows), with the emoji as its alt text."""
+    c = COUNTRY_CODE.get(country)
+    if not c: return ""
+    emoji = "".join(chr(0x1F1E6 + ord(x) - 97) for x in c) if len(c) == 2 else ""
+    return (f'<img class="flag" src="https://flagcdn.com/24x18/{c}.png" srcset="https://flagcdn.com/48x36/{c}.png 2x" width="24" height="18" alt="{esc(emoji)}" '
+            f'loading="lazy"> ')
+
+def glance(s, country=None):
+    """The overview box. Labels are plural because each row covers a range or a set of values; no medians or percentages."""
+    rows = []
+    if country: rows.append(("Country", flag_html(country) + esc(country)))
+    rows.append(("Watches", esc(f"{s['n']:,}" + (f" from {s['brands']:,} brands" if s["brands"] > 1 else ""))))
+    def rng(lo, hi, unit): return f"{num(lo)}–{num(hi)} {unit}" if lo != hi else f"{num(lo)} {unit}"
+    if s["size"]: rows.append(("Case diameters", esc(rng(s["size"][0], s["size"][2], "mm"))))
+    if s["thick"]: rows.append(("Thicknesses", esc(rng(s["thick"][0], s["thick"][2], "mm"))))
+    if s["l2l"]: rows.append(("Lug-to-lug lengths", esc(rng(s["l2l"][0], s["l2l"][2], "mm"))))
     if s["usd"]:
-        lo, md, hi, n = s["usd"]; rows.append(("List price (USD)", f"${lo:,.0f}–${hi:,.0f} (median ${md:,.0f}, {n:,} with a USD price)"))
-    if s["mov"]:
-        tot = sum(c for _, c in s["mov"]); rows.append(("Movements", ", ".join(f"{m} {round(100 * c / tot)}%" for m, c in s["mov"])))
-    if s["mat"]:
-        rows.append(("Most common case materials", ", ".join(m for m, _ in s["mat"])))
-    if s["pr"] and s["pr"][3] >= 5:
-        lo, md, hi, _ = s["pr"]; rows.append(("Power reserve", f"{num(lo)}–{num(hi)} h (median {num(md)} h)"))
-    if s["mov_model"]:
-        rows.append(("Most common calibres", ", ".join(m for m, _ in s["mov_model"][:3])))
-    return '<dl class="glance">' + "".join(f"<div><dt>{esc(a)}</dt><dd>{esc(b)}</dd></div>" for a, b in rows) + "</dl>"
+        lo, _, hi, _ = s["usd"]; rows.append(("List prices (USD)", esc(f"${lo:,.0f}–${hi:,.0f}" if round(lo) != round(hi) else f"${lo:,.0f}")))
+    if s["mov"]: rows.append(("Movements", esc(", ".join(m for m, _ in s["mov"]))))
+    if s["mat"]: rows.append(("Case materials", esc(", ".join(m for m, _ in s["mat"]))))
+    if s["pr"] and s["pr"][3] >= 5: rows.append(("Power reserves", esc(rng(s["pr"][0], s["pr"][2], "h"))))
+    if s["mov_model"]: rows.append(("Calibres", esc(", ".join(m for m, _ in s["mov_model"][:3]))))
+    return '<dl class="glance">' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows) + "</dl>"
 
 def diverse(ws, n):
     """Most complete first, but spread across brands so one big catalogue can't fill the page."""
@@ -522,7 +535,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
                 + ('<button type="button" class="carbtn prev" aria-label="Previous variant" hidden>‹</button><button type="button" class="carbtn next" aria-label="Next variant" hidden>›</button><div class="cardots" hidden></div>' if len(variants) > 1 else "")
                 + "</div>")
     explore = watch_landings(w, published)
-    body = (f'<main class="watch"><header class="wh"><div class="br"><a href="/brands/{slug(w["brand"])}/">{esc(w["brand"])}</a></div><h1>{esc(core)}{esc(twin)}</h1></header>'
+    body = (f'<main class="watch"><header class="wh"><div class="br"><a href="/brands/{slug(w["brand"])}/">{esc(w["brand"])}</a></div><h1>{esc(w["name"])}{esc(twin)}</h1></header>'
             f'<div class="wgrid"><div>' + car_html + ""
             + sw + f'<div class="price" id="price">{esc(price_str(w, price0))}</div></div>'
             f'<div><dl class="keyspec">{key}</dl>' + (f'<div class="tg">{tags}</div>' if tags else "")
@@ -561,30 +574,41 @@ def related_brands(b, info, indexable, n=6):
     key = lambda x: (info[x][0] != c0 or not c0, info[x][1] != m0, -info[x][2], x.lower())
     return [(x, f"/brands/{slug(x)}/") for x in sorted(cand, key=key)[:n]]
 
+SORT_JS = """<script>
+document.addEventListener("click",function(e){var b=e.target.closest("table.sortable th button");if(!b)return;
+ var th=b.parentNode,t=th.closest("table"),i=[].indexOf.call(th.parentNode.children,th),num=th.dataset.type==="num";
+ var dir=th.getAttribute("aria-sort")==="ascending"?"descending":"ascending";
+ [].forEach.call(t.querySelectorAll("th"),function(x){x.removeAttribute("aria-sort")});th.setAttribute("aria-sort",dir);
+ var tb=t.tBodies[0],rows=[].slice.call(tb.rows);
+ var key=function(r){var c=r.cells[i],v=c.getAttribute("data-v");if(v===null)v=c.textContent.trim();return num?(v===""?null:parseFloat(v)):v.toLowerCase()};
+ rows.sort(function(a,b){var x=key(a),y=key(b);if(x===null||x!==x)return y===null||y!==y?0:1;if(y===null||y!==y)return-1;   // unknowns last, either way
+  var c=num?x-y:x.localeCompare(y,undefined,{numeric:true});return dir==="ascending"?c:-c});
+ rows.forEach(function(r){tb.appendChild(r)})});
+</script>"""
+
+def site_label(url):
+    return re.sub(r"^www\.", "", re.sub(r"^https?://", "", (url or "").strip()).split("/")[0])
+
 def brand_page(b, path, ws_pages, ws_all, site, related=()):
     s = summary_stats(ws_all)
     country = s["country"][0][0] if s["country"] else None
-    intro = f"{b} is a watch brand" + (f" based in {country}" if country else "") + "."
-    intro += f" We list {len(ws_all):,} {b} watch{'es' if len(ws_all) != 1 else ''}"
-    if s["size"]:
-        intro += f" with case diameters from {num(s['size'][0])} to {num(s['size'][2])} mm" if s["size"][0] != s["size"][2] else f" with a {num(s['size'][0])} mm case"
-    if s["mov"]:
-        intro += ", " + " and ".join(f"{c:,} {m.lower()}" for m, c in s["mov"][:2])
-    intro += "."
-    if s["usd"]:
-        intro += f" US list prices run from ${s['usd'][0]:,.0f} to ${s['usd'][2]:,.0f}."
     top = diverse(ws_pages, 12)
     rest = sorted([w for w in ws_pages if w not in top], key=lambda w: w["name"].lower())
     table = ""
     if rest:
-        table = ('<h2>All ' + esc(b) + ' watches</h2><table class="list"><thead><tr><th>Watch</th><th>Diameter</th><th>Thickness</th><th>Movement</th><th>Price</th></tr></thead><tbody>'
-                 + "".join(f'<tr><td><a href="{esc(w["p"])}">{esc(w["name"])}</a></td><td>{esc(fmt(w, "size")) if has(w, "size") else "–"}</td>'
-                           f'<td>{esc(fmt(w, "thick")) if has(w, "thick") else "–"}</td><td>{esc(w.get("mov") or "–")}</td><td>{esc(price_str(w)) or "–"}</td></tr>' for w in rest)
-                 + "</tbody></table>")
+        def th(label, typ): return f'<th data-type="{typ}"><button type="button">{label}</button></th>'
+        usd = lambda w: f"{float(w['price']) * (w.get('fx') or 1):.2f}" if has(w, "price") else ""
+        table = ('<h2>All ' + esc(b) + ' watches</h2><table class="list sortable"><thead><tr>' + th("Watch", "text") + th("Diameter", "num") + th("Thickness", "num") + th("Movement", "text") + th("Price", "num")
+                 + '</tr></thead><tbody>'
+                 + "".join(f'<tr><td data-v="{esc(w["name"])}"><a href="{esc(w["p"])}">{esc(w["name"])}</a></td>'
+                           f'<td data-v="{w["size"] if has(w, "size") else ""}">{esc(fmt(w, "size")) if has(w, "size") else "–"}</td>'
+                           f'<td data-v="{w["thick"] if has(w, "thick") else ""}">{esc(fmt(w, "thick")) if has(w, "thick") else "–"}</td>'
+                           f'<td data-v="{esc(w.get("mov") or "")}">{esc(w.get("mov") or "–")}</td><td data-v="{usd(w)}">{esc(price_str(w)) or "–"}</td></tr>' for w in rest)
+                 + "</tbody></table>" + SORT_JS)
     more = len(ws_all) - len(ws_pages)
     bs = brand_short(b)
-    body = (f'<main class="list-page"><h1>{esc(bs)} watches</h1><p class="lede">{esc(intro)}</p>{glance(s)}'
-            + (f'<p><a class="maker" href="{esc(site)}" target="_blank" rel="noopener">{esc(b)} official website →</a></p>' if site else "")
+    link = f' <a class="bsite" href="{esc(site)}" target="_blank" rel="noopener" title="{esc(b)} official website">{esc(site_label(site))} ↗</a>' if site else ""
+    body = (f'<main class="list-page"><h1>{esc(bs)}{link}</h1>{glance(s, country)}'
             + f'<p class="note">Are you {esc(b)}? Fix a spec, change an image or get in touch: <a href="/for-brands/">information for brands</a>.</p>'
             + f'<div class="grid">{"".join(card(w, i < 4) for i, w in enumerate(top))}</div>{table}'
             + (f'<section><h2>Related brands</h2><p class="pills">' + "".join(f'<a href="{esc(u)}">{esc(brand_short(n))}</a>' for n, u in related) + "</p></section>" if related else "")
