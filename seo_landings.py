@@ -294,14 +294,11 @@ for slug, name, rx, parent, copy in [
         "Compare {n} watches powered by the %s by case size, thickness, lug-to-lug, brand and price." % name, [copy, CAL_NOTE], calibre(rx), parent=parent)
 
 # Browse list: a landing is listed under "Browse watches by specification" only when the finder's own filters can't
-# build it. Case material, movement, complications, case size, thickness, lug width, lug-to-lug and water resistance are
-# all finder filters; price, calibre and brand tier (microbrand) are not. The pages themselves stay published and in the
-# sitemap either way.
-_PRICE = re.compile(r"/under-\d+/?$|/under-\d+/")
+# build it. Material, movement, calibre, complications, case size, thickness, lug width, lug-to-lug, water resistance and
+# price are all finder filters; brand tier (microbrand) is not. Every page stays published and in the sitemap either way.
 def finder_can_build(l):
-    p = l["path"]
-    if "/calibre/" in p or p.startswith("/microbrands/") or p.startswith("/price/"): return False
-    return not _PRICE.search(p)
+    # price (slider) and calibre (dropdown) are finder filters now; only the microbrand pages need a curated list
+    return not l["path"].startswith("/microbrands/")
 for _l in L: _l["browse"] = not finder_can_build(_l)
 
 LANDINGS = L

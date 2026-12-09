@@ -101,13 +101,13 @@ footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font:12
 <link rel="stylesheet" href="/theme.css"></head><body>
 <a class="sitename" href="/">Watch Chooser</a>
 <form class="topsearch" id="topsearch" action="/" method="get" role="search"><input type="search" name="q" id="tq" placeholder="Search watches: brand, model, colour, dial…" aria-label="Search all watches" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></form>
-<header><h1>Watch Chooser: find a watch by its specs</h1><p>Filter thousands of watches from hundreds of brands by case size, lug-to-lug, thickness, lug width, material, movement, complications and more. Pick up to 4 to compare side by side. <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a> · <a href="/advanced.html">Advanced search</a></p></header>
+<header><h1>Watch Chooser: find a watch by its specs</h1><p>Filter thousands of watches from hundreds of brands by case size, lug-to-lug, thickness, lug width, material, movement, complications and more. Pick up to 4 to compare side by side. <a href="/browse/">Collections</a> · <a href="/brands/">All brands</a> · <a href="/advanced.html">Advanced search</a></p></header>
 <main>
 <aside id="f"></aside>
 <section><div class="bar"><span id="count"></span><button type="button" id="clearTop" class="fbtn cleartop" hidden>Clear filters</button><button type="button" id="copyLink" class="fbtn" title="Copy a link to this exact search">Copy link</button><button type="button" id="fbtn" class="fbtn" aria-controls="f" aria-expanded="false">Filters<span id="fcount"></span></button><select id="sort" aria-label="Sort watches"><option value="rnd">Sort: Random</option><option value="name">Sort: Brand</option><option value="co">Sort: Country of origin</option><option value="sa">Case size: small to large</option><option value="sd">Case size: large to small</option><option value="pa">Price: low to high</option></select></div><div class="grid" id="grid"></div></section>
 </main>
 <!--SEO:BROWSE-->
-<footer>Specs were collected from each manufacturer's product pages and the Microbrand Atlas listing. <i>Unknown</i> means the maker hasn't published it or we haven't found it yet; <b>N/A</b> means the attribute doesn't apply to that watch (no battery in an automatic, for example). Spotted a mistake? Open any watch and choose “Suggest a correction”. Always confirm on the maker's site before buying. Questions, ideas or a missing brand? <a href="/feedback/">Send us feedback</a>.<nav class="footnav" aria-label="Footer"><div><h4>Explore</h4><a href="/">Watch finder</a><a href="/browse/">Browse by spec</a><a href="/brands/">All brands</a><a href="/compare.html">Compare</a></div><div><h4>Watch Chooser</h4><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/for-brands/">For brands</a></div><div><h4>Legal</h4><a href="/terms/">Terms of use</a><a href="/privacy/">Privacy policy</a><a href="/disclosure/">Advertising &amp; affiliate disclosure</a></div></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p></footer>
+<footer>Specs were collected from each manufacturer's product pages and the Microbrand Atlas listing. <i>Unknown</i> means the maker hasn't published it or we haven't found it yet; <b>N/A</b> means the attribute doesn't apply to that watch (no battery in an automatic, for example). Spotted a mistake? Open any watch and choose “Suggest a correction”. Always confirm on the maker's site before buying. Questions, ideas or a missing brand? <a href="/feedback/">Send us feedback</a>.<nav class="footnav" aria-label="Footer"><div><h4>Explore</h4><a href="/">Watch finder</a><a href="/browse/">Collections</a><a href="/brands/">All brands</a><a href="/compare.html">Compare</a></div><div><h4>Watch Chooser</h4><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/for-brands/">For brands</a></div><div><h4>Legal</h4><a href="/terms/">Terms of use</a><a href="/privacy/">Privacy policy</a><a href="/disclosure/">Advertising &amp; affiliate disclosure</a></div></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p></footer>
 <script>
 let W=[];
 const X={};  // extended filters: key -> Set | value
@@ -121,7 +121,7 @@ const XF=[
  {k:"hand_wind",kind:"bool",label:"Can be hand-wound"},{k:"strap",kind:"multi"},{k:"micro_adj",kind:"bool",label:"Micro-adjustable clasp"},
  {k:"weight",kind:"band",label:"Total weight",bands:BANDS_WT},
  {k:"shape",kind:"multi"},{k:"dial_mat",kind:"multi"},{k:"markers",kind:"multi"},{k:"crystal_shape",kind:"multi"}];
-const S={unk:false,brand:new Set(),brandEx:new Set(),mat:new Set(),country:new Set(),lug:new Set(),mov:new Set(),disp:new Set(),comp:new Set(),wrb:new Set(),min:36,max:48,tmin:4,tmax:20,pmin:0,pmax:0,l2lmin:40,l2l:56,wr:0,q:""};
+const S={unk:false,brand:new Set(),brandEx:new Set(),mat:new Set(),country:new Set(),lug:new Set(),mov:new Set(),disp:new Set(),comp:new Set(),wrb:new Set(),cal:new Set(),min:36,max:48,tmin:4,tmax:20,pmin:0,pmax:0,l2lmin:40,l2l:56,wr:0,q:""};
 const f=document.getElementById("f");
 const hay=w=>(w.brand+" "+w.name+" "+(w.variants||[]).map(v=>v.name).join(" ")).toLowerCase();
 const matOf=w=>w.mat?w.mat.split(/[ ,(]/)[0]==="Stainless"?"Stainless steel":w.mat:null;
@@ -130,6 +130,12 @@ const SIZE_BUCKETS=[[0,38,"Under 38 mm"],[38,40,"38–40 mm"],[40,42,"40–42 mm
 const lugKey=x=>Math.round(x*2)/2;     // 19.75 -> 20, 18.95 -> 19: noise in the published figure is rounded to the nearest half millimetre
 const LUG_GROUPS=[[0,18,"Under 18 mm"],[18,20,"18–19 mm"],[20,22,"20–21 mm"],[22,24,"22–23 mm"],[24,Infinity,"24 mm and up"]];
 const WR_BANDS=WC.WR_BANDS;
+const calOf=w=>w._cal!==undefined?w._cal:(w._cal=WC.calKey(w.mov_model));
+const usd=w=>w.price==null||!(w.price>0)?null:w.price*(w.fx||1);
+const PSTOPS=[0,100,150,200,250,300,400,500,750,1000,1250,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,30000,50000,100000,0];   // last stop = no upper limit
+const PTOP=PSTOPS.length-1;
+const pIdx=(v,hi)=>{if(!v)return hi?PTOP:0;let b=0;PSTOPS.forEach((x,i)=>{if(i<PTOP&&Math.abs(x-v)<Math.abs(PSTOPS[b]-v))b=i});return b};
+const pLabel=(i,hi)=>i===PTOP?"Any":(i===0&&!hi)?"$0":"$"+PSTOPS[i].toLocaleString();
 const wrIn=v=>{for(const lo of S.wrb){const b=WR_BANDS.find(b=>String(b[0])===lo);if(b&&v>=b[0]&&v<b[1])return true}return false};
 let LL0=40,LL1=56,SZ0=36,SZ1=48,TH0=4,TH1=20,BOUNDED=false;
 function bounds(){
@@ -189,11 +195,15 @@ function buildFilters(){
 bounds();
 const uniq=(k,fn)=>[...new Set(W.map(fn||(w=>w[k])).filter(Boolean))].sort((a,b)=>a>b?1:-1);
 const comps=[...new Set(W.flatMap(w=>w.comps))].sort();
+const calN={};W.forEach(w=>{const c=calOf(w);if(c)calN[c]=(calN[c]||0)+1});
+const calByMaker={};Object.keys(calN).filter(c=>calN[c]>=2).forEach(c=>{const mk=c.slice(0,c.lastIndexOf(" "));(calByMaker[mk]=calByMaker[mk]||[]).push(c)});
+const calOpts=Object.keys(calByMaker).sort((a,b)=>a.localeCompare(b)).map(mk=>({label:mk,items:calByMaker[mk].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(c=>[c,c.slice(mk.length+1)+" ("+calN[c]+")"])}));
 const lugKeys=[...new Set(W.map(w=>w.lug).filter(v=>v!=null&&v>0).map(lugKey))].sort((a,b)=>a-b);
 const lugOpts=LUG_GROUPS.map(([lo,hi,label])=>({label,items:lugKeys.filter(k=>k>=lo&&k<hi).map(k=>[String(k),k+" mm"])})).filter(g=>g.items.length);
 const dual=(title,lo,hi,vlo,vhi,mn,mx,a,b,al)=>`<h3>${title}</h3><div class="row"><span><b id="v${lo}">${vlo}</b> mm</span><span><b id="v${hi}">${vhi}</b> mm</span></div><div class="dual"><input type="range" id="${lo}" min="${mn}" max="${mx}" step="0.5" value="${vlo}" aria-label="Minimum ${al}"><input type="range" id="${hi}" min="${mn}" max="${mx}" step="0.5" value="${vhi}" aria-label="Maximum ${al}"></div>`;
 f.innerHTML=`<h3>Search</h3><input type="search" id="q" placeholder="Brand, model or color" aria-label="Search watches" style="width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit">`
 +brandSection()
++`<h3>Price (US$)</h3><div class="row"><span><b id="vpi0">${pLabel(pIdx(S.pmin,0),0)}</b></span><span><b id="vpi1">${pLabel(pIdx(S.pmax,1),1)}</b></span></div><div class="dual"><input type="range" id="pi0" min="0" max="${PTOP}" step="1" value="${pIdx(S.pmin,0)}" aria-label="Minimum price"><input type="range" id="pi1" min="0" max="${PTOP}" step="1" value="${pIdx(S.pmax,1)}" aria-label="Maximum price"></div>`
 +msHTML("s","country","Country of origin",uniq("country").map(v=>[v,v]))
 +dual("Case size","min","max",S.min,S.max,SZ0,SZ1,0,0,"case diameter")
 +dual("Thickness","tmin","tmax",S.tmin,S.tmax,TH0,TH1,0,0,"thickness")
@@ -202,6 +212,7 @@ f.innerHTML=`<h3>Search</h3><input type="search" id="q" placeholder="Brand, mode
 +msHTML("s","lug","Lug width",lugOpts)
 +msHTML("s","disp","Display",uniq("display").map(v=>[v,v]))
 +msHTML("s","mov","Movement",uniq(0,movOf).map(v=>[v,v]))
++msHTML("s","cal","Calibre",calOpts)
 +msHTML("s","comp","Complications",comps.map(v=>[v,v]),"Watches must have all you select")
 +msHTML("s","wrb","Water resistance",WR_BANDS.map(b=>[String(b[0]),b[2]]))
 +extSection()
@@ -234,6 +245,9 @@ f.addEventListener("input",e=>{const t=e.target;
   else{X[d.k]=X[d.k]||new Set();t.checked?X[d.k].add(t.value):X[d.k].delete(t.value);if(!X[d.k].size)delete X[d.k];refreshMs()}}
  else if(t.id==="unk")S.unk=t.checked;
  else if(t.dataset.s){t.checked?S[t.dataset.s].add(t.value):S[t.dataset.s].delete(t.value);refreshMs()}
+ else if(t.id==="pi0"||t.id==="pi1"){let a=+$("pi0").value,b=+$("pi1").value;if(a>b){if(t.id==="pi0"){b=a;$("pi1").value=b}else{a=b;$("pi0").value=a}}
+  if(a===PTOP){a=PTOP-1;$("pi0").value=a}
+  S.pmin=PSTOPS[a];S.pmax=b===PTOP?0:PSTOPS[b];$("vpi0").textContent=pLabel(a,0);$("vpi1").textContent=pLabel(b,1)}
  else if(DUALS[t.id]){const [lo,hi]=DUALS[t.id];S[t.id]=+t.value;if(S[lo]>S[hi]){const other=t.id===lo?hi:lo;S[other]=S[t.id];$(other).value=S[t.id]}$("v"+lo).textContent=S[lo];$("v"+hi).textContent=S[hi]}
  else if(t.id==="q"){S.q=t.value.trim().toLowerCase();$("tq").value=t.value}
  SHOW=PAGE;render()});
@@ -253,7 +267,8 @@ function resetAll(){
  Object.keys(X).forEach(k=>delete X[k]);S.unk=false;
  Object.assign(S,{min:SZ0,max:SZ1,tmin:TH0,tmax:TH1,pmin:0,pmax:0,l2lmin:LL0,l2l:LL1,wr:0});
  [["min",SZ0],["max",SZ1],["tmin",TH0],["tmax",TH1],["l2lmin",LL0],["l2l",LL1]].forEach(([id,v])=>{$(id).value=v;$("v"+id).textContent=v});
- ["brand","brandEx","mat","country","lug","mov","disp","comp","wrb"].forEach(k=>S[k].clear());
+ ["brand","brandEx","mat","country","lug","mov","disp","comp","wrb","cal"].forEach(k=>S[k].clear());
+ $("pi0").value=0;$("pi1").value=PTOP;$("vpi0").textContent=pLabel(0,0);$("vpi1").textContent=pLabel(PTOP,1);
  refreshBrandChips();refreshMs();
  S.q="";$("q").value="";$("tq").value="";SHOW=PAGE;render();
 }
@@ -270,7 +285,7 @@ function okv(w,txt){const un=S.unk;
 &&((S.l2lmin<=LL0&&S.l2l>=LL1)||(w.l2l==null?un:w.l2l>=S.l2lmin&&w.l2l<=S.l2l))
 &&((S.min<=SZ0&&S.max>=SZ1)||(w.size==null?un:w.size>=S.min&&w.size<=S.max))
 &&((S.tmin<=TH0&&S.tmax>=TH1)||(w.thick==null?un:w.thick>=S.tmin&&w.thick<=S.tmax))
-&&(!(S.pmin||S.pmax)||(w.price==null?un:(w.price*(w.fx||1)>=S.pmin&&(!S.pmax||w.price*(w.fx||1)<=S.pmax))))
+&&(!(S.pmin||S.pmax)||(usd(w)==null?un:(usd(w)>=S.pmin&&(!S.pmax||usd(w)<=S.pmax))))&&inSet(S.cal,calOf(w))
 &&inSet(S.mat,matOf(w))&&inSet(S.lug,w.lug==null?null:String(lugKey(w.lug)))&&inSet(S.mov,movOf(w))&&inSet(S.disp,w.display)
 &&(!S.comp.size||[...S.comp].every(c=>(w.comps||[]).includes(c)))
 &&(!S.wrb.size||(w.wr==null?un:wrIn(w.wr)))&&(!S.wr||(w.wr==null&&un)||(w.wr||0)>=S.wr)&&xok(w)}
@@ -285,7 +300,8 @@ const vLabel=v=>v.name+(v.available===false?" · sold out":"");
 const idOf=w=>encodeURIComponent(w.id||w.url||"");
 const linkFor=(w,i)=>{const base=w.p||"/watch.html?id="+idOf(w),v=i&&w.variants&&w.variants[i];return v&&v.s?base+(base.includes("?")?"&":"?")+"v="+encodeURIComponent(v.s):base};   // w.p = the watch's own static page, when it has one
 const VMAX=8;
-const PAGE=60;let SHOW=PAGE;let SHOWN=[];
+const PAGE=matchMedia("(max-width:760px)").matches?12:60;   // phones: a short first screen, "Show more" adds 12 at a time
+let SHOW=PAGE;let SHOWN=[];
 function cardHTML(w,k){
  const vsAll=w.variants&&w.variants.length>1;
  const m=vsAll?(w._m||0):0, mv=vsAll?w.variants[m]:null, vw=vsAll?vview(w,m):w;   // the colourway the filters matched
@@ -298,7 +314,7 @@ function cardHTML(w,k){
  return `<article class="card"><a class="pic" href="${esc(linkFor(w,m))}" aria-label="View details for ${esc(w.brand+" "+w.name)}">${picHTML(w,(vsAll&&(mv.image||mv.image_url))||w.image||w.image_url)}</a><div class="bd"><div class="br"><a class="bl" href="${WC.brandUrl(w.brand)}">${esc(w.brand)}</a></div><a class="nm" href="${esc(linkFor(w,m))}">${esc(w.name)}</a>${WC.correctedBadge(w)}${sw}
 <div class="sp">${srow(vw,"country","Country")}${srow(vw,"size","Case size")}${srow(vw,"l2l","Lug to lug")}${srow(vw,"thick","Thickness")}${srow(vw,"lug","Lug width")}${srow(vw,"mat","Material")}${srow(vw,"mov","Movement")}${srow(vw,"wr","Water res.")}${(first??w.price)==null?"":row("Price",priceStr(w,first??w.price),"pv")}</div>
 <div class="tg">${vw.display&&vw.display!=="Analog"?`<span>${esc(vw.display)}</span>`:""}${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}</div><div class="cact"><button type="button" class="cmpb" data-cmp="${esc(w.id)}" aria-pressed="${WC.cmpGet().includes(w.id)}">${WC.cmpGet().includes(w.id)?"✓ Comparing":"+ Compare"}</button><a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">Maker's site →</a></div></div></article>`}
-function activeFilters(){let n=S.brand.size+S.brandEx.size+S.mat.size+S.country.size+S.lug.size+S.mov.size+S.disp.size+S.comp.size+S.wrb.size+(S.wr?1:0)+(S.q?1:0);
+function activeFilters(){let n=S.brand.size+S.brandEx.size+S.mat.size+S.country.size+S.lug.size+S.mov.size+S.disp.size+S.comp.size+S.wrb.size+S.cal.size+(S.wr?1:0)+(S.q?1:0);
  if(S.min>SZ0||S.max<SZ1)n++;if(S.tmin>TH0||S.tmax<TH1)n++;if(S.pmin||S.pmax)n++;if(S.l2lmin>LL0||S.l2l<LL1)n++;
  for(const k in X){const v=X[k];if(v instanceof Set?v.size:v)n++}return n}
 function setPanel(open){document.body.classList.toggle("fopen",open);$("fbtn").setAttribute("aria-expanded",open?"true":"false")}
@@ -331,7 +347,7 @@ const B0=P0.get("brand")||"";   // a brand name from another page, or several jo
 function applyParams(){
  const g=k=>P0.get(k),num=k=>g(k)!=null&&g(k)!==""&&!isNaN(+g(k))?+g(k):null;
 const setP=(k,fn)=>{const v=g(k);if(v)v.split("|").filter(Boolean).forEach(fn)};
- setP("country",c=>S.country.add(c));setP("mov",c=>S.mov.add(c));setP("disp",c=>S.disp.add(c));setP("comp",c=>S.comp.add(c));setP("mat",c=>S.mat.add(c));
+ setP("country",c=>S.country.add(c));setP("mov",c=>S.mov.add(c));setP("disp",c=>S.disp.add(c));setP("comp",c=>S.comp.add(c));setP("cal",c=>S.cal.add(c));setP("mat",c=>S.mat.add(c));
  setP("lug",l=>{if(!isNaN(+l))S.lug.add(String(lugKey(+l)))});setP("wrb",b=>{if(WR_BANDS.some(x=>String(x[0])===b))S.wrb.add(b)});
  if(num("wr")!=null)S.wr=num("wr");if(num("smin")!=null)S.min=Math.max(SZ0,num("smin"));if(num("smax")!=null)S.max=Math.min(SZ1,num("smax"));
  if(num("tmin")!=null)S.tmin=Math.max(TH0,num("tmin"));if(num("tmax")!=null)S.tmax=Math.min(TH1,num("tmax"));if(num("l2lmin")!=null)S.l2lmin=Math.max(LL0,num("l2lmin"));if(num("l2l")!=null)S.l2l=Math.min(LL1,num("l2l"));
@@ -355,7 +371,7 @@ function writeParams(){
  const put=(k,v)=>{if(v!==""&&v!=null&&v!==false)p.set(k,v)};
  put("q",($("tq").value||"").trim());
  if(S.brand.size)put("brand",[...S.brand].join("|"));if(S.brandEx.size)put("xbrand",[...S.brandEx].join("|"));
- ["mat","country","lug","mov","disp","comp","wrb"].forEach(k=>{if(S[k].size)put(k,[...S[k]].join("|"))});
+ ["mat","country","lug","mov","disp","comp","wrb","cal"].forEach(k=>{if(S[k].size)put(k,[...S[k]].join("|"))});
  if(S.wr)put("wr",S.wr);
  if(S.min>SZ0)put("smin",S.min);if(S.max<SZ1)put("smax",S.max);if(S.tmin>TH0)put("tmin",S.tmin);if(S.tmax<TH1)put("tmax",S.tmax);if(S.l2lmin>LL0)put("l2lmin",S.l2lmin);if(S.l2l<LL1)put("l2l",S.l2l);
  if(S.pmin)put("pmin",S.pmin);if(S.pmax)put("pmax",S.pmax);if(S.unk)put("unk",1);

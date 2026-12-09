@@ -82,6 +82,7 @@ function filterLink(w, k) {
  if (k === "lug") return q({lug: v});
  if (k === "wr") { const b = WR_BANDS.find(b => n >= b[0] && n < b[1]); return b ? q({wrb: b[0]}) : null }
  if (k === "display") return q({disp: v});
+ if (k === "mov_model") { const c = calKey(v); return c ? q({cal: c}) : null }
  if (k === "size" && n) return q({smin: n - 0.5, smax: n + 0.5});
  if (k === "thick" && n) return q({tmin: n - 0.3, tmax: n + 0.3});
  if (k === "l2l" && n) return q({l2l: n});
@@ -92,6 +93,27 @@ function filterLink(w, k) {
 }
 /** Variant carousel on a watch page: previous/next buttons, dots (or a counter when there are many), swipe and arrow keys.
  *  root = the .car element; go(i, user) shows variant i; getCur() says which one is showing. Returns {sync(i)}. */
+/** Calibre family from the free-text movement field: "Seiko NH35A" / "NH35" -> "Seiko NH35", "ETA 2824-2" -> "ETA 2824".
+ *  Returns null when the text doesn't name a recognisable calibre. */
+const CAL_MAKERS = ["Miyota", "Seiko", "Sellita", "ETA", "Ronda", "Soprod", "Valjoux", "Unitas", "Seagull", "Hangzhou", "La Joux-Perret", "Landeron", "Dixmont", "Peacock", "Citizen", "Vostok", "Swiss Tech", "Sea-Gull", "Orient", "Kenissi", "Concepto", "STP", "Technotime", "Dubois Dépraz", "Habring", "Zenith", "Rolex", "Omega", "Tudor", "Longines", "Tissot", "Hamilton", "Certina", "Mido", "Grand Seiko", "Bulova", "Epson", "Sinn", "Nomos", "Glashütte", "Christopher Ward", "Ochs und Junior"];
+const CAL_BARE = {"2824": "ETA", "2892": "ETA", "2836": "ETA", "2671": "ETA", "7750": "ETA", "7001": "ETA", "6497": "ETA", "6498": "ETA", "2804": "ETA", "9015": "Miyota", "9039": "Miyota", "9075": "Miyota", "9100": "Miyota", "8215": "Miyota", "8315": "Miyota", "821A": "Miyota", "8205": "Miyota", "8285": "Miyota", "9019": "Miyota", "90S5": "Miyota", "90S6": "Miyota", "2035": "Miyota", "2115": "Miyota", "2105": "Miyota"};
+function calKey(t) {
+ if (!t) return null;
+ const s = String(t).toUpperCase();
+ let m = s.match(/\b(NH|NE|VH|VK|VD|VS|PC|YN|PE|VX|VR|VT)\s?-?(\d{2})[A-Z]?\b/);
+ if (m) return "Seiko " + m[1] + m[2];
+ if ((m = s.match(/\bSW\s?-?(\d{3,4})/))) return "Sellita SW" + m[1];
+ let mk = null, at = Infinity;   // the maker named first in the text ("ETA2824/Sellita SW200" -> ETA)
+ for (const k of CAL_MAKERS) { const i = s.indexOf(k.toUpperCase()); if (i >= 0 && (i < at || (i === at && k.length > mk.length))) { mk = k; at = i } }
+ if (mk) {
+  const rest = s.slice(at + mk.length);
+  if ((m = rest.match(/^[\s:#-]*(?:CAL(?:IBRE|IBER)?\.?\s*)?(\d{2}[A-Z]\d|[A-Z]{0,3}\s?-?\d{2,4})/))) return (mk === "Sea-Gull" ? "Seagull" : mk) + " " + m[1].replace(/[\s-]/g, "");
+  return null;
+ }
+ if ((m = s.match(/\b(\d{4}|\d{2}[A-Z]\d|\d{3}A)\b/)) && CAL_BARE[m[1]]) return CAL_BARE[m[1]] + " " + m[1];
+ return null;
+}
+
 function carousel(root, n, getCur, go) {
  if (!root || n < 2) return {sync() {}};
  const prev = root.querySelector(".carbtn.prev"), next = root.querySelector(".carbtn.next"), dots = root.querySelector(".cardots");
@@ -366,5 +388,5 @@ const st = document.createElement("style"); st.textContent = css; document.head.
 document.addEventListener("compare-change", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 document.addEventListener("DOMContentLoaded", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 
-window.WC = {WR_BANDS, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
+window.WC = {WR_BANDS, calKey, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
 })();

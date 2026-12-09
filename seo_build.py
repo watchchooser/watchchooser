@@ -242,7 +242,7 @@ def plan(watches, reserved_files):
     return dict(pages=pages, dyn=dyn, bslug=bslug, dupes=len(dupes) + len(merged), candidates=len(cands))
 
 # ------------------------------------------------------------------------------------------------ page shell
-NAV = ('<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Browse</a><a href="/brands/">Brands</a><a href="/advanced.html">Advanced</a><a href="/compare.html">Compare</a></nav></header>'
+NAV = ('<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/advanced.html">Advanced</a><a href="/compare.html">Compare</a></nav></header>'
        + '<form class="topsearch" action="/" method="get" role="search"><input type="search" name="q" placeholder="Search watches: brand, model, colour, dial…" aria-label="Search all watches" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></form>')
 FOOT = ('<footer class="site"><p>Specs come from each maker\'s own product pages, the movement makers\' published specifications and open reference data, '
         'with sources marked on every watch. <i>Unknown</i> means a spec hasn\'t been published or found yet. Always confirm details on the maker\'s site before buying.</p>'
@@ -625,7 +625,7 @@ def landing_page(l, matched_all, matched_pages, published, by_path):
     s = summary_stats(matched_all)
     n = len(matched_all)
     show = diverse(matched_pages, LIST_N)
-    crumbs = [("Home", "/"), ("Browse", "/browse/")]
+    crumbs = [("Home", "/"), ("Collections", "/browse/")]
     chain, p = [], l.get("parent")
     while p and p in by_path:
         chain.insert(0, by_path[p]); p = by_path[p].get("parent")
@@ -651,7 +651,7 @@ def browse_block(published, top_brands):
     for l in published:
         if not l.get("browse", True): continue          # buildable with the finder's own filters: not listed here
         groups.setdefault(l["group"], []).append(l)
-    out = ['<section class="browse" aria-labelledby="browse-h"><h2 id="browse-h">Browse watches by specification</h2><div class="bgroups">']
+    out = ['<section class="browse" aria-labelledby="browse-h"><h2 id="browse-h">Curated collections</h2><div class="bgroups">']
     for g, ls in groups.items():
         out.append(f'<div><h3>{esc(g)}</h3><ul>' + "".join(f'<li><a href="{esc(l["path"])}">{esc(l["h1"])}</a></li>' for l in ls if not l.get("parent"))
                    + "".join(f'<li><a href="{esc(l["path"])}">{esc(l["h1"])}</a></li>' for l in ls if l.get("parent")) + "</ul></div>")
@@ -784,11 +784,12 @@ def build(dist, watches, brands_json="brands.json"):
     groups = collections.OrderedDict()
     for l in published:
         if l.get("browse", True): groups.setdefault(l["group"], []).append(l)
-    body = ('<main class="list-page"><h1>Browse watches by specification</h1><p class="lede">Curated collections built from the specs makers publish: case material, movement, '
-            "complications, size, thickness, water resistance, price and where the brand is based.</p>"
+    body = ('<main class="list-page"><h1>Curated watch collections</h1>'
+            "<p class=\"lede\">Collections the watch finder's filters can't build on their own. "
+            'To narrow by material, movement, calibre, complications, size, thickness, water resistance or price, use the <a href="/">watch finder</a>.</p>'
             + "".join(f"<h2>{esc(g)}</h2>" + a_list([(l["h1"], l["path"], f"{len(matches[l['path']][0]):,}") for l in ls]) for g, ls in groups.items()) + "</main>")
     write(dist, "/browse/", page("/browse/", "Browse Watches by Material, Movement, Size & Price", "Curated watch collections by case material, movement, complication, case size, thickness, water resistance, price and brand origin.",
-                                 body, [("Home", "/"), ("Browse", "/browse/")]))
+                                 body, [("Home", "/"), ("Collections", "/browse/")]))
     # homepage: static browse links so crawlers can reach everything without running the app
     top = sorted(brand_pages, key=lambda b: -len(brand_pages[b]))[:30]
     idx = dist / "index.html"
@@ -802,7 +803,7 @@ def build(dist, watches, brands_json="brands.json"):
         write(dist, path, page(path, title, desc, body, [("Home", "/"), (title, path)]))
     # 404
     (dist / "404.html").write_text(page("/404.html", "Page not found", "That page doesn't exist.", '<main class="list-page"><h1>Page not found</h1><p class="lede">That page doesn\'t exist, or the watch is no longer listed.</p>'
-                                        '<p><a href="/">Open the watch finder</a> · <a href="/browse/">Browse by spec</a> · <a href="/brands/">All brands</a></p></main>', noindex=True))
+                                        '<p><a href="/">Open the watch finder</a> · <a href="/browse/">Collections</a> · <a href="/brands/">All brands</a></p></main>', noindex=True))
     # sitemaps
     sm = dist / "sitemaps"; sm.mkdir(exist_ok=True)
     urlset = lambda urls: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{esc(SITE + u)}</loc></url>\n" for u in urls) + "</urlset>\n"

@@ -197,7 +197,7 @@ PATHS = ["/about/", "/contact/", "/for-brands/", "/terms/", "/privacy/", "/discl
 
 # Footer used on every page (generated pages via seo_build.FOOT, and index.html / watch.html / compare.html).
 FOOTER_LINKS = ('<nav class="footnav" aria-label="Footer">'
-                '<div><h4>Explore</h4><a href="/">Watch finder</a><a href="/browse/">Browse by spec</a><a href="/brands/">All brands</a><a href="/compare.html">Compare</a></div>'
+                '<div><h4>Explore</h4><a href="/">Watch finder</a><a href="/browse/">Collections</a><a href="/brands/">All brands</a><a href="/compare.html">Compare</a></div>'
                 '<div><h4>Watch Chooser</h4><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/for-brands/">For brands</a></div>'
                 '<div><h4>Legal</h4><a href="/terms/">Terms of use</a><a href="/privacy/">Privacy policy</a><a href="/disclosure/">Advertising &amp; affiliate disclosure</a></div>'
                 '</nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p>')

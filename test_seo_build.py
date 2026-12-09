@@ -64,7 +64,7 @@ def test_build_writes_crawlable_site(tmp_path):
     assert "Disallow: /*?" in robots and "Sitemap: https://watchchooser.com/sitemap.xml" in robots
     sm = (tmp_path / "sitemaps/watches-1.xml").read_text()
     assert sm.count("<loc>") == 16
-    assert "Browse watches by specification" in (tmp_path / "index.html").read_text()
+    assert "Curated collections" in (tmp_path / "index.html").read_text()
     assert (tmp_path / "404.html").exists() and not (tmp_path / "_routes.json").exists()
 
 
