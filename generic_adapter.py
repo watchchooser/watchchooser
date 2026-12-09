@@ -234,7 +234,8 @@ def product_from_page(url, html):
     if price is None:                     # no structured price: read the one printed on the page
         price, cur2 = _text_price(S.page_lines(html))
         cur = cur or cur2
-    text = "\n".join([htmlmod.unescape(name), desc, props, S.spec_text(html)])[:30000]
+    en = S.english_of(url, html) if robots_ok(url) else None        # a page in another language: read its English twin first
+    text = "\n".join([htmlmod.unescape(name), desc, props, S.spec_text(en) if en else "", S.spec_text(html)])[:30000]
     text = htmlmod.unescape(re.sub(r"[ \t]+", " ", text))
     image = urljoin(url, image) if image else None
     return {"name": htmlmod.unescape(name).strip(), "price": price, "currency": cur, "available": _avail(avail),

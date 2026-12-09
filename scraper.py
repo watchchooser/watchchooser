@@ -13,7 +13,7 @@ Non-Shopify sites are logged to skipped.txt for a per-brand adapter later.
 import argparse, hashlib, json, re, time, pathlib, html, itertools, threading
 import requests
 from specs_ext import parse_extra, enrich_record, LIST_FIELDS
-import nonwatch
+import nonwatch, lang
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse
 
@@ -43,6 +43,7 @@ US_REWRITES = [  # regional site paths -> US
     (r"^(https?://(?:www\.)?seikowatches\.com)/[a-z]{2,6}-en(?=/|$)", r"\1/us-en"),
     (r"^(https?://(?:www\.)?omegawatches\.com)/(?:en-[a-z]{2}|[a-z]{2}-[a-z]{2})(?=/|$)", r"\1/en-us"),
     (r"^(https?://(?:www\.)?breitling\.com)/[a-z]{2}-en(?=/|$)", r"\1/us-en"),
+    (r"^(https?://(?:www\.)?meistersinger\.com)/de(?=/|$)", r"\1/en"),      # the English storefront; lang.py also looks for the English twin of any page
 ]
 def us_url(u):
     for pat, rep in US_REWRITES: u = re.sub(pat, rep, u)
@@ -144,6 +145,7 @@ def parse_specs(raw, title=""):
     """Pull the filterable specs out of free text. Unknown stays None."""
     raw = raw or ""                       # Shopify sends null, not "", for an empty field
     t = text_of(raw) if "<" in raw else raw
+    t = lang.to_english(t)                # a page in another language: its spec labels read as English (lang.py)
     s = {}
     s["size"] = _mm(t, r"diameter|case\s*width|case\s*size", 28, 55, not_before=r"\s*(?:lug[- ]?to[- ]?lug|l2l)\b(?!\s*[:=\-\u2013]?\s*\d)") \
         or _mm(title, r"(?!)", 28, 55, before=False) \
@@ -356,6 +358,7 @@ def shopify_variants(p):
     if len(out) == 1 and out[0]["name"] in ("Default Title", ""): return []
     return out
 
+LANG_VERSION = 1     # records read since lang.py (non-English pages) carry lang_v; older ones with no size at all are re-read once
 PARSER_VERSION = 1   # bump when parse_specs/spec_text change, so the next scrape re-reads every product page
 
 def load_previous(path="watches.json"):
@@ -371,6 +374,8 @@ def load_previous(path="watches.json"):
 def unchanged(old, p):
     """The store says this product hasn't changed since the record was made (same Shopify updated_at,
     same parser), so its page and photos needn't be fetched again."""
+    if old and old.get("lang_v") != LANG_VERSION and old.get("size") is None and old.get("thick") is None:
+        return False                                  # nothing was read from this page: it may be in a language lang.py now handles
     return bool(old and p.get("updated_at") and old.get("updated_at") == p.get("updated_at")
                 and old.get("parser") == PARSER_VERSION)
 
@@ -398,12 +403,20 @@ def price_from_text(text):
             if v >= 20: return v, cur
     return None
 
-def to_record(brand, base, p, currency=None, page_html=None, country=None):
+def english_of(url, html):
+    """The English version of a product page that is in another language, as html, or None (see lang.english_page)."""
+    try: found = lang.english_page(url, html, lambda u: get(u).text)
+    except Exception: found = None
+    return found[0] if found else None
+
+def to_record(brand, base, p, currency=None, page_html=None, country=None, page_html_en=None):
     title = p.get("title") or ""
     body = parse_specs(p.get("body_html"), title)
     specs, source = body, "description"
     if page_html:
         specs, source = merge_specs(parse_specs(spec_text(page_html), title), body), "page"
+        if page_html_en:                                # the same page in English: its values win, the native page fills gaps
+            specs = merge_specs(parse_specs(spec_text(page_html_en), title), specs)
     variants = shopify_variants(p)
     prices = [float(v["price"]) for v in p.get("variants", []) if v.get("price")]
     price = min(prices) if prices else None
@@ -417,7 +430,7 @@ def to_record(brand, base, p, currency=None, page_html=None, country=None):
             "currency": currency, "us_verified": currency == "USD",
             "image_url": primary, "images": gallery, "variants": variants,
             "option_names": [o.get("name") for o in p.get("options", []) if o.get("name")],
-            "spec_source": source, "country": country, "updated_at": p.get("updated_at"), "parser": PARSER_VERSION,
+            "spec_source": source, "country": country, "updated_at": p.get("updated_at"), "parser": PARSER_VERSION, "lang_v": LANG_VERSION,
             "product_type": (p.get("product_type") or "").strip() or None, **specs}
     return enrich_record(rec)
 
@@ -633,7 +646,8 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
         if fetch_pages and any(quick[k] is None for k in ("size", "l2l", "thick", "lug", "mat", "mov")):
             try: html = get(f"{base}/products/{p['handle']}").text    # specs often live only on the rendered page
             except requests.RequestException: html = None
-        rec = to_record(name, base, p, currency, html, country)
+        html_en = english_of(f"{base}/products/{p['handle']}", html) if html else None
+        rec = to_record(name, base, p, currency, html, country, html_en)
         why = nonwatch.reason(rec)
         if why:                                   # a strap, part or T-shirt: kept so the admin can review it
             not_watches += 1
