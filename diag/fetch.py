@@ -6,7 +6,7 @@ sys.path.insert(0, ".")
 import scraper
 out = pathlib.Path("diag/out"); out.mkdir(parents=True, exist_ok=True)
 last = collections.defaultdict(float); log = []
-H = {"User-Agent": scraper.UA if hasattr(scraper, "UA") else "Mozilla/5.0 watchchooser-bot", "Accept-Language": "en-US,en;q=0.8"}
+H = dict(scraper.UA, **{"Accept-Language": "en-US,en;q=0.8"})
 def get(u):
     h = urlparse(u).netloc; time.sleep(max(0, 1 - (time.time() - last[h]))); last[h] = time.time()
     return requests.get(u, headers=H, timeout=30)
