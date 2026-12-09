@@ -60,3 +60,42 @@ def test_same_name_without_colour_words_folds(monkeypatch):
 def test_different_case_thickness_stays_apart():
     out, _ = V.group([W("Professional", size=42, thick=10.9), W("Professional", size=42, thick=11.2), W("Professional", size=42, thick=14.2)])
     assert sorted(len(w.get("variants") or [1]) for w in out) == [1, 2]
+
+
+def T(name, size=39, **kw):
+    return {"brand": "TSAO Baltimore", "name": name, "size": size, "thick": 12.75, "mov": "Automatic", "mov_model": "Miyota 9075",
+            "comps": ["GMT", "Date"], "url": "https://x/" + name.replace(" ", "-"), "id": name, "image_url": "https://img/" + name, "price": 900, **kw}
+
+
+def test_unknown_colour_names_fold_into_the_model_a_sibling_shows():
+    # "Camden Orange", "Raven Purple", "Polar White": only the last word is a known colour, so the model name keeps the
+    # first word. A sibling listing with the plain model name shows where the model ends (TSAO Baltimore, Dec 2026).
+    ws = [T("Steel Torsk GMT 39 - Purple Meteorite", price=950), T("Steel Torsk GMT 39 - Camden Orange"),
+          T("Steel Torsk GMT 39 Pastel Series - Arctic Blue"), T("Steel Torsk GMT 39 Pastel Series - Cotton Candy Pink"),
+          T("Steel Torsk GMT 39 Pastel Series - Olive Green"),
+          T("Steel Torsk-Diver Pro Midnight Blue", size=43, mov_model=None, comps=[]), T("Steel Torsk-Diver Pro Polar White", size=43, mov_model=None, comps=[])]
+    out, folded = V.group(ws)
+    by = {w["name"]: w for w in out}
+    assert set(by) == {"Steel Torsk GMT 39", "Steel Torsk-Diver Pro"}, set(by)
+    assert sorted(v["name"] for v in by["Steel Torsk GMT 39"]["variants"]) == [
+        "Camden Orange", "Pastel Series Arctic Blue", "Pastel Series Cotton Candy Pink", "Pastel Series Olive Green", "Purple Meteorite"]
+    assert sorted(v["name"] for v in by["Steel Torsk-Diver Pro"]["variants"]) == ["Midnight Blue", "Polar White"]
+
+
+def test_sibling_rule_keeps_different_watches_apart():
+    # a GMT, another calibre, another size or a model word ("Sport") is never moved into the colour name
+    ws = [T("Field 38 Black", comps=[]), T("Field 38 GMT Black"), T("Field 38 GMT Blue"),
+          T("Killy Black", comps=[]), T("Killy Sport Black", comps=[]),
+          T("Diver - Blue", mov_model="Miyota 9015", comps=[]), T("Diver - Polar Night", mov_model="NH35", comps=[])]
+    out, _ = V.group(ws)
+    names = {w["name"] for w in out}
+    assert "Field 38 GMT" in names and "Field 38" not in {w["name"] for w in out if len(w.get("variants") or []) > 2}
+    assert any(n.startswith("Killy Sport") for n in names)
+    assert any("Polar Night" in n for n in names)                   # NH35 vs Miyota 9015: two watches
+
+
+def test_brand_only_prefix_is_not_a_model():
+    ws = [dict(T("Zegarek Tsao Baltimore - Grande Finale - Blue"), brand="Tsao Baltimore"),
+          dict(T("Zegarek Tsao Baltimore - Morning Star - Red"), brand="Tsao Baltimore")]
+    out, _ = V.group(ws)
+    assert len(out) == 2

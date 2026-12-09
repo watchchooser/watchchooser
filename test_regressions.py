@@ -10,6 +10,8 @@ Earlier fixes already guarded in other files (kept there, listed here so this is
   Erebus colourways as separate watches .......... test_variants.py::test_colourways_fold_but_sizes_stay_apart
   Orient 'AA08 Diver' x4 not folded .............. test_variants.py::test_same_name_without_colour_words_folds
   Doxa SUB 200/300/600T folded together .......... test_variants.py::test_different_case_thickness_stays_apart
+  TSAO 'Camden Orange' colourways as watches ..... test_variants.py::test_unknown_colour_names_fold_into_the_model_a_sibling_shows,
+                                                   ::test_sibling_rule_keeps_different_watches_apart, ::test_brand_only_prefix_is_not_a_model
   RZE/Loresum/Monogriis/colour-titled shops ...... test_models.py
   straps, rolls, apparel, lifestyle goods ........ test_nonwatch.py
   thickness read as case size .................... test_scraper.py::test_thickness_never_becomes_size

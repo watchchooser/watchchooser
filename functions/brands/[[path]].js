@@ -17,7 +17,8 @@ async function asset(env, url, path, asText) {
   return asText ? r.text() : r.json();
 }
 
-// Shard = one line of JSON {path: [start, length]}, then the pages' HTML back to back (see seo_build.build_shards).
+// Shard = one line of JSON {path: [start, length] or "new url"}, then the pages' HTML back to back (see seo_build.build_shards).
+// A string entry is an old address (a colourway that now lives on its watch's page) beyond _redirects' 2,000-line cap.
 function openShard(text) {
   const nl = text.indexOf("\n");
   return { index: JSON.parse(text.slice(0, nl)), body: text.slice(nl + 1) };
@@ -44,6 +45,7 @@ export async function onRequestGet(context) {
     }
     const at = shard.index[path];
     if (!at) return res;
+    if (typeof at === "string") return Response.redirect(url.origin + at, 301);
     const html = shard.body.substr(at[0], at[1]);
     if (!url.pathname.endsWith("/")) return Response.redirect(url.origin + url.pathname + "/" + url.search, 301);
     return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });

@@ -502,9 +502,6 @@ def similar(w, brand_pages, bucket):
             other.append(x); seen.add(x["brand"])
     return same, other
 
-def watch_landings(w, published):
-    return [(l["h1"], l["path"]) for l in published if not l.get("parent") and fits(l, w)][:8]
-
 def offers_html(w):
     """Prices at the brand's authorised resellers (scraper.reseller_offers), shown under the maker link."""
     rows = [o for o in (w.get("offers") or []) if o.get("url") and o.get("price")]
@@ -565,7 +562,6 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
     car_html = (f'<div class="bigpic car" id="car"><a class="carlink" id="carLink" href="{esc(vlist[0].get("url") or w["url"])}" target="_blank" rel="noopener" aria-label="View {esc(core)} on {esc(w["brand"])}\'s site">{pic}</a>'
                 + ('<button type="button" class="carbtn prev" aria-label="Previous variant" hidden>‹</button><button type="button" class="carbtn next" aria-label="Next variant" hidden>›</button><div class="cardots" hidden></div>' if len(variants) > 1 else "")
                 + "</div>")
-    explore = watch_landings(w, published)
     body = (f'<main class="watch"><header class="wh"><div class="br"><a href="/brands/{slug(w["brand"])}/">{esc(w["brand"])}</a></div><h1>{esc(w["name"])}{esc(twin)}</h1></header>'
             f'<div class="wgrid"><div>' + car_html + ""
             + sw + f'<div class="price" id="price">{esc(price_str(w, price0))}</div></div>'
@@ -576,7 +572,6 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
             f'<section class="specs" aria-labelledby="fs"><h2 id="fs">Full specifications</h2><div class="cols"><div>' + "".join(table(g) for g in groups[:3]) + "</div><div>" + "".join(table(g) for g in groups[3:]) + "</div></div>"
             '<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet · <span class="st-na">N/A</span> = doesn\'t apply to this watch · '
             '<sup class="srcm">c</sup> from the movement calibre\'s published spec · <sup class="srcm">✓</sup> community-corrected · <sup class="srcm">†</sup> from a review or reference site</p></section>'
-            + (f'<section><h2>Explore similar watches</h2><p class="pills">' + "".join(f'<a href="{esc(u)}">{esc(t)}</a>' for t, u in explore) + "</p></section>" if explore else "")
             + (f'<section><h2>More from {esc(w["brand"])}</h2><div class="grid">' + "".join(card(x) for x in same) + f'</div><p><a href="{esc(bpath)}">All {esc(w["brand"])} watches →</a></p></section>' if same else "")
             + (f'<section><h2>Similar watches from other brands</h2><div class="grid">' + "".join(card(x) for x in other) + "</div></section>" if other else "")
             + "</main>")
@@ -680,21 +675,14 @@ def landing_page(l, matched_all, matched_pages, published, by_path):
     s = summary_stats(matched_all)
     n = len(matched_all)
     show = diverse(matched_pages, LIST_N)
-    crumbs = [("Home", "/"), ("Collections", "/browse/")]
-    chain, p = [], l.get("parent")
-    while p and p in by_path:
-        chain.insert(0, by_path[p]); p = by_path[p].get("parent")
-    crumbs += [(x["h1"], x["path"]) for x in chain] + [(l["h1"], l["path"])]
-    children = [x for x in published if x.get("parent") == l["path"]]
-    siblings = [x for x in published if x["group"] == l["group"] and x["path"] != l["path"] and x not in children and not x.get("parent")][:10]
-    related = ([(x["h1"], x["path"], None) for x in chain] + [(x["h1"], x["path"], None) for x in children] + [(x["h1"], x["path"], None) for x in siblings])
-    body = (f'<main class="list-page"><h1>{esc(l["h1"])}</h1>' + "".join(f'<p class="lede">{esc(x)}</p>' for x in l["intro"])
+    # Collection pages are linked only from /browse/: no intro text, no links to other collections
+    crumbs = [("Home", "/"), ("Collections", "/browse/"), (l["h1"], l["path"])]
+    body = (f'<main class="list-page"><h1>{esc(l["h1"])}</h1>'
             + f'<h2>At a glance</h2>{glance(s)}'
             + f'<h2>{esc(l["h1"])} to compare</h2><p class="note">The {len(show)} most completely specified of {n:,} matches, from {len({w["brand"] for w in show})} brands. '
               f'Use the <a href="/">watch finder</a> to filter all {n:,} by more than 25 specs.</p>'
             + f'<div class="grid">{"".join(card(as_matched(l, w), i < 4) for i, w in enumerate(show))}</div>'
-            + "".join(f"<p>{esc(x)}</p>" for x in l.get("tips") or [])
-            + (f'<h2>Related</h2>{a_list(related)}' if related else "") + "</main>")
+            + "".join(f"<p>{esc(x)}</p>" for x in l.get("tips") or []) + "</main>")
     title = l["title"]
     coll = {"@context": "https://schema.org", "@type": "CollectionPage", "name": l["h1"], "url": SITE + l["path"], "description": l["desc"].replace("{n}", f"{n:,}"),
             "mainEntity": {"@type": "ItemList", "numberOfItems": len(show), "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": SITE + w["p"]} for i, w in enumerate(show)]}}
@@ -702,16 +690,10 @@ def landing_page(l, matched_all, matched_pages, published, by_path):
 
 # ------------------------------------------------------------------------------------------------ main entry
 def browse_block(published, top_brands):
-    groups = collections.OrderedDict()
-    for l in published:
-        if not l.get("browse", True): continue          # buildable with the finder's own filters: not listed here
-        groups.setdefault(l["group"], []).append(l)
-    out = ['<section class="browse" aria-labelledby="browse-h"><h2 id="browse-h">Curated collections</h2><div class="bgroups">']
-    for g, ls in groups.items():
-        out.append(f'<div><h3>{esc(g)}</h3><ul>' + "".join(f'<li><a href="{esc(l["path"])}">{esc(l["h1"])}</a></li>' for l in ls if not l.get("parent"))
-                   + "".join(f'<li><a href="{esc(l["path"])}">{esc(l["h1"])}</a></li>' for l in ls if l.get("parent")) + "</ul></div>")
-    out.append('</div><h3>Popular brands</h3><p class="bchips-static">' + " · ".join(f'<a href="{esc(u)}">{esc(b)}</a>' for b, u in top_brands)
-               + ' · <a href="/brands/"><b>All brands →</b></a></p></section>')
+    # collection pages are linked only from /browse/ (and the site menu), so the home page lists brands only
+    out = ['<section class="browse" aria-labelledby="browse-h"><h2 id="browse-h">Popular brands</h2>']
+    out.append('<p class="bchips-static"><p class="bchips-static">' + " · ".join(f'<a href="{esc(u)}">{esc(b)}</a>' for b, u in top_brands)
+               + ' · <a href="/brands/"><b>All brands →</b></a> · <a href="/browse/"><b>All collections →</b></a></p></section>')
     return "".join(out)
 
 def flag_prices(watches):
@@ -736,11 +718,13 @@ def fnv1a(s):
             h = ((h ^ unit) * 0x01000193) & 0xFFFFFFFF
     return h
 
-def build_shards(dist, html_by_path):
+def build_shards(dist, html_by_path, moved=None):
     """Watch pages that don't fit in the file limit: their finished HTML, grouped into _wdata/<k>.txt by a hash of
     the page path, plus _wdata/meta.json with the shard count. functions/brands/[[path]].js serves them.
     Shard layout: one line of JSON {path: [start, length]} (UTF-16 offsets into the rest), then the pages back to back.
-    The function parses only that small index and slices the text, which keeps it well inside the free plan's 10 ms CPU."""
+    The function parses only that small index and slices the text, which keeps it well inside the free plan's 10 ms CPU.
+    `moved` {old path: new url}: old addresses that don't fit in _redirects. Their index entry is the new url (a string),
+    and the function answers it with a 301."""
     out = dist / "_wdata"
     out.mkdir(exist_ok=True)
     total = sum(len(h.encode()) for h in html_by_path.values())
@@ -748,13 +732,17 @@ def build_shards(dist, html_by_path):
     shards = [dict() for _ in range(n)]
     for path, html in html_by_path.items():
         shards[fnv1a(path) % n][path] = html
+    moves = [dict() for _ in range(n)]
+    for path, to in (moved or {}).items():
+        if path not in html_by_path: moves[fnv1a(path) % n][path] = to
     u16 = lambda s: len(s.encode("utf-16-le")) // 2
     for k, s in enumerate(shards):
         index, pos = {}, 0
         for path, html in s.items():
             index[path] = [pos, u16(html)]; pos += u16(html)
+        index.update(moves[k])
         (out / f"{k}.txt").write_text(json.dumps(index, separators=(",", ":")) + "\n" + "".join(s.values()))
-    (out / "meta.json").write_text(json.dumps({"n": n, "pages": len(html_by_path)}))
+    (out / "meta.json").write_text(json.dumps({"n": n, "pages": len(html_by_path), "moved": sum(len(m) for m in moves)}))
     return n
 
 def build(dist, watches, brands_json="brands.json"):
@@ -803,7 +791,8 @@ def build(dist, watches, brands_json="brands.json"):
                 redirects[old] = f"{w['p']}?v={s}"
     rules = ["/origin/* / 301"]                         # country pages were removed; the finder's Country filter replaces them
     (dist / "_redirects").write_text("".join(r + "\n" for r in rules)
-                                     + "".join(f"{a} {b} 301\n" for a, b in sorted(redirects.items())[:REDIRECT_LIMIT]))
+                                     + "".join(f"{a} {b} 301\n" for a, b in sorted(redirects.items())[:REDIRECT_LIMIT - len(rules)]))
+    overflow = dict(sorted(redirects.items())[REDIRECT_LIMIT - len(rules):])   # the rest are answered by the /brands/ function
     # watch pages
     bucket = collections.defaultdict(list)
     for w in sorted(pages, key=lambda w: (-score(w), w["id"])):
@@ -811,7 +800,7 @@ def build(dist, watches, brands_json="brands.json"):
     insights = Insights(real)
     for w in static_pages:
         write(dist, w["p"], watch_page(w, bslug, brand_pages, bucket, insights, published))
-    shards = build_shards(dist, {w["p"]: watch_page(w, bslug, brand_pages, bucket, insights, published) for w in dyn})
+    shards = build_shards(dist, {w["p"]: watch_page(w, bslug, brand_pages, bucket, insights, published) for w in dyn}, overflow)
     # brand pages + index
     indexable_brands = []
     binfo = {}
@@ -837,12 +826,20 @@ def build(dist, watches, brands_json="brands.json"):
         write(dist, l["path"], landing_page(l, *matches[l["path"]], published, by_path))
     # browse hub
     groups = collections.OrderedDict()
-    for l in published:
-        if l.get("browse", True): groups.setdefault(l["group"], []).append(l)
+    for l in published:                               # every collection is listed here: this is the only page that links to them
+        groups.setdefault(l["group"], []).append(l)
+    def ordered(ls):                                  # each top-level collection followed by its narrower ones
+        kids = collections.defaultdict(list)
+        for l in ls: kids[l.get("parent")].append(l)
+        out = []
+        def walk(p):
+            for l in kids.get(p, []): out.append(l); walk(l["path"])
+        walk(None)
+        return out + [l for l in ls if l not in out]
     body = ('<main class="list-page"><h1>Curated watch collections</h1>'
-            "<p class=\"lede\">Collections the watch finder's filters can't build on their own. "
-            'To narrow by material, movement, calibre, complications, size, thickness, water resistance or price, use the <a href="/">watch finder</a>.</p>'
-            + "".join(f"<h2>{esc(g)}</h2>" + a_list([(l["h1"], l["path"], f"{len(matches[l['path']][0]):,}") for l in ls]) for g, ls in groups.items()) + "</main>")
+            '<p class="lede">Watches grouped by case material, movement and calibre, complications, size, thickness, lug-to-lug, lug width, water resistance, price and brand type. '
+            'To combine filters freely, use the <a href="/">watch finder</a>.</p>'
+            + "".join(f"<h2>{esc(g)}</h2>" + a_list([(l["h1"], l["path"], f"{len(matches[l['path']][0]):,}") for l in ordered(ls)]) for g, ls in groups.items()) + "</main>")
     write(dist, "/browse/", page("/browse/", "Browse Watches by Material, Movement, Size & Price", "Curated watch collections by case material, movement, complication, case size, thickness, water resistance, price and brand origin.",
                                  body, [("Home", "/"), ("Collections", "/browse/")]))
     # homepage: static browse links so crawlers can reach everything without running the app

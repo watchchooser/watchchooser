@@ -64,7 +64,17 @@ def test_build_writes_crawlable_site(tmp_path):
     assert "Disallow: /*?" in robots and "Sitemap: https://watchchooser.com/sitemap.xml" in robots
     sm = (tmp_path / "sitemaps/watches-1.xml").read_text()
     assert sm.count("<loc>") == 16
-    assert "Curated collections" in (tmp_path / "index.html").read_text()
+    # collection pages are linked only from /browse/ (which lists all of them); other pages don't link to them
+    import re as _re
+    from seo_landings import LANDINGS as _L
+    lp = {l["path"] for l in _L}
+    published = {"/" + str(f.parent.relative_to(tmp_path)) + "/" for f in tmp_path.rglob("index.html")} & lp
+    assert published and set(_re.findall(r'href="([^"#?]+)"', (tmp_path / "browse/index.html").read_text())) >= published
+    for f in tmp_path.rglob("*.html"):
+        if f == tmp_path / "browse/index.html": continue
+        assert not set(_re.findall(r'href="([^"#?]+)"', f.read_text())) & lp, f
+    one = (tmp_path / sorted(published)[0].strip("/") / "index.html").read_text()
+    assert _re.search(r"</h1>\s*<h2>At a glance</h2>", one)          # nothing between the heading and At a glance
     assert (tmp_path / "404.html").exists() and not (tmp_path / "_routes.json").exists()
 
 
@@ -102,7 +112,7 @@ def test_shards_and_hash(tmp_path):
     import json
     n = S.build_shards(tmp_path, {f"/brands/a/w{i}/": "<html>%d</html>" % i for i in range(50)})
     meta = json.loads((tmp_path / "_wdata" / "meta.json").read_text())
-    assert meta == {"n": n, "pages": 50}
+    assert meta == {"n": n, "pages": 50, "moved": 0}
     p = "/brands/a/w7/"
     raw = (tmp_path / "_wdata" / f"{S.fnv1a(p) % n}.txt").read_text()
     head, body = raw.split("\n", 1)
@@ -159,3 +169,17 @@ def test_shortened_titles_stay_unique():
     assert ta == tb                      # the cut makes them identical...
     assert sb.TITLES.setdefault(ta + " Specs", a["p"]) == a["p"]
     assert sb.TITLES.setdefault(tb + " Specs", b["p"]) != b["p"]   # ...and the registry spots the collision
+
+
+
+def test_redirects_beyond_the_cap_go_in_the_shards(tmp_path):
+    import json
+    pages = {"/brands/a/w1/": "<html>1</html>"}
+    n = S.build_shards(tmp_path, pages, {"/brands/a/old-blue/": "/brands/a/w1/?v=blue", "/brands/a/w1/": "/x/"})
+    found = {}
+    for k in range(n):
+        t = (tmp_path / "_wdata" / f"{k}.txt").read_text()
+        found.update(json.loads(t.split("\n", 1)[0]))
+    assert found["/brands/a/old-blue/"] == "/brands/a/w1/?v=blue"
+    assert isinstance(found["/brands/a/w1/"], list)            # a live page is never replaced by a redirect
+    assert json.loads((tmp_path / "_wdata" / "meta.json").read_text())["moved"] == 1

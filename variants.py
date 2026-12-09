@@ -188,6 +188,7 @@ def group(watches):
         if isinstance(w.get("dial_mat"), str) and re.fullmatch(r"mother[- ]of[- ]pearl|mop", w["dial_mat"].strip(), re.I):
             w["dial_mat"] = "Mother-of-pearl"
     fam = collections.defaultdict(list)          # (brand, model key) -> [(watch, model, colourway)]
+    by_brand = collections.defaultdict(list)     # brand -> [[watch, model, colourway]] before grouping
     alone = []
     for w in watches:
         if not w.get("brand") or not w.get("name"):
@@ -200,9 +201,13 @@ def group(watches):
             model, desc = _norm(w["name"]), ""
             if not _meaningful(model, w["brand"]):
                 alone.append(w); continue
+        by_brand[w["brand"].strip().lower()].append([w, model, desc])
+    for brand, entries in by_brand.items():
+        _absorb(entries)                                     # colour names the word lists don't know ("Camden Orange")
         # identical model names group too, even when the name says nothing about the colour: many makers list every
         # colourway under one name (Orient "AA08 Diver" x4) and tell them apart only by reference/SKU
-        fam[(w["brand"].strip().lower(), model_key(model, w["brand"]))].append((w, model, desc))
+        for w, model, desc in entries:
+            fam[(brand, model_key(model, w["brand"]))].append((w, model, desc))
     out, folded = list(alone), 0
     for key, members in fam.items():
         if len(members) == 1:
@@ -212,6 +217,73 @@ def group(watches):
                 out.append(g[0][0]); continue
             out.append(_merge(g)); folded += len(g) - 1
     return out, folded
+
+# Words that name a different watch, not a colourway: never moved from the model into the colour name
+MODELISH = set("""gmt chrono chronograph diver dive divers pro professional automatic auto quartz solar manual date day
+moonphase moon skeleton skeletonised skeletonized open heart worldtimer world timer alarm regulator tourbillon power reserve
+mini midi small large slim thin lady ladies women womens men mens unisex jumbo xl limited edition le titanium compressor
+field pilot flieger chronometer sport sports""".split())
+
+def _beyond_brand(prefix, brand):
+    """The name says more than the brand ('Zegarek Vratislavia Conceptum' is only the brand, in Polish)."""
+    bw = {x for x in re.split(r"[^a-z0-9]+", (brand or "").lower()) if x}
+    rest = [x for x in re.split(r"[^a-z0-9]+", prefix.lower()) if x and x not in bw and x not in ("watch", "watches", "zegarek", "montre", "uhr", "reloj", "orologio", "the", "co")]
+    return bool(rest)
+
+def _same_watch(a, b):
+    """No spec says these are different watches (complications, case size, movement family and calibre agree where known)."""
+    if sorted(a.get("comps") or []) != sorted(b.get("comps") or []): return False
+    sa, sb = _size_key(a), _size_key(b)
+    if sa is not None and sb is not None and abs(sa - sb) > 1: return False
+    fa, fb = _mov_family(a), _mov_family(b)
+    if fa and fb and fa != fb: return False
+    ma, mb = model_key(a.get("mov_model") or ""), model_key(b.get("mov_model") or "")
+    return not (ma and mb and ma != mb)
+
+def _absorb(entries):
+    """Within one brand, move the end of a model name into the colourway when a sibling shows that the shorter name
+    is the model. Shops name colourways with words no list can hold: "Steel Torsk GMT 39 - Camden Orange" splits as
+    model "... GMT 39 - Camden" + "Orange", while "Steel Torsk GMT 39 - Purple Meteorite" gives the real model.
+    Two moves, repeated until nothing changes:
+      1. a trailing " - xxx" segment of up to 3 words, when the name before it is another listing's model, or is
+         shared by two or more listings ("... Pastel Series - Arctic" / "... Pastel Series - Cotton Candy");
+      2. up to two trailing words (no digits, nothing in MODELISH) of a name that already had a colour peeled off,
+         when the shorter name is another listing's model ("Steel Torsk-Diver Pro Polar" + White -> "Steel Torsk-Diver Pro").
+    A move is made only when the specs agree with the sibling (_same_watch): a GMT or a 42 mm version stays its own watch.
+    Shop-specific names from models.py (`_model`) are left alone."""
+    for _ in range(3):
+        changed = False
+        models = collections.defaultdict(list)
+        for e in entries: models[model_key(e[1])].append(e)
+        def target(prefix, e):
+            k = model_key(prefix)
+            return next((o for o in models.get(k, []) if o is not e and _same_watch(e[0], o[0])), None) if k else None
+        seg_count = collections.Counter()
+        for e in entries:
+            parts = SEP.split(e[1])
+            if len(parts) > 1 and not e[0].get("_model"): seg_count[model_key(" - ".join(parts[:-1]))] += 1
+        for e in entries:
+            w, model, desc = e
+            if w.get("_model"): continue
+            parts = SEP.split(model)
+            if (len(parts) > 1 and not e[0].get("_seg") and 1 <= len(parts[-1].split()) <= 3 and not re.search(r"\d", parts[-1])
+                    and not any(x.lower().strip(",.()") in MODELISH for x in parts[-1].split())):
+                prefix = " - ".join(parts[:-1])
+                if _meaningful(prefix, w["brand"]) and _beyond_brand(prefix, w["brand"]) and (target(prefix, e) or (seg_count[model_key(prefix)] >= 2 and (desc or _descriptor_only(parts[-1]) or any(_is_desc(x) for x in parts[-1].split())))):
+                    e[1], e[2] = prefix, f"{parts[-1]} {desc}".strip(); changed = True
+                    e[0]["_seg"] = True                      # one segment per listing: "A | B – C – D" never shrinks to "A"
+                    continue
+            if not desc: continue
+            words = model.split(" ")
+            for n in (1, 2):
+                tail = words[-n:]
+                if len(words) - n < 2 or any(re.search(r"\d", x) or x.lower().strip(",.") in MODELISH for x in tail): break
+                prefix = " ".join(words[:-n])
+                if _meaningful(prefix, w["brand"]) and target(prefix, e):
+                    e[1], e[2] = prefix, f"{' '.join(tail)} {desc}".strip(); changed = True
+                    break
+        if not changed: break
+    for e in entries: e[0].pop("_seg", None)
 
 def model_key(model, brand=""):
     """'Contemporary Semi-Skeleton' and 'Contemporary Semi Skeleton', 'Orient Kamasu' and 'Kamasu' -> one key."""
