@@ -507,11 +507,11 @@ def prepare(watches):
 # ---------------------------------------------------------------------------------------------- 4. complications
 # Complications that a shop's navigation menu can name ("Chronograph Watch", "GMT Watch"): when one scraper read the
 # menu as specs, every watch of that shop got them. A watch keeps one only if its own name, options or calibre say so.
-MENU_COMPS = {"Chronograph": r"chrono|\bchr\b", "GMT": r"\bgmt\b|dual[- ]?time|second time ?zone|world ?time|\butc\b|\bworld\b",
-              "Moonphase": r"moon", "Tourbillon": r"tourbillon", "World time": r"world", "Alarm": r"alarm",
+MENU_COMPS = {"Chronograph": r"chrono|crono|kronos|\bchr\b|stopwatch", "GMT": r"\bgmt\b|dual[- ]?time|second time ?zone|world ?time|\butc\b|\bworld\b",
+              "Moonphase": r"moon|lune|luna|mond|lunar", "Tourbillon": r"tourbillon", "World time": r"world", "Alarm": r"alarm",
               "Flyback": r"flyback", "Minute repeater": r"repeater", "Perpetual calendar": r"perpetual",
               "Annual calendar": r"annual", "Retrograde": r"retrograde", "Regulator": r"regulat", "Jumping hour": r"jump"}
-POLLUTED_SHARE = 0.4        # a brand where this share of watches claims the complication ...
+POLLUTED_SHARE = 0.2        # a brand where this share of watches claims the complication ...
 UNSUPPORTED_SHARE = 0.6     # ... and this share of those say nothing of it themselves, is reading it from the shop
 
 def _own_text(w):

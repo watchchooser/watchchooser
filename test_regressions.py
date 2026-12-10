@@ -486,8 +486,8 @@ def test_shop_menu_complications_are_stripped():
 
 
 def test_real_complications_survive_when_few_claim_them():
-    ws = [W(f"Diver {i}", comps=[]) for i in range(12)] + [W("Flyer", comps=["GMT"]), W("Flyer 2", comps=["GMT"]), W("Flyer 3", comps=["GMT"])]
-    assert not Q.clean_comps(ws)                         # 3 of 15 is 20%: a real GMT line, nothing to strip
+    ws = [W(f"Diver {i}", comps=[]) for i in range(14)] + [W("Flyer", comps=["GMT"]), W("Flyer 2", comps=["GMT"]), W("Flyer 3", comps=["GMT"])]
+    assert not Q.clean_comps(ws)                         # 3 of 17 is 18%: a real GMT line, nothing to strip
     assert ws[-1]["comps"] == ["GMT"]
     small = [W(f"X{i}", comps=["Chronograph"]) for i in range(5)]
     assert not Q.clean_comps(small)                      # fewer than 8 watches: too little to judge a brand
