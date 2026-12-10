@@ -30,7 +30,7 @@ Tudor: no product pages found in its sitemap or its links (needs a browser adapt
 Viqueria: no product pages found in its sitemap or its links (needs a browser adapter)
 eClock: no-website (None) needs a custom adapter (try --generic)
 
-84 note(s) — these brands WERE scraped
+83 note(s) — these brands WERE scraped
 ==============================================
 ALVION: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Agavus: NOTE 14 product(s) look like straps, parts or accessories (held for admin review)
@@ -42,7 +42,6 @@ Arsene Lippens: NOTE kept, but prices are in CHF, not USD (no US storefront serv
 Ash's Watches: NOTE skipped on purpose (skip list)
 Atelier Caradant: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Audemars Piguet: NOTE skipped on purpose (skip list)
-BOMBFROG: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 BOMBFROG: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 BegHof: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Bermuda Watch Company: NOTE skipped on purpose (skip list)
@@ -98,7 +97,7 @@ Skagen: NOTE skipped on purpose (skip list)
 Statera: NOTE kept, but prices are in BRL, not USD (no US storefront served). Tagged Verify on US site
 Straum: NOTE 9 product(s) look like straps, parts or accessories (held for admin review)
 Sugess Watches: NOTE skipped on purpose (skip list)
-Swan and Edgar Watches: NOTE 10 product(s) look like straps, parts or accessories (held for admin review)
+Swan and Edgar Watches: NOTE 9 product(s) look like straps, parts or accessories (held for admin review)
 Swan and Edgar Watches: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
 Ten Eleven Nine: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Ten Eleven Nine: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
@@ -106,7 +105,7 @@ The Electricianz: NOTE 1 product(s) look like straps, parts or accessories (held
 Treehut: NOTE skipped on purpose (skip list)
 Trenyo: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Tsar Bomba: NOTE 9 product(s) look like straps, parts or accessories (held for admin review)
-VEJRHØJ: NOTE 8 product(s) look like straps, parts or accessories (held for admin review)
+VEJRHØJ: NOTE 3 product(s) look like straps, parts or accessories (held for admin review)
 Version Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Von Doren: NOTE kept, but prices are in NOK, not USD (no US storefront served). Tagged Verify on US site
 WISE: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
@@ -114,13 +113,14 @@ Waktu Horology: NOTE 1 product(s) look like straps, parts or accessories (held f
 Waktu Horology: NOTE kept, but prices are in SGD, not USD (no US storefront served). Tagged Verify on US site
 YPY: NOTE kept, but prices are in BRL, not USD (no US storefront served). Tagged Verify on US site
 Yelang Watches: NOTE skipped on purpose (skip list)
-a.b.art: NOTE 24 product(s) look like straps, parts or accessories (held for admin review)
+a.b.art: NOTE 34 product(s) look like straps, parts or accessories (held for admin review)
 a.b.art: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 
 
 === shard-1 ===
-23 brand(s) produced nothing
+24 brand(s) produced nothing
 ==============================================
+Alexander Shorokhoff: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Alpina: no product pages found in its sitemap or its links (needs a browser adapter)
 Baltany: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Behrens: pages carry no product data (JavaScript-rendered, needs a browser adapter)
@@ -134,6 +134,7 @@ Esoteric Watches: no product pages found in its sitemap or its links (needs a br
 Gavox Watches: no-website (None) needs a custom adapter (try --generic)
 Grand Seiko: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Grönefeld: pages carry no product data (JavaScript-rendered, needs a browser adapter)
+Hentschel Hamburg: no product pages found in its sitemap or its links (needs a browser adapter)
 Linde Werdelin: no product pages found in its sitemap or its links (needs a browser adapter)
 Ming: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Omega: pages carry no product data (JavaScript-rendered, needs a browser adapter)
@@ -141,17 +142,16 @@ RGM Watches: pages carry no product data (JavaScript-rendered, needs a browser a
 Technik 4X: no-website (None) needs a custom adapter (try --generic)
 Tempore Lux Watches: no-website (None) needs a custom adapter (try --generic)
 Vacheron Constantin: no product pages found in its sitemap or its links (needs a browser adapter)
-Viribus Unitis: no product pages found in its sitemap or its links (needs a browser adapter)
 Von Vogel: no product pages found in its sitemap or its links (needs a browser adapter)
 eClock: no-website (None) needs a custom adapter (try --generic)
 
 95 note(s) — these brands WERE scraped
 ==============================================
-22 Studio: NOTE 35 product(s) look like straps, parts or accessories (held for admin review)
+22 Studio: NOTE 6 product(s) look like straps, parts or accessories (held for admin review)
 ALANTI: NOTE kept, but prices are in CAD, not USD (no US storefront served). Tagged Verify on US site
 AQUATICO: NOTE 11 product(s) look like straps, parts or accessories (held for admin review)
 AVI-8 Watches: NOTE 2 product(s) look like straps, parts or accessories (held for admin review)
-Abingdon Co.: NOTE 13 product(s) look like straps, parts or accessories (held for admin review)
+Abingdon Co.: NOTE 12 product(s) look like straps, parts or accessories (held for admin review)
 Aera Instruments: NOTE 12 product(s) look like straps, parts or accessories (held for admin review)
 Aera Instruments: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
 Agelocer: NOTE 3 product(s) look like straps, parts or accessories (held for admin review)
@@ -245,7 +245,7 @@ Yelang Watches: NOTE skipped on purpose (skip list)
 
 
 === shard-2 ===
-30 brand(s) produced nothing
+29 brand(s) produced nothing
 ==============================================
 Alison Moriarty Watches: no product pages found in its sitemap or its links (needs a browser adapter)
 Apple Watch (smartwatch): pages carry no product data (JavaScript-rendered, needs a browser adapter)
@@ -268,7 +268,6 @@ OFTEQ: no product pages found in its sitemap or its links (needs a browser adapt
 OSS Time & Co: no product pages found in its sitemap or its links (needs a browser adapter)
 Reservoir: no product pages found in its sitemap or its links (needs a browser adapter)
 Rotoris: pages carry no product data (JavaScript-rendered, needs a browser adapter)
-Satori Watches: no product pages found in its sitemap or its links (needs a browser adapter)
 Steinhart Watches: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Technik 4X: no-website (None) needs a custom adapter (try --generic)
 Tempore Lux Watches: no-website (None) needs a custom adapter (try --generic)
@@ -278,7 +277,7 @@ Wessex Watches: products found but no watch specs parsed
 eClock: no-website (None) needs a custom adapter (try --generic)
 eHo: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 
-100 note(s) — these brands WERE scraped
+99 note(s) — these brands WERE scraped
 ==============================================
 3O1 Watches: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
 ALATO: NOTE kept, but prices are in SEK, not USD (no US storefront served). Tagged Verify on US site
@@ -292,7 +291,6 @@ BeikandMoll: NOTE kept, but prices are in EGP, not USD (no US storefront served)
 Benlydesign: NOTE 2 product(s) look like straps, parts or accessories (held for admin review)
 Bermuda Watch Company: NOTE skipped on purpose (skip list)
 Beyond Boring: NOTE 4 product(s) look like straps, parts or accessories (held for admin review)
-Borealis Watch Co: NOTE 3 product(s) look like straps, parts or accessories (held for admin review)
 Bramier: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Brigade Watch Co: NOTE 14 product(s) look like straps, parts or accessories (held for admin review)
 Canister Watches: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
@@ -306,7 +304,7 @@ Dogleg: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tag
 Ember Watch Co: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
 Eternal Watches: NOTE kept, but prices are in AUD, not USD (no US storefront served). Tagged Verify on US site
 Fossil: NOTE skipped on purpose (skip list)
-Gotham Watch: NOTE 10 product(s) look like straps, parts or accessories (held for admin review)
+Gotham Watch: NOTE 8 product(s) look like straps, parts or accessories (held for admin review)
 Guild Timepieces: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Haigh & Hastings: NOTE kept, but prices are in AUD, not USD (no US storefront served). Tagged Verify on US site
 HappieWatch: NOTE 3 product(s) look like straps, parts or accessories (held for admin review)
@@ -371,7 +369,7 @@ Venezianico: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Vertigo Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Vortic Watch Company: NOTE 4 product(s) look like straps, parts or accessories (held for admin review)
 Wancher Watch: NOTE 4 product(s) look like straps, parts or accessories (held for admin review)
-Wolbrook Watches: NOTE 21 product(s) look like straps, parts or accessories (held for admin review)
+Wolbrook Watches: NOTE 22 product(s) look like straps, parts or accessories (held for admin review)
 Wolbrook Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Xalt Watches: NOTE kept, but prices are in KWD, not USD (no US storefront served). Tagged Verify on US site
 Yelang Watches: NOTE skipped on purpose (skip list)
@@ -383,11 +381,10 @@ anOrdain Watches: NOTE kept, but prices are in GBP, not USD (no US storefront se
 
 
 === shard-3 ===
-33 brand(s) produced nothing
+31 brand(s) produced nothing
 ==============================================
 ARISTO: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Albany Watches: pages carry no product data (JavaScript-rendered, needs a browser adapter)
-Aurelia Horology: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Belchengruppe: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Biatec: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Bulgari: no product pages found in its sitemap or its links (needs a browser adapter)
@@ -406,7 +403,6 @@ Levenaig: no product pages found in its sitemap or its links (needs a browser ad
 Mido: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Nezumi Studios: no product pages found in its sitemap or its links (needs a browser adapter)
 Ophion Watches: no product pages found in its sitemap or its links (needs a browser adapter)
-Oris: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Otsuka Lotec: no product pages found in its sitemap or its links (needs a browser adapter)
 Pierre Paulin: reseller/aggregator, skipped on purpose (sells 2+ other brands: merkur, merkur)
 SNGLRTY Watch: no product pages found in its sitemap or its links (needs a browser adapter)
@@ -436,7 +432,7 @@ Cauny: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagg
 Charlie Paris Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Chronofixe: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Core Timepieces: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
-Crafter Blue: NOTE 5 product(s) look like straps, parts or accessories (held for admin review)
+Crafter Blue: NOTE 4 product(s) look like straps, parts or accessories (held for admin review)
 DONE: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
 Dasher Watch Co.: NOTE 2 product(s) look like straps, parts or accessories (held for admin review)
 Deux Mers: NOTE kept, but prices are in BHD, not USD (no US storefront served). Tagged Verify on US site
@@ -510,7 +506,7 @@ Zinvo: NOTE 2 product(s) look like straps, parts or accessories (held for admin 
 
 
 === shard-4 ===
-29 brand(s) produced nothing
+28 brand(s) produced nothing
 ==============================================
 Allemano Time: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Apiar Watches: pages carry no product data (JavaScript-rendered, needs a browser adapter)
@@ -530,7 +526,6 @@ Itay Noy: no product pages found in its sitemap or its links (needs a browser ad
 Justiniani: no product pages found in its sitemap or its links (needs a browser adapter)
 Krayon: no product pages found in its sitemap or its links (needs a browser adapter)
 Maison Evrard: pages carry no product data (JavaScript-rendered, needs a browser adapter)
-Micromilspec: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Neode: no product pages found in its sitemap or its links (needs a browser adapter)
 Panerai: no product pages found in its sitemap or its links (needs a browser adapter)
 Royter Watches: products found but no watch specs parsed
@@ -542,10 +537,10 @@ Visser: pages carry no product data (JavaScript-rendered, needs a browser adapte
 Zodiac: no product pages found in its sitemap or its links (needs a browser adapter)
 eClock: no-website (None) needs a custom adapter (try --generic)
 
-80 note(s) — these brands WERE scraped
+82 note(s) — these brands WERE scraped
 ==============================================
 ARC & Co.: NOTE kept, but prices are in JPY, not USD (no US storefront served). Tagged Verify on US site
-Addiesdive: NOTE 46 product(s) look like straps, parts or accessories (held for admin review)
+Addiesdive: NOTE 45 product(s) look like straps, parts or accessories (held for admin review)
 Aerotec Watches: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Aision Watch Co: NOTE kept, but prices are in HKD, not USD (no US storefront served). Tagged Verify on US site
 Albedo: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
@@ -581,13 +576,14 @@ Knot Watches: NOTE 13 product(s) look like straps, parts or accessories (held fo
 Knot Watches: NOTE kept, but prices are in JPY, not USD (no US storefront served). Tagged Verify on US site
 LAPS: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 LIV Watches: NOTE 40 product(s) look like straps, parts or accessories (held for admin review)
+La Touraine: NOTE 89 product(s) look like straps, parts or accessories (held for admin review)
 March Hare: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Matt Arend: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Matt Arend: NOTE kept, but prices are in ZAR, not USD (no US storefront served). Tagged Verify on US site
 Mazzucato: NOTE 19 product(s) look like straps, parts or accessories (held for admin review)
 Melbourne Watch Company: NOTE 2 product(s) look like straps, parts or accessories (held for admin review)
 Melbourne Watch Company: NOTE kept, but prices are in AUD, not USD (no US storefront served). Tagged Verify on US site
-Mondaine: NOTE 24 product(s) look like straps, parts or accessories (held for admin review)
+Mondaine: NOTE 22 product(s) look like straps, parts or accessories (held for admin review)
 NFW: NOTE 3 product(s) look like straps, parts or accessories (held for admin review)
 Naga Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Normalzeit: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
@@ -602,7 +598,7 @@ Richard Mille: NOTE skipped on purpose (skip list)
 Rogue Watches: NOTE kept, but prices are in AUD, not USD (no US storefront served). Tagged Verify on US site
 Rolex: NOTE skipped on purpose (skip list)
 Sangamon Watches: NOTE 4 product(s) look like straps, parts or accessories (held for admin review)
-SevenFriday: NOTE 36 product(s) look like straps, parts or accessories (held for admin review)
+SevenFriday: NOTE 16 product(s) look like straps, parts or accessories (held for admin review)
 Skagen: NOTE skipped on purpose (skip list)
 Solios: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Solios: NOTE kept, but prices are in CAD, not USD (no US storefront served). Tagged Verify on US site
@@ -618,6 +614,7 @@ Treehut: NOTE skipped on purpose (skip list)
 Tuseno: NOTE 3 product(s) look like straps, parts or accessories (held for admin review)
 Tuseno: NOTE kept, but prices are in SEK, not USD (no US storefront served). Tagged Verify on US site
 Ugolini Meccanica Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Valhalla of Norway: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Valhalla of Norway: NOTE kept, but prices are in NOK, not USD (no US storefront served). Tagged Verify on US site
 Wasson: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Wolfpoint: NOTE 10 product(s) look like straps, parts or accessories (held for admin review)
@@ -627,12 +624,11 @@ pOrtahl: NOTE kept, but prices are in EUR, not USD (no US storefront served). Ta
 
 
 === shard-5 ===
-31 brand(s) produced nothing
+30 brand(s) produced nothing
 ==============================================
 Albishorn: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Aloha: no product pages found in its sitemap or its links (needs a browser adapter)
 Baume & Mercier: no product pages found in its sitemap or its links (needs a browser adapter)
-Bellecour: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Bōken: no product pages found in its sitemap or its links (needs a browser adapter)
 Cartier: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Cornehl: pages carry no product data (JavaScript-rendered, needs a browser adapter)
@@ -658,15 +654,15 @@ TAG Heuer: pages carry no product data (JavaScript-rendered, needs a browser ada
 Tacs: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Technik 4X: no-website (None) needs a custom adapter (try --generic)
 Tempore Lux Watches: no-website (None) needs a custom adapter (try --generic)
-VALIMOR: no product pages found in its sitemap or its links (needs a browser adapter)
+VALIMOR: products found but no watch specs parsed
 eClock: no-website (None) needs a custom adapter (try --generic)
 
-74 note(s) — these brands WERE scraped
+73 note(s) — these brands WERE scraped
 ==============================================
 11i11 saat: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
-Ajwain Watches: NOTE 91 product(s) look like straps, parts or accessories (held for admin review)
+Ajwain Watches: NOTE 90 product(s) look like straps, parts or accessories (held for admin review)
 Ajwain Watches: NOTE kept, but prices are in INR, not USD (no US storefront served). Tagged Verify on US site
-AndoAndoAndo: NOTE 9 product(s) look like straps, parts or accessories (held for admin review)
+AndoAndoAndo: NOTE 8 product(s) look like straps, parts or accessories (held for admin review)
 AndoAndoAndo: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Arcaido: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Aryon: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
@@ -680,7 +676,6 @@ Beaucroft Watches: NOTE kept, but prices are in GBP, not USD (no US storefront s
 Bermuda Watch Company: NOTE skipped on purpose (skip list)
 Boderry: NOTE 36 product(s) look like straps, parts or accessories (held for admin review)
 Breda: NOTE 4 product(s) look like straps, parts or accessories (held for admin review)
-Briston: NOTE 2 product(s) look like straps, parts or accessories (held for admin review)
 Briston: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Burnt Creek Watch Company: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 CIGA Design: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
@@ -744,7 +739,7 @@ Zelos Watches: NOTE 1 product(s) look like straps, parts or accessories (held fo
 ==============================================
 96Zero Watches: no product pages found in its sitemap or its links (needs a browser adapter)
 Akmaev: no product pages found in its sitemap or its links (needs a browser adapter)
-Armida: pages carry no product data (JavaScript-rendered, needs a browser adapter)
+Armida: products found but no watch specs parsed
 Broad & Swan: no product pages found in its sitemap or its links (needs a browser adapter)
 Buser Freres: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Casio: pages carry no product data (JavaScript-rendered, needs a browser adapter)
@@ -799,7 +794,7 @@ BlackCat: NOTE kept, but prices are in EUR, not USD (no US storefront served). T
 Cabot Watch Company: NOTE 55 product(s) look like straps, parts or accessories (held for admin review)
 Cabot Watch Company: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
 Celeste Watch Co: NOTE 4 product(s) look like straps, parts or accessories (held for admin review)
-Chotovelli & Figli: NOTE 25 product(s) look like straps, parts or accessories (held for admin review)
+Chotovelli & Figli: NOTE 22 product(s) look like straps, parts or accessories (held for admin review)
 Cincinnati Watch Company: NOTE 23 product(s) look like straps, parts or accessories (held for admin review)
 Depancel: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 ERROYL: NOTE kept, but prices are in AUD, not USD (no US storefront served). Tagged Verify on US site
@@ -877,7 +872,6 @@ Eoniq: no product pages found in its sitemap or its links (needs a browser adapt
 Flux Watches: no product pages found in its sitemap or its links (needs a browser adapter)
 Gavox Watches: no-website (None) needs a custom adapter (try --generic)
 Genius Watches: pages carry no product data (JavaScript-rendered, needs a browser adapter)
-Hadley Rille: no product pages found in its sitemap or its links (needs a browser adapter)
 Heimdallr: no products with vendor/title matching {'vendor': 'Heimdallr', 'title_has': ['Heimdallr']} on https://watchdives.com (check vendor / title_has in brands_extra.json)
 Kudoke: products found but no watch specs parsed
 Laine Watches: products found but no watch specs parsed
@@ -888,6 +882,7 @@ Perpetual Watch Company: pages carry no product data (JavaScript-rendered, needs
 Pitzmann Watches: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Quiet Club: no product pages found in its sitemap or its links (needs a browser adapter)
 Riskers: products found but no watch specs parsed
+STAALBLOCK: no product pages found in its sitemap or its links (needs a browser adapter)
 Svalbard: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Tactum Solis: no product pages found in its sitemap or its links (needs a browser adapter)
 Technik 4X: no-website (None) needs a custom adapter (try --generic)
@@ -896,15 +891,15 @@ Tempore Lux Watches: no-website (None) needs a custom adapter (try --generic)
 VDB: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 eClock: no-website (None) needs a custom adapter (try --generic)
 
-83 note(s) — these brands WERE scraped
+84 note(s) — these brands WERE scraped
 ==============================================
 AV86: NOTE 3 product(s) look like straps, parts or accessories (held for admin review)
 AV86: NOTE kept, but prices are in DKK, not USD (no US storefront served). Tagged Verify on US site
-Aegaon: NOTE 27 product(s) look like straps, parts or accessories (held for admin review)
+Aegaon: NOTE 25 product(s) look like straps, parts or accessories (held for admin review)
 Aegaon: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Akrone: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Alsta: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
-Anicorn: NOTE 11 product(s) look like straps, parts or accessories (held for admin review)
+Anicorn: NOTE 10 product(s) look like straps, parts or accessories (held for admin review)
 Arcange Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Ash's Watches: NOTE skipped on purpose (skip list)
 Astor & Banks: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
@@ -923,6 +918,7 @@ Escudo Watches: NOTE kept, but prices are in GBP, not USD (no US storefront serv
 Fossil: NOTE skipped on purpose (skip list)
 HKED: NOTE 2 product(s) look like straps, parts or accessories (held for admin review)
 HKED: NOTE kept, but prices are in HKD, not USD (no US storefront served). Tagged Verify on US site
+Hadley Rille: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Haldor: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Hemel Watches: NOTE 4 product(s) look like straps, parts or accessories (held for admin review)
 Ichnos: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
@@ -938,10 +934,10 @@ MD Watches Studio: NOTE kept, but prices are in EUR, not USD (no US storefront s
 MMI Watches: NOTE kept, but prices are in SGD, not USD (no US storefront served). Tagged Verify on US site
 Mad Hudson Watches: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Meridiano Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
-Milus: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
+Milus: NOTE 5 product(s) look like straps, parts or accessories (held for admin review)
 Milus: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
 Monchard Watches: NOTE kept, but prices are in SEK, not USD (no US storefront served). Tagged Verify on US site
-Nixon: NOTE 246 product(s) look like straps, parts or accessories (held for admin review)
+Nixon: NOTE 247 product(s) look like straps, parts or accessories (held for admin review)
 Noctua Watch Corp.: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Noctua Watch Corp.: NOTE kept, but prices are in CAD, not USD (no US storefront served). Tagged Verify on US site
 Northgate: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
@@ -969,12 +965,12 @@ Timefactors: NOTE kept, but prices are in GBP, not USD (no US storefront served)
 Torgoen: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Treehut: NOTE skipped on purpose (skip list)
 Trematic: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
-Undone: NOTE 64 product(s) look like straps, parts or accessories (held for admin review)
+Undone: NOTE 63 product(s) look like straps, parts or accessories (held for admin review)
 VIIS: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 VanBanner: NOTE kept, but prices are in CAD, not USD (no US storefront served). Tagged Verify on US site
 Vero Watch Company: NOTE 5 product(s) look like straps, parts or accessories (held for admin review)
 Void Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
-Waidzeit: NOTE 6 product(s) look like straps, parts or accessories (held for admin review)
+Waidzeit: NOTE 2 product(s) look like straps, parts or accessories (held for admin review)
 Waidzeit: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Wayforth: NOTE kept, but prices are in CAD, not USD (no US storefront served). Tagged Verify on US site
 Winfield Watch Company: NOTE 5 product(s) look like straps, parts or accessories (held for admin review)
@@ -984,22 +980,26 @@ Zentier Watches: NOTE 13 product(s) look like straps, parts or accessories (held
 
 
 === not watches ===
-4698 products held for admin review (nonwatch.py)
+4603 products held for admin review (nonwatch.py)
 
 === compared with the last scrape ===
-51,081 watches from 948 brands (last time 50,509 from 951); 458 watches of 9 brands carried over
+51,441 watches from 952 brands (last time 51,539 from 957); 534 watches of 11 brands carried over
 Duckworth Prestex: none this time (had 181); kept the last scraped watches
 eClock: none this time (had 99); kept the last scraped watches
 Gavox Watches: none this time (had 76); kept the last scraped watches
+Alexander Shorokhoff: none this time (had 75); kept the last scraped watches
+Bremont: 33 watches, down from 73
 Apple Watch (smartwatch): none this time (had 61); kept the last scraped watches
 Tempore Lux Watches: none this time (had 26); kept the last scraped watches
+Xicorr Watches: 2 watches, down from 11
 Pitzmann Watches: none this time (had 7); kept the last scraped watches
+STAALBLOCK: none this time (had 3); kept the last scraped watches
 Inklings: none this time (had 3); kept the last scraped watches
-Hadley Rille: none this time (had 3); kept the last scraped watches
 unbranded.watch: none this time (had 2); kept the last scraped watches
-Double-Ve: new, 4 watches
-KENTEX: new, 148 watches
-Indie Watch: new, 43 watches
-Rolf Cremer: new, 14 watches
-Naoya Hida & Co.: new, 6 watches
-STAALBLOCK: new, 3 watches
+Hentschel Hamburg: none this time (had 1); kept the last scraped watches
+Viribus Unitis: new, 49 watches
+Satori Watches: new, 8 watches
+Oris: new, 19 watches
+Aurelia Horology: new, 1 watches
+Micromilspec: new, 39 watches
+Bellecour: new, 5 watches
