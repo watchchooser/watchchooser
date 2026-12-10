@@ -682,3 +682,12 @@ def test_blurb_is_the_makers_prose_or_nothing():
     assert "shipping" not in b and "Case size" not in b and len(b) <= 301
     assert S.blurb(S.text_of("<p>Case size: 38 mm</p><p>Movement: Quartz</p><p>Free shipping on all orders over $100 worldwide.</p>")) is None
     assert S.blurb("") is None and S.blurb(None) is None
+
+
+def test_blurb_keeps_every_prose_paragraph_up_to_the_cap():
+    body = ("<p>The Alpha is a field watch drawn from old Swedish military archives and made to be worn daily.</p>"
+            "<p>Its dial is printed in layers, which gives the numerals depth you notice when the light moves across it.</p>")
+    b = S.blurb(S.text_of(body))
+    assert b.count("\n") == 1 and "layers" in b
+    long = "".join(f"<p>Paragraph {i} describes the watch in plain words and goes on long enough to count as prose here.</p>" for i in range(40))
+    assert len(S.blurb(S.text_of(long))) <= 1200
