@@ -46,7 +46,7 @@ td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;verti
 @media (max-width:600px){.li{grid-template-columns:22px 56px 1fr}.li img,.li .ph{width:56px;height:56px}.li .b{grid-column:1/-1;justify-content:flex-start}}
 .sitename{display:block;font:600 18px Georgia,serif;color:var(--ink);text-decoration:none;padding:10px 16px 0}</style>
 <link rel="stylesheet" href="/theme.css"></head><body>
-<a class="sitename" href="/">⌂ Watch Chooser (home)</a>
+<script src="/admin/nav.js"></script>
 <header><h1>Admin review</h1><p>Check each submission against its source. Approving publishes the value on the site within about a minute. You can edit the value before approving.</p></header>
 <nav id="tabs">
  <button type="button" data-t="pending" aria-pressed="false">Pending <span id="c-pending"></span></button>
@@ -56,7 +56,6 @@ td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;verti
  <button type="button" data-t="listings" aria-pressed="true">Listings to review <span id="c-listings"></span></button>
  <button type="button" data-t="decided" aria-pressed="false">Listing decisions</button>
  <button type="button" data-t="quality" aria-pressed="false">Data quality <span id="c-quality"></span></button>
- <a href="/admin/news" style="border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;text-decoration:none">News posts →</a>
 </nav>
 <main id="list" aria-live="polite"><div class="none">Loading…</div></main>
 <script>
@@ -174,7 +173,9 @@ async function load(){
   L.innerHTML=j.submissions.length?j.submissions.map(card).join(""):`<div class="none">${tab==="pending"?"Nothing waiting for review.":"None yet."}</div>`;
  }catch(e){L.innerHTML=`<div class="none err">Could not load: ${esc(e.message)}</div>`}
 }
-document.getElementById("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));load()};
+document.getElementById("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;history.replaceState(null,"","#"+tab);if(window.adminNavRefresh)adminNavRefresh();document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));load()};
+function fromHash(){const b=document.querySelector(`#tabs button[data-t="${location.hash.slice(1)}"]`);if(!b)return false;tab=b.dataset.t;document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));return true}
+addEventListener("hashchange",()=>{if(fromHash())load()});fromHash();
 document.getElementById("list").addEventListener("change",e=>{if(e.target.classList.contains("pick"))lstSel()});
 document.getElementById("list").addEventListener("click",async e=>{
  const lb=e.target.closest("[data-l]"),bk=e.target.closest("[data-bulk]"),ul=e.target.closest("[data-undo-l]");
