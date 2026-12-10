@@ -115,6 +115,47 @@ class Session:
             page.close()
 
 
+_DIA = [re.compile(r"[\u2205\u00d8\u2300]\s*(\d{2}(?:[.,]\d)?)\s*(?:x\s*\d{1,2}(?:[.,]\d)?\s*)?mm", re.I),                 # "Automatic - ∅ 34.2 x 35mm"
+        re.compile(r"(\d{2}(?:[.,]\d)?)\s*mm\s*(?:case\s*)?diameter", re.I)]                                                      # "41 mm diameter/ 11 mm thickness"
+_THK = re.compile(r"(\d{1,2}(?:[.,]\d)?)\s*mm\s*(?:thick(?:ness)?|height)", re.I)
+GENERIC_NAME = re.compile(r"^(?:time ?pieces?|watch(?:es)?|collections?|models?|shop|store|products?|our watches)$", re.I)
+
+
+def fallback_dims(lines):
+    """Case diameter (and thickness) written in ways the spec parser does not read, as sets of millimetre values."""
+    sizes, thick = set(), set()
+    for l in lines:
+        for pat in _DIA:
+            for m in pat.finditer(l):
+                v = float(m.group(1).replace(",", "."))
+                if 20 <= v <= 60: sizes.add(v)
+        for m in _THK.finditer(l):
+            v = float(m.group(1).replace(",", "."))
+            if 2 <= v <= 25: thick.add(v)
+    return sizes, thick
+
+
+def product_from_rendered(url, html, brand=""):
+    """generic_adapter.product_from_page(), plus a fallback for pages that state their case diameter in prose or with a
+    diameter sign. The fallback only accepts a page that gives exactly one diameter, so listings of many watches are not
+    mistaken for one product."""
+    d = G.product_from_page(url, html)
+    if d: return d
+    if JUNK.search(urlparse(url).path or "/"): return None
+    lines = S.page_lines(html)
+    sizes, thick = fallback_dims(lines)
+    if len(sizes) != 1: return None
+    soup = BeautifulSoup(html, "html.parser")
+    name = (soup.h1.get_text(" ", strip=True) if soup.h1 else "") or G._page_name(soup) or ""
+    if not name: return None
+    if GENERIC_NAME.match(name.strip()) and brand: name = f"{brand} {name.strip()}"
+    price, cur = G._text_price(lines)
+    image = G._meta(soup, "og:image")
+    text = "\n".join([name, S.spec_text(html), f"Case diameter: {next(iter(sizes))} mm"] + ([f"Thickness: {next(iter(thick))} mm"] if len(thick) == 1 else []))
+    return {"name": name, "price": price, "currency": cur, "available": None, "image_url": urljoin(url, image) if image else None,
+            "images": [urljoin(url, image)] if image else [], "variants": [], "text": text, "prose": name}
+
+
 def expand_specs(page, limit=8):
     """Click collapsed specification controls so their text is in the DOM. Only short, spec-looking labels are clicked;
     anything that smells like buying, sharing, cookies or accounts is skipped. Returns how many were opened."""
@@ -132,7 +173,7 @@ def expand_specs(page, limit=8):
 
 
 _LOCALE = re.compile(r"^/(?:[a-z]{2,4}(?:[-_][a-z]{2})?)(?:/[a-z]{2}(?:[-_][a-z]{2})?)?(?=/)", re.I)
-JUNK = re.compile(r"(?:^|/)(?:home|index(?:\.\w+)?|privacy[\w-]*|cookie[\w-]*|terms[\w-]*|legal[\w-]*|imprint|impressum|contact[\w-]*|"
+JUNK = re.compile(r"(?:^|/)(?:content|home|index(?:\.\w+)?|privacy[\w-]*|cookie[\w-]*|terms[\w-]*|legal[\w-]*|imprint|impressum|contact[\w-]*|"
                   r"store-?locator|points?-of-sale|watch-?finder|finder|compare|wishlist|login|register[\w-]*|cart|checkout|news[\w-]*|press[\w-]*|"
                   r"stor(?:y|ies)|magazine|journal|craftsmanship|maison|about[\w-]*|careers?|boutiques?|services?|warranty|care|gift[\w-]*|"
                   r"gutschein[\w-]*|lieferung|videos?|media|dealers?|accessories|straps?|ambassadors?)(?:/|\.html?|$)", re.I)
@@ -174,7 +215,8 @@ def discover(sess, website, seeds, deadline):
         except Challenge: raise
         except Exception: continue
     allurls = list(dict.fromkeys(found))
-    return pick_candidates(G.product_urls(allurls, website) or allurls, website, 400)
+    cands = pick_candidates(G.product_urls(allurls, website) or allurls, website, 400)
+    return cands or [u for u in shelves if not JUNK.search(urlparse(u).path or "/")][:4]      # small brands: the collection page is the product page
 
 
 def scrape_browser(label, name, website, outdir, skipped, images=True, max_pages=150, limit=None, known=None, country=None,
@@ -199,7 +241,7 @@ def scrape_browser(label, name, website, outdir, skipped, images=True, max_pages
                     if time.time() > deadline: skipped.append(f"{label}: NOTE browser stopped at page {n - 1}/{len(cands)} (time budget)"); break
                     if S.out_of_time() or not G.robots_ok(u): continue
                     if n % 5 == 1: S.log(f"{label}: browser reading page {n}/{len(cands)}, {len(found)} products so far")
-                    try: d = G.product_from_page(u, sess.render(u, expand=True))
+                    try: d = product_from_rendered(u, sess.render(u, expand=True), label)
                     except Challenge: raise
                     except Exception: d = None
                     if d and re.search(r"home ?page|official web ?site", d["name"], re.I): d = None      # a home page that mentions case sizes is not a product

@@ -12,7 +12,7 @@ on:
 jobs:
   trial:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 85
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,7 +27,9 @@ jobs:
       - name: Run the tests (browser tests use the installed Chromium)
         run: python3 -m pytest -q test_browser_adapter.py test_generic_adapter.py
       - name: Scrape the trial brands (sample of 8 watches each, no photos)
-        run: python3 scraper.py --registry browser_trial.json --browser --workers 4 --per-brand 8 --no-images --max-minutes 55 --out trial/watches.json
+        env:
+          WC_BROWSER_SLOTS: '5'
+        run: python3 scraper.py --registry browser_trial.json --browser --workers 4 --per-brand 8 --no-images --max-minutes 60 --out trial/watches.json
       - name: Summary
         if: always()
         run: |

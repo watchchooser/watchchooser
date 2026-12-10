@@ -148,3 +148,27 @@ def test_http_403_is_reported_as_blocked(chrome):
     try:
         with B.Session() as ss, pytest.raises(B.Challenge): ss.render(base + "/blocked")
     finally: srv.shutdown()
+
+# ---------- real-world layouts seen in the diagnostics ----------
+def test_fallback_dims_reads_diameter_sign_and_prose_forms():
+    s, t = B.fallback_dims(["Automatic - ∅ 34.2 x 35mm", "- 41 mm diameter/ 11 mm thickness -"])
+    assert s == {34.2, 41.0} and t == {11.0}
+    assert B.fallback_dims(["41.5 mm - White Gold", "34.5 mm - Steel"]) == (set(), set())      # a model listing is not a case size
+
+def test_rendered_page_with_one_prose_diameter_becomes_a_product():
+    html = "<html><head><title>Regulator | Perpetual</title></head><body><h1>Regulator</h1><p>- 41 mm diameter/ 11 mm thickness -</p><p>automatic movement</p></body></html>"
+    d = B.product_from_rendered("https://p.com/regulator.html", html, "Perpetual")
+    sp = S.parse_specs(d["text"], d["name"])
+    assert d["name"] == "Regulator" and sp["size"] == 41.0 and sp["thick"] == 11.0
+
+def test_listing_with_several_diameters_is_not_a_product():
+    html = "<html><head><title>Collection</title></head><body><h1>Collection</h1><p>∅ 34.2mm</p><p>∅ 38mm</p></body></html>"
+    assert B.product_from_rendered("https://p.com/collection", html) is None
+
+def test_generic_page_name_gets_the_brand_prefix():
+    html = "<html><body><h1>Timepieces</h1><p>∅ 39mm</p></body></html>"
+    assert B.product_from_rendered("https://n.com/timepieces", html, "Neode")["name"] == "Neode Timepieces"
+
+def test_prestashop_style_ids_rank_first_and_cms_pages_are_dropped():
+    got = B.pick_candidates(["https://g.com/en/content/16-ed-sheeran", "https://g.com/en/10-idiofyia-36", "https://g.com/en/about-us"], "https://g.com/en/", 5)
+    assert got == ["https://g.com/en/10-idiofyia-36"]
