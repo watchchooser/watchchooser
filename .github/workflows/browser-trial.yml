@@ -1,0 +1,51 @@
+name: Browser adapter trial
+# Reads a small list of brands (browser_trial.json) with the headless browser and uploads the result as an artifact.
+# It never commits data and never touches watches*.json or the site, so it is safe to run on any branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: [browser-adapter]
+    paths:
+      - .github/workflows/browser-trial.yml
+      - browser_trial.json
+
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies and headless browser
+        run: |
+          pip install -r requirements.txt -r requirements-browser.txt pytest
+          python3 -m playwright install --with-deps chromium
+      - name: Run the tests (browser tests use the installed Chromium)
+        run: python3 -m pytest -q test_browser_adapter.py test_generic_adapter.py
+      - name: Scrape the trial brands (sample of 8 watches each, no photos)
+        run: python3 scraper.py --registry browser_trial.json --browser --workers 4 --per-brand 8 --no-images --max-minutes 55 --out trial/watches.json
+      - name: Summary
+        if: always()
+        run: |
+          echo "=== skipped.txt ==="; cat trial/skipped.txt 2>/dev/null || true
+          python3 - <<'PY'
+          import json, collections, pathlib
+          p = pathlib.Path("trial/watches.json")
+          w = json.loads(p.read_text()) if p.exists() else []
+          c = collections.Counter(x["brand"] for x in w)
+          print("=== watches per brand ===")
+          for b, n in sorted(c.items()): print(f"{n:4d}  {b}")
+          print(f"TOTAL {len(w)} watches from {len(c)} brands")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-trial
+          path: |
+            trial/
+          if-no-files-found: ignore
+          retention-days: 7
