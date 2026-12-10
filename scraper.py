@@ -117,6 +117,26 @@ def text_of(body_html):
     t = BeautifulSoup(body_html or "", "html.parser").get_text("\n")
     return html.unescape(re.sub(r"[ \t]+", " ", t))
 
+BLURB_SKIP = re.compile(r"shipping|delivery|warranty|returns?\b|refund|pre-?order|sold out|discount|subscribe|newsletter|click |cookie|"
+                        r"in stock|add to cart|\bsku\b|[$\u20ac\u00a3]\s?\d|whatsapp|\bemail\b|http", re.I)
+BLURB_SPEC = re.compile(r"\d\s?(?:mm|atm|bar|g\b|hz|bph)", re.I)   # a line of measurements
+def blurb(text, title="", limit=300):
+    """The maker's own description in brief: its first one or two prose sentences, or None when the page has none.
+    Spec lines, prices, shipping/warranty text and menus are not description. Nothing is written for the maker."""
+    for para in (text or "").split("\n"):
+        para = re.sub(r"\s+", " ", para).strip()
+        if len(para) < 60 or len(para.split()) < 9 or BLURB_SKIP.search(para) or len(BLURB_SPEC.findall(para)) >= 2 or re.match(r"[A-Za-z][\w ./-]{0,30}:\s*\d", para): continue
+        sents = re.split(r"(?<=[.!?])\s+", para)
+        out = ""
+        for x in sents:
+            if out and len(out) + len(x) + 1 > limit: break
+            out = (out + " " + x).strip()
+            if len(out) >= 120: break
+        if len(out) > limit: out = out[:limit].rsplit(" ", 1)[0].rstrip(",;:-") + "\u2026"
+        if title and out.lower().strip(". ") == title.lower().strip(". "): continue
+        return out
+    return None
+
 def _num(pattern, text):
     m = re.search(pattern, text, re.I)
     return float(m.group(1).replace(",", ".")) if m else None
@@ -463,7 +483,7 @@ def shopify_variants(p):
     return out
 
 LANG_VERSION = 2     # bump when parsing improves: records with no size and no thickness are re-read once (2: table rows, dimension strings, Wix, tags, prose)
-PARSER_VERSION = 2   # bump when parse_specs/spec_text change, so the next scrape re-reads every product page
+PARSER_VERSION = 3   # bump when parse_specs/spec_text change, so the next scrape re-reads every product page
 
 def load_previous(path="watches.json"):
     """{url: record} from the last published scrape (watches.json may be a {"parts": [...]} manifest)."""
@@ -542,6 +562,8 @@ def to_record(brand, base, p, currency=None, page_html=None, country=None, page_
             "option_names": [o.get("name") for o in p.get("options", []) if o.get("name")],
             "spec_source": source, "country": country, "updated_at": p.get("updated_at"), "parser": PARSER_VERSION, "lang_v": LANG_VERSION,
             "product_type": (p.get("product_type") or "").strip() or None, **specs}
+    b = blurb(text_of(p.get("body_html")), title)
+    if b: rec["blurb"] = b                              # the maker's description in brief; the watch page shows it only when there is one
     return enrich_record(rec)
 
 SITE_ORIGIN = "https://watchchooser.com/"   # what a visitor's browser sends as Referer when it loads a photo

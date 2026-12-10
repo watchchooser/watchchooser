@@ -672,3 +672,13 @@ def test_menu_links_are_not_specs():
 def test_a_real_chronograph_line_still_reads():
     html = "<html><body><h1>Racer</h1><p>Case size: 40 mm</p><p>Quartz chronograph with date</p></body></html>"
     assert "Chronograph" in S.parse_specs(S.spec_text(html), "Racer")["comps"]
+
+
+def test_blurb_is_the_makers_prose_or_nothing():
+    body = ("<p>Archive: SOND is a 38 mm quartz field watch drawn from Swedish military archives. It is made to be worn daily and repaired easily.</p>"
+            "<p>Case size: 38 mm</p><p>Free shipping on orders over $100, delivered in 3-5 days with a two year warranty.</p>")
+    b = S.blurb(S.text_of(body), "Archive: SOND-Green")
+    assert "Swedish military archives" in b
+    assert "shipping" not in b and "Case size" not in b and len(b) <= 301
+    assert S.blurb(S.text_of("<p>Case size: 38 mm</p><p>Movement: Quartz</p><p>Free shipping on all orders over $100 worldwide.</p>")) is None
+    assert S.blurb("") is None and S.blurb(None) is None

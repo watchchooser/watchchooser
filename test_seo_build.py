@@ -216,3 +216,15 @@ def test_offer_availability_follows_the_data(tmp_path):
     assert got[ws[1]["id"]]["availability"].endswith("OutOfStock")
     assert "availability" not in got[ws[2]["id"]]
     assert got[ws[3]["id"]] is None
+
+
+def test_about_section_only_with_the_makers_description(tmp_path):
+    """No description on the maker's page -> no 'About the ...' section and nothing written on its behalf."""
+    (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
+    ws = [W(1, blurb="A 38 mm field watch inspired by Swedish archive designs, built to be worn every day."), W(2)]
+    S.build(tmp_path, ws, brands_json="/nonexistent")
+    p1 = (tmp_path / ws[0]["p"].strip("/") / "index.html").read_text()
+    p2 = (tmp_path / ws[1]["p"].strip("/") / "index.html").read_text()
+    assert "About the" in p1 and "inspired by Swedish archive designs" in p1 and "description</a>, shortened" in p1
+    assert "About the" not in p2 and 'class="about"' not in p2
+    assert '"description":' not in "".join(re.findall(r'<script type="application/ld\+json">(.*?)</script>', p2, re.S)).split('"@type":"Product"')[-1][:600]
