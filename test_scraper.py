@@ -675,7 +675,7 @@ def test_a_real_chronograph_line_still_reads():
 
 
 def test_blurb_is_the_makers_prose_or_nothing():
-    body = ("<p>Archive: SOND is a 38 mm quartz field watch drawn from Swedish military archives. It is made to be worn daily and repaired easily.</p>"
+    body = ("<p>Archive: SOND is a quartz field watch drawn from Swedish military archives. It is made to be worn daily and repaired easily by any watchmaker.</p>"
             "<p>Case size: 38 mm</p><p>Free shipping on orders over $100, delivered in 3-5 days with a two year warranty.</p>")
     b = S.blurb(S.text_of(body), "Archive: SOND-Green")
     assert "Swedish military archives" in b
@@ -684,10 +684,12 @@ def test_blurb_is_the_makers_prose_or_nothing():
     assert S.blurb("") is None and S.blurb(None) is None
 
 
-def test_blurb_keeps_every_prose_paragraph_up_to_the_cap():
-    body = ("<p>The Alpha is a field watch drawn from old Swedish military archives and made to be worn daily.</p>"
-            "<p>Its dial is printed in layers, which gives the numerals depth you notice when the light moves across it.</p>")
+def test_blurb_is_three_or_four_sentences_without_dimensions():
+    body = ("<p>The Alpha is a field watch drawn from old Swedish military archives and made to be worn daily. "
+            "It has a 38 mm case and a 20 mm lug width for easy strap changes. "
+            "Its dial is printed in layers, which gives the numerals depth you notice when the light moves across it. "
+            "The strap is a soft woven fabric that dries quickly after a swim or a shower. "
+            "Every watch is assembled by hand in a small workshop and checked before it ships to you. "
+            "A sixth sentence that must not appear because only four are kept here.</p>")
     b = S.blurb(S.text_of(body))
-    assert b.count("\n") == 1 and "layers" in b
-    long = "".join(f"<p>Paragraph {i} describes the watch in plain words and goes on long enough to count as prose here.</p>" for i in range(40))
-    assert len(S.blurb(S.text_of(long))) <= 1200
+    assert b.count(". ") == 3 and "38 mm" not in b and "sixth" not in b and "layers" in b and len(b) <= 650

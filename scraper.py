@@ -120,20 +120,22 @@ def text_of(body_html):
 BLURB_SKIP = re.compile(r"shipping|delivery|warranty|returns?\b|refund|pre-?order|sold out|discount|subscribe|newsletter|click |cookie|"
                         r"in stock|add to cart|\bsku\b|[$\u20ac\u00a3]\s?\d|whatsapp|\bemail\b|http", re.I)
 BLURB_SPEC = re.compile(r"\d\s?(?:mm|atm|bar|g\b|hz|bph)", re.I)   # a line of measurements
-def blurb(text, title="", limit=1200):
-    """The maker's own description of the watch: its prose paragraphs (not spec lines, prices, shipping or warranty
-    text, menus), at most `limit` characters, cut at a sentence. None when the page has none. Nothing is written for the maker."""
-    paras, total = [], 0
+def blurb(text, title="", sentences=4, limit=650):
+    """The maker's own description in brief: its first 3-4 prose sentences, leaving out sentences with dimensions or other
+    specs, prices, shipping or warranty text. None when the page has none. Nothing is written for the maker."""
+    out = []
     for para in (text or "").split("\n"):
         para = re.sub(r"\s+", " ", para).strip()
-        if len(para) < 60 or len(para.split()) < 9 or BLURB_SKIP.search(para) or len(BLURB_SPEC.findall(para)) >= 2 or re.match(r"[A-Za-z][\w ./-]{0,30}:\s*\d", para): continue
+        if len(para) < 40 or BLURB_SKIP.search(para) or re.match(r"[A-Za-z][\w ./-]{0,30}:\s*\d", para): continue
         if title and para.lower().strip(". ") == title.lower().strip(". "): continue
-        if total + len(para) > limit:
-            if paras: break
-            cut = para[:limit]
-            para = cut[: max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))].strip() + "." if re.search(r"[.!?] ", cut) else cut.rsplit(" ", 1)[0] + "\u2026"
-        paras.append(para); total += len(para)
-    return "\n".join(paras) or None
+        for x in re.split(r"(?<=[.!?])\s+", para):
+            if len(x.split()) < 6 or BLURB_SKIP.search(x) or BLURB_SPEC.search(x) or re.search(r"\b\d+(?:[.,]\d+)?\s?(?:millimet|mm|m)\b", x, re.I): continue
+            if out and len(" ".join(out)) + len(x) > limit: break
+            out.append(x)
+            if len(out) == sentences: break
+        if len(out) == sentences or (out and len(" ".join(out)) > limit): break
+    txt = " ".join(out)
+    return txt if len(txt.split()) >= 12 else None
 
 def _num(pattern, text):
     m = re.search(pattern, text, re.I)

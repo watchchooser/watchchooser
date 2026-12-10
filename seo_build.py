@@ -579,7 +579,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
             f'<div><dl class="keyspec">{key}</dl>' + (f'<div class="tg">{tags}</div>' if tags else "")
             + '<div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false" hidden>+ Add to compare</button><button type="button" id="fixBtn" hidden>Suggest a correction</button></div>'
             f'<a class="maker" id="makerLink" href="{esc(w["url"])}" target="_blank" rel="noopener">View on {esc(w["brand"])}\'s site →</a>' + offers_html(w) + "</div></div>"
-            + (f'<section class="about"><h2>About the {esc(core)}</h2>' + "".join(f"<p>{esc(x)}</p>" for x in w["blurb"].split("\n") if x) + f'<p class="src"><a href="{esc(w["url"])}" target="_blank" rel="noopener">Read it on {esc(w["brand"])}\'s page →</a></p></section>' if has(w, "blurb") else "")
+            + (f'<section class="about"><h2>About the {esc(core)}</h2>' + f'<p>{esc(w["blurb"])}</p><p class="src"><a href="{esc(w["url"])}" target="_blank" rel="noopener">Read the full description on {esc(w["brand"])}\'s page →</a></p></section>' if has(w, "blurb") else "")
             + 
             f'<section class="specs" aria-labelledby="fs"><h2 id="fs">Full specifications</h2><div class="cols"><div>' + "".join(table(g) for g in groups[:3]) + "</div><div>" + "".join(table(g) for g in groups[3:]) + "</div></div>"
             '<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet · <span class="st-na">N/A</span> = doesn\'t apply to this watch · '
@@ -593,7 +593,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
     props = [{"@type": "PropertyValue", "name": BY_KEY[k]["label"], "value": fmt(w, k)} for k in ("size", "thick", "l2l", "lug", "mat", "wr", "mov", "mov_model", "pr", "crystal", "country") if k in BY_KEY and has(w, k)]
     prod = {"@context": "https://schema.org", "@type": "Product", "name": core, "url": SITE + w["p"],
             "brand": {"@type": "Brand", "name": w["brand"]}, "category": "Watch", "additionalProperty": props}
-    if has(w, "blurb"): prod["description"] = w["blurb"].replace("\n", " ")            # only the maker's own words, shortened
+    if has(w, "blurb"): prod["description"] = w["blurb"]            # only the maker's own words, shortened
     if has(w, "ref"): prod["mpn"] = w["ref"]                       # the reference people search for
     if main_img: prod["image"] = abs_url(main_img)
     if has(w, "price") and float(w["price"]) > 0 and not w.get("_price_bad"):
