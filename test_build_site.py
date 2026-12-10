@@ -63,3 +63,12 @@ def test_admin_pages_share_one_top_nav():
     for target in ("/admin#listings", "/admin#quality", "/admin/news#proposed", "/admin/theme-preview"):
         assert target in js
     assert 'admin-nav.js' in pathlib.Path("build_site.py").read_text()
+
+
+def test_site_css_keeps_phones_from_scrolling_sideways():
+    """Mobile rules that stop sideways scrolling: global clip, wrapping top menu, tables that shrink on phones."""
+    import pathlib
+    css = pathlib.Path("site.css").read_text()
+    assert "html,body{max-width:100%;overflow-x:clip}" in css
+    assert "header.top nav{display:flex;flex-wrap:wrap" in css
+    assert "table.list{table-layout:auto" in css
