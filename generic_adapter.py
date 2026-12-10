@@ -241,7 +241,7 @@ def product_from_page(url, html):
     meta = re.search(r'<meta[^>]+(?:name|property)="(?:og:)?description"[^>]+content="([^"]{10,600})"', html or "", re.I)
     prose = "\n".join([htmlmod.unescape(name), desc, htmlmod.unescape(meta.group(1)) if meta else ""])   # the product's own words, no menus
     return {"name": htmlmod.unescape(name).strip(), "price": price, "currency": cur, "available": _avail(avail),
-            "image_url": image, "images": gallery or ([image] if image else []), "variants": variants, "text": text, "prose": prose}
+            "image_url": image, "images": gallery or ([image] if image else []), "variants": variants, "text": text, "prose": prose, "desc": desc}
 
 def wc_variants(base, p):
     """Variable WooCommerce products: one request per variation (capped) for its price, stock and photo."""
@@ -278,7 +278,8 @@ def wc_products(base):
             yield {"name": htmlmod.unescape(p.get("name", "")), "url": p.get("permalink"), "price": price, "currency": pr.get("currency_code"),
                    "available": p.get("is_in_stock"), "image_url": imgs[0] if imgs else None, "images": imgs[:S.MAX_GALLERY],
                    "variants": wc_variants(base, p),
-                   "text": "\n".join([p.get("name", ""), BeautifulSoup(p.get("short_description", "") + p.get("description", ""), "html.parser").get_text("\n"), attrs])}
+                   "text": "\n".join([p.get("name", ""), BeautifulSoup(p.get("short_description", "") + p.get("description", ""), "html.parser").get_text("\n"), attrs]),
+                   "desc": p.get("short_description", "") + p.get("description", "")}
         page += 1
 
 def _record(brand, url, d, country=None):
@@ -289,7 +290,8 @@ def _record(brand, url, d, country=None):
     return S.enrich_record({"brand": brand, "name": d["name"], "url": url, "price": d["price"], "available": d["available"],
             "currency": d["currency"], "us_verified": d["currency"] == "USD", "image_url": primary,
             "images": [{"url": u, "alt": None} for u in (d.get("images") or [])][:S.MAX_GALLERY], "variants": variants,
-            "option_names": [], "spec_source": "page", "source": "generic", "country": country, **specs})
+            "option_names": [], "spec_source": "page", "source": "generic", "country": country, **specs,
+            **({"blurb": b} if (b := S.blurb(S.text_of(d.get("desc")), d["name"])) else {})})
 
 class Reseller(Exception):
     """The store sells other watch brands: not a brand's own shop."""
@@ -307,7 +309,7 @@ def shopify_json(base, own=""):
         out.append((rec["url"], {"name": rec["name"], "price": rec["price"], "currency": None,
                                  "available": rec["available"], "image_url": rec["image_url"],
                                  "images": [i["url"] for i in rec["images"]], "variants": rec["variants"],
-                                 "text": "\n".join([rec["name"], S.text_of(p.get("body_html"))])}))
+                                 "text": "\n".join([rec["name"], S.text_of(p.get("body_html"))]), "desc": p.get("body_html")}))
     return out
 
 def squarespace_products(website):

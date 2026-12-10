@@ -16,6 +16,8 @@ Earlier fixes already guarded in other files (kept there, listed here so this is
   straps, rolls, apparel, lifestyle goods ........ test_nonwatch.py
   thickness read as case size .................... test_scraper.py::test_thickness_never_becomes_size
   one product at many URLs ....................... test_generic_adapter.py::test_generic_dedupes_the_same_product_at_several_urls
+  Addiesdive quartz 'Chronograph, GMT' from the nav menu . test_regressions.py::test_shop_menu_complications_are_stripped, test_scraper.py::test_menu_links_are_not_specs
+  Offer always InStock ........................... test_seo_build.py::test_offer_availability_follows_the_data
 """
 import json, pathlib
 import pytest
@@ -469,3 +471,29 @@ def test_light_merge_keeps_brands_the_shards_did_not_read():
     out = merge_shards.with_untouched_brands(prev, new)
     assert sum(w["brand"] == "Halios" for w in out) == 5 and sum(w["brand"] == "Baltic" for w in out) == 3
     assert not any(w.get("stale") for w in out)                                # never asked, so not "stale"
+
+
+def test_shop_menu_complications_are_stripped():
+    """Addiesdive AD2079 (a 3-hand quartz) listed 'Chronograph, GMT': the shop's menu links named them."""
+    ws = [W(f"AD20{i} Diver", comps=["Chronograph", "GMT"], mov="Automatic") for i in range(10)]
+    ws.append(W("AD3000 Chronograph", comps=["Chronograph", "GMT"], mov="Automatic"))    # name says chrono: keeps it
+    ws.append(W("AD3001 Racer", comps=["Chronograph"], mov="Automatic", mov_model="Seiko VK64"))  # calibre is a chrono: keeps it
+    ch = Q.clean_comps(ws)
+    assert ch[("Addiesdive", "Chronograph")] == 10 and ch[("Addiesdive", "GMT")] == 11
+    assert all(w["comps"] == [] for w in ws[:10])
+    assert ws[10]["comps"] == ["Chronograph"] and ws[11]["comps"] == ["Chronograph"]
+    assert ws[0]["_fixes"][0][0] == "comps"
+
+
+def test_real_complications_survive_when_few_claim_them():
+    ws = [W(f"Diver {i}", comps=[]) for i in range(14)] + [W("Flyer", comps=["GMT"]), W("Flyer 2", comps=["GMT"]), W("Flyer 3", comps=["GMT"])]
+    assert not Q.clean_comps(ws)                         # 3 of 17 is 18%: a real GMT line, nothing to strip
+    assert ws[-1]["comps"] == ["GMT"]
+    small = [W(f"X{i}", comps=["Chronograph"]) for i in range(5)]
+    assert not Q.clean_comps(small)                      # fewer than 8 watches: too little to judge a brand
+
+
+def test_audit_flags_complication_claimed_by_whole_brand():
+    ws = [W(f"Plain {i}", comps=["Moonphase"]) for i in range(10)]
+    iss = audit.catalogue_checks(ws)
+    assert any(i["check"] == "template" and "Moonphase" in i["detail"] for i in iss)

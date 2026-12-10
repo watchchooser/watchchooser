@@ -10,7 +10,8 @@ Checks (severity: "fix" = almost certainly wrong, "check" = worth a look):
   label        sale, stock, warehouse or condition wording, HTML or emoji still in a product name
   split        one model left as several watches (same brand and model name, same size and movement family)
   variants     a watch's colourways differ in case size or movement family (should be separate watches)
-  template     one value on (nearly) every watch of a brand while the names say otherwise (shop-wide page text)
+  template     one value on (nearly) every watch of a brand while the names say otherwise (shop-wide page text:
+               case size, or a complication such as Chronograph or GMT)
   price        a price in a currency the site cannot convert, colourways priced 15x apart, a watch priced 25x above or
                below its brand's median, one shop domain labelling prices with several currencies
   coverage     a brand whose watches mostly lack case size or movement (the scraper is missing something)
@@ -112,6 +113,11 @@ def catalogue_checks(watches):
         for h, c in hosts.items():
             if len(c) > 1 and sum(c.values()) >= 5:
                 out.append(_issue("price", "check", ws[0], f"{h} lists prices in {', '.join(f'{k} x{n}' for k, n in c.most_common())}"))
+        for comp in quality.MENU_COMPS:                  # still claimed by (nearly) every watch though the names don't say so
+            have = [w for w in ws if comp in (w.get("comps") or [])]
+            bare = [w for w in have if not quality.comp_supported(w, comp)]
+            if len(ws) >= 8 and len(have) >= 0.9 * len(ws) and len(bare) >= max(3, 0.5 * len(have)):
+                out.append(_issue("template", "check", bare[0], f"{comp} on {len(have)} of {len(ws)} watches, {len(bare)} without it in the name, options or calibre (shop-wide page text?)"))
         if len(ws) >= 10:
             # template values: the same number on (nearly) every watch, while names state other sizes
             for k in ("size",):                         # lug width etc. really are the same across many brands

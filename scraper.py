@@ -117,6 +117,24 @@ def text_of(body_html):
     t = BeautifulSoup(body_html or "", "html.parser").get_text("\n")
     return html.unescape(re.sub(r"[ \t]+", " ", t))
 
+BLURB_SKIP = re.compile(r"shipping|delivery|warranty|returns?\b|refund|pre-?order|sold out|discount|subscribe|newsletter|click |cookie|"
+                        r"in stock|add to cart|\bsku\b|[$\u20ac\u00a3]\s?\d|whatsapp|\bemail\b|http", re.I)
+BLURB_SPEC = re.compile(r"\d\s?(?:mm|atm|bar|g\b|hz|bph)", re.I)   # a line of measurements
+def blurb(text, title="", limit=1200):
+    """The maker's own description of the watch: its prose paragraphs (not spec lines, prices, shipping or warranty
+    text, menus), at most `limit` characters, cut at a sentence. None when the page has none. Nothing is written for the maker."""
+    paras, total = [], 0
+    for para in (text or "").split("\n"):
+        para = re.sub(r"\s+", " ", para).strip()
+        if len(para) < 60 or len(para.split()) < 9 or BLURB_SKIP.search(para) or len(BLURB_SPEC.findall(para)) >= 2 or re.match(r"[A-Za-z][\w ./-]{0,30}:\s*\d", para): continue
+        if title and para.lower().strip(". ") == title.lower().strip(". "): continue
+        if total + len(para) > limit:
+            if paras: break
+            cut = para[:limit]
+            para = cut[: max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))].strip() + "." if re.search(r"[.!?] ", cut) else cut.rsplit(" ", 1)[0] + "\u2026"
+        paras.append(para); total += len(para)
+    return "\n".join(paras) or None
+
 def _num(pattern, text):
     m = re.search(pattern, text, re.I)
     return float(m.group(1).replace(",", ".")) if m else None
@@ -410,10 +428,28 @@ def _spec_block(html):
     if best and score(best):
         return "\n".join(best)
     out = []                                    # no spec heading: everything before related items / reviews
-    for l in lines:
+    for l in _without_menus(lines):
         if len(l) < 70 and SPEC_STOP.search(l) and len(out) > 20: break
         out.append(l)
     return "\n".join(out)
+
+MENU_WORD = re.compile(r"\b(?:watch(?:es)?|collections?|shop|new|all|sale|brands?|about|contact|home|stor(?:y|ies)|blog|men|women|mens|womens|"
+                       r"straps?|accessories|gift|cart|log ?in|account|search|menu|news|journal|support|faq|shipping|returns)\b", re.I)
+
+def _without_menus(lines, run=4, short=36):
+    """Drop navigation menus: runs of `run`+ short label lines (no digits, no 'label: value') such as
+    'Chronograph Watch / GMT Watch / Dive Watch / Collections'. Read as specs, a shop's menu gave every
+    watch in the shop the complications its menu links name."""
+    def label(l): return len(l) <= short and not re.search(r"\d|[:=]", l) and len(l.split()) <= 5
+    def menu(b): return sum(bool(MENU_WORD.search(l)) for l in b) * 2 >= len(b)    # spec lists ("Sapphire crystal") stay
+    out, i = [], 0
+    while i < len(lines):
+        j = i
+        while j < len(lines) and label(lines[j]): j += 1
+        if j - i >= run and menu(lines[i:j]): i = j            # a menu: skip the whole run
+        elif j > i: out.extend(lines[i:j]); i = j
+        else: out.append(lines[i]); i += 1
+    return out
 
 def merge_specs(primary, fallback):
     out = {}
@@ -445,7 +481,7 @@ def shopify_variants(p):
     return out
 
 LANG_VERSION = 2     # bump when parsing improves: records with no size and no thickness are re-read once (2: table rows, dimension strings, Wix, tags, prose)
-PARSER_VERSION = 1   # bump when parse_specs/spec_text change, so the next scrape re-reads every product page
+PARSER_VERSION = 3   # bump when parse_specs/spec_text change, so the next scrape re-reads every product page
 
 def load_previous(path="watches.json"):
     """{url: record} from the last published scrape (watches.json may be a {"parts": [...]} manifest)."""
@@ -524,6 +560,8 @@ def to_record(brand, base, p, currency=None, page_html=None, country=None, page_
             "option_names": [o.get("name") for o in p.get("options", []) if o.get("name")],
             "spec_source": source, "country": country, "updated_at": p.get("updated_at"), "parser": PARSER_VERSION, "lang_v": LANG_VERSION,
             "product_type": (p.get("product_type") or "").strip() or None, **specs}
+    b = blurb(text_of(p.get("body_html")), title)
+    if b: rec["blurb"] = b                              # the maker's description in brief; the watch page shows it only when there is one
     return enrich_record(rec)
 
 SITE_ORIGIN = "https://watchchooser.com/"   # what a visitor's browser sends as Referer when it loads a photo
