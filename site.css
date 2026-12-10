@@ -2,11 +2,14 @@
 :root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;--bad:#a8402a;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#141311;--card:#1e1c19;--ink:#f1ede4;--mut:#a29c8f;--line:#322f2a;--acc:#d9a45b;--chip:#2a2723;--bad:#e2795a}}
 *{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:clip}   /* a phone never scrolls sideways; the causes are fixed below, this is the backstop */
+img,svg,video,canvas,iframe{max-width:100%}
+h1,h2,h3,p,li,dd,td,th{overflow-wrap:anywhere}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,'Times New Roman',serif;padding-bottom:env(safe-area-inset-bottom,0px)}
 a{color:var(--acc)}
 header.top{max-width:1100px;margin:auto;padding:14px 16px 6px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;font-family:system-ui,sans-serif}
 header.top .logo{font:600 20px Georgia,serif;color:var(--ink);text-decoration:none;letter-spacing:.3px}
-header.top nav{display:flex;gap:16px;font-size:14px}header.top nav a{text-decoration:none}header.top nav a:hover{text-decoration:underline}
+header.top nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;min-width:0;max-width:100%}header.top nav a{text-decoration:none}header.top nav a:hover{text-decoration:underline}
 .crumbs{max-width:1100px;margin:auto;padding:4px 16px;font:13px system-ui,sans-serif;color:var(--mut)}
 .crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap}
 .crumbs li+li::before{content:"›";margin:0 7px;color:var(--mut)}
@@ -31,7 +34,8 @@ ul.links{columns:3 220px;padding:0;list-style:none;font:14px system-ui,sans-seri
 .az{font:600 15px system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:10px}
 table.list{width:100%;border-collapse:collapse;font:14px system-ui,sans-serif}
 table.list th,table.list td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}table.list th{color:var(--mut);font-weight:500}
-@media(max-width:640px){table.list th:nth-child(3),table.list td:nth-child(3){display:none}}
+@media(max-width:640px){table.list th:nth-child(3),table.list td:nth-child(3){display:none}table.list{table-layout:auto;font-size:13px}table.list th,table.list td{padding:7px 5px}table.sortable th button{white-space:normal;padding:7px 5px;font-size:12px}table.sortable th:not([aria-sort]) button::after{content:none}}
+@media(max-width:420px){table.list th:nth-child(4),table.list td:nth-child(4){display:none}}
 .watch .wh h1{margin-top:4px}
 .wgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:720px){.wgrid{grid-template-columns:1fr}}
 .bigpic{background:var(--chip);border:1px solid var(--line);border-radius:12px;height:340px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
