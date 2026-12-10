@@ -28,6 +28,8 @@ import site_pages
 SITE = "https://watchchooser.com"
 NAME = "Watch Chooser"
 REDIRECT_LIMIT = 2000      # Cloudflare Pages: static redirects per deployment
+STAY_SCORE = 4            # a watch that already has a published page keeps it down to this score (entry bar is MIN_SCORE)
+LEDGER = "published_pages.json"   # {"live": {path: watch id}, "gone": [paths]}: every watch page ever published, so none can 404
 SITE_LOCKED = True     # whole site behind the login: no _routes.json, so every request goes through functions/_middleware.js
 FILE_LIMIT = 20000          # Cloudflare Pages free plan: max files per deployment
 SHARD_SLOTS = 400          # files kept free for the on-request watch pages' data (see build_shards)
@@ -181,11 +183,34 @@ def display_name(w):
     return n if first and n.lower().startswith(first) else f"{b} {n}".strip()
 
 # ------------------------------------------------------------------------------------------------ planning
-def plan(watches, reserved_files):
+def load_ledger(path):
+    """The pages published by earlier builds. Missing or unreadable file = nothing published yet."""
+    try:
+        d = json.loads(pathlib.Path(path).read_text())
+        return {"live": dict(d.get("live") or {}), "gone": list(d.get("gone") or [])}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {"live": {}, "gone": []}
+
+def gone_redirects(ledger, live, brand_pages, redirects):
+    """Pages that were published before and no longer exist get a 301 to their brand page (or /brands/ when the
+    brand has none), now and in every later build, so an address that search engines have seen never answers 404.
+    Returns the list of gone paths to remember."""
+    gone = {p for p in ledger["gone"]} | {p for p in ledger["live"] if p not in live}
+    gone = sorted(p for p in gone if p not in live)           # a page that came back is live again
+    for path in gone:
+        if path in redirects: continue
+        parts = path.strip("/").split("/")
+        brand = f"/{parts[0]}/{parts[1]}/" if len(parts) >= 3 and parts[0] == "brands" else None
+        redirects[path] = brand if brand in brand_pages else "/brands/"
+    return gone
+
+def plan(watches, reserved_files, stay=()):
     """Choose which watches get a static page and give each a URL. Sets w['p'] (path) on every watch that
     has (or shares) a page, so the finder can link straight to it."""
     TITLES.clear()
-    cands = [w for w in watches if w.get("brand") and w.get("name") and img_of(w) and not is_accessory(w) and score(w) >= MIN_SCORE]
+    stay = set(stay)      # ids that already have a published page: they keep it down to STAY_SCORE, so scrape noise never kills a URL
+    cands = [w for w in watches if w.get("brand") and w.get("name") and img_of(w) and not is_accessory(w)
+             and (score(w) >= MIN_SCORE or (score(w) >= STAY_SCORE and w.get("id") in stay))]
     # exact duplicates: same brand + name + key specs -> one page
     groups = collections.defaultdict(list)
     for w in cands:
@@ -758,12 +783,13 @@ def build_shards(dist, html_by_path, moved=None):
     (out / "meta.json").write_text(json.dumps({"n": n, "pages": len(html_by_path), "moved": sum(len(m) for m in moves)}))
     return n
 
-def build(dist, watches, brands_json="brands.json"):
+def build(dist, watches, brands_json="brands.json", ledger_path=None):
     dist = pathlib.Path(dist)
+    ledger = load_ledger(ledger_path) if ledger_path else {"live": {}, "gone": []}
     pre = sum(1 for p in dist.rglob("*") if p.is_file())
     nbrands = len({w["brand"] for w in watches if w.get("brand")})
     reserved = pre + nbrands + len(LANDINGS) + 20      # brand pages, landings, hubs, sitemaps, robots, 404, css/js
-    info = plan(watches, reserved)
+    info = plan(watches, reserved, stay=set(ledger["live"].values()))
     static_pages, dyn, bslug = info["pages"], info["dyn"], info["bslug"]
     pages = static_pages + dyn                          # every watch page, whether a file or built on request
     sites, tiers = {}, {}
@@ -802,6 +828,10 @@ def build(dist, watches, brands_json="brands.json"):
             old = f"/brands/{bslug[w['brand']]}/{slug(model_name({'brand': w['brand'], 'name': name})) or 'x'}/"
             if old != w["p"] and old not in live and old not in redirects:
                 redirects[old] = f"{w['p']}?v={s}"
+    brand_paths = {f"/brands/{bslug[b]}/" for b in brand_pages}
+    gone = gone_redirects(ledger, live, brand_paths, redirects)
+    if ledger_path:
+        pathlib.Path(ledger_path).write_text(json.dumps({"live": {w["p"]: w["id"] for w in pages}, "gone": gone}, sort_keys=True, separators=(",", ":")))
     rules = ["/origin/* / 301"]                         # country pages were removed; the finder's Country filter replaces them
     (dist / "_redirects").write_text("".join(r + "\n" for r in rules)
                                      + "".join(f"{a} {b} 301\n" for a, b in sorted(redirects.items())[:REDIRECT_LIMIT - len(rules)]))

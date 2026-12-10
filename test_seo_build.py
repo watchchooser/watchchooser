@@ -228,3 +228,51 @@ def test_about_section_only_with_the_makers_description(tmp_path):
     assert "About the" in p1 and "inspired by Swedish archive designs" in p1 and "repaired easily by any watchmaker" in p1 and "Read the full description on Acme Watch Co" in p1
     assert "About the" not in p2 and 'class="about"' not in p2
     assert '"description":' not in "".join(re.findall(r'<script type="application/ld\+json">(.*?)</script>', p2, re.S)).split('"@type":"Product"')[-1][:600]
+
+
+# ---- no 404s for pages that fall out of the gate (10 Dec 2026) ----
+def _read_redirects(dist):
+    return dict((l.split()[0], l.split()[1]) for l in (dist / "_redirects").read_text().splitlines() if l.count(" ") >= 2 and l.endswith("301"))
+
+def test_published_page_stays_down_to_stay_score_but_new_pages_need_the_full_bar():
+    weak = dict(size=None, thick=None, lug=None, l2l=None)            # four specs gone: score 6
+    a = W(1)
+    b = W(2, **weak, mat=None)                                         # score 5: below the entry bar
+    c = W(3, **weak, mat=None, wr=None, mov_model=None)                # score 3: below the stay bar too
+    assert S.score(b) == 5 and S.score(c) == 3
+    ids = lambda info: {w["id"] for w in info["pages"] + info["dyn"]}
+    assert ids(S.plan([dict(a), dict(b), dict(c)], 0)) == {a["id"]}                           # nothing published yet: only the full bar
+    assert ids(S.plan([dict(a), dict(b), dict(c)], 0, stay={b["id"], c["id"]})) == {a["id"], b["id"]}   # b is kept, c is not
+
+def test_page_that_disappears_is_redirected_in_this_and_every_later_build(tmp_path):
+    ledger = tmp_path / "ledger.json"
+    good, other = W(1), W(2, name="Other 2")
+    d1 = tmp_path / "d1"; d1.mkdir()
+    S.build(d1, [dict(good), dict(other)], brands_json="/nonexistent", ledger_path=str(ledger))
+    led = json.loads(ledger.read_text())
+    path = next(p for p, i in led["live"].items() if i == good["id"])
+    assert path.startswith("/brands/acme-watch-co/") and not led["gone"]
+    # the watch loses its image and most specs: below even the stay bar
+    broken = W(1, image_url=None, size=None, thick=None, lug=None, l2l=None, mat=None, wr=None)
+    d2 = tmp_path / "d2"; d2.mkdir()
+    S.build(d2, [broken, dict(other)], brands_json="/nonexistent", ledger_path=str(ledger))
+    assert not (d2 / path.strip("/") / "index.html").exists()
+    assert _read_redirects(d2)[path] == "/brands/acme-watch-co/"        # the brand still has a page: send visitors there
+    assert json.loads(ledger.read_text())["gone"] == [path]
+    # a later build does not forget it
+    d3 = tmp_path / "d3"; d3.mkdir()
+    S.build(d3, [broken, dict(other)], brands_json="/nonexistent", ledger_path=str(ledger))
+    assert _read_redirects(d3)[path] == "/brands/acme-watch-co/"
+
+def test_gone_page_of_a_brand_without_pages_goes_to_brand_index_and_comes_back_when_live_again(tmp_path):
+    ledger = tmp_path / "ledger.json"
+    only = W(1, brand="Solo Brand", name="Solo 1")
+    d1 = tmp_path / "d1"; d1.mkdir()
+    S.build(d1, [dict(only), W(2, name="Other 2")], brands_json="/nonexistent", ledger_path=str(ledger))
+    path = next(p for p, i in json.loads(ledger.read_text())["live"].items() if i == only["id"])
+    d2 = tmp_path / "d2"; d2.mkdir()
+    S.build(d2, [W(1, brand="Solo Brand", name="Solo 1", image_url=None), W(2, name="Other 2")], brands_json="/nonexistent", ledger_path=str(ledger))
+    assert _read_redirects(d2)[path] == "/brands/"                      # no brand page left to send them to
+    d3 = tmp_path / "d3"; d3.mkdir()
+    S.build(d3, [dict(only), W(2, name="Other 2")], brands_json="/nonexistent", ledger_path=str(ledger))
+    assert path not in _read_redirects(d3) and json.loads(ledger.read_text())["gone"] == []   # back: no redirect, forgotten

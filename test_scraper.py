@@ -693,3 +693,14 @@ def test_blurb_is_three_or_four_sentences_without_dimensions():
             "A sixth sentence that must not appear because only four are kept here.</p>")
     b = S.blurb(S.text_of(body))
     assert b.count(". ") == 3 and "38 mm" not in b and "sixth" not in b and "layers" in b and len(b) <= 650
+
+# ---- quality-gate work (10 Dec 2026): facts that sit in prose, and product photos behind structured data ----
+def test_prose_water_resistance_and_named_calibre():
+    t = ("The 42mm stainless steel case pairs with a rotating bezel and the dependable Swiss SW200-1 automatic movement. "
+         "Water-resistant to 200 meters, it keeps going.")
+    s = S.parse_specs(t, "Glycine Lagunare 42mm Automatic")
+    assert s["wr"] == 200 and s["mov_model"] == "SW200-1"
+    assert S.parse_specs("Waterproof up to 100 metres.")["wr"] == 100
+    assert S.parse_specs("It resists 50 meters of water pressure.")["wr"] == 50
+    assert S.parse_specs("Water resistance: 5 ATM")["wr"] == 50                      # unchanged: units still win
+    assert S.parse_specs("Choose the NH35 or the SW200-1 movement")["mov_model"] is None   # two calibres named: don't guess

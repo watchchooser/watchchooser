@@ -12,7 +12,7 @@ Non-Shopify sites are logged to skipped.txt for a per-brand adapter later.
 """
 import argparse, hashlib, json, re, sys, time, pathlib, html, itertools, threading
 import requests
-from specs_ext import parse_extra, enrich_record, LIST_FIELDS
+from specs_ext import parse_extra, enrich_record, LIST_FIELDS, NAME_CALIBRE
 import nonwatch, lang
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse
@@ -234,6 +234,9 @@ def parse_specs(raw, title=""):
     if not s["mov_model"]:
         cm = re.search(r"calib(?:er|re)(?:\s*(?:number|no\.?))?\W{0,3}([A-Z0-9][A-Za-z0-9.\-]{2,11})", t, re.I)
         if cm and re.search(r"\d", cm.group(1)): s["mov_model"] = cm.group(1)
+    if not s["mov_model"]:                # "the dependable Swiss SW200-1 automatic movement": one distinctive calibre named in the prose
+        hits = {m.group(0).upper().replace(" ", "") for m in re.finditer(NAME_CALIBRE, t, re.I)}
+        if len(hits) == 1: s["mov_model"] = hits.pop()
     low = t.lower()
     # "Automatic with manual winding" (Seiko 6R35, Miyota 9015...) is an automatic that can also be hand-wound, so test automatic first
     s["mov"] = ("Quartz" if "quartz" in low else "Automatic" if re.search(r"automatic|self[- ]?winding", low)
@@ -242,7 +245,7 @@ def parse_specs(raw, title=""):
     m = re.search(r"(\d{1,3})\s*(?:atm|bar)\b", t, re.I)                       # "10 ATM" = 100 m
     if m: s["wr"] = int(m.group(1)) * 10
     else:
-        m = re.search(r"(\d{2,4})\s*(?:m|meters|metres)\b\s*(?:water|wr|resist)|water[- ]?resist\w*\W{0,4}(\d{2,4})\s*(?:m\b|meters|metres)", t, re.I)
+        m = re.search(r"(\d{2,4})\s*(?:m|meters|metres)\b\s*(?:water|wr|resist)|water[- ]?(?:resist\w*|proof)\W{0,4}(?:(?:up\s+|down\s+)?to|of|at|rated\s+(?:to|at))?\W{0,3}(\d{2,4})\s*(?:m\b|meters|metres)|(\d{2,4})[- ]?(?:m|meter|metre)s?\s+of\s+water", t, re.I)
         if m: s["wr"] = int(next(g for g in m.groups() if g))
         else:
             m = re.search(r"water[- ]?resist\w*\W{0,4}(\d{3,4})\s*(?:ft|feet)|(\d{3,4})\s*(?:ft|feet)\b", t, re.I)

@@ -157,7 +157,9 @@ def _price(offers):
 
 def _image(img):
     img = img[0] if isinstance(img, list) and img else img
-    return img.get("url") if isinstance(img, dict) else img
+    if isinstance(img, dict):
+        return img.get("url") or img.get("contentUrl") or img.get("@id")   # schema.org ImageObject uses either
+    return img
 
 def _images(img, url):
     imgs = img if isinstance(img, list) else [img]
@@ -204,6 +206,28 @@ def _text_price(lines):
         except ValueError: continue
     return None, None
 
+_NOT_PRODUCT_IMG = re.compile(r"logo|icon|sprite|avatar|favicon|placeholder|pixel|spinner|loading|badge|payment|flag|\.svg|\.gif|data:image", re.I)
+
+def _fallback_image(soup, name=""):
+    """A product photo when the structured data has none. Order: the tags every shop sets for social sharing,
+    then schema.org microdata, then the first sizeable-looking <img> whose alt names the product."""
+    for prop in ("og:image:secure_url", "og:image", "twitter:image", "twitter:image:src"):
+        v = _meta(soup, prop)
+        if v and v.strip() and not _NOT_PRODUCT_IMG.search(v): return v.strip()
+    t = soup.find("link", attrs={"rel": "image_src"})
+    if t and t.get("href"): return t["href"]
+    t = soup.find(attrs={"itemprop": "image"})
+    if t:
+        v = t.get("content") or t.get("src") or t.get("href")
+        if v and not _NOT_PRODUCT_IMG.search(v): return v
+    key = re.sub(r"\W+", " ", name or "").strip().lower()
+    for im in soup.find_all("img"):
+        src = im.get("src") or im.get("data-src") or im.get("data-lazy-src") or (im.get("srcset") or "").split(" ")[0]
+        if not src or _NOT_PRODUCT_IMG.search(src): continue
+        alt = re.sub(r"\W+", " ", im.get("alt") or "").strip().lower()
+        if key and alt and (alt in key or key in alt): return src
+    return None
+
 def _page_name(soup):
     t = _meta(soup, "og:title") or (soup.title.get_text() if soup.title else None) or (soup.h1.get_text() if soup.h1 else None)
     return re.split(r"\s+[|–—]\s+|\s+-\s+", t.strip())[0].strip() if t and t.strip() else None
@@ -231,6 +255,8 @@ def product_from_page(url, html):
         name, desc, props, image, avail = _page_name(soup), "", "", _meta(soup, "og:image"), ""
         price, cur = _text_price(S.page_lines(html))
     if not name: return None
+    if not image:                         # JSON-LD without a photo (Humbert-Droz), or no usable branch: og:image and friends
+        image = _fallback_image(soup, name)
     if price is None:                     # no structured price: read the one printed on the page
         price, cur2 = _text_price(S.page_lines(html))
         cur = cur or cur2
