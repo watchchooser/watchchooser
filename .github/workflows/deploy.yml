@@ -55,6 +55,8 @@ jobs:
   deploy:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write              # to save published_pages.json after a deploy
     env:
       CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
@@ -97,3 +99,14 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: 523d5d017f1fe10a6e9a9b043dd37e4d
           command: pages deploy dist --project-name=watchchooser --branch=main
+      - name: Remember the published pages (a page that drops out later redirects instead of answering 404)
+        if: env.CF_TOKEN != ''
+        continue-on-error: true          # the ledger is only a safety net: a failed save never blocks or undoes the deploy
+        run: |
+          if [ -n "$(git status --porcelain published_pages.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add published_pages.json
+            git commit -m "Published pages ledger [skip ci]"
+            git pull --rebase origin main && git push origin HEAD:main
+          fi

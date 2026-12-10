@@ -126,7 +126,7 @@ def main(dist="dist"):
         (dist / "admin").mkdir(exist_ok=True)
         shutil.copy("admin-nav.js", dist / "admin" / "nav.js")
     audit.report(watches, fixes, held, dist)          # what is still inconsistent: /admin and the Actions run summary
-    seo_build.build(dist, watches)                    # static pages; also sets w["p"], the watch's own page
+    seo_build.build(dist, watches, ledger_path=seo_build.LEDGER)   # static pages; also sets w["p"], the watch's own page
     bust_cache(dist)                                   # new code reaches browsers that cached the old files
     (dist / "admin").mkdir(exist_ok=True)              # behind the admin login (functions/_middleware.js)
     (dist / "admin" / "review.json").write_text(json.dumps(
