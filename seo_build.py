@@ -94,6 +94,7 @@ def load_fields(path="fields.js"):
     return [dict(group=g, k=k, label=l, type=t, unit=u or None) for g, k, l, t, u in rows]
 
 FIELDS = load_fields() if pathlib.Path("fields.js").exists() else []
+OPTIONAL = {"case_width", "case_length"}   # shown only when the watch has a value (keep in step with fields.js)
 BY_KEY = {f["k"]: f for f in FIELDS}
 
 def price_str(w, p=None):
@@ -549,11 +550,11 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
                   f'<button type="button" class="sw{" on" if j == 0 else ""}" data-v="{j}" aria-pressed="{"true" if j == 0 else "false"}" title="{esc(v.get("name"))}" aria-label="{esc(v.get("name"))}">'
                   + (f'<img src="{esc(img_of(w, v))}" alt="{esc(v.get("name") or core)}" loading="lazy" width="44" height="44">' if img_of(w, v) else esc(v.get("name"))) + "</button>" for j, v in enumerate(variants[:80]))
               + "</div>" + f'<div class="vn" id="vn">{esc(variants[0].get("name"))}</div>')
-    key = "".join(f'<dt>{esc(BY_KEY[k]["label"])}</dt><dd data-k="{k}">{cell(w, k)}</dd>' for k in ("country", "size", "l2l", "thick", "lug", "mat", "mov", "wr") if k in BY_KEY)
+    key = "".join(f'<dt>{esc(BY_KEY[k]["label"])}</dt><dd data-k="{k}">{cell(w, k)}</dd>' for k in ("country", "size", "case_width", "case_length", "l2l", "thick", "lug", "mat", "mov", "wr") if k in BY_KEY and (k not in OPTIONAL or has(w, k)))
     tags = "".join(f'<span>{esc(c)}</span>' for c in (w.get("comps") or []))
     groups = list(dict.fromkeys(f["group"] for f in FIELDS))
     def table(g):
-        rows = "".join(f'<tr><th scope="row">{esc(f["label"])}</th><td data-k="{f["k"]}">{cell(w, f["k"])}</td><td class="e"><button type="button" class="ed" data-k="{f["k"]}" hidden aria-label="Suggest a correction to {esc(f["label"])}" title="Suggest a correction">✎</button></td></tr>' for f in FIELDS if f["group"] == g)
+        rows = "".join(f'<tr><th scope="row">{esc(f["label"])}</th><td data-k="{f["k"]}">{cell(w, f["k"])}</td><td class="e"><button type="button" class="ed" data-k="{f["k"]}" hidden aria-label="Suggest a correction to {esc(f["label"])}" title="Suggest a correction">✎</button></td></tr>' for f in FIELDS if f["group"] == g and (f["k"] not in OPTIONAL or has(w, f["k"])))
         return f"<h3>{esc(g)}</h3><table>{rows}</table>"
     same, other = similar(w, brand_pages, bucket)
     ins = insights.lines(w)
@@ -578,7 +579,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
     keep = ["id", "aka", "brand", "name", "url", "image", "image_url", "currency", "variants", "option_names", "na", "src", "us_verified", "offers", "fx"] + [f["k"] for f in FIELDS]
     data = {k: w[k] for k in keep if k in w}
     body += '\n<script type="application/json" id="wdata">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
-    props = [{"@type": "PropertyValue", "name": BY_KEY[k]["label"], "value": fmt(w, k)} for k in ("size", "thick", "l2l", "lug", "mat", "wr", "mov", "mov_model", "pr", "crystal", "country") if k in BY_KEY and has(w, k)]
+    props = [{"@type": "PropertyValue", "name": BY_KEY[k]["label"], "value": fmt(w, k)} for k in ("size", "case_width", "case_length", "thick", "l2l", "lug", "mat", "wr", "mov", "mov_model", "pr", "crystal", "country") if k in BY_KEY and has(w, k)]
     prod = {"@context": "https://schema.org", "@type": "Product", "name": core, "url": SITE + w["p"], "description": describe(w),
             "brand": {"@type": "Brand", "name": w["brand"]}, "category": "Watch", "additionalProperty": props}
     if has(w, "ref"): prod["mpn"] = w["ref"]                       # the reference people search for

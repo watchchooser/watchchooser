@@ -73,7 +73,7 @@ function notFound(msg){
 }
 function specSheet(w){
  const groups=[...new Set(WC.FIELDS.map(f=>f.group))];
- const table=g=>`<h2>${esc(g)}</h2><table>${WC.FIELDS.filter(f=>f.group===g).map(f=>`<tr><th scope="row">${esc(f.label)}</th><td>${WC.cell(w,f.k)}</td><td class="e"><button type="button" class="ed" data-k="${f.k}" aria-label="Suggest a correction to ${esc(f.label)}" title="Suggest a correction">✎</button></td></tr>`).join("")}</table>`;
+ const table=g=>`<h2>${esc(g)}</h2><table>${WC.FIELDS.filter(f=>f.group===g&&WC.shown(w,f.k)).map(f=>`<tr><th scope="row">${esc(f.label)}</th><td>${WC.cell(w,f.k)}</td><td class="e"><button type="button" class="ed" data-k="${f.k}" aria-label="Suggest a correction to ${esc(f.label)}" title="Suggest a correction">✎</button></td></tr>`).join("")}</table>`;
  return `<div class="cols"><div>${groups.slice(0,3).map(table).join("")}</div><div>${groups.slice(3).map(table).join("")}</div></div>`;
 }
 function renderWatch(w){
@@ -90,7 +90,7 @@ function renderWatch(w){
  app.innerHTML=`<header style="padding-top:0"><div class="br"><a href="${WC.brandUrl(w.brand)}">${esc(w.brand)}</a></div><h1>${esc(w.name)}</h1>${WC.correctedBadge(w)}</header>
 <main>
 <div>${carHTML()}${swatches}<div class="vn" id="vn">${hasVariants?esc(vLabel(vlist[0])):""}</div><div class="price" id="price">${priceStr(w,vlist[0].price??w.price)??""}</div></div>
-<div><div class="sp">${["country","size","l2l","thick","lug","mat","mov","wr"].map(k=>`<span>${WC.BY_KEY[k].label}</span><b>${WC.cell(w,k)}</b>`).join("")}</div>
+<div><div class="sp">${["country","size","case_width","case_length","l2l","thick","lug","mat","mov","wr"].filter(k=>WC.shown(w,k)).map(k=>`<span>${WC.BY_KEY[k].label}</span><b>${WC.cell(w,k)}</b>`).join("")}</div>
 <div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}</div>
 <div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false"></button><button type="button" id="fixBtn">Suggest a correction</button></div>
 <a class="maker" href="${esc(link())}" target="_blank" rel="noopener">View on maker's site →</a>${(w.offers||[]).filter(o=>o.url&&o.price).length?`<ul class="offers"><li class="oh">Also sold at</li>${w.offers.filter(o=>o.url&&o.price).map(o=>`<li><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.store)}</a> ${o.from?"from ":""}${priceStr({currency:o.currency},o.price)}</li>`).join("")}</ul>`:""}</div>

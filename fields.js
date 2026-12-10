@@ -13,7 +13,7 @@ const yesNo = v => v === true ? "Yes" : v === false ? "No" : v;
 const FIELDS = [
  // group, key, label, type, unit
  ["Identity", "ref", "Reference", "str"], ["Identity", "limited", "Limited edition", "num", "pieces"],
- ["Case", "size", "Case diameter", "num", "mm"], ["Case", "l2l", "Lug to lug", "num", "mm"], ["Case", "thick", "Thickness", "num", "mm"],
+ ["Case", "size", "Case diameter", "num", "mm"], ["Case", "case_width", "Case width", "num", "mm"], ["Case", "case_length", "Case length", "num", "mm"], ["Case", "l2l", "Lug to lug", "num", "mm"], ["Case", "thick", "Thickness", "num", "mm"],
  ["Case", "lug", "Lug width", "num", "mm"], ["Case", "weight", "Total weight", "num", "g"], ["Case", "shape", "Case shape", "str"],
  ["Case", "mat", "Case material", "str"], ["Case", "caseback", "Caseback", "str"], ["Case", "caseback_screw", "Screw-down caseback", "bool"],
  ["Case", "screw_crown", "Screw-down crown", "bool"], ["Case", "wr", "Water resistance", "num", "m"], ["Case", "bezel", "Bezel", "str"],
@@ -28,6 +28,10 @@ const FIELDS = [
  ["Origin", "country", "Country", "str"], ["Origin", "price", "Price", "num", "$"],
 ].map(([group, k, label, type, unit]) => ({group, k, label, type, unit}));
 const BY_KEY = Object.fromEntries(FIELDS.map(f => [f.k, f]));
+/** Shown only on watches that have a value: width and length are given by makers of rectangular cases, so on a round watch
+ *  a row saying "Unknown" would be noise. */
+const OPTIONAL = new Set(["case_width", "case_length"]);
+const shown = (w, k) => !OPTIONAL.has(k) || state(w, k) === "value";
 /** Water-resistance bands for the finder's multi-select: [from (m), up to but not including (m), label]. */
 const WR_BANDS = [[0, 100, "Under 100 m"], [100, 200, "100–199 m"], [200, 300, "200–299 m"], [300, Infinity, "300 m and up"]];
 
@@ -388,5 +392,5 @@ const st = document.createElement("style"); st.textContent = css; document.head.
 document.addEventListener("compare-change", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 document.addEventListener("DOMContentLoaded", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 
-window.WC = {WR_BANDS, calKey, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
+window.WC = {WR_BANDS, calKey, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, OPTIONAL, shown, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
 })();

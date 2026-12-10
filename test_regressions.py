@@ -460,3 +460,25 @@ def test_every_country_flag_is_hosted_here():
     for country, code in S.COUNTRY_CODE.items():
         assert pathlib.Path("flags", f"{code}.svg").exists(), country
     assert "http" not in S.flag_html("Switzerland").split("src=")[1].split()[0]      # no outside host
+
+
+# ------------------------------------------------------------------ rectangular cases: width x length (Mido and others)
+@pytest.mark.parametrize("text, width, length", [
+    ("Automatic - ∅ 34.2 x 35mm\nWater resistance 50 m", 34.2, 35.0),       # Mido Multifort TV
+    ("Ø 29 x 42 mm", 29.0, 42.0),
+    ("Case size: 31 x 36 mm Rectangular case, quartz", 31.0, 36.0),             # bare 'size A x B' counts only for a non-round shape
+])
+def test_rectangular_case_keeps_width_and_length(text, width, length):
+    import scraper as S
+    s = S.parse_specs(text)
+    assert (s["case_width"], s["case_length"], s["size"]) == (width, length, width)
+
+@pytest.mark.parametrize("text", [
+    "Case size - 39*46.5MM",                                    # round watch: diameter x lug-to-lug
+    "Case size: 43 × 50.5 × 15.5 mm (W × H × T)",
+    "Case diameter: 40 mm",
+])
+def test_round_case_has_no_width_length(text):
+    import scraper as S
+    s = S.parse_specs(text)
+    assert not s.get("case_width") and not s.get("case_length")

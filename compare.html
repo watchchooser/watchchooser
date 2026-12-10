@@ -81,6 +81,7 @@ function render(){
   const keys=ws.map(w=>WC.cmpKey(w,f.k));
   const differs=ws.length>1&&new Set(keys).size>1;
   const allUnknown=keys.every(k=>k==="unknown");
+  if(WC.OPTIONAL.has(f.k)&&allUnknown)continue;
   if(only&&!differs)continue;
   if(f.group!==group){group=f.group;body+=`<tr class="grp"><th colspan="${WC.CMP_MAX+1}" scope="rowgroup">${esc(group)}</th></tr>`}
   body+=`<tr class="${differs?"diff":""}${allUnknown?" allunk":""}"><th scope="row">${esc(f.label)}</th>${cols.map(w=>w?`<td>${WC.cell(w,f.k)} <button type="button" class="ed" data-fix="${esc(w.id)}" data-k="${f.k}" aria-label="Suggest a correction to ${esc(f.label)} for ${esc(w.name)}">✎</button></td>`:"<td></td>").join("")}</tr>`;
