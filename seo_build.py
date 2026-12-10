@@ -59,6 +59,8 @@ BLOCKED_BOTS = [
     "BrightEdge Crawler", "Barkrowler", "ZoominfoBot",
 ]
 
+INDEXNOW_KEY = "0ec386c99ed940c180466b099ea463f7"
+
 def robots_txt():
     """Search engines (Google, Bing, DuckDuckGo, Yahoo, Apple, Yandex, ...) and AI *search* bots fall under `*` and may
     crawl everything public; named training/scraper bots are refused entirely."""
@@ -911,6 +913,7 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
                                       + "".join(f"<sitemap><loc>{SITE}/sitemaps/{n}</loc></sitemap>\n" for n in ["pages.xml"] + names)
                                       + f"<sitemap><loc>{SITE}/blog/sitemap.xml</loc></sitemap>\n</sitemapindex>\n")
     (dist / "robots.txt").write_text(robots_txt())
+    (dist / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)           # IndexNow: proves we own the site (OpenSEO submits changed URLs)
     blog_templates(dist)
     (dist / "_headers").write_text("/admin*\n  X-Robots-Tag: noindex\n/_wdata/*\n  X-Robots-Tag: noindex\n/_tpl/*\n  X-Robots-Tag: noindex\n/api/*\n  X-Robots-Tag: noindex\n/watch*\n  X-Robots-Tag: noindex\n/compare*\n  X-Robots-Tag: noindex\n"
                                    "/site.css\n  Cache-Control: public, max-age=86400\n/theme.css\n  Cache-Control: public, max-age=300\n/fields.js\n  Cache-Control: public, max-age=300\n/watch-page.js\n  Cache-Control: public, max-age=300\n/analytics.js\n  Cache-Control: public, max-age=300\n")

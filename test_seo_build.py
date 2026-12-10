@@ -276,3 +276,9 @@ def test_gone_page_of_a_brand_without_pages_goes_to_brand_index_and_comes_back_w
     d3 = tmp_path / "d3"; d3.mkdir()
     S.build(d3, [dict(only), W(2, name="Other 2")], brands_json="/nonexistent", ledger_path=str(ledger))
     assert path not in _read_redirects(d3) and json.loads(ledger.read_text())["gone"] == []   # back: no redirect, forgotten
+
+
+def test_indexnow_key_file_is_published(tmp_path):
+    (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
+    S.build(tmp_path, [W(1)], brands_json="/nonexistent")
+    assert (tmp_path / f"{S.INDEXNOW_KEY}.txt").read_text() == S.INDEXNOW_KEY
