@@ -770,6 +770,7 @@ def main():
     ap.add_argument("--no-images", action="store_true")
     ap.add_argument("--no-pages", action="store_true", help="skip fetching each product page (faster, but specs kept in page sections are missed)")
     ap.add_argument("--generic", action="store_true", help="also read non-Shopify sites (and Shopify stores that block products.json) via sitemap + product pages")
+    ap.add_argument("--browser", action="store_true", help="with --generic: sites the plain reader cannot read (JavaScript-rendered pages) are retried in a headless browser (needs Playwright + Chromium; see browser_adapter.py)")
     ap.add_argument("--max-pages", type=int, default=150, help="generic mode: product pages per brand")
     ap.add_argument("--letters", metavar="SPEC", help="only brands whose name starts with these letters: A, or A-H, or A-C,M,X-Z (# for names starting with a digit)")
     ap.add_argument("--limit", type=int, help="scrape only the first N brands")
@@ -788,6 +789,9 @@ def main():
     a = ap.parse_args()
     MAX_GALLERY, DELAY, IMG_DELAY = max(0, a.gallery), a.delay, a.img_delay
     MAX_PER_BRAND = a.max_per_brand
+    if a.browser:
+        import generic_adapter
+        generic_adapter.BROWSER = a.generic = True          # the browser is the generic reader's last resort
     if a.max_minutes: DEADLINE = time.time() + a.max_minutes * 60
     skip_file = pathlib.Path(__file__).with_name("skip_brands.txt")
     skip = {x.strip().lower() for x in a.skip + (skip_file.read_text().splitlines() if skip_file.exists() else [])

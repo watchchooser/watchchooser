@@ -1,0 +1,107 @@
+"""Tests for the headless-browser fallback. The unit tests need nothing installed. The integration tests drive a real
+Chromium against a small local site whose pages are built by JavaScript, and are skipped when Playwright or a Chrome
+binary (set WC_CHROME=/path/to/chrome, or run `playwright install chromium`) is not available, as in CI."""
+import json, os, shutil, threading, http.server, socketserver
+from unittest import mock
+import pytest
+import browser_adapter as B, generic_adapter as G, scraper as S
+
+# ---------- unit tests: no browser ----------
+def test_links_in_same_site_only_and_cleaned():
+    html = '''<a href="/watches/a?utm_source=x">A</a><a href="https://www.b.com/watches/b#top">B</a>
+              <a href="https://other.com/watches/c">C</a><a href="mailto:x@y.z">m</a><a href="javascript:void(0)">j</a><a href="/watches/a/">dup</a>'''
+    assert B.links_in(html, "https://b.com/shop", "https://b.com") == ["https://b.com/watches/a", "https://www.b.com/watches/b"]
+
+def test_challenge_page_detected_but_product_page_mentioning_captcha_is_not():
+    assert B.is_challenge("Just a moment...", "Checking your browser before accessing")
+    assert not B.is_challenge("Aurora 40", "Case diameter 40 mm. " * 400 + " captcha")
+
+def test_plain_reader_gives_up_quietly_without_the_flag():
+    sk = []
+    with mock.patch.object(G, "BROWSER", False):
+        assert G._needs_browser("X", "X", "https://x.example", ".", sk, False, 10, None, None, None, [], "X: needs a browser adapter") == []
+    assert sk == ["X: needs a browser adapter"]
+
+def test_flag_routes_to_the_browser_adapter():
+    with mock.patch.object(G, "BROWSER", True), mock.patch.object(B, "scrape_browser", return_value=["rec"]) as m:
+        assert G._needs_browser("X", "X", "https://x.example", ".", [], False, 10, None, None, None, ["u"], "why") == ["rec"]
+    assert m.call_args.kwargs["seeds"] == ["u"]
+
+def test_missing_playwright_is_reported_not_fatal():
+    sk = []
+    with mock.patch.dict("sys.modules", {"playwright": None, "playwright.sync_api": None}):
+        assert B.scrape_browser("X", "X", "https://x.example", ".", sk, plain_reason="X: needs a browser adapter") == []
+    assert sk == ["X: needs a browser adapter"]
+
+# ---------- integration tests: real Chromium, local JavaScript-rendered shop ----------
+SLUGS = ["aurora-40", "boreal-38", "cirrus-36", "delta-42", "ember-39"]
+SPEC = '<ul id="s"></ul><script>document.getElementById("s").innerHTML="<li>Case diameter: 40 mm</li><li>Thickness: 11 mm</li><li>Lug width: 20 mm</li><li>Movement: Automatic</li>"</script>'
+
+def product_page(slug):
+    ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": slug.split("-")[0].title() + " " + slug.split("-")[1],
+                     "offers": {"@type": "Offer", "price": "450", "priceCurrency": "USD"}})
+    return ('<html><head><title>shop</title></head><body><div id="app"></div><script>setTimeout(function(){'
+            'var s=document.createElement("script");s.type="application/ld+json";s.text=%s;document.head.appendChild(s);'
+            'document.getElementById("app").innerHTML="<h1>%s</h1>"},150)</script>%s</body></html>' % (json.dumps(ld), slug, SPEC))
+
+def make_handler(with_sitemap, challenge=False):
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+        def do_GET(self):
+            p = self.path.split("?")[0]
+            host = f"http://{self.headers['Host']}"
+            if challenge: body = "<html><head><title>Just a moment...</title></head><body>Checking your browser</body></html>"
+            elif p == "/": body = ('<html><body><div id="nav"></div><script>setTimeout(function(){document.getElementById("nav").innerHTML='
+                                   '\'<a href="/watches">Watches</a>\'},100)</script></body></html>')
+            elif p == "/watches": body = ('<html><body><div id="l"></div><script>setTimeout(function(){document.getElementById("l").innerHTML=%s},100)</script></body></html>'
+                                          % json.dumps("".join(f'<a href="/watches/{s}">{s}</a>' for s in SLUGS) + '<a href="/watches/strap-22">strap</a>'))
+            elif p.startswith("/watches/") and p.split("/")[-1] in SLUGS: body = product_page(p.split("/")[-1])
+            elif p == "/sitemap.xml" and with_sitemap: body = "<urlset>" + "".join(f"<url><loc>{host}/watches/{s}</loc></url>" for s in SLUGS) + "</urlset>"
+            else: self.send_response(404); self.end_headers(); return
+            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8" if "<urlset" not in body else "application/xml")
+            self.end_headers(); self.wfile.write(body.encode())
+    return H
+
+@pytest.fixture
+def chrome(monkeypatch):
+    pytest.importorskip("playwright.sync_api")
+    path = os.environ.get("WC_CHROME") or shutil.which("google-chrome") or shutil.which("chromium")
+    if path: monkeypatch.setenv("WC_CHROME", path)
+    try:
+        with B.Session(): pass
+    except Exception as e: pytest.skip(f"no usable Chromium: {e!r:.80}")
+    monkeypatch.setattr(S, "DELAY", 0.01)
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost"); monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    monkeypatch.setattr(S.SESSION, "trust_env", False)
+
+def serve(**kw):
+    srv = socketserver.TCPServer(("127.0.0.1", 0), make_handler(**kw)); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f"http://127.0.0.1:{srv.server_address[1]}"
+
+@pytest.mark.parametrize("with_sitemap", [False, True])
+def test_reads_a_javascript_rendered_shop(chrome, tmp_path, monkeypatch, with_sitemap):
+    srv, base = serve(with_sitemap=with_sitemap)
+    sk = []
+    try:
+        monkeypatch.setattr(G, "BROWSER", True)
+        recs = G.scrape_generic("Fixture", "Fixture", base, tmp_path, sk, images=False, max_pages=50)
+    finally: srv.shutdown()
+    assert sorted(r["name"] for r in recs) == ["Aurora 40", "Boreal 38", "Cirrus 36", "Delta 42", "Ember 39"], sk
+    r = recs[0]
+    assert r["size"] == 40.0 and r["thick"] == 11.0 and r["lug"] == 20.0 and r["price"] == 450.0 and r["currency"] == "USD"
+
+def test_without_the_flag_the_same_shop_yields_nothing(chrome, tmp_path, monkeypatch):
+    srv, base = serve(with_sitemap=False); sk = []
+    try:
+        monkeypatch.setattr(G, "BROWSER", False)
+        assert G.scrape_generic("Fixture", "Fixture", base, tmp_path, sk, images=False) == []
+    finally: srv.shutdown()
+    assert "needs a browser adapter" in sk[0]
+
+def test_bot_check_is_reported_and_left_alone(chrome, tmp_path, monkeypatch):
+    srv, base = serve(with_sitemap=False, challenge=True); sk = []
+    try:
+        monkeypatch.setattr(G, "BROWSER", True)
+        assert G.scrape_generic("Fixture", "Fixture", base, tmp_path, sk, images=False) == []
+    finally: srv.shutdown()
+    assert any("bot check" in x for x in sk), sk

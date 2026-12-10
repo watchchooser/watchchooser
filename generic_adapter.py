@@ -365,43 +365,18 @@ def working_address(website):
         except Exception: continue
     return website
 
-def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages=150, limit=None, known=None, country=None):
-    website = working_address(website)
-    base = f"{urlparse(website).scheme}://{urlparse(website).netloc}"
-    found, from_feed = [], False
-    for step, fn in (("Shopify feed", lambda: shopify_json(base, own=name or label)),
-                     ("WooCommerce API", lambda: wc_products_list(base)),
-                     ("Squarespace JSON", lambda: squarespace_products(website))):
-        try: found = fn()
-        except Reseller as e:
-            skipped.append(f"{label}: reseller/aggregator, skipped on purpose (sells other brands: {', '.join(list(e.args[0])[:6])})")
-            S.log(f"{label}: sells other brands' watches, skipping"); return []
-        except Exception: found = []
-        if found:
-            from_feed = True
-            S.log(f"{label}: read {len(found)} products from its {step}")
-            break
-    if limit: found = found[: limit * 4]
-    if not found:  # 2. sitemap + product pages
-        cands = product_urls(sitemap_urls(website), website)[:max_pages]
-        if not cands:                      # 3. no usable sitemap: follow the shop's own links
-            S.log(f"{label}: no usable sitemap, following the site's own links instead")
-            cands = product_urls(crawl_for_products(website), website)[:max_pages]
-        if not cands:
-            skipped.append(f"{label}: no product pages found in its sitemap or its links (needs a browser adapter)"); return []
-        misses = 0
-        S.log(f"{label}: {len(cands)} candidate product pages")
-        for n, u in enumerate(cands, 1):
-            if limit and len(found) >= limit * 3: break      # sample mode: enough candidates
-            if not robots_ok(u): continue
-            if n % 5 == 1: S.log(f"{label}: reading page {n}/{len(cands)}, {len(found)} products so far")
-            try: d = product_from_page(u, S.get(u).text)
-            except Exception: d = None
-            if d: found.append((u, d)); misses = 0
-            else:
-                misses += 1
-                if not found and misses >= 8:
-                    skipped.append(f"{label}: pages carry no product data (JavaScript-rendered, needs a browser adapter)"); return []
+BROWSER = False   # set by scraper.py --browser: sites the plain reader cannot read go to the headless browser
+
+def _needs_browser(label, name, website, outdir, skipped, images, max_pages, limit, known, country, seeds, why):
+    """The plain reader found nothing. With --browser, try the headless browser; otherwise record why and stop."""
+    if not BROWSER:
+        skipped.append(why); return []
+    import browser_adapter
+    S.log(f"{label}: plain reader found nothing, trying the headless browser")
+    return browser_adapter.scrape_browser(label, name, website, outdir, skipped, images, max_pages, limit, known, country, seeds=seeds, plain_reason=why)
+
+def finish_generic(label, name, found, from_feed, outdir, skipped, images, limit, known, country):
+    """Turn the (url, page-data) pairs found by any reader (feed, plain pages or the headless browser) into saved records."""
     resold = S.other_brands_in([d["name"] for _, d in found], label)
     if len(resold) >= 4:
         skipped.append(f"{label}: reseller/aggregator, skipped on purpose (titles mention other brands: {', '.join(sorted(resold)[:6])})")
@@ -429,3 +404,53 @@ def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages
         out.append(rec)
     if not out: skipped.append(f"{label}: products found but no watch specs parsed")
     return out
+
+def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages=150, limit=None, known=None, country=None):
+    website = working_address(website)
+    base = f"{urlparse(website).scheme}://{urlparse(website).netloc}"
+    found, from_feed = [], False
+    for step, fn in (("Shopify feed", lambda: shopify_json(base, own=name or label)),
+                     ("WooCommerce API", lambda: wc_products_list(base)),
+                     ("Squarespace JSON", lambda: squarespace_products(website))):
+        try: found = fn()
+        except Reseller as e:
+            skipped.append(f"{label}: reseller/aggregator, skipped on purpose (sells other brands: {', '.join(list(e.args[0])[:6])})")
+            S.log(f"{label}: sells other brands' watches, skipping"); return []
+        except Exception: found = []
+        if found:
+            from_feed = True
+            S.log(f"{label}: read {len(found)} products from its {step}")
+            break
+    if limit: found = found[: limit * 4]
+    if not found:  # 2. sitemap + product pages
+        cands = product_urls(sitemap_urls(website), website)[:max_pages]
+        if not cands:                      # 3. no usable sitemap: follow the shop's own links
+            S.log(f"{label}: no usable sitemap, following the site's own links instead")
+            cands = product_urls(crawl_for_products(website), website)[:max_pages]
+        if not cands:
+            return _needs_browser(label, name, website, outdir, skipped, images, max_pages, limit, known, country, [],
+                                  f"{label}: no product pages found in its sitemap or its links (needs a browser adapter)")
+        misses = 0
+        S.log(f"{label}: {len(cands)} candidate product pages")
+        for n, u in enumerate(cands, 1):
+            if limit and len(found) >= limit * 3: break      # sample mode: enough candidates
+            if not robots_ok(u): continue
+            if n % 5 == 1: S.log(f"{label}: reading page {n}/{len(cands)}, {len(found)} products so far")
+            try: d = product_from_page(u, S.get(u).text)
+            except Exception: d = None
+            if d: found.append((u, d)); misses = 0
+            else:
+                misses += 1
+                if not found and misses >= 8:
+                    return _needs_browser(label, name, website, outdir, skipped, images, max_pages, limit, known, country, cands,
+                                          f"{label}: pages carry no product data (JavaScript-rendered, needs a browser adapter)")
+    sk = []
+    out = finish_generic(label, name, found, from_feed, outdir, sk, images, limit, known, country)
+    if out or from_feed or not BROWSER:
+        skipped.extend(sk); return out
+    # Pages were found but yielded no watches: their specs may only appear after JavaScript runs. Try the browser,
+    # and keep the plain reader's verdict only if the browser has nothing either.
+    seeds = [u for u, _ in found]
+    got = _needs_browser(label, name, website, outdir, skipped, images, max_pages, limit, known, country, seeds, sk[0] if sk else f"{label}: no watches")
+    if not got and not any(x.startswith(label + ":") for x in skipped): skipped.extend(sk)
+    return got

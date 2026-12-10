@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       extra_args:
-        description: 'Extra scraper.py flags (applied to every shard). Add --full to re-read every product page, not just changed ones'
+        description: 'Extra scraper.py flags (applied to every shard). --browser retries JavaScript-rendered sites in a headless browser. Add --full to re-read every product page, not just changed ones'
         required: false
-        default: '--generic'
+        default: '--generic --browser'
 
 jobs:
   scrape:
@@ -27,8 +27,13 @@ jobs:
           cache-dependency-path: requirements.txt
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Install headless browser (only when --browser is used)
+        if: contains(github.event.inputs.extra_args || '--generic --browser', '--browser')
+        run: |
+          pip install -r requirements-browser.txt
+          python3 -m playwright install --with-deps chromium
       - name: Run scraper (shard ${{ matrix.shard }}/8)
-        run: python3 scraper.py --registry brands.json --workers 16 --shard ${{ matrix.shard }}/8 --max-minutes 330 ${{ github.event.inputs.extra_args || '--generic' }}
+        run: python3 scraper.py --registry brands.json --workers 16 --shard ${{ matrix.shard }}/8 --max-minutes 330 ${{ github.event.inputs.extra_args || '--generic --browser' }}
       - name: Upload shard results
         if: always()    # keep whatever was scraped even if the run timed out or crashed
         uses: actions/upload-artifact@v4
