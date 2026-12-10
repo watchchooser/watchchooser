@@ -30,6 +30,7 @@ NAV_TIMEOUT_MS = 25000        # one page load
 SETTLE_MS = 6000              # extra wait for network activity to die down after the page has loaded
 MAX_PAGES = 120               # product pages rendered per brand
 SHELF_PAGES = 8               # shop/collection pages opened to find product links
+MISS_LIMIT = 20               # give up on a brand after this many pages in a row with no product data
 BRAND_SECONDS = 600           # time budget per brand
 CHALLENGE = re.compile(r"just a moment|verify (?:that )?you are (?:a )?human|checking your browser|attention required|"
                        r"are you a robot|captcha|access denied|request blocked", re.I)
@@ -37,7 +38,11 @@ SHELF = re.compile(r"/(shop|store|collections?|products?|catalog(?:ue)?|watches|
 
 
 class Challenge(Exception):
-    """The site answered with a bot check or CAPTCHA page."""
+    """The site refused to serve the page to a robot: a bot check or CAPTCHA page, or HTTP 401/403/429. Never bypassed."""
+
+BLOCK_STATUS = (401, 403, 429)
+OPENERS = re.compile(r"\b(technical|tech\.?)?\s*(specification|specs?|details?|characteristics|features|dimensions|case|movement|caliber|calibre|information)\b", re.I)
+NOT_OPENERS = re.compile(r"add to|buy|cart|bag|basket|checkout|subscribe|newsletter|cookie|accept|reject|login|log in|sign|share|wishlist|favou?rite|compare|find a|store|boutique|contact|book", re.I)
 
 
 def _same_host(a, b):
@@ -70,6 +75,7 @@ class Session:
     def __init__(self):
         self.pw = self.browser = self.ctx = None
         self.pages = 0
+        self.opened = 0
 
     def __enter__(self):
         from playwright.sync_api import sync_playwright
@@ -87,16 +93,19 @@ class Session:
             try: closer()
             except Exception: pass
 
-    def render(self, url, scrolls=4):
-        """The page's HTML after JavaScript has run. Raises Challenge on a bot check."""
+    def render(self, url, scrolls=4, expand=False):
+        """The page's HTML after JavaScript has run. Raises Challenge when the site blocks robots.
+        expand=True also opens collapsed specification sections (tabs, accordions, "Technical details" buttons)."""
         S._space_out(urlparse(url).netloc.lower(), S.DELAY)
         page = self.ctx.new_page()
         try:
-            page.goto(url, wait_until="domcontentloaded", timeout=NAV_TIMEOUT_MS)
+            resp = page.goto(url, wait_until="domcontentloaded", timeout=NAV_TIMEOUT_MS)
+            if resp is not None and resp.status in BLOCK_STATUS: raise Challenge(f"HTTP {resp.status} {url}")
             try: page.wait_for_load_state("networkidle", timeout=SETTLE_MS)
             except Exception: pass                                   # chatty pages never go idle; what has loaded is enough
             for _ in range(scrolls):                                 # lazy lists and infinite scroll
                 page.mouse.wheel(0, 2500); page.wait_for_timeout(500)
+            if expand: self.opened = expand_specs(page)
             html = page.content()
             body = page.inner_text("body") if page.query_selector("body") else ""
             if is_challenge(page.title(), body): raise Challenge(url)
@@ -104,6 +113,51 @@ class Session:
             return html
         finally:
             page.close()
+
+
+def expand_specs(page, limit=8):
+    """Click collapsed specification controls so their text is in the DOM. Only short, spec-looking labels are clicked;
+    anything that smells like buying, sharing, cookies or accounts is skipped. Returns how many were opened."""
+    n = 0
+    try: els = page.query_selector_all("summary, button, [role=tab], [aria-expanded=false], [data-toggle], [data-bs-toggle]")
+    except Exception: return 0
+    for el in els:
+        if n >= limit: break
+        try:
+            txt = (el.inner_text() or "").strip()
+            if not txt or len(txt) > 40 or not OPENERS.search(txt) or NOT_OPENERS.search(txt) or not el.is_visible(): continue
+            el.click(timeout=800); n += 1; page.wait_for_timeout(250)
+        except Exception: continue
+    return n
+
+
+_LOCALE = re.compile(r"^/(?:[a-z]{2,4}(?:[-_][a-z]{2})?)(?:/[a-z]{2}(?:[-_][a-z]{2})?)?(?=/)", re.I)
+JUNK = re.compile(r"(?:^|/)(?:home|index(?:\.\w+)?|privacy[\w-]*|cookie[\w-]*|terms[\w-]*|legal[\w-]*|imprint|impressum|contact[\w-]*|"
+                  r"store-?locator|points?-of-sale|watch-?finder|finder|compare|wishlist|login|register[\w-]*|cart|checkout|news[\w-]*|press[\w-]*|"
+                  r"stor(?:y|ies)|magazine|journal|craftsmanship|maison|about[\w-]*|careers?|boutiques?|services?|warranty|care|gift[\w-]*|"
+                  r"gutschein[\w-]*|lieferung|videos?|media|dealers?|accessories|straps?|ambassadors?)(?:/|\.html?|$)", re.I)
+
+
+def pick_candidates(urls, website, cap):
+    """Product-page candidates from the links found: drop obvious non-product pages, keep one language/region copy of each
+    page (the site's own, else US/English), and put product-looking pages (deeper URLs, model references) first."""
+    own = _LOCALE.match(urlparse(website).path or "/")
+    own = own.group(0).lower() if own else ""
+    groups = {}
+    for u in dict.fromkeys(urls):
+        p = urlparse(u).path or "/"
+        if p in ("", "/") or JUNK.search(p): continue
+        m = _LOCALE.match(p)
+        rest = p[m.end():] if m else p
+        groups.setdefault(rest.lower(), []).append((u, (m.group(0).lower() if m else "")))
+    out = []
+    for rest, opts in groups.items():
+        best = next((u for u, loc in opts if own and loc == own), None) or next((u for u, loc in opts if re.search(r"(^|/)(us|en)(?=/|$)", loc)), None) or opts[0][0]
+        out.append(best)
+    def score(u):
+        p = urlparse(u).path
+        return (-bool(re.search(r"/(product|products|model|models|watch|watches|p)/|\d{3,}|[a-z]\d{3,}", p, re.I)), -len([x for x in p.split("/") if x]))
+    return sorted(out, key=score)[:cap]
 
 
 def discover(sess, website, seeds, deadline):
@@ -119,7 +173,8 @@ def discover(sess, website, seeds, deadline):
         try: found += links_in(sess.render(u, scrolls=8), u, website)
         except Challenge: raise
         except Exception: continue
-    return G.product_urls(list(dict.fromkeys(found)), website)
+    allurls = list(dict.fromkeys(found))
+    return pick_candidates(G.product_urls(allurls, website) or allurls, website, 400)
 
 
 def scrape_browser(label, name, website, outdir, skipped, images=True, max_pages=150, limit=None, known=None, country=None,
@@ -144,16 +199,17 @@ def scrape_browser(label, name, website, outdir, skipped, images=True, max_pages
                     if time.time() > deadline: skipped.append(f"{label}: NOTE browser stopped at page {n - 1}/{len(cands)} (time budget)"); break
                     if S.out_of_time() or not G.robots_ok(u): continue
                     if n % 5 == 1: S.log(f"{label}: browser reading page {n}/{len(cands)}, {len(found)} products so far")
-                    try: d = G.product_from_page(u, sess.render(u))
+                    try: d = G.product_from_page(u, sess.render(u, expand=True))
                     except Challenge: raise
                     except Exception: d = None
+                    if d and re.search(r"home ?page|official web ?site", d["name"], re.I): d = None      # a home page that mentions case sizes is not a product
                     if d: found.append((u, d)); misses = 0
                     else:
                         misses += 1
-                        if not found and misses >= 8:
+                        if not found and misses >= MISS_LIMIT:
                             skipped.append(f"{label}: rendered pages still carry no product data (needs a site-specific adapter)"); return []
-        except Challenge:
-            skipped.append(f"{label}: blocked by a bot check or CAPTCHA; left alone on purpose"); return []
+        except Challenge as e:
+            skipped.append(f"{label}: blocked by the site (bot check, CAPTCHA or HTTP 403/429): {e}; left alone on purpose"); return []
         except Exception as e:
             skipped.append(f"{label}: browser failed ({e!r:.120})"); return []
     return G.finish_generic(label, name, found, False, outdir, skipped, images, limit, known, country)

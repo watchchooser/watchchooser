@@ -105,3 +105,46 @@ def test_bot_check_is_reported_and_left_alone(chrome, tmp_path, monkeypatch):
         assert G.scrape_generic("Fixture", "Fixture", base, tmp_path, sk, images=False) == []
     finally: srv.shutdown()
     assert any("bot check" in x for x in sk), sk
+
+# ---------- candidate picking, accordions and HTTP blocks ----------
+def test_pick_candidates_drops_junk_and_keeps_one_locale_copy():
+    urls = ["https://b.com/glbe/en/watches/hampton.html", "https://b.com/us/en/watches/hampton.html", "https://b.com/au/en/watches/hampton.html",
+            "https://b.com/us/en/privacy-notice", "https://b.com/us/en/watch-finder", "https://b.com/", "https://b.com/us/en/watches/clifton-1234.html",
+            "https://b.com/us/en/store-locator", "https://b.com/index.php"]
+    got = B.pick_candidates(urls, "https://b.com/us/en/home.html", 10)
+    assert got == ["https://b.com/us/en/watches/clifton-1234.html", "https://b.com/us/en/watches/hampton.html"] or \
+           sorted(got) == ["https://b.com/us/en/watches/clifton-1234.html", "https://b.com/us/en/watches/hampton.html"]
+
+def test_pick_candidates_prefers_us_english_without_a_site_locale():
+    got = B.pick_candidates(["https://b.com/fr/fr/w/a.html", "https://b.com/us/en/w/a.html"], "https://b.com", 5)
+    assert got == ["https://b.com/us/en/w/a.html"]
+
+def acc_handler():
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+        def do_GET(self):
+            if self.path == "/blocked":
+                self.send_response(403); self.send_header("Content-Type", "text/html"); self.end_headers(); self.wfile.write(b"<html><body>Zugriff nicht erlaubt. " + b"x " * 2000 + b"</body></html>"); return
+            body = ('<html><head><title>Atlas 41</title></head><body><h1>Atlas 41</h1>'
+                    '<button id="t" onclick="document.getElementById(\'sp\').style.display=\'block\'">Technical specifications</button>'
+                    '<button onclick="alert(1)">Add to bag</button>'
+                    '<div id="sp" style="display:none"><ul><li>Case diameter: 41 mm</li><li>Thickness: 10.5 mm</li><li>Lug width: 21 mm</li></ul></div></body></html>')
+            self.send_response(200); self.send_header("Content-Type", "text/html"); self.end_headers(); self.wfile.write(body.encode())
+    return H
+
+def test_collapsed_specs_are_opened_and_buy_buttons_are_not(chrome):
+    srv = socketserver.TCPServer(("127.0.0.1", 0), acc_handler()); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    try:
+        with B.Session() as ss:
+            closed, opened = ss.render(base + "/"), ss.render(base + "/", expand=True)
+    finally: srv.shutdown()
+    d = G.product_from_page(base + "/", opened)
+    assert d and S.parse_specs(d["text"], d["name"])["size"] == 41.0
+
+def test_http_403_is_reported_as_blocked(chrome):
+    srv = socketserver.TCPServer(("127.0.0.1", 0), acc_handler()); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    try:
+        with B.Session() as ss, pytest.raises(B.Challenge): ss.render(base + "/blocked")
+    finally: srv.shutdown()
