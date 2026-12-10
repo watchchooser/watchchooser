@@ -16,5 +16,8 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
+      - uses: actions/setup-node@v4          # the watch news tests (tests_js/) need node 22 for node:sqlite
+        with:
+          node-version: '22'
       - run: pip install -q -r requirements.txt pytest
       - run: python3 -m pytest -q

@@ -65,7 +65,7 @@ def robots_txt():
             "# Search engines are welcome. AI-training, bulk-data and SEO-tool crawlers are not.\n"
             "# The catalogue is a curated, hand-reviewed dataset; please do not copy it in bulk.\n\n"
             + groups +
-            "User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /_wdata/\nDisallow: /*?\nDisallow: /*.json$\n\n"
+            "User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /_wdata/\nDisallow: /_tpl/\nDisallow: /*?\nDisallow: /*.json$\n\n"
             f"Sitemap: {SITE}/sitemap.xml\n")
 
 def slug(s, maxlen=80):
@@ -243,7 +243,7 @@ def plan(watches, reserved_files):
     return dict(pages=pages, dyn=dyn, bslug=bslug, dupes=len(dupes) + len(merged), candidates=len(cands))
 
 # ------------------------------------------------------------------------------------------------ page shell
-NAV = ('<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/advanced.html">Advanced</a><a href="/compare.html">Compare</a></nav></header>'
+NAV = ('<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a class="wide" href="/blog/">News</a><a href="/advanced.html">Advanced</a><a href="/compare.html">Compare</a></nav></header>'
        + '<form class="topsearch" action="/" method="get" role="search"><input type="search" name="q" placeholder="Search watches: brand, model, colour, dial…" aria-label="Search all watches" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></form>')
 FOOT = ('<footer class="site"><p>Specs come from each maker\'s own product pages, the movement makers\' published specifications and open reference data, '
         'with sources marked on every watch. <i>Unknown</i> means a spec hasn\'t been published or found yet. Always confirm details on the maker\'s site before buying.</p>'
@@ -342,6 +342,17 @@ def page(path, title, desc, body, crumbs=None, jsonld=(), noindex=False, og_imag
     return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             + "\n".join(head) + '\n<link rel="stylesheet" href="/site.css">\n<link rel="stylesheet" href="/theme.css">\n' + "".join(ld(x) for x in lds) + scripts + '<script src="/analytics.js" defer></script>' + "</head><body>\n" + NAV
             + (crumbs_html(crumbs) if crumbs else "") + "\n" + body + "\n" + FOOT + "\n</body></html>\n")
+
+def blog_templates(dist):
+    """Page shells for the watch news section. functions/blog/[[path]].js fills the __WC_*__ tokens from the database
+    (title, description, address, text), so posts appear, change or disappear the moment the admin acts."""
+    d = dist / "_tpl"
+    d.mkdir(exist_ok=True)
+    news = ("Watch news", "/blog/")
+    (d / "blog-index.html").write_text(page("/blog/__WC_SUB__", "__WC_TITLE__", "__WC_DESC__", "__WC_BODY_HTML__",
+                                            [("Home", "/"), news], scripts="__WC_HEAD_HTML__"))
+    (d / "blog-post.html").write_text(page("/blog/__WC_SUB__", "__WC_TITLE__", "__WC_DESC__", "__WC_BODY_HTML__",
+                                           [("Home", "/"), news, ("__WC_TITLE__", "/blog/__WC_SUB__")], og_type="article", scripts="__WC_HEAD_HTML__"))
 
 def write(dist, path, text):
     out = dist / path.strip("/") / "index.html" if path.endswith("/") else dist / path.lstrip("/")
@@ -865,14 +876,16 @@ def build(dist, watches, brands_json="brands.json"):
     for i in range(0, len(wurls), 40000):
         names.append(f"watches-{i // 40000 + 1}.xml"); (sm / names[-1]).write_text(urlset(wurls[i:i + 40000]))
     (dist / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                      + "".join(f"<sitemap><loc>{SITE}/sitemaps/{n}</loc></sitemap>\n" for n in ["pages.xml"] + names) + "</sitemapindex>\n")
+                                      + "".join(f"<sitemap><loc>{SITE}/sitemaps/{n}</loc></sitemap>\n" for n in ["pages.xml"] + names)
+                                      + f"<sitemap><loc>{SITE}/blog/sitemap.xml</loc></sitemap>\n</sitemapindex>\n")
     (dist / "robots.txt").write_text(robots_txt())
-    (dist / "_headers").write_text("/admin*\n  X-Robots-Tag: noindex\n/_wdata/*\n  X-Robots-Tag: noindex\n/api/*\n  X-Robots-Tag: noindex\n/watch*\n  X-Robots-Tag: noindex\n/compare*\n  X-Robots-Tag: noindex\n"
+    blog_templates(dist)
+    (dist / "_headers").write_text("/admin*\n  X-Robots-Tag: noindex\n/_wdata/*\n  X-Robots-Tag: noindex\n/_tpl/*\n  X-Robots-Tag: noindex\n/api/*\n  X-Robots-Tag: noindex\n/watch*\n  X-Robots-Tag: noindex\n/compare*\n  X-Robots-Tag: noindex\n"
                                    "/site.css\n  Cache-Control: public, max-age=86400\n/theme.css\n  Cache-Control: public, max-age=300\n/fields.js\n  Cache-Control: public, max-age=300\n/watch-page.js\n  Cache-Control: public, max-age=300\n/analytics.js\n  Cache-Control: public, max-age=300\n")
     if os.environ.get("SITE_PUBLIC") == "1" and not SITE_LOCKED:
         # once the preview login is gone, only admin + API (and on-request watch pages) need the Functions middleware; static pages are served
         # directly (faster, and they no longer count against the free plan's daily Functions requests)
-        (dist / "_routes.json").write_text(json.dumps({"version": 1, "include": ["/admin", "/admin.html", "/admin/*", "/api/*", "/brands/*"], "exclude": []}))
+        (dist / "_routes.json").write_text(json.dumps({"version": 1, "include": ["/admin", "/admin.html", "/admin/*", "/api/*", "/brands/*", "/blog", "/blog/*"], "exclude": []}))
     files = sum(1 for p in dist.rglob("*") if p.is_file())
     report = dict(price_outliers=price_flags, watch_pages=len(pages), static_watch_pages=len(static_pages), on_request_watch_pages=len(dyn), data_shards=shards,
                   candidates=info["candidates"], duplicates_merged=info["dupes"], brand_pages=len(brand_pages),

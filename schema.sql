@@ -54,3 +54,25 @@ CREATE TABLE IF NOT EXISTS listing_reviews (
   reason     TEXT,
   decided_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Watch news (lib/news.js). The news task proposes posts; the admin reviews them in /admin/news.html; published posts
+-- are served at /blog/. Proposed posts move to the archive after 7 days without review; archived posts (expired,
+-- rejected, pulled) are deleted 45 days after they were archived; published posts are kept until pulled.
+CREATE TABLE IF NOT EXISTS news_posts (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug         TEXT NOT NULL UNIQUE,                 -- /blog/<slug>/; fixed once published
+  title        TEXT NOT NULL,
+  summary      TEXT NOT NULL DEFAULT '',
+  body         TEXT NOT NULL,                        -- Markdown subset (renderMarkdown)
+  sources      TEXT NOT NULL DEFAULT '[]',           -- JSON [{title, url}]
+  review_notes TEXT NOT NULL DEFAULT '',             -- for the reviewer only, never shown on the site
+  run_label    TEXT NOT NULL DEFAULT '',             -- which news run proposed it, e.g. "2026-12-13"
+  status       TEXT NOT NULL DEFAULT 'proposed' CHECK (status IN ('proposed', 'published', 'expired', 'rejected', 'pulled')),
+  drafted_at   TEXT NOT NULL DEFAULT (datetime('now')),
+  published_at TEXT,                                 -- set when approved (approving again later sets a new date)
+  updated_at   TEXT,                                 -- last edit after publishing ("Updated" on the post)
+  status_at    TEXT NOT NULL DEFAULT (datetime('now')),  -- when it entered its status (starts the 45-day archive clock)
+  reviewed_at  TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_news_status ON news_posts (status, drafted_at);
+CREATE INDEX IF NOT EXISTS idx_news_pub    ON news_posts (status, published_at);

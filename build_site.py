@@ -117,6 +117,9 @@ def main(dist="dist"):
     if pathlib.Path("admin-theme-preview.html").exists():        # design test page: /admin/theme-preview (admin login only)
         (dist / "admin").mkdir(exist_ok=True)
         shutil.copy("admin-theme-preview.html", dist / "admin" / "theme-preview.html")
+    if pathlib.Path("admin-news.html").exists():                 # watch news review: /admin/news (admin login only)
+        (dist / "admin").mkdir(exist_ok=True)
+        shutil.copy("admin-news.html", dist / "admin" / "news.html")
     audit.report(watches, fixes, held, dist)          # what is still inconsistent: /admin and the Actions run summary
     seo_build.build(dist, watches)                    # static pages; also sets w["p"], the watch's own page
     bust_cache(dist)                                   # new code reaches browsers that cached the old files

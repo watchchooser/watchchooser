@@ -90,3 +90,22 @@ table.sortable th button:hover,table.sortable th button:focus-visible{color:var(
 table.sortable th button::after{content:" ↕";opacity:.35;font-size:11px}
 table.sortable th[aria-sort=ascending] button::after{content:" ▲";opacity:1;color:var(--acc)}
 table.sortable th[aria-sort=descending] button::after{content:" ▼";opacity:1;color:var(--acc)}
+/* Watch news (/blog/, served by functions/blog). On phones the top menu keeps its five links; News is in the footer */
+@media (max-width:700px){header.top nav a.wide{display:none}}
+.blog-search{display:flex;gap:8px;margin:14px 0 6px;max-width:560px;font-family:system-ui,sans-serif}
+.blog-search input{flex:1;font:inherit;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink)}
+.blog-search button{font:600 14px system-ui,sans-serif;padding:9px 18px;border-radius:999px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+.blog-found{font:14px system-ui,sans-serif;color:var(--mut)}
+.blog-list{list-style:none;margin:18px 0;padding:0;display:flex;flex-direction:column;gap:14px;max-width:760px}
+.blog-list article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.blog-list h2{margin:0 0 4px;font-size:20px}.blog-list h2 a{color:var(--ink);text-decoration:none}.blog-list h2 a:hover{color:var(--acc)}
+.blog-list p{margin:6px 0 0}
+.post-meta{font:13px system-ui,sans-serif;color:var(--mut);margin:4px 0 10px}
+.pager{display:flex;gap:16px;align-items:center;font:14px system-ui,sans-serif;margin:18px 0}
+.post{max-width:760px}
+.post-body{font-size:17px;line-height:1.65}
+.post-body blockquote{margin:16px 0;padding:4px 16px;border-left:3px solid var(--acc);color:var(--mut)}
+.post-body li{margin:4px 0}
+.post-sources{font:14px/1.5 system-ui,sans-serif;border-top:1px solid var(--line);margin-top:28px;padding-top:6px}
+.post-sources a{word-break:break-word}
+.post-back{font:14px system-ui,sans-serif}
