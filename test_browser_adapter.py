@@ -172,3 +172,24 @@ def test_generic_page_name_gets_the_brand_prefix():
 def test_prestashop_style_ids_rank_first_and_cms_pages_are_dropped():
     got = B.pick_candidates(["https://g.com/en/content/16-ed-sheeran", "https://g.com/en/10-idiofyia-36", "https://g.com/en/about-us"], "https://g.com/en/", 5)
     assert got == ["https://g.com/en/10-idiofyia-36"]
+
+
+def test_goto_retries_once_on_a_slow_first_load():
+    import browser_adapter as B
+    class TimeoutError_(Exception): pass
+    TimeoutError_.__name__ = "TimeoutError"
+    calls = []
+    class P:
+        def goto(self, url, wait_until, timeout):
+            calls.append((wait_until, timeout))
+            if wait_until == "domcontentloaded": raise TimeoutError_("Page.goto: Timeout 25000ms exceeded")
+            return "resp"
+        def wait_for_load_state(self, *a, **k): raise TimeoutError_("slow")
+    assert B.goto(P(), "https://x.test/") == "resp"
+    assert [c[0] for c in calls] == ["domcontentloaded", "commit"] and calls[1][1] == B.SLOW_NAV_MS
+
+def test_goto_does_not_swallow_other_errors():
+    import browser_adapter as B
+    class P:
+        def goto(self, *a, **k): raise ValueError("net::ERR_NAME_NOT_RESOLVED")
+    with pytest.raises(ValueError): B.goto(P(), "https://x.test/")

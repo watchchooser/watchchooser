@@ -26,6 +26,7 @@ import scraper as S
 import generic_adapter as G
 
 SLOTS = threading.BoundedSemaphore(int(os.environ.get("WC_BROWSER_SLOTS", "3")))   # browsers open at once in this process
+SLOW_NAV_MS = 60000           # the one retry for a page that did not answer in time
 NAV_TIMEOUT_MS = 25000        # one page load
 SETTLE_MS = 6000              # extra wait for network activity to die down after the page has loaded
 MAX_PAGES = 120               # product pages rendered per brand
@@ -69,6 +70,19 @@ def is_challenge(title, body_text):
     return len(body_text or "") < 2500 and bool(CHALLENGE.search(f"{title or ''} {body_text or ''}"))
 
 
+def goto(page, url):
+    """Open a page. A slow site (Omega, Rado: the first request hangs for 25 s from a data centre) gets one more, longer try
+    that only waits for the first response and then lets the page finish loading in its own time."""
+    try:
+        return page.goto(url, wait_until="domcontentloaded", timeout=NAV_TIMEOUT_MS)
+    except Exception as e:
+        if "Timeout" not in type(e).__name__ and "Timeout" not in str(e)[:60]: raise
+    resp = page.goto(url, wait_until="commit", timeout=SLOW_NAV_MS)
+    try: page.wait_for_load_state("domcontentloaded", timeout=20000)
+    except Exception: pass
+    return resp
+
+
 class Session:
     """One headless Chromium for one brand. Create and use it in the same thread (Playwright's sync API requires that)."""
 
@@ -99,7 +113,7 @@ class Session:
         S._space_out(urlparse(url).netloc.lower(), S.DELAY)
         page = self.ctx.new_page()
         try:
-            resp = page.goto(url, wait_until="domcontentloaded", timeout=NAV_TIMEOUT_MS)
+            resp = goto(page, url)
             if resp is not None and resp.status in BLOCK_STATUS: raise Challenge(f"HTTP {resp.status} {url}")
             try: page.wait_for_load_state("networkidle", timeout=SETTLE_MS)
             except Exception: pass                                   # chatty pages never go idle; what has loaded is enough
