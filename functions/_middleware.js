@@ -13,6 +13,8 @@ export async function onRequest(context) {
 
   // the deploy build reads the admin's decisions from here without a login
   if (path === "/api/overrides" && request.method === "GET") return context.next();
+  // the news task posts its proposed articles here with its own token (functions/api/news-ingest.js)
+  if (path === "/api/news-ingest" && request.method === "POST") return context.next();
 
   if (isAdmin) {
     if (!adminUser || !adminPass) return new Response("Admin login is not configured (set ADMIN_USER and ADMIN_PASS).", { status: 503 });

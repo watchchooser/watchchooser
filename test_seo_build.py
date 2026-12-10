@@ -183,3 +183,19 @@ def test_redirects_beyond_the_cap_go_in_the_shards(tmp_path):
     assert found["/brands/a/old-blue/"] == "/brands/a/w1/?v=blue"
     assert isinstance(found["/brands/a/w1/"], list)            # a live page is never replaced by a redirect
     assert json.loads((tmp_path / "_wdata" / "meta.json").read_text())["moved"] == 1
+
+
+def test_blog_page_shells_and_crawler_files(tmp_path):
+    """functions/blog/[[path]].js fills these shells from the database; robots, headers and the sitemap index know the blog."""
+    (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
+    ws = [W(i, brand=b) for i, b in enumerate(["Acme", "Borealis", "Cobalt"] * 3, 1)]
+    S.build(tmp_path, ws, brands_json="/nonexistent")
+    for name in ("blog-index", "blog-post"):
+        t = (tmp_path / "_tpl" / f"{name}.html").read_text()
+        for tok in ("__WC_TITLE__", "__WC_DESC__", "__WC_BODY_HTML__", "__WC_HEAD_HTML__", "__WC_SUB__"):
+            assert tok in t, (name, tok)
+        assert '<link rel="canonical" href="https://watchchooser.com/blog/__WC_SUB__">' in t and 'href="/blog/">News</a>' in t and 'href="/blog/">Watch news</a>' in t
+    assert '"@type":"BreadcrumbList"' in (tmp_path / "_tpl" / "blog-post.html").read_text()
+    assert "Disallow: /_tpl/" in (tmp_path / "robots.txt").read_text()
+    assert "/_tpl/*\n  X-Robots-Tag: noindex" in (tmp_path / "_headers").read_text()
+    assert "<loc>https://watchchooser.com/blog/sitemap.xml</loc>" in (tmp_path / "sitemap.xml").read_text()
