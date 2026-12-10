@@ -199,3 +199,20 @@ def test_blog_page_shells_and_crawler_files(tmp_path):
     assert "Disallow: /_tpl/" in (tmp_path / "robots.txt").read_text()
     assert "/_tpl/*\n  X-Robots-Tag: noindex" in (tmp_path / "_headers").read_text()
     assert "<loc>https://watchchooser.com/blog/sitemap.xml</loc>" in (tmp_path / "sitemap.xml").read_text()
+
+
+def test_offer_availability_follows_the_data(tmp_path):
+    """Offer.availability says InStock only for watches the shop lists as available; unknown stays out."""
+    (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
+    ws = [W(1, available=True), W(2, available=False), W(3, available=None), W(4, price=None)]
+    S.build(tmp_path, ws, brands_json="/nonexistent")
+    def offer(w):
+        page = (tmp_path / w["p"].strip("/") / "index.html").read_text()
+        for blob in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S):
+            d = json.loads(blob)
+            if d.get("@type") == "Product": return d.get("offers")
+    got = {w["id"]: offer(w) for w in ws if "p" in w}
+    assert got[ws[0]["id"]]["availability"].endswith("InStock")
+    assert got[ws[1]["id"]]["availability"].endswith("OutOfStock")
+    assert "availability" not in got[ws[2]["id"]]
+    assert got[ws[3]["id"]] is None

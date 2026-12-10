@@ -81,6 +81,8 @@ def main(dist="dist"):
     if flagged: print(f"{len(not_watches)} products that are not watches held for review (see nonwatch.py)")
     watches = slim(editorial.apply(watches))           # review values first, so calibre rules can use them
     for w in watches: quality.reconcile(w)             # again: enrichment can add a calibre that contradicts the movement
+    stripped = quality.clean_comps(watches)            # complications a shop's menu put on all its watches
+    if stripped: print(f"removed {sum(stripped.values()):,} complication tags read from shop menus ({len({b for b, _ in stripped})} brands, see quality.py)")
     watches, dupes = quality.dedupe(watches)           # one product listed twice in one shop (warehouses, sale copies)
     if dupes: print(f"merged {len(dupes)} duplicate listings into the product they copy (see quality.py)")
     kept = []

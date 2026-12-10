@@ -658,3 +658,17 @@ def test_light_needs_a_previous_scrape_and_refuses_full(monkeypatch, tmp_path):
     with pytest.raises(SystemExit) as e: S.main()
     assert e.value.code == 2
     monkeypatch.setattr(S, "LIGHT", False)
+
+
+def test_menu_links_are_not_specs():
+    """A shop menu ('Chronograph Watch', 'GMT Watch') sat in the no-heading fallback and became every watch's complications."""
+    html = ("<html><body><nav><a>Home</a><a>Shop All</a><a>Chronograph Watch</a><a>GMT Watch</a><a>Dive Watch</a><a>Collections</a></nav>"
+            "<h1>AD2080 Diver</h1><p>Case size: 42 mm</p><p>Automatic</p><p>Sapphire crystal</p><p>Screw down crown</p><p>Exhibition caseback</p></body></html>")
+    s = S.parse_specs(S.spec_text(html), "AD2080 Diver")
+    assert s["comps"] == [] and s["size"] == 42
+    assert "Sapphire crystal" in S.spec_text(html)        # a run of short spec lines is not a menu
+
+
+def test_a_real_chronograph_line_still_reads():
+    html = "<html><body><h1>Racer</h1><p>Case size: 40 mm</p><p>Quartz chronograph with date</p></body></html>"
+    assert "Chronograph" in S.parse_specs(S.spec_text(html), "Racer")["comps"]

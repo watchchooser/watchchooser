@@ -410,10 +410,28 @@ def _spec_block(html):
     if best and score(best):
         return "\n".join(best)
     out = []                                    # no spec heading: everything before related items / reviews
-    for l in lines:
+    for l in _without_menus(lines):
         if len(l) < 70 and SPEC_STOP.search(l) and len(out) > 20: break
         out.append(l)
     return "\n".join(out)
+
+MENU_WORD = re.compile(r"\b(?:watch(?:es)?|collections?|shop|new|all|sale|brands?|about|contact|home|stor(?:y|ies)|blog|men|women|mens|womens|"
+                       r"straps?|accessories|gift|cart|log ?in|account|search|menu|news|journal|support|faq|shipping|returns)\b", re.I)
+
+def _without_menus(lines, run=4, short=36):
+    """Drop navigation menus: runs of `run`+ short label lines (no digits, no 'label: value') such as
+    'Chronograph Watch / GMT Watch / Dive Watch / Collections'. Read as specs, a shop's menu gave every
+    watch in the shop the complications its menu links name."""
+    def label(l): return len(l) <= short and not re.search(r"\d|[:=]", l) and len(l.split()) <= 5
+    def menu(b): return sum(bool(MENU_WORD.search(l)) for l in b) * 2 >= len(b)    # spec lists ("Sapphire crystal") stay
+    out, i = [], 0
+    while i < len(lines):
+        j = i
+        while j < len(lines) and label(lines[j]): j += 1
+        if j - i >= run and menu(lines[i:j]): i = j            # a menu: skip the whole run
+        elif j > i: out.extend(lines[i:j]); i = j
+        else: out.append(lines[i]); i += 1
+    return out
 
 def merge_specs(primary, fallback):
     out = {}
@@ -445,7 +463,7 @@ def shopify_variants(p):
     return out
 
 LANG_VERSION = 2     # bump when parsing improves: records with no size and no thickness are re-read once (2: table rows, dimension strings, Wix, tags, prose)
-PARSER_VERSION = 1   # bump when parse_specs/spec_text change, so the next scrape re-reads every product page
+PARSER_VERSION = 2   # bump when parse_specs/spec_text change, so the next scrape re-reads every product page
 
 def load_previous(path="watches.json"):
     """{url: record} from the last published scrape (watches.json may be a {"parts": [...]} manifest)."""

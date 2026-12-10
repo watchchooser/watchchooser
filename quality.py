@@ -503,3 +503,43 @@ def prepare(watches):
     for w in watches:
         clean(w); reconcile(w); fix_price(w)
     return watches
+
+# ---------------------------------------------------------------------------------------------- 4. complications
+# Complications that a shop's navigation menu can name ("Chronograph Watch", "GMT Watch"): when one scraper read the
+# menu as specs, every watch of that shop got them. A watch keeps one only if its own name, options or calibre say so.
+MENU_COMPS = {"Chronograph": r"chrono|\bchr\b", "GMT": r"\bgmt\b|dual[- ]?time|second time ?zone|world ?time|\butc\b|\bworld\b",
+              "Moonphase": r"moon", "Tourbillon": r"tourbillon", "World time": r"world", "Alarm": r"alarm",
+              "Flyback": r"flyback", "Minute repeater": r"repeater", "Perpetual calendar": r"perpetual",
+              "Annual calendar": r"annual", "Retrograde": r"retrograde", "Regulator": r"regulat", "Jumping hour": r"jump"}
+POLLUTED_SHARE = 0.4        # a brand where this share of watches claims the complication ...
+UNSUPPORTED_SHARE = 0.6     # ... and this share of those say nothing of it themselves, is reading it from the shop
+
+def _own_text(w):
+    return " | ".join([w.get("name") or "", w.get("listing_title") or "", w.get("mov_model") or "", w.get("ref") or ""]
+                      + [str(o) for o in w.get("option_names") or []] + [v.get("name") or "" for v in w.get("variants") or []])
+
+def comp_supported(w, comp):
+    """True when the watch's own name, options or calibre vouches for the complication."""
+    if re.search(MENU_COMPS[comp], _own_text(w), re.I): return True
+    _, spec = specs_ext.calibre_for(w.get("mov_model"))
+    return bool(spec and comp in spec["_comps"])
+
+def clean_comps(watches, min_brand=8):
+    """Strip complications a shop's menu put on its watches. Returns {(brand, complication): watches changed}.
+    Brand by brand: a complication claimed by many of the brand's watches, most of them unsupported by the watch's own
+    name/options/calibre, is shop-wide text. Its unsupported claims are removed; supported ones stay."""
+    by_brand = collections.defaultdict(list)
+    for w in watches: by_brand[w.get("brand")].append(w)
+    changed = collections.Counter()
+    for brand, ws in by_brand.items():
+        if len(ws) < min_brand: continue
+        for comp in MENU_COMPS:
+            have = [w for w in ws if comp in (w.get("comps") or [])]
+            if len(have) < 3 or len(have) < POLLUTED_SHARE * len(ws): continue
+            bare = [w for w in have if not comp_supported(w, comp)]
+            if len(bare) < UNSUPPORTED_SHARE * len(have): continue
+            for w in bare:
+                w["comps"] = [c for c in w["comps"] if c != comp]
+                w.setdefault("_fixes", []).append(("comps", comp, None, "complication read from the shop's menu, not this watch"))
+                changed[(brand, comp)] += 1
+    return changed
