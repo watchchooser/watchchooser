@@ -1,7 +1,8 @@
 """Merge the shard-N artifacts of a scrape run into watches.json, images/ and skipped.txt.
 
 Used by the "Scrape watches" merge job and by "Publish scrape results" (which re-publishes an
-earlier run's shards when its final push failed).  Usage: python3 merge_shards.py [shards_dir]
+earlier run's shards when its final push failed).  Usage: python3 merge_shards.py [shards_dir] [--light]
+--light: the shards come from the weekly light scrape, so brands they do not contain keep their last records.
 """
 import collections, datetime, json, os, pathlib, shutil, sys
 import nonwatch
@@ -53,7 +54,13 @@ def compare(previous, watches, today=None, registry=None):
     fatal = f"only {total_new:,} watches, down from {total_old:,}" if total_new + len(carried) < 0.75 * total_old else None
     return watches + carried, lines, fatal
 
-def main(root="shards"):
+def with_untouched_brands(previous, watches):
+    """Weekly light scrape: only Shopify stores were re-read, so every brand the shards did not return keeps its
+    last records exactly as they were (no `stale` mark: it was never asked, unlike a brand that came back empty)."""
+    done = {w.get("brand") for w in watches}
+    return watches + [w for w in previous if w.get("brand") not in done]
+
+def main(root="shards", light=False):
     shards = sorted(pathlib.Path(root).glob("shard-*"))
     if not shards: sys.exit(f"no shard-* folders under {root}/")
     watches, skipped_sections, seen = [], [], set()
@@ -77,6 +84,7 @@ def main(root="shards"):
     if len(real) < 1000:      # a broken run must not wipe the catalogue
         sys.exit(f"only {len(watches)} watches in {len(shards)} shard(s); refusing to replace watches.json")
     previous = load_previous()
+    if light: watches = with_untouched_brands(previous, watches)
     watches, lines, fatal = compare(previous, watches, registry=_registry())
     skipped_sections.append("=== compared with the last scrape ===\n" + "\n".join(lines))
     print("\n".join(lines))
@@ -89,4 +97,5 @@ def main(root="shards"):
     print(f"Merged {len(watches)} watches from {len(shards)} shard(s) into watches.json")
 
 if __name__ == "__main__":
-    main(*sys.argv[1:2])
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    main(*args[:1], light="--light" in sys.argv)

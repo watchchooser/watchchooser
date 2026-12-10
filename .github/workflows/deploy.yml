@@ -43,7 +43,7 @@ on:
       - watch-page.js
       - .github/workflows/deploy.yml
   workflow_run:
-    workflows: ["Scrape watches", "Publish scrape results", "Enrich from reviews", "Enrich from Timepiecepedia and Dials"]
+    workflows: ["Scrape watches", "Scrape watches (weekly light)", "Publish scrape results", "Enrich from reviews", "Enrich from Timepiecepedia and Dials"]
     types: [completed]
   workflow_dispatch:
 

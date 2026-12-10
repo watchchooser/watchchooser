@@ -605,3 +605,56 @@ def test_price_from_page_text():
     assert S.price_from_text("Price €9,950 / USD $11,700 inquire") == (11700.0, "USD")
     assert S.price_from_text("only €9,950") == (9950.0, "EUR")
     assert S.price_from_text("0.00 EUR") is None
+
+
+# ------------------------------------------------------------------ weekly light pass
+def _light_store(monkeypatch, products, fetched):
+    class R:
+        def __init__(s, d=None, text="<html></html>"): s._d, s.text, s.content = d, text, b""
+        def json(s): return s._d
+    def fake(url, **kw):
+        if url.endswith("meta.json"): return R({"currency": "USD"})
+        if url.endswith("products.json"): return R({"products": products if kw.get("params", {}).get("page", 1) == 1 else []})
+        fetched.append(url); return R()
+    monkeypatch.setattr(S, "get", fake)
+    monkeypatch.setattr(S, "_FEEDS", {})
+
+def _lp(handle, title, price, available, updated):
+    return {"title": title, "handle": handle, "updated_at": updated, "body_html": "<p>Case size: 40mm. Lug width: 20mm.</p>",
+            "variants": [{"id": hash(handle) % 10**6, "title": "Default Title", "price": price, "available": available}],
+            "images": [], "options": []}
+
+def test_light_pass_refreshes_known_watches_without_page_fetches_and_reads_new_ones(monkeypatch, tmp_path):
+    base = "https://b.example"
+    old = S.to_record("B", base, _lp("ranger", "Ranger 40mm Automatic", "300.00", True, "2026-11-01T00:00:00Z"))
+    previous = {old["url"]: old}
+    feed = [_lp("ranger", "Ranger 40mm Automatic", "350.00", False, "2026-12-08T00:00:00Z"),   # edited since: price up, sold out
+            _lp("scout", "Scout 38mm Automatic", "250.00", True, "2026-12-08T00:00:00Z")]       # not seen before
+    fetched = []
+    _light_store(monkeypatch, feed, fetched)
+    monkeypatch.setattr(S, "LIGHT", True)
+    out = S.scrape_site("b", "B", base, tmp_path, [], images=False, previous=previous)
+    by = {w["name"]: w for w in out}
+    assert by["Ranger 40mm Automatic"]["price"] == 350.0 and by["Ranger 40mm Automatic"]["available"] is False
+    assert by["Ranger 40mm Automatic"]["updated_at"] == "2026-11-01T00:00:00Z"        # left old, so the monthly pass re-reads it
+    assert by["Scout 38mm Automatic"]["price"] == 250.0
+    assert any("scout" in u for u in fetched) and not any("ranger" in u for u in fetched)   # only the new watch costs a page fetch
+
+def test_without_light_an_edited_product_is_read_again(monkeypatch, tmp_path):
+    base = "https://b.example"
+    old = S.to_record("B", base, _lp("ranger", "Ranger 40mm Automatic", "300.00", True, "2026-11-01T00:00:00Z"))
+    fetched = []
+    _light_store(monkeypatch, [_lp("ranger", "Ranger 40mm Automatic", "350.00", True, "2026-12-08T00:00:00Z")], fetched)
+    monkeypatch.setattr(S, "LIGHT", False)
+    S.scrape_site("b", "B", base, tmp_path, [], images=False, previous={old["url"]: old})
+    assert any("ranger" in u for u in fetched)                                          # the contrast that proves the test above
+
+def test_light_needs_a_previous_scrape_and_refuses_full(monkeypatch, tmp_path):
+    import pytest
+    monkeypatch.setattr("sys.argv", ["scraper.py", "--light", "--registry", str(tmp_path / "r.json"), "--out", str(tmp_path / "w.json")])
+    with pytest.raises(SystemExit) as e: S.main()
+    assert "earlier scrape" in str(e.value)
+    monkeypatch.setattr("sys.argv", ["scraper.py", "--light", "--full", "--out", str(tmp_path / "w.json")])
+    with pytest.raises(SystemExit) as e: S.main()
+    assert e.value.code == 2
+    monkeypatch.setattr(S, "LIGHT", False)
