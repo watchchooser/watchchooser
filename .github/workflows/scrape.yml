@@ -10,6 +10,11 @@ on:
         required: false
         default: '--generic'
 
+# never at the same time as the weekly light scrape (both write watches.json); the second one waits
+concurrency:
+  group: data-scrape
+  cancel-in-progress: false
+
 jobs:
   scrape:
     strategy:

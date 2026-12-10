@@ -10,7 +10,7 @@ Usage:
   python scraper.py --all --limit 25
 Non-Shopify sites are logged to skipped.txt for a per-brand adapter later.
 """
-import argparse, hashlib, json, re, time, pathlib, html, itertools, threading
+import argparse, hashlib, json, re, sys, time, pathlib, html, itertools, threading
 import requests
 from specs_ext import parse_extra, enrich_record, LIST_FIELDS
 import nonwatch, lang
@@ -25,6 +25,7 @@ IMG_WORKERS = 4    # photos fetched at once per watch
 T0 = time.time()
 MAX_PER_BRAND = 1500   # one store can't eat a whole shard (resellers list thousands of items)
 DEADLINE = None        # epoch seconds; set by --max-minutes so a shard stops cleanly and saves
+LIGHT = False          # --light: weekly pass that only refreshes price/stock of known watches and reads new ones
 def out_of_time():
     return DEADLINE is not None and time.time() > DEADLINE
 _LOG = threading.Lock()
@@ -725,7 +726,7 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
         if old is not None:                      # --resume: already in the output file, leave it alone
             out.append(old); reused += 1; continue
         prev = (previous or {}).get(url)
-        if unchanged(prev, p):                   # same as last scrape: no page or photo requests
+        if unchanged(prev, p) or (LIGHT and prev is not None):   # same as last scrape (--light: any known watch): no page or photo requests
             rec = refresh(prev, p, outdir)
             if rec is not None and rec.get("brand") == name:
                 out.append(rec); same += 1; continue
@@ -758,7 +759,7 @@ def scrape_brand(slug, outdir, skipped, images=True, fetch_pages=True, generic=F
     return scrape_site(slug, name, site, outdir, skipped, images, fetch_pages, generic, max_pages, limit, known, country)
 
 def main():
-    global MAX_GALLERY, DELAY, IMG_DELAY, MAX_PER_BRAND, DEADLINE
+    global MAX_GALLERY, DELAY, IMG_DELAY, MAX_PER_BRAND, DEADLINE, LIGHT
     from concurrent.futures import ThreadPoolExecutor
     ap = argparse.ArgumentParser()
     ap.add_argument("--brands", nargs="*", default=[], help="Atlas slugs, e.g. wasson blessington")
@@ -785,15 +786,22 @@ def main():
     ap.add_argument("--max-minutes", type=float, help="stop starting new work after this many minutes, then save what was collected")
     ap.add_argument("--out", default="watches.json")
     ap.add_argument("--full", action="store_true", help="re-read every product page and photo, even for products unchanged since the last scrape")
+    ap.add_argument("--light", action="store_true", help="weekly pass: Shopify stores only, known watches just get fresh price and stock from the product list, only watches not seen before are read in full. Needs a previous scrape; merge it with 'merge_shards.py --light'")
     a = ap.parse_args()
     MAX_GALLERY, DELAY, IMG_DELAY = max(0, a.gallery), a.delay, a.img_delay
     MAX_PER_BRAND = a.max_per_brand
+    if a.light:
+        if a.full: ap.error("--light and --full cannot be combined")
+        LIGHT, a.generic = True, False                  # the sitemap crawl of non-Shopify sites is left to the monthly scrape
     if a.max_minutes: DEADLINE = time.time() + a.max_minutes * 60
     skip_file = pathlib.Path(__file__).with_name("skip_brands.txt")
     skip = {x.strip().lower() for x in a.skip + (skip_file.read_text().splitlines() if skip_file.exists() else [])
             if x.strip() and not x.strip().startswith("#")}
     previous = {} if a.full else load_previous(a.out)
-    if previous: log(f"Last scrape: {len(previous)} watches; products the store hasn't changed since are reused (--full to re-read all)")
+    if a.light and not previous:
+        sys.exit("--light needs the watches of an earlier scrape (watches.json); run the full 'Scrape watches' first")
+    if previous: log(f"Last scrape: {len(previous)} watches; products the store hasn't changed since are reused (--full to re-read all)"
+                     + ("; light pass: every known watch is reused with fresh price and stock" if a.light else ""))
     known = {}
     if a.resume:
         try: known = {w["url"]: w for w in json.loads(pathlib.Path(a.out).read_text()) if w.get("url")}
@@ -812,7 +820,8 @@ def main():
                 # "unreachable" only means the probe failed once; the site may well answer now
                 jobs.append((r["name"], r["name"], r["website"], "generic", r.get("country"), pick_of(r))); continue
             if r.get("scrape") != "shopify":
-                skipped.append(f"{r['name']}: {r.get('scrape') or 'unknown'} ({r.get('platform')}) needs a custom adapter (try --generic)"); continue
+                if not a.light: skipped.append(f"{r['name']}: {r.get('scrape') or 'unknown'} ({r.get('platform')}) needs a custom adapter (try --generic)")
+                continue
             if a.us_only and r.get("currency") not in (None, "USD"): continue
             jobs.append((r["name"], r["name"], r.get("base") or r["website"], "shopify", r.get("country"), pick_of(r)))
         # brands added to brands_extra.json / brands_mainstream.json since the registry was last rebuilt are scraped

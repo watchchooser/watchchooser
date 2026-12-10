@@ -460,3 +460,12 @@ def test_every_country_flag_is_hosted_here():
     for country, code in S.COUNTRY_CODE.items():
         assert pathlib.Path("flags", f"{code}.svg").exists(), country
     assert "http" not in S.flag_html("Switzerland").split("src=")[1].split()[0]      # no outside host
+
+
+# ------------------------------------------------------------------ weekly light scrape merge
+def test_light_merge_keeps_brands_the_shards_did_not_read():
+    prev = [W(f"Diver {i}", brand="Halios") for i in range(5)] + [W(f"Field {i}", brand="Baltic") for i in range(5)]
+    new = [W(f"Field {i}", brand="Baltic") for i in range(3)]                  # Halios is not Shopify: not read this week
+    out = merge_shards.with_untouched_brands(prev, new)
+    assert sum(w["brand"] == "Halios" for w in out) == 5 and sum(w["brand"] == "Baltic" for w in out) == 3
+    assert not any(w.get("stale") for w in out)                                # never asked, so not "stale"
