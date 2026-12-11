@@ -282,3 +282,9 @@ def test_indexnow_key_file_is_published(tmp_path):
     (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
     S.build(tmp_path, [W(1)], brands_json="/nonexistent")
     assert (tmp_path / f"{S.INDEXNOW_KEY}.txt").read_text() == S.INDEXNOW_KEY
+
+
+def test_ads_txt_is_published(tmp_path):
+    (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
+    S.build(tmp_path, [W(1)], brands_json="/nonexistent")
+    assert (tmp_path / "ads.txt").read_text() == "google.com, pub-7455278552185023, DIRECT, f08c47fec0942fa0\n"

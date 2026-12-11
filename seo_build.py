@@ -60,6 +60,7 @@ BLOCKED_BOTS = [
 ]
 
 INDEXNOW_KEY = "0ec386c99ed940c180466b099ea463f7"
+ADS_TXT = "google.com, pub-7455278552185023, DIRECT, f08c47fec0942fa0\n"   # AdSense publisher id; /ads.txt
 
 def robots_txt():
     """Search engines (Google, Bing, DuckDuckGo, Yahoo, Apple, Yandex, ...) and AI *search* bots fall under `*` and may
@@ -914,6 +915,7 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
                                       + f"<sitemap><loc>{SITE}/blog/sitemap.xml</loc></sitemap>\n</sitemapindex>\n")
     (dist / "robots.txt").write_text(robots_txt())
     (dist / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)           # IndexNow: proves we own the site (OpenSEO submits changed URLs)
+    (dist / "ads.txt").write_text(ADS_TXT)                            # AdSense: authorises Google to sell ads on the site (publisher id from the AdSense account)
     blog_templates(dist)
     (dist / "_headers").write_text("/admin*\n  X-Robots-Tag: noindex\n/_wdata/*\n  X-Robots-Tag: noindex\n/_tpl/*\n  X-Robots-Tag: noindex\n/api/*\n  X-Robots-Tag: noindex\n/watch*\n  X-Robots-Tag: noindex\n/compare*\n  X-Robots-Tag: noindex\n"
                                    "/site.css\n  Cache-Control: public, max-age=86400\n/theme.css\n  Cache-Control: public, max-age=300\n/fields.js\n  Cache-Control: public, max-age=300\n/watch-page.js\n  Cache-Control: public, max-age=300\n/analytics.js\n  Cache-Control: public, max-age=300\n")
