@@ -45,10 +45,13 @@ jobs:
             images/
             skipped.txt
           if-no-files-found: ignore
-          retention-days: 3
+          retention-days: 1
 
   merge:
     needs: scrape
+    permissions:
+      contents: write
+      actions: write      # lets the last step delete this run's shard artifacts
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -65,3 +68,10 @@ jobs:
         run: python3 split_watches.py
       - name: Commit results
         run: ./commit_data.sh "Scraped update $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      - name: Delete this run's shard artifacts (the data is now saved in the repo)
+        # Only reached if the commit step succeeded; if it failed the artifacts stay for 1 day for "Publish scrape results".
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" -q '.artifacts[].id' \
+            | while read -r id; do gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true; done

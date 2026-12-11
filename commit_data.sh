@@ -14,5 +14,5 @@ for attempt in 1 2 3 4 5; do
   git rebase -X theirs origin/main          # during a rebase, "theirs" = this job's commit
   sleep $((attempt * 5))
 done
-echo "::error::could not push after 5 attempts; the shard artifacts are kept for 3 days, use 'Publish scrape results' with this run's id"
+echo "::error::could not push after 5 attempts; the shard artifacts are kept for 1 day, use 'Publish scrape results' with this run's id"
 exit 1
