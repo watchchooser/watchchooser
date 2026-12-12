@@ -745,6 +745,9 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
     if not site: skipped.append(f"{label}: no website listed"); return []
     site = us_url(site)
     base = f"{urlparse(site).scheme}://{urlparse(site).netloc}"
+    if urlparse(base).netloc.endswith("squale.ch"):      # custom shop: its own reader
+        import squale
+        return squale.scrape(label, name, site, outdir, skipped, images, limit, country)
     currency = store_currency(base)
     if currency and currency != "USD":
         skipped.append(f"{label}: NOTE kept, but prices are in {currency}, not USD (no US storefront served). Tagged Verify on US site")
