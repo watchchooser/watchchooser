@@ -64,3 +64,5 @@ Sanda
 Forsining
 Winner
 Ash's Watches
+# smartwatches, left out by the owner (2026-12-11)
+Apple Watch (smartwatch)
