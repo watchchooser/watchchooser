@@ -75,7 +75,7 @@ function notFound(msg){
 }
 function specSheet(w){
  const groups=[...new Set(WC.FIELDS.map(f=>f.group))];
- const table=g=>`<h2>${esc(g)}</h2><table>${WC.FIELDS.filter(f=>f.group===g).map(f=>`<tr><th scope="row">${esc(f.label)}</th><td>${WC.cell(w,f.k)}</td><td class="e"><button type="button" class="ed" data-k="${f.k}" aria-label="Suggest a correction to ${esc(f.label)}" title="Suggest a correction">✎</button></td></tr>`).join("")}</table>`;
+ const table=g=>`<h2>${esc(g)}</h2><table>${WC.FIELDS.filter(f=>f.group===g&&!(WC.OPTIONAL.includes(f.k)&&WC.state(w,f.k)==="unknown")).map(f=>`<tr><th scope="row">${esc(f.label)}</th><td>${WC.cell(w,f.k)}</td><td class="e"><button type="button" class="ed" data-k="${f.k}" aria-label="Suggest a correction to ${esc(f.label)}" title="Suggest a correction">✎</button></td></tr>`).join("")}</table>`;
  return `<div class="cols"><div>${groups.slice(0,3).map(table).join("")}</div><div>${groups.slice(3).map(table).join("")}</div></div>`;
 }
 function renderWatch(w){

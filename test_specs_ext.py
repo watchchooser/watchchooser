@@ -48,7 +48,7 @@ def test_solar_beats_quartz():
 
 def test_calibre_table():
     cal, spec = calibre_for("Sellita SW200-1")
-    assert spec["freq"] == 28800 and spec["pr"] == 38
+    assert spec["freq"] == 28800 and spec["pr"] == 41
     assert calibre_for("Miyota 9039,")[1]["_date"] == "none"
     assert calibre_for("Movement Caliber Height") == (None, None)
 
@@ -87,3 +87,11 @@ def test_calibre_from_title_only_when_unambiguous():
 def test_date_from_calibre_plus_page_mention():
     assert enrich_record({"name": "x", "mov_model": "6R35", "comps": ["Date"]})["date_fn"] == "Date"
     assert "date_fn" not in enrich_record({"name": "x", "mov_model": "6R35"})
+
+
+def test_calibre_values_are_refreshed_and_sw200_versions_differ():
+    r = enrich_record({"name": "A", "mov_model": "Sellita SW200-1", "pr": 38, "src": {"pr": "calibre:SW200-1"}})
+    assert r["pr"] == 41 and r["jewels"] == 26
+    assert enrich_record({"name": "B", "mov_model": "Sellita SW200-2"})["pr"] == 65
+    assert enrich_record({"name": "C", "mov_model": "Sellita SW200"})["pr"] == 38
+    assert enrich_record({"name": "D", "mov_model": "Sellita SW200-1", "pr": 38})["pr"] == 38      # the maker's own figure stays

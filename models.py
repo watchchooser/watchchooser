@@ -135,7 +135,7 @@ def split_movements(w):
         r = dict(w)
         r["variants"] = [v for v, _ in members]
         r["mov"] = collections.Counter(m for _, m in members).most_common(1)[0][0]
-        for k in ("mov_model", "mov_maker", "freq", "pr", "jewels", "hand_wind", "battery"):
+        for k in ("mov_model", "mov_maker", "freq", "pr", "jewels", "hand_wind", "battery", "mov_h", "lift", "accuracy"):
             r.pop(k, None)
         r["na"] = [k for k in r.get("na") or [] if k not in ("battery", "freq", "hand_wind", "pr")]
         prices = [v.get("price") for v in r["variants"] if v.get("price") is not None]
