@@ -97,7 +97,7 @@ GOODS_CATEGORY = re.compile(r"(.*sunglass(es)?|shirt|mug|coffee cup|(digital )?p
 GOODS_CATEGORY_WATCH = re.compile(r"\bwatch head\b|\bautomatic watch\b|: .*\bautomatic$|\bpocket watch\b(?!.*chain)", re.I)
 # Never a watch, whatever specs were scraped with it.
 ALWAYS = re.compile(r"\b(long sleeve|sweatshirts?|coffee cup|insulated cup|whiske?y glass|travel holder|watch holder|mouse ?pad|pin buttons|"
-                    r"bandana|balaclava|apple watch (adapters?|bands?|straps?)|compatible adapter|with your watch|einzelglied)\b|"
+                    r"bandana|balaclava|apple watch (adapters?|bands?|straps?)|smart ?watch (uhrenband|armband|band|strap)|uhrenb(?:a|ä)nder?|compatible adapter|with your watch|einzelglied)\b|"
                     r"\bwatch (travel |collector'?s? )cases?\b|\bwatch cases\b|"
                     r"\b(strap|band|bracelet) to suit\b|\bwatch ?band holder\b|\bbottle holder\b|\bprotection case\b|\bsolo correa\b", re.I)
 # Only when the listing has no case size. English, German, French, Spanish, Italian and Polish shop words.

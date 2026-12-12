@@ -91,3 +91,9 @@ def test_second_audit():
     ok = ["Singularity Series: Rasengan.006 -Sapphire glass", "PROFESSIONAL 500 BLACK EDITION | NEOPREN-ARMBAND", "Archimede Pilot 42 jetzt kaufen",
           "ICON LEGEND G.M.T. bracciale 3-link", "Classic Vegan", "Forest Service Edition Ranger"]
     assert not [(n, N.reason(W(n))) for n in ok if N.reason(W(n))]
+
+
+def test_smartwatch_band_in_german_is_not_a_watch():
+    # Waidzeit sells 'Smartwatch Uhrenband' (a band for smartwatches) with a case size scraped from the product text
+    w = {"brand": "Waidzeit", "name": "Smartwatch Uhrenband aus Merino-Loden Grasgrün, Moosgrün & Schwarz", "size": 40.0}
+    assert N.reason(w)
