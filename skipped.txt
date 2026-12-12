@@ -3,13 +3,12 @@
 ==============================================
 
 
-0 note(s) — these brands WERE scraped
+1 note(s) — these brands WERE scraped
 ==============================================
+Glatt Watches: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://glattwatches.com
 
-
-
-=== not watches ===
-5 products held for admin review (nonwatch.py)
 
 === compared with the last scrape ===
-51,914 watches from 964 brands (last time 51,557 from 964)
+52,000 watches from 966 brands (last time 51,914 from 964)
+Squale: new, 82 watches
+Glatt Watches: new, 4 watches
