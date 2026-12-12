@@ -39,6 +39,7 @@ header.top{
   padding:15px max(16px,calc((100% - 1100px)/2 + 16px));align-items:center;
 }
 header.top .logo{color:var(--band-ink);font:600 16px/1 var(--serif);letter-spacing:.3em;text-transform:uppercase}
+header.top .logo b{font-weight:600;font-size:1.4em;line-height:0}
 header.top .logo:hover{color:var(--gold-hi)}
 header.top nav{gap:22px}
 header.top nav a{color:var(--band-mut);font:500 13px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 0;border-bottom:1px solid transparent}
