@@ -1,14 +1,245 @@
 === shard-0 ===
-0 brand(s) produced nothing
+6 brand(s) produced nothing
 ==============================================
+Earhart Watches: https://earhartwatches.com is not Shopify (needs custom adapter, try --generic)
+Furlan Marri: https://www.furlanmarri.com is not Shopify (needs custom adapter, try --generic)
+Havaan Tuvali: https://www.havaantuvali.com is not Shopify (needs custom adapter, try --generic)
+Lobinni: no products with vendor/title matching {'vendor': 'LOBINNI', 'title_has': ['LOBINNI']} on https://chinawatchshop.com (check vendor / title_has in brands_extra.json)
+Rotoris: https://www.rotoris.com is not Shopify (needs custom adapter, try --generic)
+Terranova Watches: https://www.terranovawatches.com is not Shopify (needs custom adapter, try --generic)
 
-
-1 note(s) — these brands WERE scraped
+42 note(s) — these brands WERE scraped
 ==============================================
+Akrone: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Apple Watch (smartwatch): NOTE skipped on purpose (skip list)
+Arcanaut: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Ash's Watches: NOTE skipped on purpose (skip list)
+Atelier Holgur: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+Audemars Piguet: NOTE skipped on purpose (skip list)
+BegHof: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Bermuda Watch Company: NOTE skipped on purpose (skip list)
+Corso: NOTE kept, but prices are in BRL, not USD (no US storefront served). Tagged Verify on US site
+Dogleg: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Fathers: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Fossil: NOTE skipped on purpose (skip list)
 Glatt Watches: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://glattwatches.com
+HEINRICH: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Henry Archer: NOTE kept, but prices are in DKK, not USD (no US storefront served). Tagged Verify on US site
+Ikepod: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Islander Dive Watches: NOTE skipped on purpose (skip list)
+Itanano: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Jaipur Watches: NOTE kept, but prices are in INR, not USD (no US storefront served). Tagged Verify on US site
+KLO & Co.: NOTE kept, but prices are in PHP, not USD (no US storefront served). Tagged Verify on US site
+Kelton: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Kshan Watches: NOTE kept, but prices are in INR, not USD (no US storefront served). Tagged Verify on US site
+Lamberti Orologiai: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+M2Z Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+MHD Watches: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Maison Boanton: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Newmark Watch Co: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Ninov: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Patek Philippe: NOTE skipped on purpose (skip list)
+Ponctuel: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Revolution Watch Company: NOTE skipped on purpose (skip list)
+Richard Mille: NOTE skipped on purpose (skip list)
+Rogue Watches: NOTE kept, but prices are in AUD, not USD (no US storefront served). Tagged Verify on US site
+Rolex: NOTE skipped on purpose (skip list)
+Shaw: NOTE kept, but prices are in INR, not USD (no US storefront served). Tagged Verify on US site
+Skagen: NOTE skipped on purpose (skip list)
+SpaceOne: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Sugess Watches: NOTE skipped on purpose (skip list)
+Treehut: NOTE skipped on purpose (skip list)
+Venezianico: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Waidzeit: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Yelang Watches: NOTE skipped on purpose (skip list)
 
+
+=== shard-1 ===
+1 brand(s) produced nothing
+==============================================
+Pierre Paulin: reseller/aggregator, skipped on purpose (sells 2+ other brands: merkur, merkur)
+
+55 note(s) — these brands WERE scraped
+==============================================
+3O1 Watches: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+ACIZEM Watches: NOTE kept, but prices are in CAD, not USD (no US storefront served). Tagged Verify on US site
+AndoAndoAndo: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Apple Watch (smartwatch): NOTE skipped on purpose (skip list)
+Arach Watches: NOTE kept, but prices are in PLN, not USD (no US storefront served). Tagged Verify on US site
+Ash's Watches: NOTE skipped on purpose (skip list)
+Audemars Piguet: NOTE skipped on purpose (skip list)
+BSHQRF: NOTE kept, but prices are in KWD, not USD (no US storefront served). Tagged Verify on US site
+Bangalore Watch Company: NOTE kept, but prices are in INR, not USD (no US storefront served). Tagged Verify on US site
+BeikandMoll: NOTE kept, but prices are in EGP, not USD (no US storefront served). Tagged Verify on US site
+Bermuda Watch Company: NOTE skipped on purpose (skip list)
+Bramier: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Cabot Watch Company: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Chronofixe: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+DONE: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+Delhi Watch Company: NOTE kept, but prices are in INR, not USD (no US storefront served). Tagged Verify on US site
+Depancel: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Deux Mers: NOTE kept, but prices are in BHD, not USD (no US storefront served). Tagged Verify on US site
+Exaequo: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+FUTURE FUNK: NOTE kept, but prices are in JPY, not USD (no US storefront served). Tagged Verify on US site
+Fears: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Fossil: NOTE skipped on purpose (skip list)
+Garrick: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Glatt Watches: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://glattwatches.com
+Gorilla Watches: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+HKED: NOTE kept, but prices are in HKD, not USD (no US storefront served). Tagged Verify on US site
+Haldor: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Horpa Watches: NOTE kept, but prices are in INR, not USD (no US storefront served). Tagged Verify on US site
+Islander Dive Watches: NOTE skipped on purpose (skip list)
+Jacob Jensen: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Kollokium Watch Projects: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+MARC & SONS: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Maven Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Micserah: NOTE kept, but prices are in NGN, not USD (no US storefront served). Tagged Verify on US site
+Méraud Watch Co.: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Ollech & Wajs Zurich: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+Patek Philippe: NOTE skipped on purpose (skip list)
+Raja Watch Co.: NOTE kept, but prices are in PHP, not USD (no US storefront served). Tagged Verify on US site
+Revolution Watch Company: NOTE skipped on purpose (skip list)
+Richard Mille: NOTE skipped on purpose (skip list)
+Rolex: NOTE skipped on purpose (skip list)
+Sartory Billard: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Sjöö Sandström: NOTE kept, but prices are in SEK, not USD (no US storefront served). Tagged Verify on US site
+Skagen: NOTE skipped on purpose (skip list)
+Studio Sarpaneva: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Sugess Watches: NOTE skipped on purpose (skip list)
+Ten Eleven Nine: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Timefactors: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Treehut: NOTE skipped on purpose (skip list)
+Waktu Horology: NOTE kept, but prices are in SGD, not USD (no US storefront served). Tagged Verify on US site
+Yelang Watches: NOTE skipped on purpose (skip list)
+Yonger & Bresson: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Yunivers Hsieh: NOTE kept, but prices are in TWD, not USD (no US storefront served). Tagged Verify on US site
+pOrtahl: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Åkerfalk: NOTE kept, but prices are in SEK, not USD (no US storefront served). Tagged Verify on US site
+
+
+=== shard-2 ===
+7 brand(s) produced nothing
+==============================================
+August Berg: https://www.augustberg.com is not Shopify (needs custom adapter, try --generic)
+Baltic: https://baltic-watches.com is not Shopify (needs custom adapter, try --generic)
+Belhamel Watches: https://www.belhamel.com is not Shopify (needs custom adapter, try --generic)
+Branch Horology: https://branchhorology.com is not Shopify (needs custom adapter, try --generic)
+Eza: https://ezawatches.com is not Shopify (needs custom adapter, try --generic)
+Inklings: https://inklingswatches.com is not Shopify (needs custom adapter, try --generic)
+Tactical Frog: no products with vendor/title matching {'vendor': 'Tactical Frog', 'title_has': ['Tactical Frog']} on https://wrwatches.com (check vendor / title_has in brands_extra.json)
+
+45 note(s) — these brands WERE scraped
+==============================================
+AMIDA: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+Alpharo Watches: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Apple Watch (smartwatch): NOTE skipped on purpose (skip list)
+Argos Watch Corporation: NOTE kept, but prices are in PHP, not USD (no US storefront served). Tagged Verify on US site
+Ash's Watches: NOTE skipped on purpose (skip list)
+Audemars Piguet: NOTE skipped on purpose (skip list)
+Awake Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Bermuda Watch Company: NOTE skipped on purpose (skip list)
+Bulbul: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Coromandel: NOTE kept, but prices are in INR, not USD (no US storefront served). Tagged Verify on US site
+Davosa: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Doussot Watches: NOTE kept, but prices are in CAD, not USD (no US storefront served). Tagged Verify on US site
+Electra: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Fossil: NOTE skipped on purpose (skip list)
+Glatt Watches: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://glattwatches.com
+Hegid: NOTE stopped at 332/457 watches (time budget reached)
+Ibarra: NOTE kept, but prices are in PHP, not USD (no US storefront served). Tagged Verify on US site
+Islander Dive Watches: NOTE skipped on purpose (skip list)
+Kalā Watch Co.: NOTE kept, but prices are in INR, not USD (no US storefront served). Tagged Verify on US site
+Knot Watches: NOTE kept, but prices are in JPY, not USD (no US storefront served). Tagged Verify on US site
+Kuruvakka: NOTE kept, but prices are in AUD, not USD (no US storefront served). Tagged Verify on US site
+LAPS: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+MAEN Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Manime Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Millechron: NOTE kept, but prices are in SGD, not USD (no US storefront served). Tagged Verify on US site
+Mondia Swiss: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Mr Jones Watches: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Nomadic: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Patek Philippe: NOTE skipped on purpose (skip list)
+Rataj Watches: NOTE kept, but prices are in PLN, not USD (no US storefront served). Tagged Verify on US site
+Raymond Weil: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+Revelot Watches: NOTE kept, but prices are in MYR, not USD (no US storefront served). Tagged Verify on US site
+Revolution Watch Company: NOTE skipped on purpose (skip list)
+Richard Mille: NOTE skipped on purpose (skip list)
+Rolex: NOTE skipped on purpose (skip list)
+Sequent: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+Seven Dunes: NOTE kept, but prices are in AED, not USD (no US storefront served). Tagged Verify on US site
+Shield Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Skagen: NOTE skipped on purpose (skip list)
+Sugess Watches: NOTE skipped on purpose (skip list)
+Tonas Wood: NOTE kept, but prices are in MXN, not USD (no US storefront served). Tagged Verify on US site
+Treehut: NOTE skipped on purpose (skip list)
+Vertex: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Xalt Watches: NOTE kept, but prices are in KWD, not USD (no US storefront served). Tagged Verify on US site
+Yelang Watches: NOTE skipped on purpose (skip list)
+
+
+=== shard-3 ===
+7 brand(s) produced nothing
+==============================================
+Barrelhand: https://www.barrelhand.com is not Shopify (needs custom adapter, try --generic)
+DeMarco Watches: https://www.demarcowatches.com is not Shopify (needs custom adapter, try --generic)
+Heimdallr: no products with vendor/title matching {'vendor': 'Heimdallr', 'title_has': ['Heimdallr']} on https://watchdives.com (check vendor / title_has in brands_extra.json)
+Ligure: https://www.ligurewatches.com is not Shopify (needs custom adapter, try --generic)
+Magrette: https://magrette.com is not Shopify (needs custom adapter, try --generic)
+Metrical: https://metrical.watch is not Shopify (needs custom adapter, try --generic)
+Mr. Eatwell: https://mreatwell.com is not Shopify (needs custom adapter, try --generic)
+
+44 note(s) — these brands WERE scraped
+==============================================
+Aegaon: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Ajwain Watches: NOTE kept, but prices are in INR, not USD (no US storefront served). Tagged Verify on US site
+Alsta: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Apple Watch (smartwatch): NOTE skipped on purpose (skip list)
+Arcaido: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Argos Watches: NOTE kept, but prices are in INR, not USD (no US storefront served). Tagged Verify on US site
+Artemis Time Art: NOTE kept, but prices are in SGD, not USD (no US storefront served). Tagged Verify on US site
+Ash's Watches: NOTE skipped on purpose (skip list)
+Audemars Piguet: NOTE skipped on purpose (skip list)
+BOMBFROG: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Bermuda Watch Company: NOTE skipped on purpose (skip list)
+Blessington: NOTE kept, but prices are in AUD, not USD (no US storefront served). Tagged Verify on US site
+Bovou: NOTE kept, but prices are in SEK, not USD (no US storefront served). Tagged Verify on US site
+Brunmontagne: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Corrigia: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Corrigia: NOTE stopped at 699/726 watches (time budget reached)
+ERROYL: NOTE kept, but prices are in AUD, not USD (no US storefront served). Tagged Verify on US site
+Elliot Brown: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Evolvens: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Fossil: NOTE skipped on purpose (skip list)
+Glatt Watches: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://glattwatches.com
+Ichnos: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Islander Dive Watches: NOTE skipped on purpose (skip list)
+MD Watches Studio: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+MMI Watches: NOTE kept, but prices are in SGD, not USD (no US storefront served). Tagged Verify on US site
+March LA.B: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Matt Arend: NOTE kept, but prices are in ZAR, not USD (no US storefront served). Tagged Verify on US site
+Out of Order: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Patek Philippe: NOTE skipped on purpose (skip list)
+Revolution Watch Company: NOTE skipped on purpose (skip list)
+Richard Mille: NOTE skipped on purpose (skip list)
+Rolex: NOTE skipped on purpose (skip list)
+S.U.F Helsinki: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Sconvolto: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Skagen: NOTE skipped on purpose (skip list)
+Statera: NOTE kept, but prices are in BRL, not USD (no US storefront served). Tagged Verify on US site
+Sugess Watches: NOTE skipped on purpose (skip list)
+Treehut: NOTE skipped on purpose (skip list)
+Velini: NOTE kept, but prices are in AED, not USD (no US storefront served). Tagged Verify on US site
+Vittorino: NOTE kept, but prices are in BRL, not USD (no US storefront served). Tagged Verify on US site
+William Wood Watches: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+YPY: NOTE kept, but prices are in BRL, not USD (no US storefront served). Tagged Verify on US site
+Yelang Watches: NOTE skipped on purpose (skip list)
+ZEROO TIME Co.: NOTE kept, but prices are in JPY, not USD (no US storefront served). Tagged Verify on US site
+
+
+=== not watches ===
+3694 products held for admin review (nonwatch.py)
 
 === compared with the last scrape ===
-52,000 watches from 966 brands (last time 51,914 from 964)
-Squale: new, 82 watches
-Glatt Watches: new, 4 watches
+51,946 watches from 966 brands (last time 52,000 from 966)
+Hegid: 4 watches, down from 64
