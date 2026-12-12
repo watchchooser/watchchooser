@@ -115,6 +115,7 @@ const BANDS_PR=[[0,40,"Under 40 h"],[40,60,"40–59 h"],[60,80,"60–79 h"],[80,
 const BANDS_WT=[[0,80,"Under 80 g"],[80,100,"80–99 g"],[100,120,"100–119 g"],[120,150,"120–149 g"],[150,Infinity,"150 g and up"]];
 const titleCase=s=>s.replace(/(^| )([a-z])/g,(m,a,b,i,t)=>/^(a|an|and|at|by|for|of|on|or|the|to|with|mm)\b/.test(t.slice(i+a.length))&&i?m:a+b.toUpperCase());
 const XF=[
+ {k:"availability",kind:"multi",label:"Availability",top:1},
  {k:"gender",kind:"multi",label:"Men's / Women's",top:1},{k:"kind",kind:"multi",label:"Watch type",top:1},
  {k:"dial_color",kind:"multi"},{k:"mov_maker",kind:"multi"},{k:"crystal",kind:"multi"},{k:"caseback",kind:"multi"},
  {k:"screw_crown",kind:"bool",label:"Screw-down crown"},{k:"caseback_screw",kind:"bool",label:"Screw-down caseback"},
@@ -206,6 +207,7 @@ const lugOpts=LUG_GROUPS.map(([lo,hi,label])=>({label,items:lugKeys.filter(k=>k>
 const dual=(title,lo,hi,vlo,vhi,mn,mx,a,b,al)=>`<h3>${title}</h3><div class="row"><span><b id="v${lo}">${vlo}</b> mm</span><span><b id="v${hi}">${vhi}</b> mm</span></div><div class="dual"><input type="range" id="${lo}" min="${mn}" max="${mx}" step="0.5" value="${vlo}" aria-label="Minimum ${al}"><input type="range" id="${hi}" min="${mn}" max="${mx}" step="0.5" value="${vhi}" aria-label="Maximum ${al}"></div>`;
 f.innerHTML=`<h3>Search</h3><input type="search" id="q" placeholder="Brand, model or color" aria-label="Search watches" style="width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit">`
 +brandSection()
++(W.some(w=>w.sold_out)?msHTML("x","availability","Availability",[["Available","Available"],["Sold out","Sold out"]]):"")
 +(W.some(w=>w.gender)?msHTML("x","gender","Men's / Women's",[["Men's","Men's"],["Women's","Women's"]],"Unisex watches show in both"):"")
 +(W.some(w=>w.kind==="Pocket watch")?msHTML("x","kind","Watch Type",[["Wristwatch","Wristwatch"],["Pocket watch","Pocket watch"]]):"")
 +`<h3>Price (US$)</h3><div class="row"><span><b id="vpi0">${pLabel(pIdx(S.pmin,0),0)}</b></span><span><b id="vpi1">${pLabel(pIdx(S.pmax,1),1)}</b></span></div><div class="dual"><input type="range" id="pi0" min="0" max="${PTOP}" step="1" value="${pIdx(S.pmin,0)}" aria-label="Minimum price"><input type="range" id="pi1" min="0" max="${PTOP}" step="1" value="${pIdx(S.pmax,1)}" aria-label="Maximum price"></div>`
@@ -302,6 +304,7 @@ const ART=art().replace(/'/g,"&#39;");
 const priceStr=(w,p)=>p==null?null:(w.currency&&w.currency!=="USD"?w.currency+" ":"$")+Number(p).toLocaleString()+(w.currency&&w.currency!=="USD"&&w.fx?" ($"+Math.round(p*w.fx).toLocaleString()+")":"");
 const picHTML=(w,src)=>src?`<img src="${esc(src)}" alt="${esc(w.brand+" "+w.name)}" loading="lazy" onerror="this.outerHTML=this.dataset.f" data-f='${ART}'>`:art();
 const vLabel=v=>v.name+(v.available===false?" · sold out":"");
+const vHTML=v=>esc(v.name)+(v.available===false?' · <span class="so">Sold out</span>':"");
 const idOf=w=>encodeURIComponent(w.id||w.url||"");
 const linkFor=(w,i)=>{const base=w.p||"/watch.html?id="+idOf(w),v=i&&w.variants&&w.variants[i];return v&&v.s?base+(base.includes("?")?"&":"?")+"v="+encodeURIComponent(v.s):base};   // w.p = the watch's own static page, when it has one
 const VMAX=8;
@@ -337,7 +340,7 @@ $("grid").addEventListener("click",e=>{if(e.target.id==="moreBtn"){SHOW+=PAGE;re
  const w=SHOWN[+b.dataset.w],v=w.variants[+b.dataset.v],card=b.closest(".card");
  card.querySelectorAll(".sw").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
  card.querySelector(".pic").innerHTML=picHTML(w,v.image||v.image_url||w.image||w.image_url);
- card.querySelector(".vn").textContent=vLabel(v);
+ card.querySelector(".vn").innerHTML=vHTML(v);
  card.querySelectorAll("a.pic,a.nm,a.vmore").forEach(a=>a.href=linkFor(w,+b.dataset.v))});
 buildFilters();
 // top search bar: same search as the sidebar box; ?q= comes from the search bar on other pages

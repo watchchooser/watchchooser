@@ -564,6 +564,9 @@ def offers_html(w):
         f'<li><a href="{esc(o["url"])}" target="_blank" rel="noopener">{esc(o["store"])}</a> '
         f'{"from " if o.get("from") else ""}{esc(price_str({"currency": o.get("currency")}, o["price"]))}</li>' for o in rows) + "</ul>")
 
+def sold_word(v):
+    return ' · <span class="so">Sold out</span>' if v.get("available") is False else ""
+
 def vprice(w, v):
     """" · $950" after a variant's name, when the variants are priced differently."""
     ps = {x.get("price") for x in w.get("variants") or [] if x.get("price")}
@@ -606,7 +609,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
               f'<div class="vs" role="group" aria-label="{esc(label)}">' + "".join(
                   f'<button type="button" class="sw{" on" if j == 0 else ""}" data-v="{j}" aria-pressed="{"true" if j == 0 else "false"}" title="{esc(v.get("name"))}" aria-label="{esc(v.get("name"))}">'
                   + (f'<img src="{esc(img_of(w, v))}" alt="{esc(v.get("name") or core)}" loading="lazy" width="44" height="44">' if img_of(w, v) else esc(v.get("name"))) + "</button>" for j, v in enumerate(variants[:80]))
-              + "</div>" + f'<div class="vn" id="vn">{esc(variants[0].get("name"))}{esc(vprice(w, variants[0]))}</div>')
+              + "</div>" + f'<div class="vn" id="vn">{esc(variants[0].get("name"))}{esc(vprice(w, variants[0]))}{sold_word(variants[0])}</div>')
     key = "".join(f'<dt>{esc(BY_KEY[k]["label"])}</dt><dd data-k="{k}">{cell(w, k)}</dd>' for k in ("country", "size", "l2l", "thick", "lug", "mat", "mov", "wr") if k in BY_KEY)
     tags = "".join(f'<span>{esc(c)}</span>' for c in (w.get("comps") or []))
     groups = list(dict.fromkeys(f["group"] for f in FIELDS))
