@@ -54,3 +54,13 @@ def test_prose_fallback_needs_exactly_one_size():
     assert S.free_size("Available in 36mm and 40mm.") is None
     assert S.free_size("Comes on a 20mm strap with a 42mm box.") is None
     assert S.free_size("A daring, oversized 49mm face.") == 49.0
+
+
+def test_header_is_identical_on_every_page():
+    """One header everywhere: finder, compare, watch, advanced and the generated pages, with Blog and Advanced in it."""
+    import re, seo_build
+    want = re.search(r'<header class="top">.*?</header>', seo_build.NAV, re.S).group(0)
+    assert 'href="/blog/"' in want and 'href="/advanced.html"' in want
+    for f in ("index.html", "compare.html", "watch.html", "advanced.html"):
+        got = re.search(r'<header class="top">.*?</header>', open(f, encoding="utf-8").read(), re.S)
+        assert got and got.group(0) == want, f

@@ -30,6 +30,10 @@ a.sitename{
   padding:17px 12px 15px;border-bottom:2px solid var(--gold);
 }
 a.sitename:hover{color:var(--gold-hi)}
+/* Shared site header: same markup on every page; base layout here because not every page loads site.css */
+header.top{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;font-family:system-ui,sans-serif;box-sizing:border-box}
+header.top .logo{text-decoration:none}
+header.top nav{display:flex;flex-wrap:wrap;min-width:0;max-width:100%}header.top nav a{text-decoration:none}
 header.top{
   max-width:none;background:var(--band);border-bottom:2px solid var(--gold);
   padding:15px max(16px,calc((100% - 1100px)/2 + 16px));align-items:center;
