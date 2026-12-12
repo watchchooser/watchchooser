@@ -1,31 +1,19 @@
-import re, json, random
-from concurrent.futures import ThreadPoolExecutor
-from urllib.parse import urlparse
+import re, requests
 import scraper as S
-from build_site import load_watches
-W=load_watches()
-by={}
-for w in W:
-    if (w.get('currency') or 'USD').upper()!='USD' and '/products/' in (w.get('url') or '') and w.get('price') and w.get('available'):
-        by.setdefault(w['brand'],w)
-def one(item):
-    b,w=item
-    u=urlparse(w['url']); base=f"{u.scheme}://{u.netloc}"
-    out={'b':b,'cur':w['currency'],'had':w['price']}
-    try:
-        out['cart']=S.get(base+'/cart.js').json().get('currency')
-        p=S.get(w['url'].split('?')[0]+'.js').json(); out['js']=p['price']/100
-        h=S.get(w['url']).text
-        m=re.search(r'og:price:currency"\s*content="(\w+)"',h); out['ogc']=m and m.group(1)
-        m=re.search(r'og:price:amount"\s*content="([^"]+)"',h); out['oga']=m and m.group(1)
-    except Exception as e: out['err']=str(e)[:80]
-    return out
-with ThreadPoolExecutor(16) as ex:
-    for o in ex.map(one, by.items()): print('CUR',json.dumps(o))
-sm=S.get('https://www.squale.ch/sitemap.xml').text
-locs=[l for l in re.findall(r'<loc>([^<]+)</loc>',sm) if '/en/' in l]
-print('SQN',len(locs))
-for i in range(0,len(locs),8): print('SQL',' '.join(l.split('/en/')[1] for l in locs[i:i+8]))
-for slug in [l for l in locs if re.search(r'1521-|sub-?39-|matic-[a-z]',l.split('/en/')[1])][:3]:
-    h=S.get(slug).text
-    print('SQPAGE',slug); print('\n'.join(S.page_lines(h))[:5000]); print('LD',re.findall(r'<script type="application/ld\+json">(.{0,900})',h,re.S)[:2]); print('OG',re.findall(r'<meta[^>]+property="(?:og|product):[^>]+>',h)[:8])
+s = requests.Session(); s.headers['User-Agent'] = S.SESSION.headers.get('User-Agent') if hasattr(S,'SESSION') else 'Mozilla/5.0'
+sm = s.get('https://www.squale.ch/sitemap.xml', timeout=30).text
+locs = [l for l in re.findall(r'<loc>([^<]+)</loc>', sm) if '/en/' in l]
+for path in ['2002-blue', 'matic-light-blue-leather', '1521-classic-bracelet'] :
+    u = next((l for l in locs if l.endswith('/en/' + path)), None) or 'https://www.squale.ch/en/' + path
+    h = s.get(u, timeout=30).text
+    print('PAGE', u, len(h))
+    txt = '\n'.join(S.page_lines(h)); i = txt.find('Add to'); j = txt.find('before Christmas')
+    print(txt[-4000:] if len(txt) > 4000 else txt)
+    print('LD', re.findall(r'<script type="application/ld\+json">(.{0,1200})', h, re.S)[:3])
+    print('META', re.findall(r'<meta[^>]+(?:og:|product:|itemprop)[^>]+>', h)[:12])
+    print('H1', re.findall(r'<h1[^>]*>(.*?)</h1>', h, re.S)[:3])
+    print('PRICE', re.findall(r'.{120}(?:€|EUR|CHF|US\$|\$)\s?\d[\d.,]{2,}.{60}', h)[:6])
+# listing pages may load products from an endpoint
+h = s.get('https://www.squale.ch/en/1521-watches', timeout=30).text
+print('JS', re.findall(r'(?:fetch|ajax|url)\s*[\(:]\s*["\']([^"\']+)["\']', h)[:20])
+print('HREFS', sorted(set(re.findall(r'href="(/?en/[^"#?]+)"', h)))[:60])
