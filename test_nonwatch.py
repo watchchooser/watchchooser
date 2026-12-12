@@ -97,3 +97,12 @@ def test_smartwatch_band_in_german_is_not_a_watch():
     # Waidzeit sells 'Smartwatch Uhrenband' (a band for smartwatches) with a case size scraped from the product text
     w = {"brand": "Waidzeit", "name": "Smartwatch Uhrenband aus Merino-Loden Grasgrün, Moosgrün & Schwarz", "size": 40.0}
     assert N.reason(w)
+
+
+def test_goods_that_are_not_watches_and_names_that_only_sound_like_it():
+    goods = ["MoriMori Minimo: LED Lantern Light with Motion Sensor", "Coastline Ship's Barometer", "Retro Metal Eyeglass Frames",
+             "Frame", "Watch Service", "Navigator Compass", "Portefeuille Diplomate"]
+    for name in goods:
+        assert N.reason({"brand": "X", "name": name, "size": 41}), name
+    for name in ["BR 01 Compass", "Jack-O-Lantern Edition Watch", "Mixtape Green Lantern | Spring Edition", "Frame Automatic", "General Service Watch"]:
+        assert not N.reason({"brand": "X", "name": name, "size": 41}), name

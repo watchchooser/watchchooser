@@ -64,7 +64,8 @@ function art(){return `<svg viewBox="0 0 120 150" width="110" height="136" aria-
 const ART=art().replace(/'/g,"&#39;");
 const picHTML=(w,src)=>src?`<img src="${esc(src)}" alt="${esc(w.brand+" "+w.name)}" loading="lazy" onerror="this.outerHTML=this.dataset.f" data-f='${ART}'>`:art();
 const priceStr=(w,p)=>p==null?null:(w.currency&&w.currency!=="USD"?w.currency+" ":"$")+Number(p).toLocaleString();
-const vLabel=v=>v.name+(v.price&&w&&new Set((w.variants||[]).map(x=>x.price)).size>1?" · "+WC.money(w,v.price):"")+(v.available===false?" · sold out":"");
+let CUR=null;   // the watch on screen
+const vLabel=v=>v.name+(v.price&&CUR&&new Set((CUR.variants||[]).map(x=>x.price)).size>1?" · "+WC.money(CUR,v.price):"")+(v.available===false?" · sold out":"");
 const vHTML=v=>esc(vLabel(v).replace(/ · sold out$/,""))+(v.available===false?' · <span class="so">Sold out</span>':"");
 const row=(k,v)=>`<span>${k}</span><b>${v==null||v===""?"—":esc(v)}</b>`;
 const app=document.getElementById("app");
@@ -78,6 +79,7 @@ function specSheet(w){
  return `<div class="cols"><div>${groups.slice(0,3).map(table).join("")}</div><div>${groups.slice(3).map(table).join("")}</div></div>`;
 }
 function renderWatch(w){
+ CUR=w;
  document.title=w.brand+" "+w.name+" – Watch Chooser";
  const hasVariants=w.variants&&w.variants.length>0;
  const vlist=hasVariants?w.variants:[{name:w.name,image:w.image,image_url:w.image_url,price:w.price,available:w.us_verified!==false}];
