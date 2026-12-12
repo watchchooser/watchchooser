@@ -552,6 +552,13 @@ def english_of(url, html):
     except Exception: found = None
     return found[0] if found else None
 
+def reserve_price(text, deposit):
+    """The watch's full price on a page that reads "$600 $18 to reserve" (the feed only knows the $18)."""
+    for m in re.finditer(r"\$\s?([\d,]+(?:\.\d\d)?)\W{1,6}\$\s?([\d,]+(?:\.\d\d)?) to reserve", text, re.I):
+        full, dep = (float(x.replace(",", "")) for x in m.groups())
+        if dep == deposit and full > dep * 3: return full
+    return None
+
 def to_record(brand, base, p, currency=None, page_html=None, country=None, page_html_en=None):
     title = p.get("title") or ""
     tags = p.get("tags") or []
@@ -572,6 +579,14 @@ def to_record(brand, base, p, currency=None, page_html=None, country=None, page_
     if not price:                                       # feed says 0: the page may still print the real price
         quoted = price_from_text(text_of(page_html) if page_html else text_of(p.get("body_html")))
         if quoted: price, currency = quoted
+    if page_html and price and re.search(r"to reserve", page_html, re.I):      # the store sells a reservation deposit
+        full = reserve_price(" ".join(page_lines(page_html)), price)
+        if full:
+            for v in variants: v["price"] = full
+            price = full
+    if page_html and specs.get("size") is None:                                 # "40.0 × 46.0mm lug-to-lug"
+        m = re.search(r"\b([234]\d(?:\.\d)?)\s*(?:mm)?\s*[x×]\s*[345]\d(?:\.\d)?\s*mm\s+lug[- ]to[- ]lug", " ".join(page_lines(page_html)), re.I)
+        if m: specs["size"] = float(m[1])
     gallery = [{"url": sized(i.get("src")), "alt": i.get("alt")} for i in p.get("images", []) if i.get("src")][:MAX_GALLERY]
     primary = next((v["image_url"] for v in variants if v["image_url"]), None) or (gallery[0]["url"] if gallery else None)
     rec = {"brand": brand, "name": title.strip(), "url": f"{base}/products/{p['handle']}",

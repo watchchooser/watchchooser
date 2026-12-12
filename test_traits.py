@@ -38,3 +38,10 @@ def test_solid_gold_is_not_plating_or_rotor():
 def test_hacking():
     assert parse_extra("Automatic with hacking seconds", "x", {})["hacking"] is True
     assert parse_extra("The movement does not hack", "x", {})["hacking"] is False
+
+def test_reservation_deposit_is_not_the_price():
+    from scraper import to_record
+    page = "<h1>Soda</h1><p>$600</p><p>$18 to reserve</p><p>316L stainless steel case, 3-piece · 40.0 × 46.0mm lug-to-lug</p>"
+    p = {"title": "Soda", "handle": "soda", "variants": [{"title": "Default Title", "price": "18.00", "available": True}], "images": []}
+    r = to_record("Glatt Watches", "https://glattwatches.com", p, "USD", page)
+    assert (r["price"], r["size"]) == (600.0, 40.0)

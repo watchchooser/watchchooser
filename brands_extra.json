@@ -223,5 +223,13 @@
   "country": "Switzerland",
   "added": "2026-12-06",
   "note": "Shopify store (vendor Mondaine Watches); was only a suggestion in brand_candidates.csv until the owner asked (2026-12-06)."
+ },
+ {
+  "name": "Glatt Watches",
+  "tier": "microbrand",
+  "site": "https://glattwatches.com",
+  "country": "United States",
+  "added": "2026-12-12",
+  "note": "Added at the owner's request. Shopify; the feed price is the $18 reservation deposit, the full price is on the product page."
  }
 ]
