@@ -242,3 +242,10 @@ test("blog pages: 20 per page with older and newer links", async () => {
   assert.equal((r.text.match(/<li><article>/g) || []).length, 6);
   assert.ok(r.text.includes("noindex"));
 });
+
+test("pictures: https or our own path, optionally linked, never script", () => {
+  assert.equal(N.renderMarkdown("![A watch](https://a.example/w.jpg)"), '<figure><img src="https://a.example/w.jpg" alt="A watch" loading="lazy"></figure>');
+  assert.match(N.renderMarkdown("[![A](/images/a.webp)](/brands/x/y/)"), /<a href="\/brands\/x\/y\/"><img src="\/images\/a.webp"/);
+  assert.ok(!N.renderMarkdown("![x](javascript:alert(1))").includes("<img"));
+  assert.ok(!N.renderMarkdown('![x" onerror="y](https://a.example/w.jpg)').includes('" onerror="'));
+});
