@@ -1,8 +1,9 @@
 === shard-0 ===
-28 brand(s) produced nothing
+29 brand(s) produced nothing
 ==============================================
 A. Lange & Söhne: no product pages found in its sitemap or its links (needs a browser adapter)
 Aenigma Watches: pages carry no product data (JavaScript-rendered, needs a browser adapter)
+Aquastar: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Buyalov: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Damasko: products found but no watch specs parsed
 Duckworth Prestex: no-website (None) needs a custom adapter (try --generic)
@@ -97,7 +98,7 @@ Skagen: NOTE skipped on purpose (skip list)
 Statera: NOTE kept, but prices are in BRL, not USD (no US storefront served). Tagged Verify on US site
 Straum: NOTE 9 product(s) look like straps, parts or accessories (held for admin review)
 Sugess Watches: NOTE skipped on purpose (skip list)
-Swan and Edgar Watches: NOTE 9 product(s) look like straps, parts or accessories (held for admin review)
+Swan and Edgar Watches: NOTE 8 product(s) look like straps, parts or accessories (held for admin review)
 Swan and Edgar Watches: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
 Ten Eleven Nine: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Ten Eleven Nine: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
@@ -118,12 +119,11 @@ a.b.art: NOTE kept, but prices are in EUR, not USD (no US storefront served). Ta
 
 
 === shard-1 ===
-24 brand(s) produced nothing
+22 brand(s) produced nothing
 ==============================================
-Alexander Shorokhoff: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Alpina: no product pages found in its sitemap or its links (needs a browser adapter)
 Baltany: pages carry no product data (JavaScript-rendered, needs a browser adapter)
-Behrens: pages carry no product data (JavaScript-rendered, needs a browser adapter)
+Behrens: no product pages found in its sitemap or its links (needs a browser adapter)
 Bespoke Watch Projects: no product pages found in its sitemap or its links (needs a browser adapter)
 Bragdur: products found but no watch specs parsed
 CLE-Time: no product pages found in its sitemap or its links (needs a browser adapter)
@@ -134,7 +134,6 @@ Esoteric Watches: no product pages found in its sitemap or its links (needs a br
 Gavox Watches: no-website (None) needs a custom adapter (try --generic)
 Grand Seiko: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Grönefeld: pages carry no product data (JavaScript-rendered, needs a browser adapter)
-Hentschel Hamburg: no product pages found in its sitemap or its links (needs a browser adapter)
 Linde Werdelin: no product pages found in its sitemap or its links (needs a browser adapter)
 Ming: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Omega: pages carry no product data (JavaScript-rendered, needs a browser adapter)
@@ -151,7 +150,7 @@ eClock: no-website (None) needs a custom adapter (try --generic)
 ALANTI: NOTE kept, but prices are in CAD, not USD (no US storefront served). Tagged Verify on US site
 AQUATICO: NOTE 11 product(s) look like straps, parts or accessories (held for admin review)
 AVI-8 Watches: NOTE 2 product(s) look like straps, parts or accessories (held for admin review)
-Abingdon Co.: NOTE 12 product(s) look like straps, parts or accessories (held for admin review)
+Abingdon Co.: NOTE 11 product(s) look like straps, parts or accessories (held for admin review)
 Aera Instruments: NOTE 12 product(s) look like straps, parts or accessories (held for admin review)
 Aera Instruments: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
 Agelocer: NOTE 3 product(s) look like straps, parts or accessories (held for admin review)
@@ -194,7 +193,7 @@ KLO & Co.: NOTE kept, but prices are in PHP, not USD (no US storefront served). 
 Kelton: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Konifer Watch: NOTE kept, but prices are in CAD, not USD (no US storefront served). Tagged Verify on US site
 LONARD: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
-Luminox: NOTE 18 product(s) look like straps, parts or accessories (held for admin review)
+Luminox: NOTE 13 product(s) look like straps, parts or accessories (held for admin review)
 MONOGRIIS: NOTE kept, but prices are in JPY, not USD (no US storefront served). Tagged Verify on US site
 Marathon Watches: NOTE 14 product(s) look like straps, parts or accessories (held for admin review)
 Maven Watches: NOTE 42 product(s) look like straps, parts or accessories (held for admin review)
@@ -245,10 +244,11 @@ Yelang Watches: NOTE skipped on purpose (skip list)
 
 
 === shard-2 ===
-29 brand(s) produced nothing
+31 brand(s) produced nothing
 ==============================================
 Alison Moriarty Watches: no product pages found in its sitemap or its links (needs a browser adapter)
-Apple Watch (smartwatch): pages carry no product data (JavaScript-rendered, needs a browser adapter)
+Apple Watch (smartwatch): products found but no watch specs parsed
+Arion: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Avian Watches: no product pages found in its sitemap or its links (needs a browser adapter)
 Bryan Laurent: no product pages found in its sitemap or its links (needs a browser adapter)
 ChronoDivers: no product pages found in its sitemap or its links (needs a browser adapter)
@@ -268,6 +268,7 @@ OFTEQ: no product pages found in its sitemap or its links (needs a browser adapt
 OSS Time & Co: no product pages found in its sitemap or its links (needs a browser adapter)
 Reservoir: no product pages found in its sitemap or its links (needs a browser adapter)
 Rotoris: pages carry no product data (JavaScript-rendered, needs a browser adapter)
+Satori Watches: no product pages found in its sitemap or its links (needs a browser adapter)
 Steinhart Watches: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Technik 4X: no-website (None) needs a custom adapter (try --generic)
 Tempore Lux Watches: no-website (None) needs a custom adapter (try --generic)
@@ -494,7 +495,7 @@ The Sustainable Watch Company: NOTE kept, but prices are in GBP, not USD (no US 
 Treehut: NOTE skipped on purpose (skip list)
 Trintec: NOTE 24 product(s) look like straps, parts or accessories (held for admin review)
 Ugly Watch Co: NOTE 5 product(s) look like straps, parts or accessories (held for admin review)
-Vaer Watches: NOTE 16 product(s) look like straps, parts or accessories (held for admin review)
+Vaer Watches: NOTE 10 product(s) look like straps, parts or accessories (held for admin review)
 Vario Watches: NOTE 222 product(s) look like straps, parts or accessories (held for admin review)
 Venturian: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Vescari: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
@@ -506,7 +507,7 @@ Zinvo: NOTE 2 product(s) look like straps, parts or accessories (held for admin 
 
 
 === shard-4 ===
-28 brand(s) produced nothing
+29 brand(s) produced nothing
 ==============================================
 Allemano Time: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Apiar Watches: pages carry no product data (JavaScript-rendered, needs a browser adapter)
@@ -534,6 +535,7 @@ Swatch: pages carry no product data (JavaScript-rendered, needs a browser adapte
 Technik 4X: no-website (None) needs a custom adapter (try --generic)
 Tempore Lux Watches: no-website (None) needs a custom adapter (try --generic)
 Visser: pages carry no product data (JavaScript-rendered, needs a browser adapter)
+Xicorr Watches: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Zodiac: no product pages found in its sitemap or its links (needs a browser adapter)
 eClock: no-website (None) needs a custom adapter (try --generic)
 
@@ -575,7 +577,7 @@ Jaipur Watches: NOTE kept, but prices are in INR, not USD (no US storefront serv
 Knot Watches: NOTE 13 product(s) look like straps, parts or accessories (held for admin review)
 Knot Watches: NOTE kept, but prices are in JPY, not USD (no US storefront served). Tagged Verify on US site
 LAPS: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
-LIV Watches: NOTE 40 product(s) look like straps, parts or accessories (held for admin review)
+LIV Watches: NOTE 39 product(s) look like straps, parts or accessories (held for admin review)
 La Touraine: NOTE 89 product(s) look like straps, parts or accessories (held for admin review)
 March Hare: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Matt Arend: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
@@ -624,29 +626,34 @@ pOrtahl: NOTE kept, but prices are in EUR, not USD (no US storefront served). Ta
 
 
 === shard-5 ===
-30 brand(s) produced nothing
+35 brand(s) produced nothing
 ==============================================
 Albishorn: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Aloha: no product pages found in its sitemap or its links (needs a browser adapter)
 Baume & Mercier: no product pages found in its sitemap or its links (needs a browser adapter)
 Bōken: no product pages found in its sitemap or its links (needs a browser adapter)
 Cartier: pages carry no product data (JavaScript-rendered, needs a browser adapter)
+Colomer & Sons: no product pages found in its sitemap or its links (needs a browser adapter)
 Cornehl: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Defakto: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Duckworth Prestex: no-website (None) needs a custom adapter (try --generic)
+Fieldstand: no product pages found in its sitemap or its links (needs a browser adapter)
 Fleming: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 G-Shock: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Gavox Watches: no-website (None) needs a custom adapter (try --generic)
 IWC: no product pages found in its sitemap or its links (needs a browser adapter)
+Indie Watch: no product pages found in its sitemap or its links (needs a browser adapter)
 Kerbedanz: no product pages found in its sitemap or its links (needs a browser adapter)
 Kronaby Hybrid Watches: no product pages found in its sitemap or its links (needs a browser adapter)
 LOTH Watches: no product pages found in its sitemap or its links (needs a browser adapter)
+Le Forban Sécurité Mer: no product pages found in its sitemap or its links (needs a browser adapter)
 Ligure: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Lobinni: no products with vendor/title matching {'vendor': 'LOBINNI', 'title_has': ['LOBINNI']} on https://chinawatchshop.com (check vendor / title_has in brands_extra.json)
-M. Laurent: pages carry no product data (JavaScript-rendered, needs a browser adapter)
+Majestic Craftsmen: no product pages found in its sitemap or its links (needs a browser adapter)
 Mirco: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Montblanc: no product pages found in its sitemap or its links (needs a browser adapter)
 Nicholas Hacko Watchmaker: no product pages found in its sitemap or its links (needs a browser adapter)
+No-Watch: no product pages found in its sitemap or its links (needs a browser adapter)
 Oceanica Watch Co.: no product pages found in its sitemap or its links (needs a browser adapter)
 Siduna: no product pages found in its sitemap or its links (needs a browser adapter)
 Squale: pages carry no product data (JavaScript-rendered, needs a browser adapter)
@@ -654,7 +661,7 @@ TAG Heuer: pages carry no product data (JavaScript-rendered, needs a browser ada
 Tacs: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Technik 4X: no-website (None) needs a custom adapter (try --generic)
 Tempore Lux Watches: no-website (None) needs a custom adapter (try --generic)
-VALIMOR: products found but no watch specs parsed
+VALIMOR: no product pages found in its sitemap or its links (needs a browser adapter)
 eClock: no-website (None) needs a custom adapter (try --generic)
 
 73 note(s) — these brands WERE scraped
@@ -759,7 +766,7 @@ Majira Watches: no product pages found in its sitemap or its links (needs a brow
 Objest: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Ochs und Junior: no product pages found in its sitemap or its links (needs a browser adapter)
 Paradisi Watches: no product pages found in its sitemap or its links (needs a browser adapter)
-Pinion: no product pages found in its sitemap or its links (needs a browser adapter)
+Pinion: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Quasar: no product pages found in its sitemap or its links (needs a browser adapter)
 Rado: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Reuben Schoots: no product pages found in its sitemap or its links (needs a browser adapter)
@@ -858,7 +865,7 @@ ZENEA: NOTE 1 product(s) look like straps, parts or accessories (held for admin 
 
 
 === shard-7 ===
-30 brand(s) produced nothing
+29 brand(s) produced nothing
 ==============================================
 Alexander Dauvin: no product pages found in its sitemap or its links (needs a browser adapter)
 Aquadive: no product pages found in its sitemap or its links (needs a browser adapter)
@@ -882,7 +889,6 @@ Perpetual Watch Company: pages carry no product data (JavaScript-rendered, needs
 Pitzmann Watches: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Quiet Club: no product pages found in its sitemap or its links (needs a browser adapter)
 Riskers: products found but no watch specs parsed
-STAALBLOCK: no product pages found in its sitemap or its links (needs a browser adapter)
 Svalbard: pages carry no product data (JavaScript-rendered, needs a browser adapter)
 Tactum Solis: no product pages found in its sitemap or its links (needs a browser adapter)
 Technik 4X: no-website (None) needs a custom adapter (try --generic)
@@ -937,7 +943,7 @@ Meridiano Watches: NOTE kept, but prices are in EUR, not USD (no US storefront s
 Milus: NOTE 5 product(s) look like straps, parts or accessories (held for admin review)
 Milus: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
 Monchard Watches: NOTE kept, but prices are in SEK, not USD (no US storefront served). Tagged Verify on US site
-Nixon: NOTE 247 product(s) look like straps, parts or accessories (held for admin review)
+Nixon: NOTE 248 product(s) look like straps, parts or accessories (held for admin review)
 Noctua Watch Corp.: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Noctua Watch Corp.: NOTE kept, but prices are in CAD, not USD (no US storefront served). Tagged Verify on US site
 Northgate: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
@@ -980,26 +986,26 @@ Zentier Watches: NOTE 13 product(s) look like straps, parts or accessories (held
 
 
 === not watches ===
-4603 products held for admin review (nonwatch.py)
+4525 products held for admin review (nonwatch.py)
 
 === compared with the last scrape ===
-51,441 watches from 952 brands (last time 51,539 from 957); 534 watches of 11 brands carried over
+50,871 watches from 946 brands (last time 51,975 from 963); 686 watches of 18 brands carried over
 Duckworth Prestex: none this time (had 181); kept the last scraped watches
 eClock: none this time (had 99); kept the last scraped watches
 Gavox Watches: none this time (had 76); kept the last scraped watches
-Alexander Shorokhoff: none this time (had 75); kept the last scraped watches
-Bremont: 33 watches, down from 73
+Colomer & Sons: none this time (had 75); kept the last scraped watches
 Apple Watch (smartwatch): none this time (had 61); kept the last scraped watches
+Indie Watch: none this time (had 44); kept the last scraped watches
+No-Watch: none this time (had 33); kept the last scraped watches
+Aquastar: none this time (had 31); kept the last scraped watches
 Tempore Lux Watches: none this time (had 26); kept the last scraped watches
-Xicorr Watches: 2 watches, down from 11
+Fieldstand: none this time (had 21); kept the last scraped watches
+Majestic Craftsmen: none this time (had 10); kept the last scraped watches
+Satori Watches: none this time (had 8); kept the last scraped watches
 Pitzmann Watches: none this time (had 7); kept the last scraped watches
-STAALBLOCK: none this time (had 3); kept the last scraped watches
+Le Forban Sécurité Mer: none this time (had 5); kept the last scraped watches
 Inklings: none this time (had 3); kept the last scraped watches
+Arion: none this time (had 2); kept the last scraped watches
+Xicorr Watches: none this time (had 2); kept the last scraped watches
 unbranded.watch: none this time (had 2); kept the last scraped watches
-Hentschel Hamburg: none this time (had 1); kept the last scraped watches
-Viribus Unitis: new, 49 watches
-Satori Watches: new, 8 watches
-Oris: new, 19 watches
-Aurelia Horology: new, 1 watches
-Micromilspec: new, 39 watches
-Bellecour: new, 5 watches
+M. Laurent: new, 1 watches
