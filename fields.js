@@ -23,10 +23,13 @@ const FIELDS = [
  ["Movement", "mov", "Movement type", "str"], ["Movement", "mov_model", "Movement (calibre)", "str"], ["Movement", "mov_maker", "Movement maker", "str"],
  ["Movement", "freq", "Frequency", "num", "bph"], ["Movement", "pr", "Power reserve", "num", "h"], ["Movement", "hand_wind", "Hand winding", "bool"], ["Movement", "hacking", "Hacking seconds", "bool"],
  ["Movement", "battery", "Battery life", "num", "years"],
+ ["Movement", "jewels", "Jewels", "num"], ["Movement", "mov_h", "Movement height", "num", "mm"], ["Movement", "lift", "Lift angle (degrees)", "num"], ["Movement", "accuracy", "Rated accuracy", "str"],
  ["Functions", "comps", "Complications", "list"],
  ["Strap", "strap", "Strap / bracelet", "list"], ["Strap", "micro_adj", "Micro-adjustment", "bool"],
  ["Origin", "country", "Country", "str"], ["Origin", "price", "Price", "num", "$"],
 ].map(([group, k, label, type, unit]) => ({group, k, label, type, unit}));
+/* movement details known only for some calibres: their rows are left out rather than shown as Unknown */
+const OPTIONAL = ["jewels", "mov_h", "lift", "accuracy"];
 const BY_KEY = Object.fromEntries(FIELDS.map(f => [f.k, f]));
 /** Water-resistance bands for the finder's multi-select: [from (m), up to but not including (m), label]. */
 const WR_BANDS = [[0, 100, "Under 100 m"], [100, 200, "100–199 m"], [200, 300, "200–299 m"], [300, Infinity, "300 m and up"]];
@@ -403,5 +406,5 @@ function priceText(w) {
 }
 const soldOutBadge = w => w.sold_out ? ' <span class="soldout">Sold out</span>' : "";
 
-window.WC = {money, priceText, soldOutBadge, WR_BANDS, calKey, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
+window.WC = {OPTIONAL, money, priceText, soldOutBadge, WR_BANDS, calKey, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
 })();

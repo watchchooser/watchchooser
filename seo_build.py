@@ -614,7 +614,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
     tags = "".join(f'<span>{esc(c)}</span>' for c in (w.get("comps") or []))
     groups = list(dict.fromkeys(f["group"] for f in FIELDS))
     def table(g):
-        rows = "".join(f'<tr><th scope="row">{esc(f["label"])}</th><td data-k="{f["k"]}">{cell(w, f["k"])}</td><td class="e"><button type="button" class="ed" data-k="{f["k"]}" hidden aria-label="Suggest a correction to {esc(f["label"])}" title="Suggest a correction">✎</button></td></tr>' for f in FIELDS if f["group"] == g)
+        rows = "".join(f'<tr><th scope="row">{esc(f["label"])}</th><td data-k="{f["k"]}">{cell(w, f["k"])}</td><td class="e"><button type="button" class="ed" data-k="{f["k"]}" hidden aria-label="Suggest a correction to {esc(f["label"])}" title="Suggest a correction">✎</button></td></tr>' for f in FIELDS if f["group"] == g and (has(w, f["k"]) or f["k"] not in ("jewels", "mov_h", "lift", "accuracy")))
         return f"<h3>{esc(g)}</h3><table>{rows}</table>"
     same, other = similar(w, brand_pages, bucket)
     ins = insights.lines(w)

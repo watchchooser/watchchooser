@@ -120,14 +120,15 @@ DATE_FN = [(r"\bno[- ]date\b|date[- ]?less|without (?:a )?date|no date window", 
 # --- Movement calibres -------------------------------------------------------------------------------
 # Published manufacturer specs for common calibres. date: "date" / "day-date" / "none" describes the calibre;
 # only "none" is used to set the watch's date function, since brands sometimes hide a calibre's date wheel.
-def _c(maker, type_, freq=None, pr=None, hand=None, date=None, comps=()):
-    return {"mov_maker": maker, "mov": type_, "freq": freq, "pr": pr, "hand_wind": hand, "_date": date, "_comps": list(comps)}
+def _c(maker, type_, freq=None, pr=None, hand=None, date=None, comps=(), battery=None, jewels=None, mov_h=None, lift=None, accuracy=None):
+    return {"mov_maker": maker, "mov": type_, "freq": freq, "pr": pr, "hand_wind": hand, "_date": date, "_comps": list(comps),
+            "battery": battery, "jewels": jewels, "mov_h": mov_h, "lift": lift, "accuracy": accuracy}
 SEIKO, MIYOTA, ETA, SELLITA = "Seiko (TMI)", "Miyota (Citizen)", "ETA", "Sellita"
 CALIBRES = [
-    (r"\bNH35A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "date")),
+    (r"\bNH35A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "date", jewels=24, mov_h=5.32, lift=53, accuracy="-20/+40 s/day")),
     (r"\bNH36A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "day-date")),
-    (r"\bNH38A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "none")),
-    (r"\bNH34A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "date", ["GMT"])),
+    (r"\bNH38A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "none", mov_h=5.32, lift=53, accuracy="-20/+40 s/day")),
+    (r"\bNH34A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "date", ["GMT"], jewels=24, mov_h=5.32, lift=53, accuracy="-20/+40 s/day")),
     (r"\bNH7[02]A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "none")),
     (r"\b4R35\b", _c("Seiko", "Automatic", 21600, 41, True, "date")),
     (r"\b4R36\b", _c("Seiko", "Automatic", 21600, 41, True, "day-date")),
@@ -139,17 +140,21 @@ CALIBRES = [
     (r"\b9S65\b", _c("Grand Seiko", "Automatic", 28800, 72, True)),
     (r"\b9SA5\b", _c("Grand Seiko", "Automatic", 36000, 80, True)),
     (r"\b9R65\b", _c("Grand Seiko", "Spring Drive", None, 72, True)),
+    (r"\bVK6[34]A?\b", _c(SEIKO, "Meca-quartz", comps=["Chronograph"], battery=3, mov_h=5.1)),
     (r"\bVK6[1-8]\b", _c(SEIKO, "Meca-quartz", comps=["Chronograph"])),
+    (r"\bVH31A?\b", _c(SEIKO, "Quartz", battery=2, mov_h=3.45)),
     (r"\bVH3[1-3]\b", _c(SEIKO, "Quartz")),
-    (r"\b8215\b|\b8205\b", _c(MIYOTA, "Automatic", 21600, 42, True)),
+    (r"\b8215\b", _c(MIYOTA, "Automatic", 21600, 42, True, "date", jewels=21, mov_h=5.67, lift=49, accuracy="-20/+40 s/day")),
+    (r"\b8205\b", _c(MIYOTA, "Automatic", 21600, 42, True)),
     (r"\b8315\b", _c(MIYOTA, "Automatic", 21600, 60, True, "date")),
     (r"\b821A\b", _c(MIYOTA, "Automatic", 21600, 40, True, "date")),
-    (r"\b9015\b", _c(MIYOTA, "Automatic", 28800, 42, True, "date")),
-    (r"\b9039\b", _c(MIYOTA, "Automatic", 28800, 42, True, "none")),
-    (r"\b9075\b", _c(MIYOTA, "Automatic", 28800, 42, True, "date", ["GMT"])),
+    (r"\b9015\b", _c(MIYOTA, "Automatic", 28800, 42, True, "date", jewels=24, mov_h=3.9, accuracy="-10/+30 s/day")),
+    (r"\b9039\b", _c(MIYOTA, "Automatic", 28800, 42, True, "none", jewels=24, mov_h=3.9, accuracy="-10/+30 s/day")),
+    (r"\b9075\b", _c(MIYOTA, "Automatic", 28800, 42, True, "date", ["GMT"], jewels=24, mov_h=4.92, accuracy="-10/+30 s/day")),
     (r"\b90S5\b", _c(MIYOTA, "Automatic", 28800, 42, True, "date")),
+    (r"miyota\D{0,12}2035\b|^2035\b", _c(MIYOTA, "Quartz", battery=3, mov_h=3.15, accuracy="±20 s/month")),
     (r"miyota\s*(?:cal(?:iber|ibre)?\.?\s*)?(?:1L|2[01]\d\d|2[23]\d\d|6P\d\d|0S\d\d|JS\d\d|FS\d\d|GL\d\d)", _c(MIYOTA, "Quartz")),
-    (r"\b2824(?:-2)?\b", _c(ETA, "Automatic", 28800, 38, True, "date")),
+    (r"\b2824(?:-2)?\b", _c(ETA, "Automatic", 28800, 42, True, "date", jewels=25, mov_h=4.6, lift=50)),
     (r"\b2836(?:-2)?\b", _c(ETA, "Automatic", 28800, 38, True, "day-date")),
     (r"\b2892(?:-A2)?\b", _c(ETA, "Automatic", 28800, 42, True, "date")),
     (r"\b2671\b", _c(ETA, "Automatic", 28800, 38, True, "date")),
@@ -159,7 +164,10 @@ CALIBRES = [
     (r"powermatic ?80|\bC07\.?111\b", _c(ETA, "Automatic", 21600, 80, True)),
     (r"\bH-?10\b", _c(ETA, "Automatic", 21600, 80, True)),
     (r"\bSW ?200(?:-1)?\s*b\b", _c(SELLITA, "Automatic", 28800, 41, True, "date")),
-    (r"\bSW ?200(?:-1)?\b", _c(SELLITA, "Automatic", 28800, 38, True, "date")),
+    (r"\bSW ?200-2", _c(SELLITA, "Automatic", 28800, 65, True, "date", jewels=26, mov_h=4.6, lift=50)),
+    (r"\bSW ?200-1\b", _c(SELLITA, "Automatic", 28800, 41, True, "date", jewels=26, mov_h=4.6, lift=50)),
+    # "SW200" alone could be the -1 (41 h typical) or the -2 (65 h): show only the 38 h both guarantee
+    (r"\bSW ?200\b", _c(SELLITA, "Automatic", 28800, 38, True, "date", jewels=26, mov_h=4.6, lift=50)),
     (r"\bSW ?220(?:-1)?\b", _c(SELLITA, "Automatic", 28800, 38, True, "day-date")),
     (r"\bSW ?210(?:-1)?\b", _c(SELLITA, "Manual", 28800, 42, True, "none")),
     (r"\bSW ?300(?:-1)?\b", _c(SELLITA, "Automatic", 28800, 42, True, "date")),
@@ -167,9 +175,11 @@ CALIBRES = [
     (r"\bSW ?5[01]0\b", _c(SELLITA, "Automatic", 28800, None, True, comps=["Chronograph"])),
     (r"soprod\s*P024|\bP024\b", _c("Soprod", "Automatic", 28800, None, True, "date")),
     (r"soprod", _c("Soprod", None)),
-    (r"\bG100\b|la joux[- ]perret", _c("La Joux-Perret", "Automatic", 28800, 68, True)),
+    (r"\bG100\b", _c("La Joux-Perret", "Automatic", 28800, 68, True, jewels=24, mov_h=4.45)),
+    (r"la joux[- ]perret", _c("La Joux-Perret", None)),
     (r"\bPT5000\b", _c(None, "Automatic", 28800, 38, True, "date")),
     (r"ronda\s*(?:cal(?:iber|ibre)?\.?\s*)?R\s?1[0-9]{2}", _c("Ronda", "Automatic", 28800, 40, True)),   # Ronda R150: mechanical
+    (r"ronda\D{0,12}715(?![a-z0-9])", _c("Ronda", "Quartz", battery=5, mov_h=2.5)),
     (r"ronda", _c("Ronda", "Quartz")),
     (r"seagull|\bST\d{4}\b", _c("Seagull", None)),
     (r"hangzhou", _c("Hangzhou", None)),
@@ -305,6 +315,13 @@ def derive_na(rec):
 
 def enrich_record(rec):
     """Derive what can be derived. Idempotent; never overwrites a confirmed value."""
+    # values that came from this table are worked out afresh, so a corrected spec replaces the stored one
+    src0 = rec.get("src") or {}
+    old = [k for k, s in src0.items() if str(s).startswith("calibre:")]
+    if old:
+        for k in old: rec.pop(k, None)
+        rec["src"] = {k: s for k, s in src0.items() if k not in old}
+        if not rec["src"]: del rec["src"]
     names = _name_text(rec)
     # a calibre named in the product title ("... NH35 Automatic") when the page didn't state one;
     # skipped when the title names more than one ("NH35/8215" = either movement)
@@ -319,7 +336,8 @@ def enrich_record(rec):
     cal, spec = calibre_for(model)
     if spec:
         src = "calibre:" + cal
-        for k in ("mov_maker", "freq", "pr", "hand_wind"):
+        for k in ("mov_maker", "freq", "pr", "hand_wind", "battery", "jewels", "mov_h", "lift", "accuracy"):
+            if k == "battery" and rec.get("mov") not in (None, "", "Quartz", "Meca-quartz") and spec["mov"] != "Meca-quartz": continue
             _set(rec, k, spec[k], src)
         if HACKS.search(cal): _set(rec, "hacking", True, src)
         if spec["mov"] and (rec.get("mov") in (None, "") or (rec.get("mov") == "Quartz" and spec["mov"] == "Meca-quartz")):
