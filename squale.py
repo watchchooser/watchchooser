@@ -36,14 +36,16 @@ def spec_text(t):
         atm = re.match(r"(\d+)\s*ATM", v, re.I)
         if k == "Water Resistant" and atm: v = f"{int(atm[1]) * 10} m"
         if k == "Power Reserve": v = re.sub(r"\s*H$", " hours", v)
+        if k == "Case Material" and re.search(r"316|steel|acciaio", v, re.I): v = "Stainless steel (316L)"
         if label == "Movement" and t.get("calibre"): v += f", {t['calibre']}"
         rows.append(f"{label}: {v}")
     rows += [f"{k}: {t[k]}" for k in ("Dial color", "Crystal") if t.get(k)]
     return rows
 
 def price_of(lines):
-    """'$ 1.965,00' (European separators) -> 1965.0; the US visitor is quoted dollars."""
-    for l in lines:
+    """The product's own price is printed under its "REF. ..." line. '$ 1.965,00' (European separators) -> 1965.0; the US visitor is quoted dollars."""
+    start = next((i for i, l in enumerate(lines) if l.startswith("REF. ")), None)
+    for l in (lines[start:start + 4] if start is not None else []):
         m = re.fullmatch(r"\$\s?([\d.]+),(\d\d)", l)
         if m: return float(m[1].replace(".", "") + "." + m[2])
     return None
@@ -56,14 +58,12 @@ def product(url, page, lines):
     h1 = soup.find("h1")
     name = h1.get_text(" ", strip=True) if h1 else ""
     if not name: return None
-    price = price_of(lines[lines.index(name):] if name in lines else lines)
+    price = price_of(lines)
     head = lines[:lines.index("Technical specifications")]
     buyable = any(l.lower() == "add to cart" for l in head) and not any(re.search(r"sold out|not available|notify me", l, re.I) for l in head)
-    imgs = []
-    for img in soup.find_all("img"):
-        src = img.get("data-src") or img.get("data-lazy") or img.get("src") or ""
-        if "/assets/media/" in src and re.search(r"/(product|prodott|articol|item)", src, re.I): imgs.append(urljoin(url, src))
-    imgs = list(dict.fromkeys(imgs))
+    main = soup.find("img", id="pdv2MainImg")                    # the big photo, then the gallery thumbnails (no alt text)
+    pics = ([main] if main else []) + [i for i in soup.find_all("img", alt="") if "/assets/media/upload/" in (i.get("src") or "")]
+    imgs = list(dict.fromkeys(urljoin(url, i["src"]) for i in pics if i.get("src") and "menu" not in i["src"].lower()))
     return {"title": name, "handle": url.rstrip("/").rsplit("/", 1)[-1], "tags": [], "product_type": "",
             "body_html": "".join(f"<p>{r}</p>" for r in spec_text(t)),
             "variants": [{"title": "Default Title", "price": price, "available": buyable}],
