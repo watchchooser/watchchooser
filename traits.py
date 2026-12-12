@@ -1,7 +1,6 @@
 """Facts about a listing that drive the finder's filters and badges: sold out, "Notify me" pages, men's / women's,
 pocket watches, solid gold, and archived models that can no longer be bought. Each rule runs on every brand."""
 import re
-from bs4 import BeautifulSoup
 
 NOTIFY = re.compile(r"^\W*(?:notify me|email me|tell me|alert me)\b(?:[^.!?]{0,40}\b(?:available|back|stock|restock\w*)\b)?[^.!?]{0,20}$|"
                     r"^\W*(?:notify when (?:available|back in stock)|back[- ]in[- ]stock (?:alert|notification)s?)\W*$", re.I)
@@ -19,6 +18,7 @@ def says_notify_me(page):
     """True when a product page shows a "Notify me" button: the maker is out of stock. Buttons hidden in the page's
     code (many shop themes carry one on every product) don't count."""
     if not page or not re.search(r"notify|back[- ]in[- ]stock|alert me|email me|tell me", page, re.I): return False
+    from bs4 import BeautifulSoup      # here, not at the top: the merge jobs load this file without it installed
     soup = BeautifulSoup(page, "html.parser")
     for tag in soup(["script", "style", "noscript"]): tag.decompose()
     for el in soup.find_all(["button", "a", "input"]):
