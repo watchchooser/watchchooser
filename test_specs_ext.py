@@ -78,7 +78,7 @@ def test_release_date_is_not_a_date_complication():
     assert "date_fn" not in parse_extra("Release date: March 2025. Ships by end of month.")
 
 def test_derive_na_drops_entries_with_values():
-    assert derive_na({"mov": "Quartz", "pr": 12}).get("na") == ["freq", "hand_wind"]
+    assert derive_na({"mov": "Quartz", "pr": 12}).get("na") == ["freq", "hacking", "hand_wind"]
 
 def test_calibre_from_title_only_when_unambiguous():
     assert enrich_record({"name": "Field Watch NH35 Automatic"})["mov_model"] == "NH35"

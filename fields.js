@@ -12,7 +12,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const yesNo = v => v === true ? "Yes" : v === false ? "No" : v;
 const FIELDS = [
  // group, key, label, type, unit
- ["Identity", "ref", "Reference", "str"], ["Identity", "limited", "Limited edition", "num", "pieces"],
+ ["Identity", "ref", "Reference", "str"], ["Identity", "kind", "Watch type", "str"], ["Identity", "gender", "Men's / women's", "str"], ["Identity", "limited", "Limited edition", "num", "pieces"],
  ["Case", "size", "Case diameter", "num", "mm"], ["Case", "l2l", "Lug to lug", "num", "mm"], ["Case", "thick", "Thickness", "num", "mm"],
  ["Case", "lug", "Lug width", "num", "mm"], ["Case", "weight", "Total weight", "num", "g"], ["Case", "shape", "Case shape", "str"],
  ["Case", "mat", "Case material", "str"], ["Case", "caseback", "Caseback", "str"], ["Case", "caseback_screw", "Screw-down caseback", "bool"],
@@ -21,7 +21,7 @@ const FIELDS = [
  ["Dial", "display", "Display (analog / digital)", "str"], ["Dial", "dial_color", "Dial color", "list"], ["Dial", "dial_mat", "Dial material", "str"], ["Dial", "markers", "Numerals & markers", "list"],
  ["Dial", "date_fn", "Day / date", "str"],
  ["Movement", "mov", "Movement type", "str"], ["Movement", "mov_model", "Movement (calibre)", "str"], ["Movement", "mov_maker", "Movement maker", "str"],
- ["Movement", "freq", "Frequency", "num", "bph"], ["Movement", "pr", "Power reserve", "num", "h"], ["Movement", "hand_wind", "Hand winding", "bool"],
+ ["Movement", "freq", "Frequency", "num", "bph"], ["Movement", "pr", "Power reserve", "num", "h"], ["Movement", "hand_wind", "Hand winding", "bool"], ["Movement", "hacking", "Hacking seconds", "bool"],
  ["Movement", "battery", "Battery life", "num", "years"],
  ["Functions", "comps", "Complications", "list"],
  ["Strap", "strap", "Strap / bracelet", "list"], ["Strap", "micro_adj", "Micro-adjustment", "bool"],

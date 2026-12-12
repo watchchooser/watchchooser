@@ -184,6 +184,10 @@ CALIBRES = [
     (r"\bF6722\b", _c("Orient", "Automatic", 21600, 40, True, "day-date")),
 ]
 
+# calibres whose maker publishes a stop-seconds (hacking) function; anything else stays unknown unless the page says
+HACKS = re.compile(r"NH3\d|NH7\d|[46]R[357]\d|6R[15]\d|8L35|^9[0-9]{3}$|9015|9039|9075|9019|90S[56]|8315|2824|2836|2892|2671|2804|775[03]|"
+                   r"SW ?[2-5]\d0|P024|PT5000|G100|Powermatic|C07|H-?10|3235|3230|3285|8800|8900|MT56", re.I)
+
 # Calibre names distinctive enough to trust when they appear in a product title.
 NAME_CALIBRE = (r"\bNH3[4-9]A?\b|\bNH7[02]A?\b|\b[46]R3[56]\b|\b6R15\b|\b6R54\b|\b8L35\b|\bVH31\b|\bVK6[1-8]\b|"
                 r"\bSW ?[235][0-3]0(?:-1)?\b|\bPT5000\b|(?:ETA|Miyota|Valjoux)\s?\d{4}(?:-\d)?\b|\bG100\b")
@@ -257,6 +261,9 @@ def parse_extra(t, title="", base=None):
         if v is not None: s[key] = v
     if re.search(r"no hand[- ]?wind|cannot be (?:hand|manually)[- ]?wound|non[- ]hand[- ]?wind", low): s["hand_wind"] = False
     elif re.search(r"hand[- ]?wind(?:ing)?|manual(?:ly)?[- ]?wind(?:ing)?|hand[- ]?wound|can be wound by hand", low): s["hand_wind"] = True
+    if re.search(r"no hack|non[- ]hack|(?:does not|doesn't|do not|don't|cannot|can't) hack|without hack|no stop[- ]seconds?", low): s["hacking"] = False
+    elif re.search(r"\bhack(?:ing|s)?\b[- ]*(?:seconds?|second[- ]hand|function|feature|mechanism|movement|device)|(?:seconds?|second[- ]hand) hack|"
+                   r"\bhack(?:ing)?\b[^.\n]{0,30}\bwind|\bwind[^.\n]{0,30}\bhacking\b|stop[- ]seconds?\b|stop second|second[- ]hand stops", low): s["hacking"] = True
     if re.search(r"spring drive", low): s["mov"] = "Spring Drive"
     elif re.search(r"meca[- ]?quartz|mecha[- ]?quartz|mechaquartz", low): s["mov"] = "Meca-quartz"
     elif re.search(r"\bsolar\b|eco[- ]drive|light[- ]powered|solar[- ]powered", both, re.I): s["mov"] = "Solar"
@@ -285,8 +292,8 @@ def derive_na(rec):
     """List the attributes that cannot exist for this watch (and are not already set)."""
     na = set(rec.get("na") or [])
     mov = rec.get("mov")
-    if mov in ("Quartz", "Meca-quartz"): na |= {"pr", "hand_wind", "freq"}
-    if mov == "Solar": na |= {"hand_wind", "freq", "battery"}
+    if mov in ("Quartz", "Meca-quartz"): na |= {"pr", "hand_wind", "freq", "hacking"}
+    if mov == "Solar": na |= {"hand_wind", "freq", "battery", "hacking"}
     if mov in ("Automatic", "Manual", "Kinetic", "Spring Drive"): na.add("battery")
     if mov == "Spring Drive": na.add("freq")
     straps = set(rec.get("strap") or [])
@@ -314,6 +321,7 @@ def enrich_record(rec):
         src = "calibre:" + cal
         for k in ("mov_maker", "freq", "pr", "hand_wind"):
             _set(rec, k, spec[k], src)
+        if HACKS.search(cal): _set(rec, "hacking", True, src)
         if spec["mov"] and (rec.get("mov") in (None, "") or (rec.get("mov") == "Quartz" and spec["mov"] == "Meca-quartz")):
             rec["mov"] = spec["mov"]; rec.setdefault("src", {})["mov"] = src
         if spec["_date"] == "none": _set(rec, "date_fn", "No date", src)
