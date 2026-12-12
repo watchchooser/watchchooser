@@ -95,3 +95,12 @@ def test_calibre_values_are_refreshed_and_sw200_versions_differ():
     assert enrich_record({"name": "B", "mov_model": "Sellita SW200-2"})["pr"] == 65
     assert enrich_record({"name": "C", "mov_model": "Sellita SW200"})["pr"] == 38
     assert enrich_record({"name": "D", "mov_model": "Sellita SW200-1", "pr": 38})["pr"] == 38      # the maker's own figure stays
+
+
+def test_calibres_16_to_50():
+    def cal(m): return calibre_for(m)[1] or {}
+    assert cal("Ronda 515.24H")["_comps"] == ["GMT"]
+    assert cal("Ronda 515")["battery"] == 3.8 and cal("Ronda 5152")["battery"] is None
+    assert cal("VALJOUX7750")["jewels"] == 25 and cal("ETA2892-A2")["pr"] == 50
+    assert cal("Sellita SW330-2")["pr"] == 56 and cal("Sellita SW330")["pr"] is None
+    assert cal("Sellita SW510")["jewels"] == 27 and cal("2315")["mov_h"] == 4.15
