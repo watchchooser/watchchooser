@@ -74,7 +74,7 @@ def test_build_writes_crawlable_site(tmp_path):
         if f == tmp_path / "browse/index.html": continue
         assert not set(_re.findall(r'href="([^"#?]+)"', f.read_text())) & lp, f
     one = (tmp_path / sorted(published)[0].strip("/") / "index.html").read_text()
-    assert _re.search(r"</h1>\s*<h2>At a glance</h2>", one)          # nothing between the heading and At a glance
+    assert _re.search(r"</h1>\s*<h2>At a Glance</h2>", one)          # nothing between the heading and At a glance
     assert (tmp_path / "404.html").exists() and not (tmp_path / "_routes.json").exists()
 
 
@@ -194,7 +194,7 @@ def test_blog_page_shells_and_crawler_files(tmp_path):
         t = (tmp_path / "_tpl" / f"{name}.html").read_text()
         for tok in ("__WC_TITLE__", "__WC_DESC__", "__WC_BODY_HTML__", "__WC_HEAD_HTML__", "__WC_SUB__"):
             assert tok in t, (name, tok)
-        assert '<link rel="canonical" href="https://watchchooser.com/blog/__WC_SUB__">' in t and 'href="/blog/">News</a>' in t and 'href="/blog/">Watch news</a>' in t
+        assert '<link rel="canonical" href="https://watchchooser.com/blog/__WC_SUB__">' in t and 'href="/blog/">News</a>' in t and 'href="/blog/">Watch News</a>' in t
     assert '"@type":"BreadcrumbList"' in (tmp_path / "_tpl" / "blog-post.html").read_text()
     assert "Disallow: /_tpl/" in (tmp_path / "robots.txt").read_text()
     assert "/_tpl/*\n  X-Robots-Tag: noindex" in (tmp_path / "_headers").read_text()

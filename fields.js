@@ -263,10 +263,10 @@ function openCorrection(w, field) {
  dlg.className = "corr";
  const opts = FIELDS.map(f => `<option value="${f.k}"${f.k === field ? " selected" : ""}>${esc(f.group + " · " + f.label)}</option>`).join("");
  dlg.innerHTML = `<form method="dialog" class="cf" novalidate>
-  <h2>Suggest a correction</h2><p class="cw">${esc(w.brand)} ${esc(w.name)}</p>
+  <h2>Suggest a Correction</h2><p class="cw">${esc(w.brand)} ${esc(w.name)}</p>
   <label>Attribute<select name="field" required>${opts}</select></label>
   <p class="cur">Currently listed: <b id="cfCur"></b></p>
-  <fieldset><legend>The correct value is…</legend>
+  <fieldset><legend>The Correct Value Is…</legend>
    <label class="rad"><input type="radio" name="state" value="value" checked> A specific value</label>
    <label class="rad"><input type="radio" name="state" value="unknown"> Not published by the maker</label>
    <label class="rad"><input type="radio" name="state" value="na"> Not applicable to this watch</label></fieldset>
@@ -316,7 +316,7 @@ function openCorrection(w, field) {
    const r = await fetch("/api/corrections", {method: "POST", body: fd});
    const j = await r.json().catch(() => ({}));
    if (!r.ok) throw new Error(j.error || "The server said " + r.status);
-   form.innerHTML = `<h2>Thank you</h2><p>Your correction for <b>${esc(f.label)}</b> is in the review queue. Once it's checked against your source, the change goes live for everyone.</p><div class="cbtn"><button type="button" class="pri" id="cfOk">Done</button></div>`;
+   form.innerHTML = `<h2>Thank You</h2><p>Your correction for <b>${esc(f.label)}</b> is in the review queue. Once it's checked against your source, the change goes live for everyone.</p><div class="cbtn"><button type="button" class="pri" id="cfOk">Done</button></div>`;
    form.querySelector("#cfOk").onclick = () => dlg.close();
   } catch (x) { err.textContent = "Could not send: " + x.message; btn.disabled = false; btn.textContent = "Submit for review" }
  };

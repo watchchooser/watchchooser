@@ -38,7 +38,7 @@ async function index(env, url) {
   const link = n => "/blog/" + (q || n > 1 ? "?" + new URLSearchParams({ ...(q ? { q } : {}), ...(n > 1 ? { page: String(n) } : {}) }) : "");
   const items = results.map(p => `<li><article><h2><a href="/blog/${escHtml(p.slug)}/">${escHtml(p.title)}</a></h2>`
     + `<p class="post-meta">${dateTag(p.published_at)}</p>${p.summary ? `<p>${escHtml(p.summary)}</p>` : ""}</article></li>`).join("");
-  const body = `<main class="list-page blog"><h1>Watch news</h1>
+  const body = `<main class="list-page blog"><h1>Watch News</h1>
 <p class="lede">New releases, industry news and what it means when you are choosing a watch. Every post is read and approved by a person before it goes up.</p>
 <form class="blog-search" action="/blog/" method="get" role="search"><input type="search" name="q" value="${escHtml(q)}" placeholder="Search watch news" aria-label="Search watch news" maxlength="100"><button type="submit">Search</button></form>
 ${q ? `<p class="blog-found">${total ? `${total} post${total === 1 ? "" : "s"} match` : "No posts match"} “${escHtml(q)}”. <a href="/blog/">Show all news</a></p>` : ""}
@@ -47,7 +47,7 @@ ${pages > 1 ? `<nav class="pager" aria-label="Pages">${pageNo > 1 ? `<a href="${
 </main>`;
   const head = RSS_LINK + (q || pageNo > 1 ? '<meta name="robots" content="noindex,follow">' : "");
   const html = fillTemplate(await template(env, url, "blog-index"), {
-    TITLE: q ? `Search: ${q}` : "Watch news", DESC: "New watch releases and watch industry news, with links to compare the watches on Watch Chooser.",
+    TITLE: q ? `Search: ${q}` : "Watch News", DESC: "New watch releases and watch industry news, with links to compare the watches on Watch Chooser.",
     SUB: "", BODY_HTML: body, HEAD_HTML: head,
   });
   return new Response(html, { headers: HTML });

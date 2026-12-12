@@ -20,6 +20,7 @@ Fields
   parent  path of the broader landing (used for breadcrumbs and related links)
 """
 import re
+from titlecase import title_case
 
 def _v(w, k):
     v = w.get(k)
@@ -96,7 +97,20 @@ def size_copy(mm):
 # ---------------------------------------------------------------------------------------------- landings
 L = []
 def add(path, group, title, h1, desc, intro, f, parent=None, tips=None):
-    L.append(dict(path=path, group=group, title=title, h1=h1, desc=desc, intro=intro, f=f, parent=parent, tips=tips or []))
+    L.append(dict(path=path, group=title_case(group), title=title, h1=title_case(h1), desc=desc, intro=intro, f=f, parent=parent, tips=tips or []))
+
+add("/pocket-watches/", "By Type", "Pocket Watches: Specs, Sizes & Prices", "Pocket Watches",
+    "Compare {n} pocket watches by case size, thickness, material, movement and price.",
+    ["A pocket watch is carried in a pocket, usually on a chain, rather than worn on the wrist. Open-faced cases leave the dial uncovered, while hunter cases close a metal lid over it."],
+    lambda w: w.get("kind") == "Pocket watch")
+add("/mens-watches/", "By Type", "Men's Watches: Specs, Sizes & Prices", "Men's Watches",
+    "Compare {n} watches that makers list for men or as unisex, by size, thickness, movement and price.",
+    ["These are watches the maker describes as men's or unisex. Many makers don't label their watches either way, so the case size and lug-to-lug filters are a good guide to how a watch will wear."],
+    lambda w: w.get("gender") in ("Men's", "Unisex"))
+add("/womens-watches/", "By Type", "Women's Watches: Specs, Sizes & Prices", "Women's Watches",
+    "Compare {n} watches that makers list for women or as unisex, by size, thickness, movement and price.",
+    ["These are watches the maker describes as women's or unisex. Many makers don't label their watches either way, so the case size and lug-to-lug filters are a good guide to how a watch will wear."],
+    lambda w: w.get("gender") in ("Women's", "Unisex"))
 
 G = "By case material"
 add("/materials/titanium/", G, "Titanium Watches: Specs, Sizes & Prices", "Titanium watches",

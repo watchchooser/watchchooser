@@ -99,26 +99,28 @@ footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font:12
 .cleartop{display:none}@media(max-width:760px){.cleartop:not([hidden]){display:inline-block}}
 </style>
 <link rel="stylesheet" href="/theme.css"><script src="/analytics.js" defer></script></head><body>
-<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/blog/">News</a><a href="/advanced.html">Advanced</a><a href="/compare.html">Compare</a></nav></header>
+<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch Finder</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/blog/">News</a><a href="/advanced.html">Advanced</a><a href="/compare.html">Compare</a></nav></header>
 <form class="topsearch" id="topsearch" action="/" method="get" role="search"><input type="search" name="q" id="tq" placeholder="Search watches: brand, model, colour, dial…" aria-label="Search all watches" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></form>
-<header><h1>Watch Chooser: find a watch by its specs</h1><p>Filter thousands of watches from hundreds of brands by case size, lug-to-lug, thickness, lug width, material, movement, complications and more. Pick up to 4 to compare side by side. <a href="/browse/">Collections</a> · <a href="/brands/">All brands</a> · <a href="/advanced.html">Advanced search</a></p></header>
+<header><h1>Watch Chooser: Find a Watch by Its Specs</h1><p>Filter thousands of watches from hundreds of brands by case size, lug-to-lug, thickness, lug width, material, movement, complications and more. Pick up to 4 to compare side by side. <a href="/browse/">Collections</a> · <a href="/brands/">All brands</a> · <a href="/advanced.html">Advanced search</a></p></header>
 <main>
 <aside id="f"></aside>
 <section><div class="bar"><span id="count"></span><button type="button" id="clearTop" class="fbtn cleartop" hidden>Clear filters</button><button type="button" id="copyLink" class="fbtn" title="Copy a link to this exact search">Copy link</button><button type="button" id="fbtn" class="fbtn" aria-controls="f" aria-expanded="false">Filters<span id="fcount"></span></button><select id="sort" aria-label="Sort watches"><option value="rnd">Sort: Random</option><option value="name">Sort: Brand</option><option value="co">Sort: Country of origin</option><option value="sa">Case size: small to large</option><option value="sd">Case size: large to small</option><option value="pa">Price: low to high</option></select></div><div class="grid" id="grid"></div></section>
 </main>
 <!--SEO:BROWSE-->
-<footer>Specs were collected from each manufacturer's product pages and the Microbrand Atlas listing. <i>Unknown</i> means the maker hasn't published it or we haven't found it yet; <b>N/A</b> means the attribute doesn't apply to that watch (no battery in an automatic, for example). Spotted a mistake? Open any watch and choose “Suggest a correction”. Always confirm on the maker's site before buying. Questions, ideas or a missing brand? <a href="/feedback/">Send us feedback</a>.<nav class="footnav" aria-label="Footer"><div><h4>Explore</h4><a href="/">Watch finder</a><a href="/browse/">Collections</a><a href="/brands/">All brands</a><a href="/compare.html">Compare</a><a href="/blog/">Watch news</a></div><div><h4>Watch Chooser</h4><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/for-brands/">For brands</a></div><div><h4>Legal</h4><a href="/terms/">Terms of use</a><a href="/privacy/">Privacy policy</a><a href="/disclosure/">Advertising &amp; affiliate disclosure</a></div></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p></footer>
+<footer><p class="fnote">Specs come from makers' own pages and may be out of date: confirm on the maker's site before buying. <a href="/feedback/">Send feedback</a></p><nav class="footnav" aria-label="Footer"><div><h4>Explore</h4><a href="/">Watch Finder</a><a href="/browse/">Collections</a><a href="/brands/">All Brands</a><a href="/compare.html">Compare</a><a href="/blog/">Watch News</a><a href="/stats/">Statistics</a></div><div><h4>Watch Chooser</h4><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/for-brands/">For Brands</a></div><div><h4>Legal</h4><a href="/terms/">Terms of Use</a><a href="/privacy/">Privacy Policy</a><a href="/disclosure/">Advertising &amp; Affiliate Disclosure</a></div></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p></footer>
 <script>
 let W=[];
 const X={};  // extended filters: key -> Set | value
 const BANDS_PR=[[0,40,"Under 40 h"],[40,60,"40–59 h"],[60,80,"60–79 h"],[80,100,"80–99 h"],[100,Infinity,"100 h and up"]];
 const BANDS_WT=[[0,80,"Under 80 g"],[80,100,"80–99 g"],[100,120,"100–119 g"],[120,150,"120–149 g"],[150,Infinity,"150 g and up"]];
+const titleCase=s=>s.replace(/(^| )([a-z])/g,(m,a,b,i,t)=>/^(a|an|and|at|by|for|of|on|or|the|to|with|mm)\b/.test(t.slice(i+a.length))&&i?m:a+b.toUpperCase());
 const XF=[
+ {k:"gender",kind:"multi",label:"Men's / Women's",top:1},{k:"kind",kind:"multi",label:"Watch type",top:1},
  {k:"dial_color",kind:"multi"},{k:"mov_maker",kind:"multi"},{k:"crystal",kind:"multi"},{k:"caseback",kind:"multi"},
  {k:"screw_crown",kind:"bool",label:"Screw-down crown"},{k:"caseback_screw",kind:"bool",label:"Screw-down caseback"},
  {k:"bezel",kind:"multi"},{k:"date_fn",kind:"multi"},{k:"pr",kind:"band",label:"Power reserve",bands:BANDS_PR},
  {k:"freq",kind:"multi",label:"Frequency",fmt:v=>Number(v).toLocaleString()+" bph"},
- {k:"hand_wind",kind:"bool",label:"Can be hand-wound"},{k:"strap",kind:"multi"},{k:"micro_adj",kind:"bool",label:"Micro-adjustable clasp"},
+ {k:"hand_wind",kind:"bool",label:"Can be hand-wound"},{k:"hacking",kind:"bool",label:"Hacking seconds"},{k:"strap",kind:"multi"},{k:"micro_adj",kind:"bool",label:"Micro-adjustable clasp"},
  {k:"weight",kind:"band",label:"Total weight",bands:BANDS_WT},
  {k:"shape",kind:"multi"},{k:"dial_mat",kind:"multi"},{k:"markers",kind:"multi"},{k:"crystal_shape",kind:"multi"}];
 const S={unk:false,brand:new Set(),brandEx:new Set(),mat:new Set(),country:new Set(),lug:new Set(),mov:new Set(),disp:new Set(),comp:new Set(),wrb:new Set(),cal:new Set(),min:36,max:48,tmin:4,tmax:20,pmin:0,pmax:0,l2lmin:40,l2l:56,wr:0,q:""};
@@ -173,8 +175,8 @@ function refreshMs(){
  });
 }
 function extSection(){
- const parts=XF.map(f=>{
-  const label=f.label||WC.BY_KEY[f.k].label;
+ const parts=XF.filter(f=>!f.top).map(f=>{
+  const label=titleCase(f.label||WC.BY_KEY[f.k].label);
   if(f.kind==="bool")return W.some(w=>w[f.k]===true)?`<label class="o"><input type="checkbox" data-x="${f.k}"${X[f.k]===true?" checked":""}> ${esc(label)}</label>`:"";
   if(f.kind==="band")return W.some(w=>w[f.k]!=null)?msHTML("x",f.k,label,f.bands.map(b=>[b[2],b[2]])):"";
   const vals=xVals(f.k);if(!vals.length)return"";
@@ -189,7 +191,8 @@ function xok(w){for(const f of XF){const want=X[f.k];if(want==null)continue;cons
  const v=w[f.k];
  if(f.kind==="bool"){if(v!==true)return false}
  else if(f.kind==="band"){if(!f.bands.some(b=>want.has(b[2])&&+v>=b[0]&&+v<b[1]))return false}
- else{const arr=(Array.isArray(v)?v:[v]).map(String);if(![...want].some(x=>arr.includes(x)))return false}}
+ else{const arr=(Array.isArray(v)?v:[v]).map(String);if(f.k==="gender"&&v==="Unisex")arr.push("Men's","Women's");   // unisex suits both
+  if(![...want].some(x=>arr.includes(x)))return false}}
  return true}
 function buildFilters(){
 bounds();
@@ -203,18 +206,20 @@ const lugOpts=LUG_GROUPS.map(([lo,hi,label])=>({label,items:lugKeys.filter(k=>k>
 const dual=(title,lo,hi,vlo,vhi,mn,mx,a,b,al)=>`<h3>${title}</h3><div class="row"><span><b id="v${lo}">${vlo}</b> mm</span><span><b id="v${hi}">${vhi}</b> mm</span></div><div class="dual"><input type="range" id="${lo}" min="${mn}" max="${mx}" step="0.5" value="${vlo}" aria-label="Minimum ${al}"><input type="range" id="${hi}" min="${mn}" max="${mx}" step="0.5" value="${vhi}" aria-label="Maximum ${al}"></div>`;
 f.innerHTML=`<h3>Search</h3><input type="search" id="q" placeholder="Brand, model or color" aria-label="Search watches" style="width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit">`
 +brandSection()
++(W.some(w=>w.gender)?msHTML("x","gender","Men's / Women's",[["Men's","Men's"],["Women's","Women's"]],"Unisex watches show in both"):"")
++(W.some(w=>w.kind==="Pocket watch")?msHTML("x","kind","Watch Type",[["Wristwatch","Wristwatch"],["Pocket watch","Pocket watch"]]):"")
 +`<h3>Price (US$)</h3><div class="row"><span><b id="vpi0">${pLabel(pIdx(S.pmin,0),0)}</b></span><span><b id="vpi1">${pLabel(pIdx(S.pmax,1),1)}</b></span></div><div class="dual"><input type="range" id="pi0" min="0" max="${PTOP}" step="1" value="${pIdx(S.pmin,0)}" aria-label="Minimum price"><input type="range" id="pi1" min="0" max="${PTOP}" step="1" value="${pIdx(S.pmax,1)}" aria-label="Maximum price"></div>`
-+msHTML("s","country","Country of origin",uniq("country").map(v=>[v,v]))
-+dual("Case size","min","max",S.min,S.max,SZ0,SZ1,0,0,"case diameter")
++msHTML("s","country","Country of Origin",uniq("country").map(v=>[v,v]))
++dual("Case Size","min","max",S.min,S.max,SZ0,SZ1,0,0,"case diameter")
 +dual("Thickness","tmin","tmax",S.tmin,S.tmax,TH0,TH1,0,0,"thickness")
-+dual("Lug-to-lug","l2lmin","l2l",S.l2lmin,S.l2l,LL0,LL1,0,0,"lug-to-lug")
-+msHTML("s","mat","Case material",uniq(0,matOf).map(v=>[v,v]))
-+msHTML("s","lug","Lug width",lugOpts)
++dual("Lug-to-Lug","l2lmin","l2l",S.l2lmin,S.l2l,LL0,LL1,0,0,"lug-to-lug")
++msHTML("s","mat","Case Material",uniq(0,matOf).map(v=>[v,v]))
++msHTML("s","lug","Lug Width",lugOpts)
 +msHTML("s","disp","Display",uniq("display").map(v=>[v,v]))
 +msHTML("s","mov","Movement",uniq(0,movOf).map(v=>[v,v]))
 +msHTML("s","cal","Calibre",calOpts)
 +msHTML("s","comp","Complications",comps.map(v=>[v,v]),"Watches must have all you select")
-+msHTML("s","wrb","Water resistance",WR_BANDS.map(b=>[String(b[0]),b[2]]))
++msHTML("s","wrb","Water Resistance",WR_BANDS.map(b=>[String(b[0]),b[2]]))
 +extSection()
 +`<label class="o unk"><input type="checkbox" id="unk"${S.unk?" checked":""}> Also show watches where a filtered spec is unknown</label><button id="reset">Reset filters</button> <a href="/advanced.html">Advanced search →</a>`;
  syncControls();
