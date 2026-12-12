@@ -290,7 +290,7 @@ function okv(w,txt){const un=S.unk;
 &&(!S.comp.size||[...S.comp].every(c=>(w.comps||[]).includes(c)))
 &&(!S.wrb.size||(w.wr==null?un:wrIn(w.wr)))&&(!S.wr||(w.wr==null&&un)||(w.wr||0)>=S.wr)&&xok(w)}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const row=(k,v,cls)=>`<span>${k}</span><b${cls?` class="${cls}"`:""}>${v==null||v===""?"—":esc(v)}</b>`;
+const row=(k,v,cls,extra)=>`<span>${k}</span><b${cls?` class="${cls}"`:""}>${v==null||v===""?"—":esc(v)}${extra||""}</b>`;
 const srow=(w,k,label)=>WC.state(w,k)==="unknown"?"":`<span>${label}</span><b>${WC.cell(w,k)}</b>`;   // unknown attributes are left off the cards
 function art(){return `<svg viewBox="0 0 120 150" width="110" height="136" aria-hidden="true"><rect x="40" y="0" width="40" height="150" rx="8" fill="var(--line)"/><circle cx="60" cy="75" r="38" fill="var(--card)" stroke="var(--acc)" stroke-width="5"/><circle cx="60" cy="75" r="28" fill="var(--chip)"/><path d="M60 75V55M60 75l12 8" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>`}
 const ART=art().replace(/'/g,"&#39;");
@@ -312,7 +312,7 @@ function cardHTML(w,k){
   return `<button type="button" class="sw${n?"":" on"}" data-w="${k}" data-v="${j}" aria-pressed="${n?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div>${extra>0?`<a class="vmore" href="${esc(linkFor(w,m))}">+${extra} more variant${extra>1?"s":""} — view all →</a>`:""}<div class="vn">${esc(vLabel(mv))}</div>`:"";
  const first=vsAll?mv.price:null;
  return `<article class="card"><a class="pic" href="${esc(linkFor(w,m))}" aria-label="View details for ${esc(w.brand+" "+w.name)}">${picHTML(w,(vsAll&&(mv.image||mv.image_url))||w.image||w.image_url)}</a><div class="bd"><div class="br"><a class="bl" href="${WC.brandUrl(w.brand)}">${esc(w.brand)}</a></div><a class="nm" href="${esc(linkFor(w,m))}">${esc(w.name)}</a>${WC.correctedBadge(w)}${sw}
-<div class="sp">${srow(vw,"country","Country")}${srow(vw,"size","Case size")}${srow(vw,"l2l","Lug to lug")}${srow(vw,"thick","Thickness")}${srow(vw,"lug","Lug width")}${srow(vw,"mat","Material")}${srow(vw,"mov","Movement")}${srow(vw,"wr","Water res.")}${(first??w.price)==null?"":row("Price",priceStr(w,first??w.price),"pv")}</div>
+<div class="sp">${srow(vw,"country","Country")}${srow(vw,"size","Case size")}${srow(vw,"l2l","Lug to lug")}${srow(vw,"thick","Thickness")}${srow(vw,"lug","Lug width")}${srow(vw,"mat","Material")}${srow(vw,"mov","Movement")}${srow(vw,"wr","Water res.")}${WC.priceText(w)?row("Price",WC.priceText(w),"pv",WC.soldOutBadge(w)):""}</div>
 <div class="tg">${vw.display&&vw.display!=="Analog"?`<span>${esc(vw.display)}</span>`:""}${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}</div><div class="cact"><button type="button" class="cmpb" data-cmp="${esc(w.id)}" aria-pressed="${WC.cmpGet().includes(w.id)}">${WC.cmpGet().includes(w.id)?"✓ Comparing":"+ Compare"}</button><a class="maker" href="${esc(w.url)}" target="_blank" rel="noopener">Maker's site →</a></div></div></article>`}
 function activeFilters(){let n=S.brand.size+S.brandEx.size+S.mat.size+S.country.size+S.lug.size+S.mov.size+S.disp.size+S.comp.size+S.wrb.size+S.cal.size+(S.wr?1:0)+(S.q?1:0);
  if(S.min>SZ0||S.max<SZ1)n++;if(S.tmin>TH0||S.tmax<TH1)n++;if(S.pmin||S.pmax)n++;if(S.l2lmin>LL0||S.l2l<LL1)n++;
@@ -333,7 +333,6 @@ $("grid").addEventListener("click",e=>{if(e.target.id==="moreBtn"){SHOW+=PAGE;re
  card.querySelectorAll(".sw").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
  card.querySelector(".pic").innerHTML=picHTML(w,v.image||v.image_url||w.image||w.image_url);
  card.querySelector(".vn").textContent=vLabel(v);
- card.querySelector(".pv").textContent=priceStr(w,v.price??w.price)??"—";
  card.querySelectorAll("a.pic,a.nm,a.vmore").forEach(a=>a.href=linkFor(w,+b.dataset.v))});
 buildFilters();
 // top search bar: same search as the sidebar box; ?q= comes from the search bar on other pages

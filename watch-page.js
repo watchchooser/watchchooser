@@ -16,7 +16,7 @@
  WC.mountTray([w]);
  const vs = w.variants || [];
  const img = v => v.image ? "/" + v.image.replace(/^\//, "") : v.image_url || (w.image ? "/" + w.image.replace(/^\//, "") : w.image_url);
- const priceStr = p => p == null ? "" : (w.currency && w.currency !== "USD" ? w.currency + " " : "$") + Number(p).toLocaleString() + (w.currency && w.currency !== "USD" && w.fx ? " ($" + Math.round(p * w.fx).toLocaleString() + ")" : "");
+ const ranged = new Set(vs.map(v => v.price).filter(Boolean)).size > 1;
  let cur = 0;
  const link = v => v.url || w.url;
  const preload = i => { const v = vs[i]; if (v && img(v)) new Image().src = img(v) };
@@ -29,8 +29,7 @@
   const m = $("mainImg"); if (m && img(v)) { m.src = img(v); m.alt = w.brand + " " + v.name }
   const cl = $("carLink"); if (cl) cl.href = link(v);
   car.sync(i); preload((i + 1) % vs.length); preload((i - 1 + vs.length) % vs.length);
-  if ($("vn")) $("vn").textContent = v.name + (v.available === false ? " · sold out" : "");
-  if ($("price")) $("price").textContent = priceStr(v.price ?? w.price);
+  if ($("vn")) $("vn").textContent = v.name + (ranged && v.price ? " · " + WC.money(w, v.price) : "") + (v.available === false ? " · sold out" : "");
   const mk = $("makerLink"); if (mk) mk.href = link(v);
   const vw = WC.vview(w, i);
   document.querySelectorAll("[data-k]").forEach(el => { if (el.tagName === "TD" || el.tagName === "DD") el.innerHTML = WC.cell(vw, el.dataset.k) });

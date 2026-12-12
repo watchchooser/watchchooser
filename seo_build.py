@@ -102,7 +102,18 @@ FIELDS = load_fields() if pathlib.Path("fields.js").exists() else []
 BY_KEY = {f["k"]: f for f in FIELDS}
 
 def price_str(w, p=None):
-    p = w.get("price") if p is None else p
+    """One amount; with no amount given, the watch's price, or "low – high" when its variants are priced differently."""
+    if p is None:
+        ps = [float(v["price"]) for v in (w.get("variants") or []) if v.get("price") and float(v["price"]) > 0]
+        if ps and min(ps) != max(ps):
+            cur = w.get("currency")
+            foreign = bool(cur and cur != "USD")
+            a = lambda n, pre: pre + (f"{n:,.0f}" if n.is_integer() else f"{n:,.2f}")
+            out = a(min(ps), cur + " " if foreign else "$") + " – " + a(max(ps), "" if foreign else "$")
+            if foreign and w.get("fx"):
+                out += f" (${min(ps) * w['fx']:,.0f} – ${max(ps) * w['fx']:,.0f})"
+            return out
+        p = ps[0] if ps else w.get("price")
     if p in (None, ""):
         return ""
     cur = w.get("currency")
@@ -112,6 +123,9 @@ def price_str(w, p=None):
     if foreign and w.get("fx"):
         out += f" (${n * w['fx']:,.0f})"          # approximate USD, shown beside prices in other currencies
     return out
+
+def sold_badge(w):
+    return ' <span class="soldout">Sold out</span>' if w.get("sold_out") else ""
 
 def fmt(w, k):
     """Python port of WC.fmt in fields.js (keep in step)."""
@@ -394,7 +408,7 @@ def card(w, eager=False):
     img = (f'<img src="{esc(pic)}" alt="{esc(display_name(w))}" width="220" height="160" decoding="async"{" fetchpriority=\"high\"" if eager else " loading=\"lazy\""}>' if pic else "")
     return (f'<article class="card"><a class="pic" href="{esc(w["p"])}" tabindex="-1" aria-hidden="true">{img}</a><div class="bd"><div class="br"><a href="/brands/{slug(w["brand"])}/">{esc(w["brand"])}</a></div>'
             f'<a class="nm" href="{esc(w["p"])}">{esc(w["name"])}</a><dl class="sp">' + "".join(f"<dt>{esc(a)}</dt><dd>{esc(b)}</dd>" for a, b in specs)
-            + "</dl>" + (f'<div class="price">{esc(price_str(w))}</div>' if has(w, "price") else "") + "</div></article>")
+            + "</dl>" + (f'<div class="price">{esc(price_str(w))}{sold_badge(w)}</div>' if has(w, "price") or w.get("sold_out") else "") + "</div></article>")
 
 def a_list(items):
     return '<ul class="links">' + "".join(f'<li><a href="{esc(u)}">{esc(t)}</a>{f" <span>{esc(c)}</span>" if c else ""}</li>' for t, u, c in items) + "</ul>"
@@ -549,6 +563,11 @@ def offers_html(w):
         f'<li><a href="{esc(o["url"])}" target="_blank" rel="noopener">{esc(o["store"])}</a> '
         f'{"from " if o.get("from") else ""}{esc(price_str({"currency": o.get("currency")}, o["price"]))}</li>' for o in rows) + "</ul>")
 
+def vprice(w, v):
+    """" · $950" after a variant's name, when the variants are priced differently."""
+    ps = {x.get("price") for x in w.get("variants") or [] if x.get("price")}
+    return f" · {price_str(w, v['price'])}" if len(ps) > 1 and v.get("price") else ""
+
 def watch_page(w, bslug, brand_pages, bucket, insights, published):
     core = display_name(w)
     twin = f" ({w['_twin']})" if w.get("_twin") else ""
@@ -579,7 +598,6 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
     variants = w.get("variants") or []
     vlist = variants or [dict(name=w["name"], image=w.get("image"), image_url=w.get("image_url"), price=w.get("price"))]
     main_img = img_of(w, vlist[0])
-    price0 = vlist[0].get("price") if vlist[0].get("price") is not None else w.get("price")
     sw = ""
     if len(variants) > 1:
         label = (w.get("option_names") or ["Variants"])[0]
@@ -587,7 +605,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
               f'<div class="vs" role="group" aria-label="{esc(label)}">' + "".join(
                   f'<button type="button" class="sw{" on" if j == 0 else ""}" data-v="{j}" aria-pressed="{"true" if j == 0 else "false"}" title="{esc(v.get("name"))}" aria-label="{esc(v.get("name"))}">'
                   + (f'<img src="{esc(img_of(w, v))}" alt="{esc(v.get("name") or core)}" loading="lazy" width="44" height="44">' if img_of(w, v) else esc(v.get("name"))) + "</button>" for j, v in enumerate(variants[:80]))
-              + "</div>" + f'<div class="vn" id="vn">{esc(variants[0].get("name"))}</div>')
+              + "</div>" + f'<div class="vn" id="vn">{esc(variants[0].get("name"))}{esc(vprice(w, variants[0]))}</div>')
     key = "".join(f'<dt>{esc(BY_KEY[k]["label"])}</dt><dd data-k="{k}">{cell(w, k)}</dd>' for k in ("country", "size", "l2l", "thick", "lug", "mat", "mov", "wr") if k in BY_KEY)
     tags = "".join(f'<span>{esc(c)}</span>' for c in (w.get("comps") or []))
     groups = list(dict.fromkeys(f["group"] for f in FIELDS))
@@ -603,7 +621,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
                 + "</div>")
     body = (f'<main class="watch"><header class="wh"><div class="br"><a href="/brands/{slug(w["brand"])}/">{esc(w["brand"])}</a></div><h1>{esc(w["name"])}{esc(twin)}</h1></header>'
             f'<div class="wgrid"><div>' + car_html + ""
-            + sw + f'<div class="price" id="price">{esc(price_str(w, price0))}</div></div>'
+            + sw + f'<div class="price" id="price">{esc(price_str(w))}{sold_badge(w)}</div></div>'
             f'<div><dl class="keyspec">{key}</dl>' + (f'<div class="tg">{tags}</div>' if tags else "")
             + '<div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false" hidden>+ Add to compare</button><button type="button" id="fixBtn" hidden>Suggest a correction</button></div>'
             f'<a class="maker" id="makerLink" href="{esc(w["url"])}" target="_blank" rel="noopener">View on {esc(w["brand"])}\'s site →</a>' + offers_html(w) + "</div></div>"
@@ -615,7 +633,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
             + (f'<section><h2>More from {esc(w["brand"])}</h2><div class="grid">' + "".join(card(x) for x in same) + f'</div><p><a href="{esc(bpath)}">All {esc(w["brand"])} watches →</a></p></section>' if same else "")
             + (f'<section><h2>Similar watches from other brands</h2><div class="grid">' + "".join(card(x) for x in other) + "</div></section>" if other else "")
             + "</main>")
-    keep = ["id", "aka", "brand", "name", "url", "image", "image_url", "currency", "variants", "option_names", "na", "src", "us_verified", "offers", "fx"] + [f["k"] for f in FIELDS]
+    keep = ["id", "aka", "brand", "name", "url", "image", "image_url", "currency", "variants", "option_names", "na", "src", "us_verified", "offers", "fx", "sold_out"] + [f["k"] for f in FIELDS]
     data = {k: w[k] for k in keep if k in w}
     body += '\n<script type="application/json" id="wdata">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
     props = [{"@type": "PropertyValue", "name": BY_KEY[k]["label"], "value": fmt(w, k)} for k in ("size", "thick", "l2l", "lug", "mat", "wr", "mov", "mov_model", "pr", "crystal", "country") if k in BY_KEY and has(w, k)]

@@ -146,3 +146,6 @@ footer b,footer i{color:#fff}
   a.sitename{letter-spacing:.26em;font-size:14px;padding:14px 10px 12px}
   header.top{padding:13px 16px}header.top nav{gap:14px}
 }
+
+/* sold-out label beside a price */
+.soldout{display:inline-block;font:600 10.5px/1.6 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.6px;color:var(--bad,#a8402a);border:1px solid currentColor;border-radius:4px;padding:0 5px;vertical-align:middle;white-space:nowrap}

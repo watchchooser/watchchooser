@@ -38,7 +38,7 @@ function state(w, k) {
 }
 function fmt(w, k) {
  const f = BY_KEY[k], v = w[k];
- if (k === "price") return v == null ? "" : (w.currency && w.currency !== "USD" ? w.currency + " " : "$") + Number(v).toLocaleString() + (w.currency && w.currency !== "USD" && w.fx ? " ($" + Math.round(v * w.fx).toLocaleString() + ")" : "");
+ if (k === "price") return priceText(w);
  if (f && f.type === "bool") return yesNo(v);
  if (Array.isArray(v)) return v.join(", ");
  if (k === "freq") return Number(v).toLocaleString() + " bph (" + (v / 7200).toFixed(v % 7200 ? 1 : 0) + " Hz)";
@@ -388,5 +388,20 @@ const st = document.createElement("style"); st.textContent = css; document.head.
 document.addEventListener("compare-change", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 document.addEventListener("DOMContentLoaded", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 
-window.WC = {WR_BANDS, calKey, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
+/* Prices: one amount, or "low – high" when the variants are priced differently. */
+function money(w, v) {
+ const f = w.currency && w.currency !== "USD";
+ return (f ? w.currency + " " : "$") + Number(v).toLocaleString() + (f && w.fx ? " ($" + Math.round(v * w.fx).toLocaleString() + ")" : "");
+}
+function priceText(w) {
+ const ps = (w.variants || []).map(v => Number(v.price)).filter(p => p > 0);
+ if (!ps.length) return w.price == null ? "" : money(w, w.price);
+ const lo = Math.min(...ps), hi = Math.max(...ps);
+ if (lo === hi) return money(w, lo);
+ const f = w.currency && w.currency !== "USD", p = f ? w.currency + " " : "$";
+ return p + lo.toLocaleString() + " – " + (f ? "" : "$") + hi.toLocaleString() + (f && w.fx ? " ($" + Math.round(lo * w.fx).toLocaleString() + " – $" + Math.round(hi * w.fx).toLocaleString() + ")" : "");
+}
+const soldOutBadge = w => w.sold_out ? ' <span class="soldout">Sold out</span>' : "";
+
+window.WC = {money, priceText, soldOutBadge, WR_BANDS, calKey, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
 })();
