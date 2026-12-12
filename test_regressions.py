@@ -543,6 +543,7 @@ def test_seiko_is_read_deeper_than_the_default_and_spread_over_its_collections()
     import generic_adapter as G
     ov = G.brand_override("Seiko")
     assert ov.get("max_pages", 0) >= 400 and ov.get("spread") is True
+    assert G.brand_override("Armand Nicolet").get("max_pages") == 400                    # was cut off at exactly 150 pages
     assert G.brand_override("Some Microbrand") == {} and G.brand_override(None) == {}
 
 def test_only_names_one_brand_and_a_typo_stops_the_run(monkeypatch, tmp_path):
