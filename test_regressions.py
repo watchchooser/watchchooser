@@ -18,6 +18,7 @@ Earlier fixes already guarded in other files (kept there, listed here so this is
   one product at many URLs ....................... test_generic_adapter.py::test_generic_dedupes_the_same_product_at_several_urls
   Addiesdive quartz 'Chronograph, GMT' from the nav menu . test_regressions.py::test_shop_menu_complications_are_stripped, test_scraper.py::test_menu_links_are_not_specs
   Offer always InStock ........................... test_seo_build.py::test_offer_availability_follows_the_data
+  Seiko: 133 / 48 / 108 watches between scrapes, banner photos instead of the watch ... test_regressions.py (Seiko section, end of file)
 """
 import json, pathlib
 import pytest
@@ -497,3 +498,113 @@ def test_audit_flags_complication_claimed_by_whole_brand():
     ws = [W(f"Plain {i}", comps=["Moonphase"]) for i in range(10)]
     iss = audit.catalogue_checks(ws)
     assert any(i["check"] == "template" and "Moonphase" in i["detail"] for i in iss)
+
+
+# ------------------------------------------------------------------ Seiko: thin and unstable catalogue (Dec 2026)
+# The generic reader read the first 150 product links of a 16,000-link sitemap, in the order the site listed them that
+# day (Seiko showed 133, then 48, then 108 watches), and took og:image, which on seikowatches.com is a collection banner.
+def _seiko_page_with_banner(model="SPB323"):
+    import test_generic_adapter as T
+    html = T._seiko_html(model).replace(f"/us-en/-/media/{model}J1.png", "/us-en/-/media/Images/GlobalEn/Seiko/Home/products/kingseiko/KV_horizontal_0827.jpg")
+    photo = f"/us-en/-/media/Images/Product--Image/All/Seiko/2023/05/01/11/39/{model}J1/{model}J1.png?mh=1200&mw=1200"
+    return T.SEIKO_URL, html.replace("<h1>", f'<a href="{photo}"><img src="{photo}" alt="{model}J1"></a><img src="/us-en/-/media/Images/Banner/other.jpg"><h1>', 1), photo
+
+def test_page_photo_named_after_the_model_code_beats_the_og_image_banner():
+    import generic_adapter as G
+    url, html, photo = _seiko_page_with_banner()
+    d = G.product_from_page(url, html)
+    assert d["image_url"] == "https://www.seikowatches.com" + photo
+    assert "KV_horizontal" not in d["image_url"]
+
+def test_og_image_is_kept_when_no_page_image_is_named_after_the_model():
+    import generic_adapter as G
+    url, html, photo = _seiko_page_with_banner()
+    d = G.product_from_page(url, html.replace(photo, "/us-en/-/media/something-else.png"))
+    assert "KV_horizontal" in d["image_url"]                                  # nothing better on the page: unchanged
+
+def test_model_photo_rule_only_applies_to_model_code_addresses():
+    import generic_adapter as G
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup('<img src="/img/aquascaphe.png"><img src="/img/SJE089J1.png">', "html.parser")
+    assert G._model_photo("https://shop.example/products/aquascaphe", soup, "/og.jpg") == "/og.jpg"       # a name, not a code
+    assert G._model_photo("https://shop.example/p/sje089j1", soup, "/og.jpg") == "/img/SJE089J1.png"
+    assert G._model_photo("https://shop.example/p/sje089j1", soup, "/img/sje089j1-main.jpg") == "/img/sje089j1-main.jpg"   # already named after it
+
+def test_spread_urls_picks_the_same_urls_whatever_order_the_sitemap_lists_them():
+    import generic_adapter as G
+    urls = [f"https://s.example/us-en/products/{c}/m{i:03d}" for c, n in (("kingseiko", 40), ("prospex", 300), ("presage", 120)) for i in range(n)]
+    a = G.spread_urls(urls, 90)
+    assert a == G.spread_urls(list(reversed(urls)), 90) and len(a) == 90 and len(set(a)) == 90
+    assert {u.split("/")[-2] for u in a} == {"kingseiko", "prospex", "presage"}            # every collection is represented
+    assert sum("/kingseiko/" in u for u in a) == 30                                         # evenly: 90 over 3 collections
+    assert G.spread_urls(urls[:5], 90) == sorted(urls[:5]) and G._pick(urls, 10, False) == urls[:10]
+
+def test_seiko_is_read_deeper_than_the_default_and_spread_over_its_collections():
+    import generic_adapter as G
+    ov = G.brand_override("Seiko")
+    assert ov.get("max_pages", 0) >= 400 and ov.get("spread") is True
+    assert G.brand_override("Some Microbrand") == {} and G.brand_override(None) == {}
+
+def test_only_names_one_brand_and_a_typo_stops_the_run(monkeypatch, tmp_path):
+    import json
+    import scraper as S
+    assert S.parse_only(" Seiko, Grand Seiko ") == {"seiko", "grand seiko"} and S.parse_only("") is None
+    assert S.only_missing({"seiko", "casio"}, ["Seiko", "Timex"]) == ["casio"]
+    reg = tmp_path / "r.json"
+    reg.write_text(json.dumps([{"name": "Seiko", "tier": "mainstream", "scrape": "shopify", "website": "https://s.example", "base": "https://s.example"}]))
+    monkeypatch.setattr("sys.argv", ["scraper.py", "--registry", str(reg), "--only", "Seiku", "--out", str(tmp_path / "w.json")])
+    with pytest.raises(SystemExit) as e: S.main()
+    assert "seiku" in str(e.value).lower() and "not found" in str(e.value)
+
+def _only_run(tmp_path, monkeypatch, old, new):
+    """merge_shards.main in 'only' mode on a throwaway folder: `old` is the last scrape, `new` what the one-brand run returned."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "watches.json").write_text(json.dumps(old))
+    sd = tmp_path / "shards" / "shard-0"; sd.mkdir(parents=True, exist_ok=True)
+    (sd / "watches.json").write_text(json.dumps(new))
+    merge_shards.main("shards", only=True)
+    return json.loads((tmp_path / "watches.json").read_text())
+
+def test_one_brand_run_replaces_that_brand_and_leaves_every_other_brand_alone(tmp_path, monkeypatch):
+    old = [W(f"Diver {i}", brand="Halios") for i in range(30)] + [W(f"SPB{i}", brand="Seiko") for i in range(40)]
+    new = [W(f"SPB{i}", brand="Seiko") for i in range(300)]                         # far below the 1,000-watch floor of a full scrape
+    out = _only_run(tmp_path, monkeypatch, old, new)
+    assert sum(w["brand"] == "Halios" for w in out) == 30 and sum(w["brand"] == "Seiko" for w in out) == 300
+    assert not any(w.get("stale") for w in out)
+
+def test_one_brand_run_that_collapses_is_refused(tmp_path, monkeypatch):
+    old = [W(f"SPB{i}", brand="Seiko") for i in range(100)] + [W(f"Diver {i}", brand="Halios") for i in range(30)]
+    with pytest.raises(SystemExit) as e: _only_run(tmp_path, monkeypatch, old, [W(f"SPB{i}", brand="Seiko") for i in range(20)])
+    assert "Seiko: 20 watches, down from 100" in str(e.value)
+    monkeypatch.setenv("ALLOW_SHRINK", "1")                                           # the explicit way to accept it
+    assert sum(w["brand"] == "Seiko" for w in _only_run(tmp_path, monkeypatch, old, [W(f"SPB{i}", brand="Seiko") for i in range(20)])) == 20
+
+def test_one_brand_run_that_returns_nothing_changes_nothing(tmp_path, monkeypatch):
+    old = [W(f"SPB{i}", brand="Seiko") for i in range(40)]
+    with pytest.raises(SystemExit): _only_run(tmp_path, monkeypatch, old, [])
+    assert len(json.loads((tmp_path / "watches.json").read_text())) == 40
+
+def test_scrape_generic_reads_800_pages_for_seiko_and_150_for_everyone_else(monkeypatch, tmp_path):
+    """The override reaches the page reader: a 2,000-page sitemap, the pages that were fetched are counted."""
+    import generic_adapter as G
+    urls = [f"https://s.example/us-en/products/{c}/m{i:04d}" for c in ("prospex", "presage", "astron", "kingseiko") for i in range(500)]
+    fetched = []
+    def fake_get(u, **kw):
+        fetched.append(u); return type("R", (), {"text": "<html><body>nothing here</body></html>", "status_code": 200})()
+    for fn in ("shopify_json", "wc_products_list", "squarespace_products"):
+        monkeypatch.setattr(G, fn, lambda *a, **k: [])
+    monkeypatch.setattr(G, "working_address", lambda w: w)
+    monkeypatch.setattr(G, "robots_ok", lambda u: True)
+    monkeypatch.setattr(G, "sitemap_urls", lambda site: urls)
+    monkeypatch.setattr(G, "product_urls", lambda u, site: list(urls))
+    monkeypatch.setattr(G.S, "get", fake_get)
+    monkeypatch.setattr(G.S, "log", lambda *a, **k: None)
+    monkeypatch.setattr(G, "product_from_page", lambda u, h: {"name": "-".join(u.rsplit("/", 2)[-2:]).upper(), "price": 900.0, "currency": "USD", "available": None,
+                        "image_url": None, "images": [], "variants": [], "text": "Diameter : 40 mm\nThickness : 11 mm", "prose": "", "desc": ""})
+    recs = G.scrape_generic("Seiko", "Seiko", "https://s.example/us-en", tmp_path, [], images=False)
+    seiko_pages = [u for u in fetched if "/products/" in u]
+    assert len(seiko_pages) == 800 and {u.split("/")[-2] for u in seiko_pages} == {"prospex", "presage", "astron", "kingseiko"}
+    assert sum("/kingseiko/" in u for u in seiko_pages) == 200 and len(recs) == 800
+    fetched.clear()
+    G.scrape_generic("Some Microbrand", "Some Microbrand", "https://s.example/us-en", tmp_path, [], images=False)
+    assert len([u for u in fetched if "/products/" in u]) == 150

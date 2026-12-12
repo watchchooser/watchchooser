@@ -50,6 +50,16 @@ def us_url(u):
     for pat, rep in US_REWRITES: u = re.sub(pat, rep, u)
     return u
 
+def parse_only(spec):
+    """'Seiko, Grand Seiko' -> {'seiko', 'grand seiko'}; empty -> None (every brand)."""
+    names = {x.strip().lower() for x in (spec or "").split(",") if x.strip()}
+    return names or None
+
+def only_missing(only, labels):
+    """Names asked for with --only that no job carries (a typo must stop the run, not scrape nothing quietly)."""
+    have = {(l or "").lower() for l in labels}
+    return sorted(n for n in (only or ()) if n not in have)
+
 def letters_matcher(spec):
     """Turn 'A', 'a-h' or 'A-C,M,X-Z' into a test on a brand's first character.
 
@@ -816,6 +826,7 @@ def main():
     ap.add_argument("--generic", action="store_true", help="also read non-Shopify sites (and Shopify stores that block products.json) via sitemap + product pages")
     ap.add_argument("--max-pages", type=int, default=150, help="generic mode: product pages per brand")
     ap.add_argument("--letters", metavar="SPEC", help="only brands whose name starts with these letters: A, or A-H, or A-C,M,X-Z (# for names starting with a digit)")
+    ap.add_argument("--only", metavar="NAMES", help="registry mode: only these brands, comma separated (e.g. 'Seiko'). A name that is not in the registry stops the run. Merge the result with 'merge_shards.py --only' so every other brand keeps its last records")
     ap.add_argument("--limit", type=int, help="scrape only the first N brands")
     ap.add_argument("--shard", metavar="I/N", help="process only job i of n (0-indexed), e.g. 2/8 for the 3rd of 8 even slices; "
                                                      "for splitting one run across several machines/runners")
@@ -853,10 +864,12 @@ def main():
     root = pathlib.Path(a.out).resolve().parent; (root / "images").mkdir(parents=True, exist_ok=True)
     skipped, jobs = [], []
     in_range = letters_matcher(a.letters)
+    only = parse_only(a.only)
     if a.registry:
         for r in json.loads(pathlib.Path(a.registry).read_text()):
             if a.tier != "all" and r["tier"] != a.tier: continue
             if not in_range(r.get("name")): continue
+            if only and (r.get("name") or "").lower() not in only: continue
             if (r.get("name") or "").lower() in skip: skipped.append(f"{r['name']}: NOTE skipped on purpose (skip list)"); continue
             if r.get("status") in ("Defunct",): continue
             if r.get("scrape") in ("needs-adapter", "unreachable") and a.generic and r.get("website"):
@@ -873,12 +886,16 @@ def main():
         for r in curated_brands():
             n = r["name"]
             if n.lower() in have or n.lower() in skip or not r.get("site") or not in_range(n): continue
+            if only and n.lower() not in only: continue
             if a.tier != "all" and r.get("tier", "microbrand") != a.tier: continue
             skipped.append(f"{n}: NOTE not in {a.registry} yet (run 'Rebuild brand registry'); scraped from {r['site']}")
             jobs.append((n, n, r["site"], "auto", r.get("country"), pick_of(r)))
     else:
         slugs = [s for s in (atlas_brand_slugs() if a.all else a.brands) if in_range(s)]
         jobs = [(s, None, None, "shopify", None, None) for s in slugs]
+    if only:
+        gone = only_missing(only, [j[0] for j in jobs])
+        if gone: sys.exit(f"--only: not found in the registry (or on the skip list): {', '.join(gone)}")
     if a.shard:
         i, n = (int(x) for x in a.shard.split("/"))
         jobs = [j for idx, j in enumerate(jobs) if idx % n == i]
