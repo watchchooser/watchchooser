@@ -150,12 +150,18 @@ def _skipped_brands(path="skip_brands.txt"):
     p = pathlib.Path(__file__).with_name(path)
     return {l.strip() for l in p.read_text().splitlines() if l.strip() and not l.startswith("#")} if p.exists() else set()
 
+def free(p):
+    try: return p is not None and float(p) < 1
+    except (TypeError, ValueError): return False
+
 def prepare(watches):
     ws, skip = [], _skipped_brands()           # brands the owner left out stay off the site even if older data has them
     for w in watches:
         if w.get("brand") in skip: continue
         w = dict(w)
         w["variants"] = [dict(v) for v in w.get("variants") or []]
+        for r in [w, *w["variants"]]:           # a shop's 0 means "no price given", never free
+            if free(r.get("price")): r["price"] = None
         if w.get("brand") in CURRENCY_FIX: w["currency"], w["us_verified"] = CURRENCY_FIX[w["brand"]], True
         if w.get("brand") in BRAND_ALIAS: w["brand"] = BRAND_ALIAS[w["brand"]]
         quality.clean(w)                        # sale/warehouse/HTML out of the name before any naming rule reads it

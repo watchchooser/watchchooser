@@ -159,7 +159,7 @@ async function loadWatches(src) {
  if (!r.ok) throw new Error(src + " was not found (HTTP " + r.status + ")");
  let d = await r.json();
  if (d && Array.isArray(d.parts)) d = (await Promise.all(d.parts.map(p => fetch(new URL(p, new URL(src, location.href)).href).then(r => { if (!r.ok) throw new Error(p + " was not found (HTTP " + r.status + ")"); return r.json() })))).flat();
- d.forEach(w => { if (!w.id) w.id = w.url });
+ d.forEach(w => { if (!w.id) w.id = w.url; w.availability = w.sold_out ? "Sold out" : "Available" });
  await applyOverrides(d);
  return d;
 }

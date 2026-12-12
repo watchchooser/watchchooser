@@ -29,7 +29,7 @@
   const m = $("mainImg"); if (m && img(v)) { m.src = img(v); m.alt = w.brand + " " + v.name }
   const cl = $("carLink"); if (cl) cl.href = link(v);
   car.sync(i); preload((i + 1) % vs.length); preload((i - 1 + vs.length) % vs.length);
-  if ($("vn")) $("vn").textContent = v.name + (ranged && v.price ? " · " + WC.money(w, v.price) : "") + (v.available === false ? " · sold out" : "");
+  if ($("vn")) $("vn").innerHTML = WC.esc(v.name + (ranged && v.price ? " · " + WC.money(w, v.price) : "")) + (v.available === false ? ' · <span class="so">Sold out</span>' : "");
   const mk = $("makerLink"); if (mk) mk.href = link(v);
   const vw = WC.vview(w, i);
   document.querySelectorAll("[data-k]").forEach(el => { if (el.tagName === "TD" || el.tagName === "DD") el.innerHTML = WC.cell(vw, el.dataset.k) });

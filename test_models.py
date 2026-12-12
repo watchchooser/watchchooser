@@ -64,3 +64,11 @@ def test_monogriis_is_usd_with_clean_names():
           W("MONOGRIIS", "RESTA R50-001 Automatic Small Seconds Watch – 36mm Black Dial, Gold Hands, Box-shaped sapphire crystal", "https://m/products/b", price=380, currency="JPY")]
     out = M.prepare(ws)
     assert out[0]["currency"] == "USD" and out[0]["name"] == "RESTA R50-001 - Ivory Dial, Blue Hands"
+
+
+def test_a_zero_price_is_an_unknown_price():
+    import models
+    out = models.prepare([{"brand": "Acme", "name": "Diver 40mm Automatic", "url": "https://a.example/p/diver", "price": 0.0,
+                           "variants": [{"name": "Blue", "price": 0}, {"name": "Red", "price": 250}]}])
+    assert out[0]["price"] != 0
+    assert all(v.get("price") != 0 for w in out for v in w.get("variants") or [])

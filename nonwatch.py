@@ -136,6 +136,18 @@ def _category_reason(w, n, pt, price_low):
         return "store category: " + pt.lower()
     return None
 
+# Goods seen in the catalogue that the general rules missed. Each pattern is narrow on purpose: it must never
+# match a watch ('BR 01 Compass' and 'Frame Automatic' are watches).
+OTHER_GOODS = re.compile(r"("
+    r"\blantern light\b|motion sensor|\bbarometer\b|\bthermometer\b|wall ?clock|mantel clock|\bchimemantle clock\b|"
+    r"\b(?:tisch|wand)kalender\b|\bwatch book\b|north adventure book|eyeglass(?:es)? frames?|^frame$|"
+    r"hair pins|dress[- ]up set|desk pad|embroidered trucker|\bcrewneck\b|logo vest|ultra microfib(?:er|re)|sling pack|"
+    r"\brollerball\b|druckbleistift|tragetasche|personalisierte gravur|etuit? passeport|portefeuille|\bsac de voyage\b|\bklockfodral\b|"
+    r"\bbransoleta\b|\bquarter links\b|\b(?:clip|navigator) compass\b|sog\)? compass$|\bhumidor\b|\bcare kit\b|curated kit|"
+    r"^(?:watch )?service$|\brepair watch\b|\b(?:watch|movement) repair\b|shipping for watch|assembling service|^service (?:by|-)|^reservation$|"
+    r"crown with stem|^snow flakes watch hands$|\bmod case$|\bbagel case\b|^watch cap$|usb cable|pocket watch chains|gift set upgrade|^lentes de sol\b"
+    r")", re.I)
+
 def reason(w, price_low=False):
     """price_low: the record's US price is far below its brand's typical price (filter_watches works it out)."""
     n = re.sub(r"\s+", " ", re.sub("[­®™]", "", w.get("name") or "")).strip()
@@ -145,6 +157,9 @@ def reason(w, price_low=False):
     r = _category_reason(w, n, pt, price_low)
     if r:
         return r
+    m = OTHER_GOODS.search(n)
+    if m:
+        return "not a watch: " + m.group(0).strip().lower()
     m = ALWAYS.search(n)
     if m:
         return "accessory or merchandise: " + m.group(0).lower()

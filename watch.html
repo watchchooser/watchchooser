@@ -64,7 +64,9 @@ function art(){return `<svg viewBox="0 0 120 150" width="110" height="136" aria-
 const ART=art().replace(/'/g,"&#39;");
 const picHTML=(w,src)=>src?`<img src="${esc(src)}" alt="${esc(w.brand+" "+w.name)}" loading="lazy" onerror="this.outerHTML=this.dataset.f" data-f='${ART}'>`:art();
 const priceStr=(w,p)=>p==null?null:(w.currency&&w.currency!=="USD"?w.currency+" ":"$")+Number(p).toLocaleString();
-const vLabel=v=>v.name+(v.price&&w&&new Set((w.variants||[]).map(x=>x.price)).size>1?" · "+WC.money(w,v.price):"")+(v.available===false?" · sold out":"");
+let CUR=null;   // the watch on screen
+const vLabel=v=>v.name+(v.price&&CUR&&new Set((CUR.variants||[]).map(x=>x.price)).size>1?" · "+WC.money(CUR,v.price):"")+(v.available===false?" · sold out":"");
+const vHTML=v=>esc(vLabel(v).replace(/ · sold out$/,""))+(v.available===false?' · <span class="so">Sold out</span>':"");
 const row=(k,v)=>`<span>${k}</span><b>${v==null||v===""?"—":esc(v)}</b>`;
 const app=document.getElementById("app");
 function notFound(msg){
@@ -77,6 +79,7 @@ function specSheet(w){
  return `<div class="cols"><div>${groups.slice(0,3).map(table).join("")}</div><div>${groups.slice(3).map(table).join("")}</div></div>`;
 }
 function renderWatch(w){
+ CUR=w;
  document.title=w.brand+" "+w.name+" – Watch Chooser";
  const hasVariants=w.variants&&w.variants.length>0;
  const vlist=hasVariants?w.variants:[{name:w.name,image:w.image,image_url:w.image_url,price:w.price,available:w.us_verified!==false}];
@@ -89,7 +92,7 @@ function renderWatch(w){
    return `<button type="button" class="sw${j?"":" on"}" data-v="${j}" aria-pressed="${j?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div>`:"";
  app.innerHTML=`<header style="padding-top:0"><div class="br"><a href="${WC.brandUrl(w.brand)}">${esc(w.brand)}</a></div><h1>${esc(w.name)}</h1>${WC.correctedBadge(w)}</header>
 <main>
-<div>${carHTML()}${swatches}<div class="vn" id="vn">${hasVariants?esc(vLabel(vlist[0])):""}</div><div class="price" id="price">${WC.priceText(w)}${WC.soldOutBadge(w)}</div></div>
+<div>${carHTML()}${swatches}<div class="vn" id="vn">${hasVariants?vHTML(vlist[0]):""}</div><div class="price" id="price">${WC.priceText(w)}${WC.soldOutBadge(w)}</div></div>
 <div><div class="sp">${["country","size","l2l","thick","lug","mat","mov","wr"].map(k=>`<span>${WC.BY_KEY[k].label}</span><b>${WC.cell(w,k)}</b>`).join("")}</div>
 <div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}</div>
 <div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false"></button><button type="button" id="fixBtn">Suggest a correction</button></div>
@@ -108,7 +111,7 @@ function renderWatch(w){
    app.querySelectorAll(".sw").forEach((x,j)=>{const on=j===i;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
    const a=document.getElementById("carLink");a.innerHTML=picHTML(w,mainSrc());a.href=link();
    const mk=app.querySelector("a.maker");if(mk)mk.href=link();
-   document.getElementById("vn").textContent=vLabel(vlist[i]);
+   document.getElementById("vn").innerHTML=vHTML(vlist[i]);
    car.sync(i)};
   const car=WC.carousel(document.getElementById("car"),vlist.length,()=>active,i=>show(i));
   car.sync(0);
