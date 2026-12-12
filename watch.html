@@ -53,18 +53,18 @@ a.maker:hover{text-decoration:underline}
 .footnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 24px;margin:16px 0 8px;font:13px system-ui,sans-serif}.footnav h4{margin:0 0 6px;font:600 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--mut)}.footnav a{display:block;padding:3px 0;color:var(--acc);text-decoration:none}.footnav a:hover{text-decoration:underline}.copy{margin:10px 0 0;font:12px system-ui,sans-serif;color:var(--mut)}.prose{max-width:760px}.prose h2{font:600 20px Georgia,serif;margin:26px 0 8px}.prose p,.prose li{font:15px/1.6 system-ui,sans-serif}.prose ul{padding-left:20px}.contacts{list-style:none;padding:0}.contacts li{padding:5px 0}
 .sitename{display:block;font:600 18px Georgia,serif;color:var(--ink);text-decoration:none;padding:10px 16px 0}</style>
 <link rel="stylesheet" href="/theme.css"></head><body>
-<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/blog/">News</a><a href="/advanced.html">Advanced</a><a href="/compare.html">Compare</a></nav></header>
+<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch Finder</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/blog/">News</a><a href="/advanced.html">Advanced</a><a href="/compare.html">Compare</a></nav></header>
 <form class="topsearch" action="/" method="get" role="search"><input type="search" name="q" placeholder="Search watches: brand, model, colour, dial…" aria-label="Search all watches" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></form>
 <header><a class="back" href="/">← Back to all watches</a></header>
 <div id="app"></div>
-<footer style="max-width:1100px;margin:24px auto 0;padding:16px 16px 40px;border-top:1px solid var(--line);color:var(--mut);font:12px system-ui,sans-serif"><nav class="footnav" aria-label="Footer"><div><h4>Explore</h4><a href="/">Watch finder</a><a href="/browse/">Collections</a><a href="/brands/">All brands</a><a href="/compare.html">Compare</a></div><div><h4>Watch Chooser</h4><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/for-brands/">For brands</a></div><div><h4>Legal</h4><a href="/terms/">Terms of use</a><a href="/privacy/">Privacy policy</a><a href="/disclosure/">Advertising &amp; affiliate disclosure</a></div></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p></footer>
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 16px 18px;border-top:1px solid var(--line);color:var(--mut);font:12px system-ui,sans-serif"><nav class="footnav" aria-label="Footer"><div><h4>Explore</h4><a href="/">Watch Finder</a><a href="/browse/">Collections</a><a href="/brands/">All Brands</a><a href="/compare.html">Compare</a><a href="/blog/">Watch News</a><a href="/stats/">Statistics</a></div><div><h4>Watch Chooser</h4><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/for-brands/">For Brands</a></div><div><h4>Legal</h4><a href="/terms/">Terms of Use</a><a href="/privacy/">Privacy Policy</a><a href="/disclosure/">Advertising &amp; Affiliate Disclosure</a></div></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p></footer>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function art(){return `<svg viewBox="0 0 120 150" width="110" height="136" aria-hidden="true"><rect x="40" y="0" width="40" height="150" rx="8" fill="var(--line)"/><circle cx="60" cy="75" r="38" fill="var(--card)" stroke="var(--acc)" stroke-width="5"/><circle cx="60" cy="75" r="28" fill="var(--chip)"/><path d="M60 75V55M60 75l12 8" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>`}
 const ART=art().replace(/'/g,"&#39;");
 const picHTML=(w,src)=>src?`<img src="${esc(src)}" alt="${esc(w.brand+" "+w.name)}" loading="lazy" onerror="this.outerHTML=this.dataset.f" data-f='${ART}'>`:art();
 const priceStr=(w,p)=>p==null?null:(w.currency&&w.currency!=="USD"?w.currency+" ":"$")+Number(p).toLocaleString();
-const vLabel=v=>v.name+(v.available===false?" · sold out":"");
+const vLabel=v=>v.name+(v.price&&w&&new Set((w.variants||[]).map(x=>x.price)).size>1?" · "+WC.money(w,v.price):"")+(v.available===false?" · sold out":"");
 const row=(k,v)=>`<span>${k}</span><b>${v==null||v===""?"—":esc(v)}</b>`;
 const app=document.getElementById("app");
 function notFound(msg){
@@ -89,7 +89,7 @@ function renderWatch(w){
    return `<button type="button" class="sw${j?"":" on"}" data-v="${j}" aria-pressed="${j?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div>`:"";
  app.innerHTML=`<header style="padding-top:0"><div class="br"><a href="${WC.brandUrl(w.brand)}">${esc(w.brand)}</a></div><h1>${esc(w.name)}</h1>${WC.correctedBadge(w)}</header>
 <main>
-<div>${carHTML()}${swatches}<div class="vn" id="vn">${hasVariants?esc(vLabel(vlist[0])):""}</div><div class="price" id="price">${priceStr(w,vlist[0].price??w.price)??""}</div></div>
+<div>${carHTML()}${swatches}<div class="vn" id="vn">${hasVariants?esc(vLabel(vlist[0])):""}</div><div class="price" id="price">${WC.priceText(w)}${WC.soldOutBadge(w)}</div></div>
 <div><div class="sp">${["country","size","l2l","thick","lug","mat","mov","wr"].map(k=>`<span>${WC.BY_KEY[k].label}</span><b>${WC.cell(w,k)}</b>`).join("")}</div>
 <div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}</div>
 <div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false"></button><button type="button" id="fixBtn">Suggest a correction</button></div>
@@ -109,7 +109,6 @@ function renderWatch(w){
    const a=document.getElementById("carLink");a.innerHTML=picHTML(w,mainSrc());a.href=link();
    const mk=app.querySelector("a.maker");if(mk)mk.href=link();
    document.getElementById("vn").textContent=vLabel(vlist[i]);
-   document.getElementById("price").textContent=priceStr(w,vlist[i].price??w.price)??"";
    car.sync(i)};
   const car=WC.carousel(document.getElementById("car"),vlist.length,()=>active,i=>show(i));
   car.sync(0);

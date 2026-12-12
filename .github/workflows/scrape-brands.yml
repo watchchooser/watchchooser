@@ -56,7 +56,7 @@ jobs:
   merge:
     needs: scrape
     # a failed or timed-out read must not replace a brand's records with a partial list
-    if: needs.scrape.result == 'success'
+    if: needs.scrape.result == 'success' && github.ref == 'refs/heads/main'      # a trial run from a branch publishes nothing
     runs-on: ubuntu-latest
     permissions:
       contents: write

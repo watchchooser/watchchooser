@@ -12,7 +12,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const yesNo = v => v === true ? "Yes" : v === false ? "No" : v;
 const FIELDS = [
  // group, key, label, type, unit
- ["Identity", "ref", "Reference", "str"], ["Identity", "limited", "Limited edition", "num", "pieces"],
+ ["Identity", "ref", "Reference", "str"], ["Identity", "kind", "Watch type", "str"], ["Identity", "gender", "Men's / women's", "str"], ["Identity", "limited", "Limited edition", "num", "pieces"],
  ["Case", "size", "Case diameter", "num", "mm"], ["Case", "l2l", "Lug to lug", "num", "mm"], ["Case", "thick", "Thickness", "num", "mm"],
  ["Case", "lug", "Lug width", "num", "mm"], ["Case", "weight", "Total weight", "num", "g"], ["Case", "shape", "Case shape", "str"],
  ["Case", "mat", "Case material", "str"], ["Case", "caseback", "Caseback", "str"], ["Case", "caseback_screw", "Screw-down caseback", "bool"],
@@ -21,7 +21,7 @@ const FIELDS = [
  ["Dial", "display", "Display (analog / digital)", "str"], ["Dial", "dial_color", "Dial color", "list"], ["Dial", "dial_mat", "Dial material", "str"], ["Dial", "markers", "Numerals & markers", "list"],
  ["Dial", "date_fn", "Day / date", "str"],
  ["Movement", "mov", "Movement type", "str"], ["Movement", "mov_model", "Movement (calibre)", "str"], ["Movement", "mov_maker", "Movement maker", "str"],
- ["Movement", "freq", "Frequency", "num", "bph"], ["Movement", "pr", "Power reserve", "num", "h"], ["Movement", "hand_wind", "Hand winding", "bool"],
+ ["Movement", "freq", "Frequency", "num", "bph"], ["Movement", "pr", "Power reserve", "num", "h"], ["Movement", "hand_wind", "Hand winding", "bool"], ["Movement", "hacking", "Hacking seconds", "bool"],
  ["Movement", "battery", "Battery life", "num", "years"],
  ["Functions", "comps", "Complications", "list"],
  ["Strap", "strap", "Strap / bracelet", "list"], ["Strap", "micro_adj", "Micro-adjustment", "bool"],
@@ -38,7 +38,7 @@ function state(w, k) {
 }
 function fmt(w, k) {
  const f = BY_KEY[k], v = w[k];
- if (k === "price") return v == null ? "" : (w.currency && w.currency !== "USD" ? w.currency + " " : "$") + Number(v).toLocaleString() + (w.currency && w.currency !== "USD" && w.fx ? " ($" + Math.round(v * w.fx).toLocaleString() + ")" : "");
+ if (k === "price") return priceText(w);
  if (f && f.type === "bool") return yesNo(v);
  if (Array.isArray(v)) return v.join(", ");
  if (k === "freq") return Number(v).toLocaleString() + " bph (" + (v / 7200).toFixed(v % 7200 ? 1 : 0) + " Hz)";
@@ -263,10 +263,10 @@ function openCorrection(w, field) {
  dlg.className = "corr";
  const opts = FIELDS.map(f => `<option value="${f.k}"${f.k === field ? " selected" : ""}>${esc(f.group + " · " + f.label)}</option>`).join("");
  dlg.innerHTML = `<form method="dialog" class="cf" novalidate>
-  <h2>Suggest a correction</h2><p class="cw">${esc(w.brand)} ${esc(w.name)}</p>
+  <h2>Suggest a Correction</h2><p class="cw">${esc(w.brand)} ${esc(w.name)}</p>
   <label>Attribute<select name="field" required>${opts}</select></label>
   <p class="cur">Currently listed: <b id="cfCur"></b></p>
-  <fieldset><legend>The correct value is…</legend>
+  <fieldset><legend>The Correct Value Is…</legend>
    <label class="rad"><input type="radio" name="state" value="value" checked> A specific value</label>
    <label class="rad"><input type="radio" name="state" value="unknown"> Not published by the maker</label>
    <label class="rad"><input type="radio" name="state" value="na"> Not applicable to this watch</label></fieldset>
@@ -316,7 +316,7 @@ function openCorrection(w, field) {
    const r = await fetch("/api/corrections", {method: "POST", body: fd});
    const j = await r.json().catch(() => ({}));
    if (!r.ok) throw new Error(j.error || "The server said " + r.status);
-   form.innerHTML = `<h2>Thank you</h2><p>Your correction for <b>${esc(f.label)}</b> is in the review queue. Once it's checked against your source, the change goes live for everyone.</p><div class="cbtn"><button type="button" class="pri" id="cfOk">Done</button></div>`;
+   form.innerHTML = `<h2>Thank You</h2><p>Your correction for <b>${esc(f.label)}</b> is in the review queue. Once it's checked against your source, the change goes live for everyone.</p><div class="cbtn"><button type="button" class="pri" id="cfOk">Done</button></div>`;
    form.querySelector("#cfOk").onclick = () => dlg.close();
   } catch (x) { err.textContent = "Could not send: " + x.message; btn.disabled = false; btn.textContent = "Submit for review" }
  };
@@ -388,5 +388,20 @@ const st = document.createElement("style"); st.textContent = css; document.head.
 document.addEventListener("compare-change", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 document.addEventListener("DOMContentLoaded", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 
-window.WC = {WR_BANDS, calKey, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
+/* Prices: one amount, or "low – high" when the variants are priced differently. */
+function money(w, v) {
+ const f = w.currency && w.currency !== "USD";
+ return (f ? w.currency + " " : "$") + Number(v).toLocaleString() + (f && w.fx ? " ($" + Math.round(v * w.fx).toLocaleString() + ")" : "");
+}
+function priceText(w) {
+ const ps = (w.variants || []).map(v => Number(v.price)).filter(p => p > 0);
+ if (!ps.length) return w.price == null ? "" : money(w, w.price);
+ const lo = Math.min(...ps), hi = Math.max(...ps);
+ if (lo === hi) return money(w, lo);
+ const f = w.currency && w.currency !== "USD", p = f ? w.currency + " " : "$";
+ return p + lo.toLocaleString() + " – " + (f ? "" : "$") + hi.toLocaleString() + (f && w.fx ? " ($" + Math.round(lo * w.fx).toLocaleString() + " – $" + Math.round(hi * w.fx).toLocaleString() + ")" : "");
+}
+const soldOutBadge = w => w.sold_out ? ' <span class="soldout">Sold out</span>' : "";
+
+window.WC = {money, priceText, soldOutBadge, WR_BANDS, calKey, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
 })();

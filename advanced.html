@@ -18,8 +18,8 @@ button.alt{background:none;border:1px solid var(--line);color:var(--ink);border-
 #n{color:var(--mut);font-size:14px}
 </style>
 <link rel="stylesheet" href="/theme.css"></head><body>
-<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/blog/">News</a><a href="/advanced.html">Advanced</a><a href="/compare.html">Compare</a></nav></header>
-<main><h1>Advanced search</h1><p class="lede">Combine as many options as you like. Leave a box empty to ignore it. Results open in the watch finder, where you can keep tuning the filters.</p></main>
+<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch Finder</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/blog/">News</a><a href="/advanced.html">Advanced</a><a href="/compare.html">Compare</a></nav></header>
+<main><h1>Advanced Search</h1><p class="lede">Combine as many options as you like. Leave a box empty to ignore it. Results open in the watch finder, where you can keep tuning the filters.</p></main>
 <form class="adv" id="adv" action="/" method="get">
 <fieldset><legend>Text</legend><div class="g"><label class="f">Search words<input name="q" type="search" placeholder="brand, model, colour, dial…"></label>
 <label class="f">Brand<input name="brand" list="brandList" placeholder="any brand"><datalist id="brandList"></datalist></label>
@@ -31,6 +31,8 @@ button.alt{background:none;border:1px solid var(--line);color:var(--ink);border-
 <label class="f">Lug width<select name="lug" data-v="lug"><option value="">Any</option></select></label></div></fieldset>
 <fieldset><legend>Price (USD)</legend><div class="g"><label class="f">Price range<span class="r2"><input name="pmin" type="number" min="0" placeholder="min"><input name="pmax" type="number" min="0" placeholder="max"></span></label></div></fieldset>
 <fieldset><legend>Build</legend><div class="g">
+<label class="f">Men's / women's<select name="x_gender"><option value="">Any</option><option value="Men's">Men's</option><option value="Women's">Women's</option></select></label>
+<label class="f">Watch type<select name="x_kind"><option value="">Any</option><option value="Wristwatch">Wristwatch</option><option value="Pocket watch">Pocket watch</option></select></label>
 <label class="f">Movement<select name="mov" data-v="mov"><option value="">Any</option></select></label>
 <label class="f">Display<select name="disp" data-v="display"><option value="">Any</option></select></label>
 <label class="f">Complication<select name="comp" data-v="comps"><option value="">Any</option></select></label>
@@ -42,9 +44,9 @@ button.alt{background:none;border:1px solid var(--line);color:var(--ink);border-
 <label class="f">Movement maker<select name="x_mov_maker" data-v="mov_maker"><option value="">Any</option></select></label>
 <label class="f">Power reserve at least<select name="x_pr"><option value="">Any</option><option value="40">40 h</option><option value="60">60 h</option><option value="80">80 h</option><option value="100">100 h</option></select></label>
 <label class="f">Beat rate at least<select name="x_freq"><option value="">Any</option><option value="21600">21,600 bph</option><option value="28800">28,800 bph</option><option value="36000">36,000 bph</option></select></label></div>
-<div class="chk" style="margin-top:10px"><label><input type="checkbox" name="x_screw_crown" value="1"> Screw-down crown</label><label><input type="checkbox" name="x_caseback_screw" value="1"> Screw-down caseback</label></div></fieldset>
-<fieldset><legend>Case material</legend><div class="chk" id="mats"></div></fieldset>
-<fieldset><legend>Unknown values</legend><div class="chk"><label><input type="checkbox" name="unk" value="1"> Also show watches where a filtered spec is unknown</label></div></fieldset>
+<div class="chk" style="margin-top:10px"><label><input type="checkbox" name="x_screw_crown" value="1"> Screw-down crown</label><label><input type="checkbox" name="x_caseback_screw" value="1"> Screw-down caseback</label><label><input type="checkbox" name="x_hacking" value="1"> Hacking seconds</label></div></fieldset>
+<fieldset><legend>Case Material</legend><div class="chk" id="mats"></div></fieldset>
+<fieldset><legend>Unknown Values</legend><div class="chk"><label><input type="checkbox" name="unk" value="1"> Also show watches where a filtered spec is unknown</label></div></fieldset>
 <div class="go"><button class="primary" type="submit">Show watches</button><button class="alt" type="reset">Clear</button><span id="n"></span></div>
 </form>
 <script src="/fields.js"></script>
@@ -64,4 +66,5 @@ WC.loadWatches().then(W=>{
  document.getElementById("mats").innerHTML=mats.map(m=>`<label><input type="checkbox" value="${WC.esc(m)}"> ${WC.esc(m)}</label>`).join("");
  document.getElementById("n").textContent=W.length.toLocaleString()+" watches to search";
 });
-</script></body></html>
+</script><footer class="site"><nav class="footnav" aria-label="Footer"><div><h4>Explore</h4><a href="/">Watch Finder</a><a href="/browse/">Collections</a><a href="/brands/">All Brands</a><a href="/compare.html">Compare</a><a href="/blog/">Watch News</a><a href="/stats/">Statistics</a></div><div><h4>Watch Chooser</h4><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/for-brands/">For Brands</a></div><div><h4>Legal</h4><a href="/terms/">Terms of Use</a><a href="/privacy/">Privacy Policy</a><a href="/disclosure/">Advertising &amp; Affiliate Disclosure</a></div></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p></footer>
+</body></html>

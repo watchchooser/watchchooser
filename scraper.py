@@ -13,7 +13,7 @@ Non-Shopify sites are logged to skipped.txt for a per-brand adapter later.
 import argparse, hashlib, json, re, sys, time, pathlib, html, itertools, threading
 import requests
 from specs_ext import parse_extra, enrich_record, LIST_FIELDS, NAME_CALIBRE
-import nonwatch, lang
+import nonwatch, lang, traits
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse
 
@@ -87,7 +87,12 @@ def letters_matcher(spec):
     return match
 
 def store_currency(base):
-    """Shopify exposes the storefront currency at /meta.json."""
+    """The currency the store's product list is priced in for us. /cart.js follows the same market cookie as
+    products.json (a Mexican store serving US visitors answers USD); /meta.json is only the store's home currency."""
+    try:
+        cur = get(f"{base}/cart.js").json().get("currency")
+        if cur: return cur
+    except Exception: pass
     try: return get(f"{base}/meta.json").json().get("currency")
     except (requests.RequestException, ValueError): return None
 
@@ -516,9 +521,10 @@ def unchanged(old, p):
     return bool(old and p.get("updated_at") and old.get("updated_at") == p.get("updated_at")
                 and old.get("parser") == PARSER_VERSION)
 
-def refresh(old, p, outdir):
+def refresh(old, p, outdir, currency=None):
     """Reuse a record, taking price and stock fresh from the product list (they can change without much else)."""
     rec = dict(old)
+    if currency: rec["currency"], rec["us_verified"] = currency, currency == "USD"
     prices = [float(v["price"]) for v in p.get("variants", []) if v.get("price")]
     if prices: rec["price"] = min(prices)
     rec["available"] = any(v.get("available") for v in p.get("variants", []))
@@ -546,6 +552,13 @@ def english_of(url, html):
     except Exception: found = None
     return found[0] if found else None
 
+def reserve_price(text, deposit):
+    """The watch's full price on a page that reads "$600 $18 to reserve" (the feed only knows the $18)."""
+    for m in re.finditer(r"\$\s?([\d,]+(?:\.\d\d)?)\W{1,6}\$\s?([\d,]+(?:\.\d\d)?) to reserve", text, re.I):
+        full, dep = (float(x.replace(",", "")) for x in m.groups())
+        if dep == deposit and full > dep * 3: return full
+    return None
+
 def to_record(brand, base, p, currency=None, page_html=None, country=None, page_html_en=None):
     title = p.get("title") or ""
     tags = p.get("tags") or []
@@ -566,6 +579,14 @@ def to_record(brand, base, p, currency=None, page_html=None, country=None, page_
     if not price:                                       # feed says 0: the page may still print the real price
         quoted = price_from_text(text_of(page_html) if page_html else text_of(p.get("body_html")))
         if quoted: price, currency = quoted
+    if page_html and price and re.search(r"to reserve", page_html, re.I):      # the store sells a reservation deposit
+        full = reserve_price(" ".join(page_lines(page_html)), price)
+        if full:
+            for v in variants: v["price"] = full
+            price = full
+    if page_html and specs.get("size") is None:                                 # "40.0 × 46.0mm lug-to-lug"
+        m = re.search(r"\b([234]\d(?:\.\d)?)\s*(?:mm)?\s*[x×]\s*[345]\d(?:\.\d)?\s*mm\s+lug[- ]to[- ]lug", " ".join(page_lines(page_html)), re.I)
+        if m: specs["size"] = float(m[1])
     gallery = [{"url": sized(i.get("src")), "alt": i.get("alt")} for i in p.get("images", []) if i.get("src")][:MAX_GALLERY]
     primary = next((v["image_url"] for v in variants if v["image_url"]), None) or (gallery[0]["url"] if gallery else None)
     rec = {"brand": brand, "name": title.strip(), "url": f"{base}/products/{p['handle']}",
@@ -575,6 +596,11 @@ def to_record(brand, base, p, currency=None, page_html=None, country=None, page_
             "option_names": [o.get("name") for o in p.get("options", []) if o.get("name")],
             "spec_source": source, "country": country, "updated_at": p.get("updated_at"), "parser": PARSER_VERSION, "lang_v": LANG_VERSION,
             "product_type": (p.get("product_type") or "").strip() or None, **specs}
+    if len(variants) <= 1 and traits.says_notify_me(page_html):      # "Notify me" on the page: out of stock
+        rec["available"] = False
+        for v in rec["variants"]: v["available"] = False
+    g = traits.gender_in(title, rec["product_type"], " | ".join(t.strip() for t in tags))
+    if g: rec["gender"] = g
     b = blurb(text_of(p.get("body_html")), title)
     if b: rec["blurb"] = b                              # the maker's description in brief; the watch page shows it only when there is one
     return enrich_record(rec)
@@ -734,6 +760,9 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
     if not site: skipped.append(f"{label}: no website listed"); return []
     site = us_url(site)
     base = f"{urlparse(site).scheme}://{urlparse(site).netloc}"
+    if urlparse(base).netloc.endswith("squale.ch"):      # custom shop: its own reader
+        import squale
+        return squale.scrape(label, name, site, outdir, skipped, images, limit, country)
     currency = store_currency(base)
     if currency and currency != "USD":
         skipped.append(f"{label}: NOTE kept, but prices are in {currency}, not USD (no US storefront served). Tagged Verify on US site")
@@ -780,7 +809,7 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
             out.append(old); reused += 1; continue
         prev = (previous or {}).get(url)
         if unchanged(prev, p) or (LIGHT and prev is not None):   # same as last scrape (--light: any known watch): no page or photo requests
-            rec = refresh(prev, p, outdir)
+            rec = refresh(prev, p, outdir, currency)
             if rec is not None and rec.get("brand") == name:
                 out.append(rec); same += 1; continue
         if out_of_time():
@@ -915,7 +944,7 @@ def main():
         with lock: started[0] += 1; nth = started[0]
         log(f"[brand {nth}/{total}] {label}: starting")
         try:
-            if kind == "generic":
+            if kind == "generic" and "squale.ch" not in (site or ""):     # squale.ch has its own reader in scrape_site
                 import generic_adapter
                 recs = generic_adapter.scrape_generic(label, name, site, root / "images", sk, not a.no_images, a.max_pages, a.per_brand, known, country=country)
             elif kind == "auto":                                 # platform not detected yet: Shopify first, then the generic reader

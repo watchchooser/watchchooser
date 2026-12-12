@@ -12,6 +12,7 @@ per brand, and reports sites that need a real browser (JavaScript-rendered pages
 """
 import gzip, html as htmlmod, itertools, json, pathlib, re
 from collections import Counter
+import traits
 from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 from bs4 import BeautifulSoup
@@ -284,6 +285,9 @@ def product_from_page(url, html):
     text = "\n".join([htmlmod.unescape(name), desc, props, S.spec_text(en) if en else "", S.spec_text(html)])[:30000]
     text = htmlmod.unescape(re.sub(r"[ \t]+", " ", text))
     image = urljoin(url, image) if image else None
+    if traits.says_notify_me(html) and len(variants) <= 1:      # "Notify me" on the page: out of stock
+        avail = "OutOfStock"
+        for v in variants: v["available"] = False
     meta = re.search(r'<meta[^>]+(?:name|property)="(?:og:)?description"[^>]+content="([^"]{10,600})"', html or "", re.I)
     prose = "\n".join([htmlmod.unescape(name), desc, htmlmod.unescape(meta.group(1)) if meta else ""])   # the product's own words, no menus
     return {"name": htmlmod.unescape(name).strip(), "price": price, "currency": cur, "available": _avail(avail),

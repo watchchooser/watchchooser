@@ -15,6 +15,7 @@ import models
 import review
 import quality
 import audit
+import traits
 
 DROP_WATCH = {"images", "source", "spec_source", "product_type", "updated_at", "parser"}   # gallery photos etc. aren't shown on the site
 DROP_VARIANT = {"sku"}
@@ -30,8 +31,10 @@ def slim(watches):
     out = []
     for w in watches:
         display = w.get("display") or models.display_type(w)           # needs the shop category, dropped below
+        gender = traits.gender_of(w)                                    # likewise
         w = enrich_record({k: v for k, v in w.items() if k not in DROP_WATCH})
         w["display"] = display
+        if gender: w["gender"] = gender
         cur = (w.get("currency") or "USD").upper()
         if cur != "USD" and cur in review.FX: w["fx"] = review.FX[cur]          # lets the pages show an approximate USD price
         w["id"] = watch_id(w.get("url") or w.get("brand", "") + w.get("name", ""))
@@ -71,7 +74,10 @@ def main(dist="dist"):
     if dist.exists(): shutil.rmtree(dist)
     dist.mkdir(parents=True)
     decisions = review.load_decisions()
-    watches, flagged = nonwatch.filter_watches(models.prepare(load_watches()))   # straps, rolls, parts, services
+    everything = load_watches()
+    buyable = [w for w in everything if not traits.dead_archive(w)]      # sold-out "Archive" models leave the site
+    if len(buyable) < len(everything): print(f"left out {len(everything) - len(buyable)} sold-out archive listings (see traits.py)")
+    watches, flagged = nonwatch.filter_watches(models.prepare(buyable))   # straps, rolls, parts, services
     not_watches, nw_dropped = [], 0
     for w, why in flagged:                              # off the site until the admin adds them; never silently lost
         s = slim([w])[0]
@@ -97,6 +103,7 @@ def main(dist="dist"):
     for w in watches: quality.identify(w)              # reference code as its own field (colourways keep their own in variants)
     watches, folded = variants.group(watches)          # colourways of one model -> one watch with variants
     if folded: print(f"folded {folded} colourway listings into the watch they belong to (see variants.py)")
+    for w in watches: traits.apply(w)                  # sold out, men's / women's, pocket watch, solid gold
     for w in watches:                                  # the model is the name without its trailing reference
         m = quality.model_of(w)
         if m and m != w.get("name"): w["model"] = m      # only when it differs from the name: no repeated data

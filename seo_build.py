@@ -24,6 +24,7 @@ from urllib.parse import quote
 from seo_landings import LANDINGS
 import nonwatch
 import site_pages
+import stats
 
 SITE = "https://watchchooser.com"
 NAME = "Watch Chooser"
@@ -102,7 +103,18 @@ FIELDS = load_fields() if pathlib.Path("fields.js").exists() else []
 BY_KEY = {f["k"]: f for f in FIELDS}
 
 def price_str(w, p=None):
-    p = w.get("price") if p is None else p
+    """One amount; with no amount given, the watch's price, or "low – high" when its variants are priced differently."""
+    if p is None:
+        ps = [float(v["price"]) for v in (w.get("variants") or []) if v.get("price") and float(v["price"]) > 0]
+        if ps and min(ps) != max(ps):
+            cur = w.get("currency")
+            foreign = bool(cur and cur != "USD")
+            a = lambda n, pre: pre + (f"{n:,.0f}" if n.is_integer() else f"{n:,.2f}")
+            out = a(min(ps), cur + " " if foreign else "$") + " – " + a(max(ps), "" if foreign else "$")
+            if foreign and w.get("fx"):
+                out += f" (${min(ps) * w['fx']:,.0f} – ${max(ps) * w['fx']:,.0f})"
+            return out
+        p = ps[0] if ps else w.get("price")
     if p in (None, ""):
         return ""
     cur = w.get("currency")
@@ -112,6 +124,9 @@ def price_str(w, p=None):
     if foreign and w.get("fx"):
         out += f" (${n * w['fx']:,.0f})"          # approximate USD, shown beside prices in other currencies
     return out
+
+def sold_badge(w):
+    return ' <span class="soldout">Sold out</span>' if w.get("sold_out") else ""
 
 def fmt(w, k):
     """Python port of WC.fmt in fields.js (keep in step)."""
@@ -271,7 +286,7 @@ def plan(watches, reserved_files, stay=()):
     return dict(pages=pages, dyn=dyn, bslug=bslug, dupes=len(dupes) + len(merged), candidates=len(cands))
 
 # ------------------------------------------------------------------------------------------------ page shell
-NAV = ('<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch finder</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/blog/">News</a><a href="/advanced.html">Advanced</a><a href="/compare.html">Compare</a></nav></header>'
+NAV = ('<header class="top"><a class="logo" href="/">Watch Chooser</a><nav aria-label="Site"><a href="/">Watch Finder</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/blog/">News</a><a href="/advanced.html">Advanced</a><a href="/compare.html">Compare</a></nav></header>'
        + '<form class="topsearch" action="/" method="get" role="search"><input type="search" name="q" placeholder="Search watches: brand, model, colour, dial…" aria-label="Search all watches" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></form>')
 FOOT = ('<footer class="site"><p>Specs come from each maker\'s own product pages, the movement makers\' published specifications and open reference data, '
         'with sources marked on every watch. <i>Unknown</i> means a spec hasn\'t been published or found yet. Always confirm details on the maker\'s site before buying.</p>'
@@ -312,7 +327,7 @@ def feedback_page():
               'if(!m.value.trim()){m.focus();m.setAttribute("aria-invalid","true");return}m.removeAttribute("aria-invalid");'
               'const t=document.getElementById("fb-topic").value;const b=m.value.trim()+(pg.value.trim()?"\\n\\nPage: "+pg.value.trim():"");'
               'location.href="mailto:"+a+"?subject="+encodeURIComponent("Watch Chooser: "+t)+"&body="+encodeURIComponent(b)})})()</script>')
-    return page("/feedback/", "Feedback and contact", "Send feedback, questions, missing brands or ideas to the Watch Chooser team.",
+    return page("/feedback/", "Feedback and Contact", "Send feedback, questions, missing brands or ideas to the Watch Chooser team.",
                 body + script, [("Home", "/"), ("Feedback", "/feedback/")])
 
 TITLE_MAX = 60
@@ -376,7 +391,7 @@ def blog_templates(dist):
     (title, description, address, text), so posts appear, change or disappear the moment the admin acts."""
     d = dist / "_tpl"
     d.mkdir(exist_ok=True)
-    news = ("Watch news", "/blog/")
+    news = ("Watch News", "/blog/")
     (d / "blog-index.html").write_text(page("/blog/__WC_SUB__", "__WC_TITLE__", "__WC_DESC__", "__WC_BODY_HTML__",
                                             [("Home", "/"), news], scripts="__WC_HEAD_HTML__"))
     (d / "blog-post.html").write_text(page("/blog/__WC_SUB__", "__WC_TITLE__", "__WC_DESC__", "__WC_BODY_HTML__",
@@ -394,7 +409,7 @@ def card(w, eager=False):
     img = (f'<img src="{esc(pic)}" alt="{esc(display_name(w))}" width="220" height="160" decoding="async"{" fetchpriority=\"high\"" if eager else " loading=\"lazy\""}>' if pic else "")
     return (f'<article class="card"><a class="pic" href="{esc(w["p"])}" tabindex="-1" aria-hidden="true">{img}</a><div class="bd"><div class="br"><a href="/brands/{slug(w["brand"])}/">{esc(w["brand"])}</a></div>'
             f'<a class="nm" href="{esc(w["p"])}">{esc(w["name"])}</a><dl class="sp">' + "".join(f"<dt>{esc(a)}</dt><dd>{esc(b)}</dd>" for a, b in specs)
-            + "</dl>" + (f'<div class="price">{esc(price_str(w))}</div>' if has(w, "price") else "") + "</div></article>")
+            + "</dl>" + (f'<div class="price">{esc(price_str(w))}{sold_badge(w)}</div>' if has(w, "price") or w.get("sold_out") else "") + "</div></article>")
 
 def a_list(items):
     return '<ul class="links">' + "".join(f'<li><a href="{esc(u)}">{esc(t)}</a>{f" <span>{esc(c)}</span>" if c else ""}</li>' for t, u, c in items) + "</ul>"
@@ -549,6 +564,11 @@ def offers_html(w):
         f'<li><a href="{esc(o["url"])}" target="_blank" rel="noopener">{esc(o["store"])}</a> '
         f'{"from " if o.get("from") else ""}{esc(price_str({"currency": o.get("currency")}, o["price"]))}</li>' for o in rows) + "</ul>")
 
+def vprice(w, v):
+    """" · $950" after a variant's name, when the variants are priced differently."""
+    ps = {x.get("price") for x in w.get("variants") or [] if x.get("price")}
+    return f" · {price_str(w, v['price'])}" if len(ps) > 1 and v.get("price") else ""
+
 def watch_page(w, bslug, brand_pages, bucket, insights, published):
     core = display_name(w)
     twin = f" ({w['_twin']})" if w.get("_twin") else ""
@@ -579,7 +599,6 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
     variants = w.get("variants") or []
     vlist = variants or [dict(name=w["name"], image=w.get("image"), image_url=w.get("image_url"), price=w.get("price"))]
     main_img = img_of(w, vlist[0])
-    price0 = vlist[0].get("price") if vlist[0].get("price") is not None else w.get("price")
     sw = ""
     if len(variants) > 1:
         label = (w.get("option_names") or ["Variants"])[0]
@@ -587,7 +606,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
               f'<div class="vs" role="group" aria-label="{esc(label)}">' + "".join(
                   f'<button type="button" class="sw{" on" if j == 0 else ""}" data-v="{j}" aria-pressed="{"true" if j == 0 else "false"}" title="{esc(v.get("name"))}" aria-label="{esc(v.get("name"))}">'
                   + (f'<img src="{esc(img_of(w, v))}" alt="{esc(v.get("name") or core)}" loading="lazy" width="44" height="44">' if img_of(w, v) else esc(v.get("name"))) + "</button>" for j, v in enumerate(variants[:80]))
-              + "</div>" + f'<div class="vn" id="vn">{esc(variants[0].get("name"))}</div>')
+              + "</div>" + f'<div class="vn" id="vn">{esc(variants[0].get("name"))}{esc(vprice(w, variants[0]))}</div>')
     key = "".join(f'<dt>{esc(BY_KEY[k]["label"])}</dt><dd data-k="{k}">{cell(w, k)}</dd>' for k in ("country", "size", "l2l", "thick", "lug", "mat", "mov", "wr") if k in BY_KEY)
     tags = "".join(f'<span>{esc(c)}</span>' for c in (w.get("comps") or []))
     groups = list(dict.fromkeys(f["group"] for f in FIELDS))
@@ -603,19 +622,19 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
                 + "</div>")
     body = (f'<main class="watch"><header class="wh"><div class="br"><a href="/brands/{slug(w["brand"])}/">{esc(w["brand"])}</a></div><h1>{esc(w["name"])}{esc(twin)}</h1></header>'
             f'<div class="wgrid"><div>' + car_html + ""
-            + sw + f'<div class="price" id="price">{esc(price_str(w, price0))}</div></div>'
+            + sw + f'<div class="price" id="price">{esc(price_str(w))}{sold_badge(w)}</div></div>'
             f'<div><dl class="keyspec">{key}</dl>' + (f'<div class="tg">{tags}</div>' if tags else "")
             + '<div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false" hidden>+ Add to compare</button><button type="button" id="fixBtn" hidden>Suggest a correction</button></div>'
             f'<a class="maker" id="makerLink" href="{esc(w["url"])}" target="_blank" rel="noopener">View on {esc(w["brand"])}\'s site →</a>' + offers_html(w) + "</div></div>"
             + (f'<section class="about"><h2>About the {esc(core)}</h2>' + f'<p>{esc(w["blurb"])}</p><p class="src"><a href="{esc(w["url"])}" target="_blank" rel="noopener">Read the full description on {esc(w["brand"])}\'s page →</a></p></section>' if has(w, "blurb") else "")
             + 
-            f'<section class="specs" aria-labelledby="fs"><h2 id="fs">Full specifications</h2><div class="cols"><div>' + "".join(table(g) for g in groups[:3]) + "</div><div>" + "".join(table(g) for g in groups[3:]) + "</div></div>"
+            f'<section class="specs" aria-labelledby="fs"><h2 id="fs">Full Specifications</h2><div class="cols"><div>' + "".join(table(g) for g in groups[:3]) + "</div><div>" + "".join(table(g) for g in groups[3:]) + "</div></div>"
             '<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet · <span class="st-na">N/A</span> = doesn\'t apply to this watch · '
             '<sup class="srcm">c</sup> from the movement calibre\'s published spec · <sup class="srcm">✓</sup> community-corrected · <sup class="srcm">†</sup> from a review or reference site</p></section>'
-            + (f'<section><h2>More from {esc(w["brand"])}</h2><div class="grid">' + "".join(card(x) for x in same) + f'</div><p><a href="{esc(bpath)}">All {esc(w["brand"])} watches →</a></p></section>' if same else "")
-            + (f'<section><h2>Similar watches from other brands</h2><div class="grid">' + "".join(card(x) for x in other) + "</div></section>" if other else "")
+            + (f'<section><h2>More From {esc(w["brand"])}</h2><div class="grid">' + "".join(card(x) for x in same) + f'</div><p><a href="{esc(bpath)}">All {esc(w["brand"])} watches →</a></p></section>' if same else "")
+            + (f'<section><h2>Similar Watches from Other Brands</h2><div class="grid">' + "".join(card(x) for x in other) + "</div></section>" if other else "")
             + "</main>")
-    keep = ["id", "aka", "brand", "name", "url", "image", "image_url", "currency", "variants", "option_names", "na", "src", "us_verified", "offers", "fx"] + [f["k"] for f in FIELDS]
+    keep = ["id", "aka", "brand", "name", "url", "image", "image_url", "currency", "variants", "option_names", "na", "src", "us_verified", "offers", "fx", "sold_out"] + [f["k"] for f in FIELDS]
     data = {k: w[k] for k in keep if k in w}
     body += '\n<script type="application/json" id="wdata">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
     props = [{"@type": "PropertyValue", "name": BY_KEY[k]["label"], "value": fmt(w, k)} for k in ("size", "thick", "l2l", "lug", "mat", "wr", "mov", "mov_model", "pr", "crystal", "country") if k in BY_KEY and has(w, k)]
@@ -665,7 +684,7 @@ def brand_page(b, path, ws_pages, ws_all, site, related=()):
     if rest:
         def th(label, typ): return f'<th data-type="{typ}"><button type="button">{label}</button></th>'
         usd = lambda w: f"{float(w['price']) * (w.get('fx') or 1):.2f}" if has(w, "price") else ""
-        table = ('<h2>All ' + esc(b) + ' watches</h2><table class="list sortable"><thead><tr>' + th("Watch", "text") + th("Diameter", "num") + th("Thickness", "num") + th("Movement", "text") + th("Price", "num")
+        table = ('<h2>All ' + esc(b) + ' Watches</h2><table class="list sortable"><thead><tr>' + th("Watch", "text") + th("Diameter", "num") + th("Thickness", "num") + th("Movement", "text") + th("Price", "num")
                  + '</tr></thead><tbody>'
                  + "".join(f'<tr><td data-v="{esc(w["name"])}"><a href="{esc(w["p"])}">{esc(w["name"])}</a></td>'
                            f'<td data-v="{w["size"] if has(w, "size") else ""}">{esc(fmt(w, "size")) if has(w, "size") else "–"}</td>'
@@ -678,7 +697,7 @@ def brand_page(b, path, ws_pages, ws_all, site, related=()):
     body = (f'<main class="list-page"><h1>{esc(bs)}{link}</h1>{glance(s, country)}'
             + f'<p class="note">Are you {esc(b)}? Fix a spec, change an image or get in touch: <a href="/for-brands/">information for brands</a>.</p>'
             + f'<div class="grid">{"".join(card(w, i < 4) for i, w in enumerate(top))}</div>{table}'
-            + (f'<section><h2>Related brands</h2><p class="pills">' + "".join(f'<a href="{esc(u)}">{esc(brand_short(n))}</a>' for n, u in related) + "</p></section>" if related else "")
+            + (f'<section><h2>Related Brands</h2><p class="pills">' + "".join(f'<a href="{esc(u)}">{esc(brand_short(n))}</a>' for n, u in related) + "</p></section>" if related else "")
             + (f'<p class="note">{more:,} more {esc(b)} listing{"s" if more != 1 else ""} with fewer published specs can be filtered in the <a href="/">watch finder</a>.</p>' if more > 0 else "")
             + "</main>")
     title = f"{bs} Watches: Specs, Sizes & Prices"
@@ -719,8 +738,8 @@ def landing_page(l, matched_all, matched_pages, published, by_path):
     # Collection pages are linked only from /browse/: no intro text, no links to other collections
     crumbs = [("Home", "/"), ("Collections", "/browse/"), (l["h1"], l["path"])]
     body = (f'<main class="list-page"><h1>{esc(l["h1"])}</h1>'
-            + f'<h2>At a glance</h2>{glance(s)}'
-            + f'<h2>{esc(l["h1"])} to compare</h2><p class="note">The {len(show)} most completely specified of {n:,} matches, from {len({w["brand"] for w in show})} brands. '
+            + f'<h2>At a Glance</h2>{glance(s)}'
+            + f'<h2>{esc(l["h1"])} to Compare</h2><p class="note">The {len(show)} most completely specified of {n:,} matches, from {len({w["brand"] for w in show})} brands. '
               f'Use the <a href="/">watch finder</a> to filter all {n:,} by more than 25 specs.</p>'
             + f'<div class="grid">{"".join(card(as_matched(l, w), i < 4) for i, w in enumerate(show))}</div>'
             + "".join(f"<p>{esc(x)}</p>" for x in l.get("tips") or []) + "</main>")
@@ -732,7 +751,7 @@ def landing_page(l, matched_all, matched_pages, published, by_path):
 # ------------------------------------------------------------------------------------------------ main entry
 def browse_block(published, top_brands):
     # collection pages are linked only from /browse/ (and the site menu), so the home page lists brands only
-    out = ['<section class="browse" aria-labelledby="browse-h"><h2 id="browse-h">Popular brands</h2>']
+    out = ['<section class="browse" aria-labelledby="browse-h"><h2 id="browse-h">Popular Brands</h2>']
     out.append('<p class="bchips-static"><p class="bchips-static">' + " · ".join(f'<a href="{esc(u)}">{esc(b)}</a>' for b, u in top_brands)
                + ' · <a href="/brands/"><b>All brands →</b></a> · <a href="/browse/"><b>All collections →</b></a></p></section>')
     return "".join(out)
@@ -861,7 +880,7 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
     letters = collections.OrderedDict()
     for b in sorted(brand_pages, key=lambda b: slug(b)):
         letters.setdefault((slug(b)[:1] or "#").upper() if slug(b)[:1].isalpha() else "#", []).append(b)
-    body = ('<main class="list-page"><h1>Watch brands A–Z</h1><p class="lede">' + f"{len(brand_pages):,} brands, from household names to independent microbrands. "
+    body = ('<main class="list-page"><h1>Watch Brands A–Z</h1><p class="lede">' + f"{len(brand_pages):,} brands, from household names to independent microbrands. "
             "Each brand page lists its watches with case size, thickness, movement and price.</p>"
             + '<p class="az">' + " ".join(f'<a href="#l-{esc(k)}">{esc(k)}</a>' for k in letters) + "</p>"
             + "".join(f'<h2 id="l-{esc(k)}">{esc(k)}</h2>' + a_list([(b, f"/brands/{bslug[b]}/", f"{len(brand_all[b])} watch{'es' if len(brand_all[b]) != 1 else ''}") for b in bs]) for k, bs in letters.items())
@@ -882,7 +901,7 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
             for l in kids.get(p, []): out.append(l); walk(l["path"])
         walk(None)
         return out + [l for l in ls if l not in out]
-    body = ('<main class="list-page"><h1>Curated watch collections</h1>'
+    body = ('<main class="list-page"><h1>Curated Watch Collections</h1>'
             '<p class="lede">Watches grouped by case material, movement and calibre, complications, size, thickness, lug-to-lug, lug width, water resistance, price and brand type. '
             'To combine filters freely, use the <a href="/">watch finder</a>.</p>'
             + "".join(f"<h2>{esc(g)}</h2>" + a_list([(l["h1"], l["path"], f"{len(matches[l['path']][0]):,}") for l in ordered(ls)]) for g, ls in groups.items()) + "</main>")
@@ -896,16 +915,18 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
         t = t.replace("<!--SEO:BROWSE-->", browse_block(published, [(b, f"/brands/{bslug[b]}/") for b in sorted(top, key=str.lower)]))
         idx.write_text(t)
     write(dist, "/feedback/", feedback_page())
+    write(dist, "/stats/", page("/stats/", "Watch Statistics: Prices, Materials, Sizes and Movements", "The most and least expensive watches, case materials, movements, sizes, countries and more across every watch on Watch Chooser.",
+                                stats.body(real), [("Home", "/"), ("Statistics", "/stats/")]))
     for make in site_pages.ALL:                       # about, contact, for brands, terms, privacy, disclosure
         path, title, desc, body = make()
         write(dist, path, page(path, title, desc, body, [("Home", "/"), (title, path)]))
     # 404
-    (dist / "404.html").write_text(page("/404.html", "Page not found", "That page doesn't exist.", '<main class="list-page"><h1>Page not found</h1><p class="lede">That page doesn\'t exist, or the watch is no longer listed.</p>'
+    (dist / "404.html").write_text(page("/404.html", "Page Not Found", "That page doesn't exist.", '<main class="list-page"><h1>Page Not Found</h1><p class="lede">That page doesn\'t exist, or the watch is no longer listed.</p>'
                                         '<p><a href="/">Open the watch finder</a> · <a href="/browse/">Collections</a> · <a href="/brands/">All brands</a></p></main>', noindex=True))
     # sitemaps
     sm = dist / "sitemaps"; sm.mkdir(exist_ok=True)
     urlset = lambda urls: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{esc(SITE + u)}</loc></url>\n" for u in urls) + "</urlset>\n"
-    (sm / "pages.xml").write_text(urlset(["/", "/browse/", "/brands/", "/feedback/"] + site_pages.PATHS + [l["path"] for l in published] + sorted(indexable_brands)))
+    (sm / "pages.xml").write_text(urlset(["/", "/browse/", "/brands/", "/stats/", "/feedback/"] + site_pages.PATHS + [l["path"] for l in published] + sorted(indexable_brands)))
     wurls = sorted(w["p"] for w in pages)
     names = []
     for i in range(0, len(wurls), 40000):

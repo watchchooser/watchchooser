@@ -32,6 +32,8 @@ on:
       - variants.py
       - models.py
       - quality.py
+      - traits.py
+      - stats.py
       - audit.py
       - registry_check.py
       - site_pages.py
