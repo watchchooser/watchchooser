@@ -1,0 +1,78 @@
+name: Scrape chosen brands
+# Re-reads only the brands you name (default Seiko) and leaves every other brand's records exactly as they are.
+# Use it when one brand's catalogue looks thin: the full "Scrape watches" re-reads all ~940 brands and costs
+# 194-298 billable minutes; this run is one job. Brand settings (page cap, spread over collections) live in
+# scrape_overrides.json. Start it by hand: Actions > Scrape chosen brands > Run workflow.
+# A brand that comes back with under half of what it had is refused (set ALLOW_SHRINK=1 in the merge step to accept).
+on:
+  workflow_dispatch:
+    inputs:
+      brands:
+        description: 'Brand names exactly as in the registry, comma separated (e.g. Seiko). A name that is not found stops the run'
+        required: true
+        default: 'Seiko'
+      extra_args:
+        description: 'Extra scraper.py flags'
+        required: false
+        default: '--generic'
+
+# never at the same time as the other scrapes (they all write watches.json); the second one waits
+concurrency:
+  group: data-scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Scrape ${{ inputs.brands }}
+        env:
+          BRANDS: ${{ inputs.brands }}
+          EXTRA: ${{ inputs.extra_args }}
+        # the inputs go through environment variables, never pasted into the command line
+        run: python3 scraper.py --registry brands.json --workers 4 --only "$BRANDS" --max-minutes 120 $EXTRA
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-0
+          path: |
+            watches.json
+            watches.json.partial
+            images/
+            skipped.txt
+          if-no-files-found: ignore
+          retention-days: 1
+
+  merge:
+    needs: scrape
+    # a failed or timed-out read must not replace a brand's records with a partial list
+    if: needs.scrape.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          path: shards
+      - name: Merge (brands not re-read keep their last records)
+        run: python3 merge_shards.py shards --only
+      - name: Split watches.json into size-limited parts
+        run: python3 split_watches.py
+      - name: Commit results
+        env:
+          BRANDS: ${{ inputs.brands }}
+        run: ./commit_data.sh "Brand scrape ($BRANDS) $(date -u +%Y-%m-%dT%H:%M:%SZ)"

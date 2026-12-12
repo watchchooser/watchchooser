@@ -60,7 +60,13 @@ def with_untouched_brands(previous, watches):
     done = {w.get("brand") for w in watches}
     return watches + [w for w in previous if w.get("brand") not in done]
 
-def main(root="shards", light=False):
+def reread_shrink(previous, new, ratio=0.5):
+    """Brands that were read again but came back with less than `ratio` of what they had (a blocked or half-failed
+    read of one brand): [(brand, old, new)]. Used for a run of a few brands, where nothing else could catch it."""
+    old_n, new_n = collections.Counter(w.get("brand") for w in previous), collections.Counter(w.get("brand") for w in new)
+    return [(b, old_n[b], n) for b, n in new_n.items() if old_n.get(b, 0) >= 10 and n < ratio * old_n[b]]
+
+def main(root="shards", light=False, only=False):
     shards = sorted(pathlib.Path(root).glob("shard-*"))
     if not shards: sys.exit(f"no shard-* folders under {root}/")
     watches, skipped_sections, seen = [], [], set()
@@ -81,10 +87,16 @@ def main(root="shards", light=False):
         if sk.exists(): skipped_sections.append(f"=== {sd.name} ===\n" + sk.read_text())
     real, flagged = nonwatch.filter_watches(watches)             # kept in the data: the build holds them for /admin
     if flagged: skipped_sections.append(f"=== not watches ===\n{len(flagged)} products held for admin review (nonwatch.py)")
-    if len(real) < 1000:      # a broken run must not wipe the catalogue
+    if only:                  # a run of a few brands is small by design: the catalogue floor does not apply
+        if not real: sys.exit("no watches came back from the brands that were read; refusing to replace watches.json")
+    elif len(real) < 1000:    # a broken run must not wipe the catalogue
         sys.exit(f"only {len(watches)} watches in {len(shards)} shard(s); refusing to replace watches.json")
     previous = load_previous()
-    if light: watches = with_untouched_brands(previous, watches)
+    if only:
+        shrunk = reread_shrink(previous, watches)
+        if shrunk and not os.environ.get("ALLOW_SHRINK"):
+            sys.exit("; ".join(f"{b}: {n} watches, down from {o}" for b, o, n in shrunk) + "; refusing to replace its watches (set ALLOW_SHRINK=1 to accept)")
+    if light or only: watches = with_untouched_brands(previous, watches)
     watches, lines, fatal = compare(previous, watches, registry=_registry())
     skipped_sections.append("=== compared with the last scrape ===\n" + "\n".join(lines))
     print("\n".join(lines))
@@ -98,4 +110,4 @@ def main(root="shards", light=False):
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    main(*args[:1], light="--light" in sys.argv)
+    main(*args[:1], light="--light" in sys.argv, only="--only" in sys.argv)

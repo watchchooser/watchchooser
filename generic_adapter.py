@@ -10,7 +10,7 @@ products, menus and reviews can't leak numbers in. Variants (colors) come from J
 (hasVariant / multiple offers) or WooCommerce variations. Honors robots.txt, caps pages
 per brand, and reports sites that need a real browser (JavaScript-rendered pages).
 """
-import gzip, html as htmlmod, itertools, json, re
+import gzip, html as htmlmod, itertools, json, pathlib, re
 from collections import Counter
 from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
@@ -232,6 +232,25 @@ def _page_name(soup):
     t = _meta(soup, "og:title") or (soup.title.get_text() if soup.title else None) or (soup.h1.get_text() if soup.h1 else None)
     return re.split(r"\s+[|–—]\s+|\s+-\s+", t.strip())[0].strip() if t and t.strip() else None
 
+_MODEL_CODE = re.compile(r"^(?=[a-z0-9]*\d)(?=[a-z0-9]*[a-z])[a-z0-9]{4,}$", re.I)       # letters and digits: sje089j1
+_PHOTO_EXT = re.compile(r"\.(?:png|jpe?g|webp)(?:[?#]|$)", re.I)
+
+def _model_photo(url, soup, current):
+    """Seiko's og:image is a collection banner (KV_horizontal_0827.jpg); the watch's own photo sits in the page and is
+    named after the model code in the page address (.../kingseiko/sje089j1 -> .../SJE089J1.png). When the page address
+    ends in such a code and the current photo isn't named after it, an image on the page that is wins. Otherwise
+    the current photo is kept."""
+    leaf = re.sub(r"\.(?:html?|php|aspx?)$", "", ([x for x in urlparse(url).path.split("/") if x] or [""])[-1], flags=re.I).lower()
+    if not _MODEL_CODE.match(leaf): return current
+    def stem(u): return re.sub(r"\.[a-z0-9]{3,4}$", "", urlparse(u or "").path.rsplit("/", 1)[-1].lower())
+    if current and leaf in stem(current): return current
+    for tag, attrs in (("img", ("src", "data-src", "data-lazy-src")), ("a", ("href",)), ("source", ("srcset",))):
+        for el in soup.find_all(tag):
+            for a in attrs:
+                u = (el.get(a) or "").strip().split(" ")[0]
+                if u and _PHOTO_EXT.search(u) and not _NOT_PRODUCT_IMG.search(u) and stem(u) == leaf: return u
+    return current
+
 def product_from_page(url, html):
     """Return a spec-bearing dict for a product page, or None if it isn't one."""
     soup = BeautifulSoup(html, "html.parser")
@@ -257,7 +276,8 @@ def product_from_page(url, html):
     if not name: return None
     if not image:                         # JSON-LD without a photo (Humbert-Droz), or no usable branch: og:image and friends
         image = _fallback_image(soup, name)
-    if price is None:                     # no structured price: read the one printed on the page
+    image = _model_photo(url, soup, image)        # a banner in og:image, the watch's own photo named after its model code in the page
+    if price is None:                    # no structured price: read the one printed on the page
         price, cur2 = _text_price(S.page_lines(html))
         cur = cur or cur2
     en = S.english_of(url, html) if robots_ok(url) else None        # a page in another language: read its English twin first
@@ -393,7 +413,34 @@ def working_address(website):
         except Exception: continue
     return website
 
+_OVERRIDES = {}
+
+def brand_override(name):
+    """Settings for one brand from scrape_overrides.json (keys are lower-case brand names): "max_pages" raises the number
+    of product pages read for a brand with a big sitemap, "spread" picks them evenly across the brand's collections."""
+    if not _OVERRIDES:
+        try: _OVERRIDES.update({k.lower(): v for k, v in json.loads(pathlib.Path(__file__).with_name("scrape_overrides.json").read_text()).items()})
+        except (OSError, ValueError, AttributeError): _OVERRIDES["_"] = {}
+    return _OVERRIDES.get((name or "").lower()) or {}
+
+def spread_urls(urls, cap):
+    """At most `cap` urls, the same ones on every run: grouped by parent path (a collection), each group in alphabetical
+    order, taken in turn so every collection is represented. The sitemap's own order changes from day to day."""
+    groups = {}
+    for u in sorted(set(urls)): groups.setdefault(u.rsplit("/", 1)[0], []).append(u)
+    out, rows = [], [groups[k] for k in sorted(groups)]
+    for i in range(max((len(g) for g in rows), default=0)):
+        for g in rows:
+            if i < len(g): out.append(g[i])
+            if len(out) >= cap: return out
+    return out
+
+def _pick(cands, max_pages, spread):
+    return spread_urls(cands, max_pages) if spread else cands[:max_pages]
+
 def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages=150, limit=None, known=None, country=None):
+    ov = brand_override(name or label)
+    max_pages, spread = max(max_pages, int(ov.get("max_pages") or 0)), bool(ov.get("spread"))
     website = working_address(website)
     base = f"{urlparse(website).scheme}://{urlparse(website).netloc}"
     found, from_feed = [], False
@@ -411,10 +458,10 @@ def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages
             break
     if limit: found = found[: limit * 4]
     if not found:  # 2. sitemap + product pages
-        cands = product_urls(sitemap_urls(website), website)[:max_pages]
+        cands = _pick(product_urls(sitemap_urls(website), website), max_pages, spread)
         if not cands:                      # 3. no usable sitemap: follow the shop's own links
             S.log(f"{label}: no usable sitemap, following the site's own links instead")
-            cands = product_urls(crawl_for_products(website), website)[:max_pages]
+            cands = _pick(product_urls(crawl_for_products(website), website), max_pages, spread)
         if not cands:
             skipped.append(f"{label}: no product pages found in its sitemap or its links (needs a browser adapter)"); return []
         misses = 0
