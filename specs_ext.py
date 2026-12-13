@@ -192,7 +192,7 @@ CALIBRES = [
     (r"la joux[- ]perret", _c("La Joux-Perret", None)),
     (r"\bPT5000\b", _c(None, "Automatic", 28800, 38, True, "date")),
     (r"ronda\s*(?:cal(?:iber|ibre)?\.?\s*)?R\s?1[0-9]{2}", _c("Ronda", "Automatic", 28800, 40, True)),   # Ronda R150: mechanical
-    (r"ronda\D{0,12}515\.24\s?-?H\b", _c("Ronda", "Quartz", comps=["GMT"], battery=3.8, jewels=1, mov_h=3.0, accuracy="-10/+20 s/month")),
+    (r"ronda\D{0,12}515[.-]24\s?-?H\b", _c("Ronda", "Quartz", comps=["GMT"], battery=3.8, jewels=1, mov_h=3.0, accuracy="-10/+20 s/month")),
     (r"ronda\D{0,12}515\.24(?![\d])", _c("Ronda", "Quartz", battery=3.8, jewels=1, mov_h=3.0, accuracy="-10/+20 s/month")),
     (r"ronda\D{0,12}515(?![\d.a-z])", _c("Ronda", "Quartz", battery=3.8, jewels=1, mov_h=3.0)),
     (r"ronda\D{0,12}762(?![\da-z])", _c("Ronda", "Quartz", battery=10, mov_h=2.5)),
@@ -366,7 +366,7 @@ def enrich_record(rec):
         if HACKS.search(cal): _set(rec, "hacking", True, src)
         if spec["mov"] and (rec.get("mov") in (None, "") or (rec.get("mov") == "Quartz" and spec["mov"] == "Meca-quartz")):
             rec["mov"] = spec["mov"]; rec.setdefault("src", {})["mov"] = src
-        if spec["_date"] == "none": _set(rec, "date_fn", "No date", src)
+        if spec["_date"] == "none" and not {"Date", "Day"} & set(rec.get("comps") or []): _set(rec, "date_fn", "No date", src)
         elif spec["_date"] and "Date" in (rec.get("comps") or []):        # calibre has a date and the page mentions one
             _set(rec, "date_fn", "Day-date" if spec["_date"] == "day-date" and "Day" in rec["comps"] else "Date")
         for c in spec["_comps"]:

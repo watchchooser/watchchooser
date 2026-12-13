@@ -104,3 +104,8 @@ def test_calibres_16_to_50():
     assert cal("VALJOUX7750")["jewels"] == 25 and cal("ETA2892-A2")["pr"] == 50
     assert cal("Sellita SW330-2")["pr"] == 56 and cal("Sellita SW330")["pr"] is None
     assert cal("Sellita SW510")["jewels"] == 27 and cal("2315")["mov_h"] == 4.15
+
+
+def test_brand_page_beats_calibre_specs():
+    r = enrich_record({"name": "A", "mov_model": "Miyota 9039", "comps": ["Date"], "pr": 40, "jewels": 25})
+    assert r.get("date_fn") != "No date" and r["pr"] == 40 and r["jewels"] == 25
