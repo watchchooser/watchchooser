@@ -29,6 +29,14 @@ jobs:
                   r = S.get(u)
                   open(f"probe/{i}.txt", "w").write(f"URL {u}\nSTATUS {r.status_code}\n\n" + r.text)
                   print(i, u, r.status_code, len(r.text))
+                  if i == 0:
+                      import re
+                      t = r.text
+                      for kw in ("Durchmesser", "Uhrwerk", "mit Lederband", "Jetzt bestellen", "application/ld+json", "tmcp", "__NEXT_DATA__", "3.900"):
+                          hits = [m.start() for m in re.finditer(re.escape(kw), t)][:2]
+                          for h in hits:
+                              print("=====", kw, "@", h)
+                              print(t[max(0, h - 700):h + 1100].replace("\n", " "))
               except Exception as e:
                   print(i, u, "ERR", e)
           PY
