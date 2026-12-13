@@ -1,20 +1,28 @@
 import { json } from "../../../lib/server.js";
 import { cleanUrl, findPictures, probe } from "../../../lib/pictures.js";
 // Add pictures to listings that have none (/admin/pictures). Admin login only (functions/_middleware.js).
-// GET                                  the pictures saved so far
+// GET                                  the pictures saved so far, and when "Publish pictures" was last pressed
 // POST {action: "find", url}           the pictures behind a pasted link: {page, candidates: [{url, kind}]}
+// POST {action: "publish"}             bake the saved pictures into the pages (starts a deploy within about 5 minutes)
 // POST {action: "save", watch_id, variant, url, source_url, brand, name, variant_name}   save one (live at once)
 // DELETE ?watch_id=..&variant=..       undo one (the listing shows no picture again)
-// The saved links are baked into the next build by the deploy workflow (pictures.py).
+// Saved links show on the site at once; they are built into the pages only after "publish" (pictures-sync.yml, pictures.py).
 
 export async function onRequestGet({ env }) {
   const { results } = await env.DB.prepare("SELECT watch_id, variant, url, source_url, brand, name, variant_name, saved_at FROM image_links ORDER BY saved_at DESC").all();
-  return json({ links: results });
+  const pub = await env.DB.prepare("SELECT requested_at FROM pictures_publish WHERE id = 1").first().catch(() => null);
+  return json({ links: results, publish: pub ? pub.requested_at : null });
 }
 
 export async function onRequestPost({ request, env }) {
   let b; try { b = await request.json() } catch { return json({ error: "Bad request" }, 400) }
   try {
+    if (b.action === "publish") {
+      await env.DB.prepare(`INSERT INTO pictures_publish (id, requested_at) VALUES (1, datetime('now'))
+        ON CONFLICT(id) DO UPDATE SET requested_at = excluded.requested_at`).run();
+      const r = await env.DB.prepare("SELECT requested_at FROM pictures_publish WHERE id = 1").first();
+      return json({ ok: true, requested_at: r.requested_at });
+    }
     if (b.action === "find") return json(await findPictures(b.url));
     if (b.action !== "save") return json({ error: "Unknown action" }, 400);
     if (!/^[0-9a-f]{6,40}$/.test(String(b.watch_id || ""))) return json({ error: "Bad listing" }, 400);

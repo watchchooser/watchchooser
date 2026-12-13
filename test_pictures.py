@@ -39,12 +39,13 @@ def test_applied_pictures_leave_the_list():
     assert pictures.missing(ws) == []
 
 
-def test_hash_ignores_order_and_changes_with_links(tmp_path):
+def test_load_links_and_marker(tmp_path):
     a = [{"id": "a", "v": "", "url": "u1"}, {"id": "b", "v": "x", "url": "u2"}]
-    assert pictures.links_hash(a) == pictures.links_hash(list(reversed(a)))
-    assert pictures.links_hash(a) != pictures.links_hash(a[:1])
-    assert pictures.links_hash([]) == pictures.links_hash([])
     p = tmp_path / "l.json"
     p.write_text(json.dumps(a + [{"nope": 1}]))
     assert pictures.load_links(str(p)) == a
     assert pictures.load_links(str(tmp_path / "missing.json")) == []
+    m = tmp_path / "m.txt"
+    m.write_text("2026-12-13 18:50:00\n")
+    assert pictures.load_marker(str(m)) == "2026-12-13 18:50:00"
+    assert pictures.load_marker(str(tmp_path / "none.txt")) == ""

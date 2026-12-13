@@ -1,14 +1,15 @@
 """Watches (and colourways) with no picture, and the pictures the admin adds for them.
 
 The admin reviews them in /admin/pictures (dist/admin/missing-pictures.json) and pastes the address of a web page or of a
-picture. The link is saved in the D1 table image_links, shown on the site at once (GET /api/overrides -> images) and baked
-into the next build: the deploy workflow copies the saved links into image_links.json, and apply() lays them over the
-watches. The watches stay on the public site meanwhile.
+picture. The link is saved in the D1 table image_links and shown on the site at once (GET /api/overrides -> images). It is
+baked into the pages only when the admin presses "Publish pictures": that records a time in the D1 table pictures_publish,
+the sync workflow sees it and starts a deploy, and the deploy copies the saved links into image_links.json, where apply()
+lays them over the watches. The watches stay on the public site meanwhile.
 
 A link is keyed by (watch id, variant): variant "" is the watch's own picture, otherwise the colourway's slug `s`
 (or its name when it has none).
 """
-import hashlib, json, pathlib
+import json, pathlib
 
 LINKS_FILE = "image_links.json"
 
@@ -31,10 +32,12 @@ def load_links(path=LINKS_FILE):
     return [l for l in raw if isinstance(l, dict) and l.get("id") and l.get("url")]
 
 
-def links_hash(links):
-    """Short fingerprint of a set of links: the build stores it in the site, the sync workflow compares it."""
-    rows = sorted([l["id"], l.get("v") or "", l["url"]] for l in links)
-    return hashlib.sha1(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()[:16]
+def load_marker(path="pictures_publish.txt"):
+    """When the admin last pressed "Publish pictures" (text from the deploy's copy of /api/overrides; none -> "")."""
+    try:
+        return pathlib.Path(path).read_text().strip()
+    except OSError:
+        return ""
 
 
 def apply(watches, links):

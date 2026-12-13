@@ -36,9 +36,11 @@ main{margin-top:12px;margin-bottom:60px;display:flex;flex-direction:column;gap:1
 .note{background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:8px;padding:8px 10px;font-size:13px}
 .saved{display:flex;gap:10px;align-items:center}.saved img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:6px}
 .more{align-self:center}
+.pub{max-width:900px;margin:12px auto 0;padding:0 16px}.pub .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.pub .box span{flex:1;min-width:180px}
 </style></head><body>
 <header><h1>Pictures</h1>
-<p>Listings with no picture (some turn out not to be watches: remove those). Paste the address of a web page or of the picture itself, check the picture, and save. It shows on the site within a minute and is built into the pages automatically within about half an hour.</p></header>
+<p>Listings with no picture (some turn out not to be watches: remove those). Paste the address of a web page or of the picture itself, check the picture, and save. A saved picture shows on the site within a minute. Press <b>Publish pictures</b> when you want them built into the pages.</p></header>
+<div class="pub" id="pub"></div>
 <nav class="tabs" aria-label="View">
  <button type="button" data-t="watches" aria-pressed="true">No picture at all <span id="n-watches"></span></button>
  <button type="button" data-t="colourways" aria-pressed="false">Colourways without their own <span id="n-colourways"></span></button>
@@ -49,12 +51,12 @@ main{margin-top:12px;margin-bottom:60px;display:flex;flex-direction:column;gap:1
 <script src="/admin/nav.js"></script>
 <script>
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let GAPS=[], SAVED=[], TAB="watches", SHOWN=20;
+let GAPS=[], SAVED=[], TAB="watches", SHOWN=20, PUBLISHED=null, ASKED=false;
 const key=(id,v)=>id+"|"+(v||"");
 async function load(){
   const [g,s]=await Promise.all([fetch("/admin/missing-pictures.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).catch(()=>[]),
     fetch("/api/admin/pictures",{cache:"no-store"}).then(r=>r.json()).catch(()=>({links:[]}))]);
-  GAPS=g; SAVED=s.links||[];
+  GAPS=g; SAVED=s.links||[]; PUBLISHED=s.publish||null;
   const brands=[...new Set(GAPS.map(x=>x.brand))].sort();
   $("#brand").innerHTML='<option value="">All brands</option>'+brands.map(b=>`<option>${esc(b)}</option>`).join("");
   render();
@@ -72,7 +74,18 @@ function groups(kind){
   }
   return [...m.values()];
 }
+function pubBox(){
+  const fresh=SAVED.filter(l=>l.saved_at==="just now"||!PUBLISHED||l.saved_at>PUBLISHED).length;
+  $("#pub").innerHTML=`<div class="box"><span>${ASKED?"<b>Publishing started.</b> The pages update within about 15 minutes. You can keep adding pictures.":fresh?`<b>${fresh}</b> picture${fresh>1?"s":""} added since the last publish.`:"Nothing new to publish."}${PUBLISHED&&!ASKED?` Last published ${esc(PUBLISHED)} UTC.`:""}</span><button type="button" class="btn ok" id="publish" ${fresh&&!ASKED?"":"disabled"}>Publish pictures</button></div>`;
+}
+$("#pub").addEventListener("click",async e=>{
+  if(e.target.id!=="publish") return;
+  e.target.disabled=true;
+  const r=await fetch("/api/admin/pictures",{method:"POST",body:JSON.stringify({action:"publish"})}).then(r=>r.json()).catch(()=>({}));
+  if(r.ok){PUBLISHED=r.requested_at;ASKED=true;pubBox()}else{e.target.disabled=false;alert("Couldn't start the publish")}
+});
 function render(){
+  pubBox();
   const done=new Set(SAVED.map(l=>key(l.watch_id,l.variant)));
   $("#n-watches").textContent="("+new Set(GAPS.filter(x=>x.v===""&&!done.has(key(x.id,x.v))).map(x=>x.id)).size+")";
   $("#n-colourways").textContent="("+GAPS.filter(x=>x.v!==""&&!done.has(key(x.id,x.v))).length+")";

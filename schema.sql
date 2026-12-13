@@ -99,3 +99,10 @@ CREATE TABLE IF NOT EXISTS image_links (
   saved_at    TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (watch_id, variant)
 );
+
+-- "Publish pictures" button (/admin/pictures): the time it was last pressed. pictures-sync.yml starts a deploy when the
+-- live build (/pictures-built.txt) doesn't hold this time yet. One row.
+CREATE TABLE IF NOT EXISTS pictures_publish (
+  id           INTEGER PRIMARY KEY CHECK (id = 1),
+  requested_at TEXT NOT NULL
+);

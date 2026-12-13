@@ -143,7 +143,7 @@ def main(dist="dist"):
     seo_build.build(dist, watches, ledger_path=seo_build.LEDGER)   # static pages; also sets w["p"], the watch's own page
     bust_cache(dist)                                   # new code reaches browsers that cached the old files
     gaps = pictures.missing(watches)                   # watches and colourways without a picture: /admin/pictures
-    (dist / "pictures-built.txt").write_text(pictures.links_hash(links))   # lets the sync workflow see which saved links this build holds
+    (dist / "pictures-built.txt").write_text(pictures.load_marker())       # which "Publish pictures" request this build answers (pictures-sync.yml)
     print(f"{len(gaps)} listings without a picture (watches {sum(1 for g in gaps if not g['v'])}, colourways {sum(1 for g in gaps if g['v'])})")
     (dist / "admin").mkdir(exist_ok=True)              # behind the admin login (functions/_middleware.js)
     (dist / "admin" / "missing-pictures.json").write_text(json.dumps(gaps, ensure_ascii=False, separators=(",", ":")))

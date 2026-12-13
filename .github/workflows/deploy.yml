@@ -95,6 +95,8 @@ jobs:
           import json; I = json.load(open('/tmp/o.json')).get('images') or []
           json.dump(I, open('image_links.json', 'w'))
           print(len(I), 'pictures added by the admin')"
+          python3 -c "
+          import json; open('pictures_publish.txt', 'w').write(json.load(open('/tmp/o.json')).get('pictures_publish') or '')"
       - name: Build dist/
         if: env.CF_TOKEN != ''
         run: python3 build_site.py
