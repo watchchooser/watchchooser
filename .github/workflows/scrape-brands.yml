@@ -15,6 +15,10 @@ on:
         description: 'Extra scraper.py flags'
         required: false
         default: '--generic'
+      allow_shrink:
+        description: 'Accept a brand coming back with under half of its watches (only when the brand was narrowed on purpose)'
+        required: false
+        default: 'no'
 
 # never at the same time as the other scrapes (they all write watches.json); the second one waits
 concurrency:
