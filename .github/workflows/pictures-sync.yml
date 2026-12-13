@@ -1,0 +1,39 @@
+name: Pictures sync
+# Pictures the admin adds in /admin/pictures show on the site at once (live overlay) and are saved in the D1 table
+# image_links. This workflow makes sure they are also built into the pages: every 30 minutes it compares the saved links
+# with the ones the live build holds (/pictures-built.txt) and starts "Deploy site" when they differ.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compare saved pictures with the live build
+        id: cmp
+        run: |
+          curl -fsS --max-time 30 https://watchchooser.com/api/overrides -o /tmp/o.json || { echo "site not reachable; try again next time"; echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; }
+          want=$(python3 -c "import json, pictures; print(pictures.links_hash(json.load(open('/tmp/o.json')).get('images') or []))")
+          have=$(curl -fsS --max-time 30 https://watchchooser.com/pictures-built.txt || echo none)
+          echo "saved links: $want   live build: $have"
+          if [ "$want" != "$have" ]; then echo "changed=1" >> "$GITHUB_OUTPUT"; else echo "changed=0" >> "$GITHUB_OUTPUT"; fi
+      - name: Start a deploy when they differ (and none is running)
+        if: steps.cmp.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          busy=$(gh api "repos/${{ github.repository }}/actions/workflows/deploy.yml/runs?per_page=5" --jq '[.workflow_runs[] | select(.status=="in_progress" or .status=="queued")] | length')
+          if [ "$busy" != "0" ]; then echo "a deploy is already running; it will pick the pictures up or the next check will"; exit 0; fi
+          gh workflow run deploy.yml --ref main
+          echo "started Deploy site"

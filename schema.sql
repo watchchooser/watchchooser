@@ -85,3 +85,17 @@ CREATE TABLE IF NOT EXISTS site_pages (
   body       TEXT NOT NULL,                          -- Markdown (renderMarkdown)
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Pictures the admin added for listings that have none (/admin/pictures). Shown on the site at once (GET /api/overrides ->
+-- images) and baked into the next build (pictures.py). variant '' = the watch itself, else the colourway's slug.
+CREATE TABLE IF NOT EXISTS image_links (
+  watch_id    TEXT NOT NULL,
+  variant     TEXT NOT NULL DEFAULT '',
+  url         TEXT NOT NULL,                  -- the picture itself (https)
+  source_url  TEXT,                           -- the page the admin pasted, if it was not the picture
+  brand       TEXT,
+  name        TEXT,
+  variant_name TEXT,
+  saved_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (watch_id, variant)
+);

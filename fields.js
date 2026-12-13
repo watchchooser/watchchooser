@@ -196,6 +196,11 @@ async function applyOverrides(watches) {
  const have = new Set(watches.map(w => w.id));
  for (const w of L.published || []) if (w && w.id && !have.has(w.id)) { watches.push(w); have.add(w.id) }
  const byId = indexById(watches);
+ for (const im of o.images || []) {                  // pictures the admin added for listings that had none
+  const w = byId.get(im.id); if (!w || !/^https:\/\//.test(im.url || "")) continue;
+  const t = im.v ? (w.variants || []).find(v => v.s === im.v || v.name === im.v) : w;
+  if (t) { t.image_url = im.url; t.image = null }
+ }
  for (const [id, fields] of Object.entries(o.overrides || {})) {
   let w = byId.get(id); if (!w) continue;
   if (w.id !== id) {                                 // a correction made to a colourway when it was listed on its own

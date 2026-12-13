@@ -1,0 +1,40 @@
+import { json } from "../../../lib/server.js";
+import { cleanUrl, findPictures, probe } from "../../../lib/pictures.js";
+// Add pictures to listings that have none (/admin/pictures). Admin login only (functions/_middleware.js).
+// GET                                  the pictures saved so far
+// POST {action: "find", url}           the pictures behind a pasted link: {page, candidates: [{url, kind}]}
+// POST {action: "save", watch_id, variant, url, source_url, brand, name, variant_name}   save one (live at once)
+// DELETE ?watch_id=..&variant=..       undo one (the listing shows no picture again)
+// The saved links are baked into the next build by the deploy workflow (pictures.py).
+
+export async function onRequestGet({ env }) {
+  const { results } = await env.DB.prepare("SELECT watch_id, variant, url, source_url, brand, name, variant_name, saved_at FROM image_links ORDER BY saved_at DESC").all();
+  return json({ links: results });
+}
+
+export async function onRequestPost({ request, env }) {
+  let b; try { b = await request.json() } catch { return json({ error: "Bad request" }, 400) }
+  try {
+    if (b.action === "find") return json(await findPictures(b.url));
+    if (b.action !== "save") return json({ error: "Unknown action" }, 400);
+    if (!/^[0-9a-f]{6,40}$/.test(String(b.watch_id || ""))) return json({ error: "Bad listing" }, 400);
+    const variant = String(b.variant || "").slice(0, 200);
+    const url = cleanUrl(b.url);
+    const p = await probe(url);
+    if (!p.ok && !b.force) return json({ error: "That address doesn't open as a picture from here" + (p.tiny ? " (it is tiny)" : "") + ". If you can see it in your browser, save it anyway.", can_force: true }, 422);
+    const src = b.source_url && b.source_url !== b.url ? cleanUrl(b.source_url) : null;
+    const s = v => (v == null ? null : String(v).slice(0, 200));
+    await env.DB.prepare(`INSERT INTO image_links (watch_id, variant, url, source_url, brand, name, variant_name, saved_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))
+      ON CONFLICT(watch_id, variant) DO UPDATE SET url = excluded.url, source_url = excluded.source_url, brand = excluded.brand,
+        name = excluded.name, variant_name = excluded.variant_name, saved_at = excluded.saved_at`)
+      .bind(b.watch_id, variant, url, src, s(b.brand), s(b.name), s(b.variant_name)).run();
+    return json({ ok: true, url });
+  } catch (e) { return json({ error: e.message || String(e) }, 400) }
+}
+
+export async function onRequestDelete({ request, env }) {
+  const u = new URL(request.url);
+  await env.DB.prepare("DELETE FROM image_links WHERE watch_id = ? AND variant = ?").bind(u.searchParams.get("watch_id"), u.searchParams.get("variant") || "").run();
+  return json({ ok: true });
+}
