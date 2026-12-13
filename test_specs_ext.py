@@ -109,3 +109,14 @@ def test_calibres_16_to_50():
 def test_brand_page_beats_calibre_specs():
     r = enrich_record({"name": "A", "mov_model": "Miyota 9039", "comps": ["Date"], "pr": 40, "jewels": 25})
     assert r.get("date_fn") != "No date" and r["pr"] == 40 and r["jewels"] == 25
+
+
+def test_brand_page_movement_details_are_read_and_kept():
+    from specs_ext import parse_extra
+    s = parse_extra("NH35 automatic, 24 jewels. Movement height: 5,3 mm. Lift angle: 52°. Accuracy -10 to +15 seconds per day")
+    assert (s["jewels"], s["mov_h"], s["lift"], s["accuracy"]) == (24, 5.3, 52, "-10/+15 s/day")
+    r = enrich_record(dict(s, name="A", mov_model="NH35"))
+    assert (r["mov_h"], r["lift"], r["accuracy"]) == (5.3, 52, "-10/+15 s/day")
+    assert parse_extra("Accuracy: +/- 20 sec/month. Jewels: 1")["accuracy"] == "±20 s/month"
+    assert "jewels" not in parse_extra("12 jewel hour markers. Case height 12 mm, +5 seconds per day")
+    assert "mov_h" not in parse_extra("Case height 12 mm")

@@ -271,6 +271,29 @@ def _battery(t):
         if 0.5 <= v <= 20: return v
     return None
 
+def _movement_details(t):
+    """Jewels, movement height, lift angle and rated accuracy as the brand's own page states them."""
+    out = {}
+    m = re.search(r"\b(?:jewels|rubies)(?:\s*count)?\s*[:\-–|]\s*(\d{1,2})\b(?![.,]\d)", t, re.I) \
+        or re.search(r"\bnumber of (?:jewels|rubies)\W{0,4}(\d{1,2})\b", t, re.I) \
+        or re.search(r"(?<![\d.,])(\d{1,2})[ -]?(?:synthetic )?(?:ruby )?(?:jewels?|rubies)\b"
+                     r"(?![- ]?(?:hour|marker|ind[ei]|set\b|on the (?:dial|bezel)|at\b|like))", t, re.I)
+    if m and 1 <= int(m.group(1)) <= 80: out["jewels"] = int(m.group(1))
+    m = re.search(r"\b(?:movement|calib(?:er|re))\s*(?:height|thickness)\W{0,4}(\d(?:[.,]\d{1,2})?)\s*mm", t, re.I)
+    if m:
+        v = float(m.group(1).replace(",", "."))
+        if 1 <= v <= 10: out["mov_h"] = v
+    m = re.search(r"\b(?:lift(?:ing)? angle|angle of lift)\D{0,12}(\d{2})\b", t, re.I)
+    if m and 36 <= int(m.group(1)) <= 60: out["lift"] = int(m.group(1))
+    m = re.search(r"(±|\+\s?/\s?-|[-−–+]\s?(?=\d))\s?(\d{1,2})(?:\s*(?:/|~|to)\s*\+\s?(\d{1,2}))?"
+                  r"\s*(?:s|sec|secs|seconds?)\.?\s*(?:/|per\s+|a\s+)\s?(day|d\b|month|year)", t, re.I)
+    if m:
+        sign, a, b, unit = m.groups()
+        unit = "day" if unit.lower() == "d" else unit.lower()
+        if b and sign.strip() in ("-", "−", "–"): out["accuracy"] = f"-{a}/+{b} s/{unit}"
+        elif not b and (sign == "±" or "/" in sign): out["accuracy"] = f"±{a} s/{unit}"
+    return out
+
 def parse_extra(t, title="", base=None):
     """New fields found in a spec text. Unknown fields are simply left out."""
     base = base or {}
@@ -293,6 +316,7 @@ def parse_extra(t, title="", base=None):
     for key, fn in (("freq", _freq), ("pr", _pr), ("weight", _weight), ("battery", _battery)):
         v = fn(t or "")
         if v is not None: s[key] = v
+    s.update(_movement_details(t or ""))
     if re.search(r"no hand[- ]?wind|cannot be (?:hand|manually)[- ]?wound|non[- ]hand[- ]?wind", low): s["hand_wind"] = False
     elif re.search(r"hand[- ]?wind(?:ing)?|manual(?:ly)?[- ]?wind(?:ing)?|hand[- ]?wound|can be wound by hand", low): s["hand_wind"] = True
     if re.search(r"no hack|non[- ]hack|(?:does not|doesn't|do not|don't|cannot|can't) hack|without hack|no stop[- ]seconds?", low): s["hacking"] = False
