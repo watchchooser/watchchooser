@@ -24,7 +24,7 @@ def emails(text):
     t = unquote(html.unescape(text))
     t = re.sub(r"\s*[\[\(]\s*at\s*[\]\)]\s*", "@", t, flags=re.I)
     found += EMAIL.findall(t)
-    return {e.lower().strip(".") for e in found if not JUNK.search(e)}
+    return {e.lower().strip(".") for e in found if EMAIL.fullmatch(e.strip(".")) and not JUNK.search(e)}
 
 def get(url):
     try:
