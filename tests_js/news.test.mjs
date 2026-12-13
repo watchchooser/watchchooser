@@ -249,3 +249,19 @@ test("pictures: https or our own path, optionally linked, never script", () => {
   assert.ok(!N.renderMarkdown("![x](javascript:alert(1))").includes("<img"));
   assert.ok(!N.renderMarkdown('![x" onerror="y](https://a.example/w.jpg)').includes('" onerror="'));
 });
+
+test("pages: an edit replaces the page's main content; mailto links are allowed", async () => {
+  const { applyEdit, cleanPage, isEditable } = await import("../lib/pages.js");
+  const html = '<html><body><header>x</header><main class="list-page prose"><h1>Old</h1><p>old</p></main><footer>f</footer></body></html>';
+  const out = applyEdit(html, cleanPage({ title: "For Brands", body: "Hello [us](mailto:ads@watchchooser.com)\n\n## Plans\n\n- one" }));
+  assert.match(out, /<main class="list-page prose"><h1>For Brands<\/h1><p>Hello <a href="mailto:ads@watchchooser.com"/);
+  assert.match(out, /<footer>f<\/footer>/);
+  assert.ok(!out.includes("old"));
+  assert.ok(isEditable("/for-brands/") && !isEditable("/brands/"));
+});
+
+test("news: article_at is kept as a UTC time", async () => {
+  const { cleanPost } = await import("../lib/news.js");
+  assert.equal(cleanPost({ title: "Abc def", body: "x", article_at: "2026-12-10T08:30:00Z" }).article_at, "2026-12-10 08:30:00");
+  assert.throws(() => cleanPost({ title: "Abc def", body: "x", article_at: "soon" }));
+});

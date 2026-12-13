@@ -57,10 +57,10 @@ def test_non_watches_go_to_admin_review(tmp_path, monkeypatch):
 def test_admin_pages_share_one_top_nav():
     """Every admin page loads /admin/nav.js (built from admin-nav.js), so the top tabs can't differ between pages."""
     import pathlib
-    for page in ("admin.html", "admin-news.html", "admin-theme-preview.html"):
+    for page in ("admin.html", "admin-news.html", "admin-pages.html"):
         assert '<script src="/admin/nav.js"></script>' in pathlib.Path(page).read_text(), page
     js = pathlib.Path("admin-nav.js").read_text()
-    for target in ("/admin#listings", "/admin#quality", "/admin/news#proposed", "/admin/theme-preview"):
+    for target in ("/admin#listings", "/admin#quality", "/admin/news#proposed"):
         assert target in js
     assert 'admin-nav.js' in pathlib.Path("build_site.py").read_text()
 

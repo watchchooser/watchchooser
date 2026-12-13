@@ -198,11 +198,7 @@ ALL = [about, contact, for_brands, terms, privacy, disclosure]
 PATHS = ["/about/", "/contact/", "/for-brands/", "/terms/", "/privacy/", "/disclosure/"]
 
 # Footer used on every page (generated pages via seo_build.FOOT, and index.html / watch.html / compare.html).
-FOOTER_LINKS = ('<nav class="footnav" aria-label="Footer">'
-                '<div><h4>Explore</h4><a href="/">Watch Finder</a><a href="/browse/">Collections</a><a href="/brands/">All Brands</a><a href="/compare.html">Compare</a><a href="/blog/">Watch News</a><a href="/stats/">Statistics</a></div>'
-                '<div><h4>Watch Chooser</h4><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/for-brands/">For Brands</a></div>'
-                '<div><h4>Legal</h4><a href="/terms/">Terms of Use</a><a href="/privacy/">Privacy Policy</a><a href="/disclosure/">Advertising &amp; Affiliate Disclosure</a></div>'
-                '</nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p>')
+FOOTER_LINKS = ('<nav class="footnav" aria-label="Footer"><a href="/about/">About</a><a href="/for-brands/">For Brands</a><a href="/stats/">Statistics</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/disclosure/">Ad &amp; Affiliate Disclosure</a></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p>')
 FOOTER_CSS = (".footnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 24px;margin:16px 0 8px;font:13px system-ui,sans-serif}"
               ".footnav h4{margin:0 0 6px;font:600 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--mut)}"
               ".footnav a{display:block;padding:3px 0;color:var(--acc);text-decoration:none}.footnav a:hover{text-decoration:underline}"

@@ -110,14 +110,17 @@ function lstRow(h){const w=h.watch,img=w.image||w.image_url;
 function lstDraw(){
  const L=document.getElementById("list"),dec=new Set(LST.decided.map(d=>d.watch_id));
  const all=LST.held.filter(h=>!dec.has(h.watch.id));
- document.getElementById("c-listings").textContent=all.length?"("+all.length+")":"";
+ // straps, accessories and other goods the rules recognise are off the site already: they don't need a decision,
+ // so the queue shows the uncertain cases and keeps those behind "Not a watch"
+ const auto=h=>h.reason.startsWith("Not a watch"),need=all.filter(h=>!auto(h));
+ document.getElementById("c-listings").textContent=need.length?"("+need.length+")":"";
  const q=(document.getElementById("lq")||{}).value||"",why=(document.getElementById("lr")||{}).value||"";
  const kind=h=>h.reason.startsWith("Price")?"price":h.reason.startsWith("Not a watch")?"Not a watch":h.reason;
- const rows=all.filter(h=>(!why||kind(h)===why)&&(!q||(h.watch.brand+" "+h.watch.name).toLowerCase().includes(q.toLowerCase())));
- const kinds=[...new Set(all.map(kind))];
+ const rows=all.filter(h=>(why==="*"||(why?kind(h)===why:!auto(h)))&&(!q||(h.watch.brand+" "+h.watch.name).toLowerCase().includes(q.toLowerCase())));
+ const kinds=[...new Set(need.map(kind)),...(all.some(auto)?["Not a watch"]:[])];
  if(!document.getElementById("lq")){
   L.innerHTML=`<div class="lbar"><input id="lq" type="search" placeholder="Filter by brand or name">
-   <select id="lr"><option value="">All reasons</option>${kinds.map(k=>`<option value="${esc(k)}">${k==="price"?"Price too low":esc(k)}</option>`).join("")}</select>
+   <select id="lr"><option value="">Needs a decision</option>${kinds.map(k=>`<option value="${esc(k)}">${k==="price"?"Price too low":k==="Not a watch"?`Not a watch, off the site already (${all.filter(auto).length})`:esc(k)}</option>`).join("")}<option value="*">Everything held</option></select>
    <label><input type="checkbox" id="lall"> Select all shown</label><span class="sp"></span><span id="lsel" class="d"></span>
    <button type="button" class="btn ok" data-bulk="published">Add selected</button><button type="button" class="btn no" data-bulk="removed">Remove selected forever</button></div>
    <p class="d" style="margin:0;color:var(--mut)">These listings look wrong (not a watch, price too low for a watch, or no specs with no price or photo), so they are not on the site. <b>Add to site</b> shows one straight away; <b>Remove forever</b> drops it from every future scrape. Both can be undone under Listing decisions.</p>

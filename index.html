@@ -52,6 +52,8 @@ aside select{width:100%}
 .mo button{width:auto;margin:6px 0 0;padding:9px 18px}
 .none{padding:30px;text-align:center;color:var(--mut)}
 footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font:12px system-ui,sans-serif}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.grp{grid-column:1/-1;margin:14px 0 0;font:600 15px var(--serif,Georgia),serif;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:4px}.grp:first-child{margin-top:0}.grp small{color:var(--mut);font:12px system-ui,sans-serif;margin-left:6px}
 .bchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
 .bchip{font:12px system-ui,sans-serif;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:4px 10px;cursor:pointer;width:auto;margin:0;line-height:1.2}
 .bchip.inc{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -96,37 +98,26 @@ footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font:12
 .dual input[type=range]::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--acc);border:2px solid var(--card);cursor:pointer}
 .dual input[type=range]::-webkit-slider-runnable-track{background:none}.dual input[type=range]::-moz-range-track{background:none}
 .sitename{display:block;text-align:center;font:600 20px Georgia,serif;color:var(--ink);text-decoration:none;padding:10px 12px 0;letter-spacing:.3px}
-.cleartop{display:none}@media(max-width:760px){.cleartop:not([hidden]){display:inline-block}}
+#clearTop[hidden]{display:none!important}.cleartop{display:none}@media(max-width:760px){.cleartop:not([hidden]){display:inline-block}}
 </style>
 <link rel="stylesheet" href="/theme.css"><script src="/analytics.js" defer></script></head><body>
 <header class="top"><a class="logo" href="/" aria-label="Watch Chooser home"><b>W</b>atch<b>C</b>hooser</a><nav aria-label="Site"><a href="/advanced.html">Advanced</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/blog/">News</a><a href="/compare.html">Compare</a></nav></header>
 <form class="topsearch" id="topsearch" action="/" method="get" role="search"><input type="search" name="q" id="tq" placeholder="Search watches: brand, model, colour, dial…" aria-label="Search all watches" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></form>
-<header><h1>Watch Chooser: Find a Watch by Its Specs</h1><p>Filter thousands of watches from hundreds of brands by case size, lug-to-lug, thickness, lug width, material, movement, complications and more. Pick up to 4 to compare side by side. <a href="/browse/">Collections</a> · <a href="/brands/">All brands</a> · <a href="/advanced.html">Advanced search</a></p></header>
+<header><h1 class="sr">Watch Finder</h1><p>Filter thousands of watches from hundreds of brands by case size, lug-to-lug, thickness, lug width, material, movement, complications and more. Pick up to 4 to compare side by side. <a href="/browse/">Collections</a> · <a href="/brands/">All brands</a> · <a href="/advanced.html">Advanced search</a></p></header>
 <main>
 <aside id="f"></aside>
 <section><div class="bar"><span id="count"></span><button type="button" id="clearTop" class="fbtn cleartop" hidden>Clear filters</button><button type="button" id="copyLink" class="fbtn" title="Copy a link to this exact search">Copy link</button><button type="button" id="fbtn" class="fbtn" aria-controls="f" aria-expanded="false">Filters<span id="fcount"></span></button><select id="sort" aria-label="Sort watches"><option value="rnd">Sort: Random</option><option value="name">Sort: Brand</option><option value="co">Sort: Country of origin</option><option value="sa">Case size: small to large</option><option value="sd">Case size: large to small</option><option value="pa">Price: low to high</option></select></div><div class="grid" id="grid"></div></section>
 </main>
 <!--SEO:BROWSE-->
-<footer><p class="fnote">Specs come from makers' own pages and may be out of date: confirm on the maker's site before buying. <a href="/feedback/">Send feedback</a></p><nav class="footnav" aria-label="Footer"><div><h4>Explore</h4><a href="/">Watch Finder</a><a href="/browse/">Collections</a><a href="/brands/">All Brands</a><a href="/compare.html">Compare</a><a href="/blog/">Watch News</a><a href="/stats/">Statistics</a></div><div><h4>Watch Chooser</h4><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/for-brands/">For Brands</a></div><div><h4>Legal</h4><a href="/terms/">Terms of Use</a><a href="/privacy/">Privacy Policy</a><a href="/disclosure/">Advertising &amp; Affiliate Disclosure</a></div></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p></footer>
+<footer><p class="fnote">Specs come from makers' own pages and may be out of date: confirm on the maker's site before buying. <a href="/feedback/">Send feedback</a></p><nav class="footnav" aria-label="Footer"><a href="/about/">About</a><a href="/for-brands/">For Brands</a><a href="/stats/">Statistics</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/disclosure/">Ad &amp; Affiliate Disclosure</a></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p></footer>
 <script>
 let W=[];
 const X={};  // extended filters: key -> Set | value
-const BANDS_PR=[[0,40,"Under 40 h"],[40,60,"40–59 h"],[60,80,"60–79 h"],[80,100,"80–99 h"],[100,Infinity,"100 h and up"]];
-const BANDS_WT=[[0,80,"Under 80 g"],[80,100,"80–99 g"],[100,120,"100–119 g"],[120,150,"120–149 g"],[150,Infinity,"150 g and up"]];
+const XF=WC.XF;
 const titleCase=s=>s.replace(/(^| )([a-z])/g,(m,a,b,i,t)=>/^(a|an|and|at|by|for|of|on|or|the|to|with|mm)\b/.test(t.slice(i+a.length))&&i?m:a+b.toUpperCase());
-const XF=[
- {k:"availability",kind:"multi",label:"Availability",top:1},
- {k:"gender",kind:"multi",label:"Men's / Women's",top:1},{k:"kind",kind:"multi",label:"Watch type",top:1},
- {k:"dial_color",kind:"multi"},{k:"mov_maker",kind:"multi"},{k:"crystal",kind:"multi"},{k:"caseback",kind:"multi"},
- {k:"screw_crown",kind:"bool",label:"Screw-down crown"},{k:"caseback_screw",kind:"bool",label:"Screw-down caseback"},
- {k:"bezel",kind:"multi"},{k:"date_fn",kind:"multi"},{k:"pr",kind:"band",label:"Power reserve",bands:BANDS_PR},
- {k:"freq",kind:"multi",label:"Frequency",fmt:v=>Number(v).toLocaleString()+" bph"},
- {k:"hand_wind",kind:"bool",label:"Can be hand-wound"},{k:"hacking",kind:"bool",label:"Hacking seconds"},{k:"strap",kind:"multi"},{k:"micro_adj",kind:"bool",label:"Micro-adjustable clasp"},
- {k:"weight",kind:"band",label:"Total weight",bands:BANDS_WT},
- {k:"shape",kind:"multi"},{k:"dial_mat",kind:"multi"},{k:"markers",kind:"multi"},{k:"crystal_shape",kind:"multi"}];
 const S={unk:false,brand:new Set(),brandEx:new Set(),mat:new Set(),country:new Set(),lug:new Set(),mov:new Set(),disp:new Set(),comp:new Set(),wrb:new Set(),cal:new Set(),min:36,max:48,tmin:4,tmax:20,pmin:0,pmax:0,l2lmin:40,l2l:56,wr:0,q:""};
 const f=document.getElementById("f");
-const hay=w=>(w.brand+" "+w.name+" "+(w.variants||[]).map(v=>v.name).join(" ")).toLowerCase();
+const hay=w=>(w.brand+" "+w.name+" "+(w.ref||"")+" "+(w.variants||[]).map(v=>v.name).join(" ")).toLowerCase();
 const matOf=w=>w.mat?w.mat.split(/[ ,(]/)[0]==="Stainless"?"Stainless steel":w.mat:null;
 const movOf=w=>w.mov?w.mov.split(" ")[0]:null;
 const SIZE_BUCKETS=[[0,38,"Under 38 mm"],[38,40,"38–40 mm"],[40,42,"40–42 mm"],[42,44,"42–44 mm"],[44,46,"44–46 mm"],[46,Infinity,"46 mm+"]];
@@ -149,10 +140,12 @@ function bounds(){
  if(th.length){TH0=Math.floor(th[Math.floor(th.length*.005)]);TH1=Math.ceil(th[Math.ceil(th.length*.995)-1]);if(TH1-TH0<2)TH1=TH0+2}
  if(!BOUNDED){S.l2lmin=LL0;S.l2l=LL1;S.min=SZ0;S.max=SZ1;S.tmin=TH0;S.tmax=TH1;BOUNDED=W.length>0}
 }
+let BRAND_PICK=null;
 function brandSection(){
  const counts={};W.forEach(w=>{counts[w.brand]=(counts[w.brand]||0)+1});
- const all=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b));
- const top=all.slice(0,12),rest=all.slice(12).sort((a,b)=>a.localeCompare(b));
+ if(!BRAND_PICK||BRAND_PICK.length!==Object.keys(counts).length){const a=Object.keys(counts);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}BRAND_PICK=a}   // a new random set on every visit
+ const chosen=BRAND_PICK.filter(b=>S.brand.has(b)||S.brandEx.has(b)),top=[...chosen,...BRAND_PICK.filter(b=>!chosen.includes(b)).slice(0,Math.max(0,8-chosen.length))];
+ const rest=Object.keys(counts).filter(b=>!top.includes(b)).sort((a,b)=>a.localeCompare(b));
  const chip=b=>{const st=S.brand.has(b)?"inc":S.brandEx.has(b)?"exc":"";return `<button type="button" class="bchip ${st}" data-b="${esc(b)}">${esc(b)}</button>`};
  return `<h3>Brand</h3><p class="bhint">Click to include, click again to exclude, click again to clear</p><div class="bchips">${top.map(chip).join("")}</div>`
  +(rest.length?`<details class="moreb"><summary>More brands (${rest.length})</summary><div class="inner"><input type="search" class="bsearch" id="bsearch" placeholder="Filter brand list" aria-label="Filter brand list"><div class="bchips" id="bchipsRest">${rest.map(chip).join("")}</div></div></details>`:"");
@@ -178,7 +171,7 @@ function refreshMs(){
 function extSection(){
  const parts=XF.filter(f=>!f.top).map(f=>{
   const label=titleCase(f.label||WC.BY_KEY[f.k].label);
-  if(f.kind==="bool")return W.some(w=>w[f.k]===true)?`<label class="o"><input type="checkbox" data-x="${f.k}"${X[f.k]===true?" checked":""}> ${esc(label)}</label>`:"";
+  if(f.kind==="bool"||f.kind==="has")return W.some(w=>f.kind==="has"?!!w[f.k]:w[f.k]===true)?`<label class="o"><input type="checkbox" data-x="${f.k}"${X[f.k]===true?" checked":""}> ${esc(label)}</label>`:"";
   if(f.kind==="band")return W.some(w=>w[f.k]!=null)?msHTML("x",f.k,label,f.bands.map(b=>[b[2],b[2]])):"";
   const vals=xVals(f.k);if(!vals.length)return"";
   return msHTML("x",f.k,label,vals.map(v=>[String(v),f.fmt?f.fmt(v):String(v)]));
@@ -191,6 +184,7 @@ function xok(w){for(const f of XF){const want=X[f.k];if(want==null)continue;cons
  if(st==="na")return false;if(st==="unknown"){if(S.unk)continue;return false}
  const v=w[f.k];
  if(f.kind==="bool"){if(v!==true)return false}
+ else if(f.kind==="has"){if(!v)return false}
  else if(f.kind==="band"){if(!f.bands.some(b=>want.has(b[2])&&+v>=b[0]&&+v<b[1]))return false}
  else{const arr=(Array.isArray(v)?v:[v]).map(String);if(f.k==="gender"&&v==="Unisex")arr.push("Men's","Women's");   // unisex suits both
   if(![...want].some(x=>arr.includes(x)))return false}}
@@ -248,7 +242,7 @@ f.addEventListener("input",e=>{const t=e.target;
  if(t.dataset.grp!==undefined){   // a group heading ticks or clears every size inside it
   f.querySelectorAll(`input[data-g="${t.dataset.grp}"]`).forEach(k=>{k.checked=t.checked;t.checked?S[t.dataset.key].add(k.value):S[t.dataset.key].delete(k.value)});refreshMs()}
  else if(t.dataset.x){const d=XF.find(x=>x.k===t.dataset.x);
-  if(d.kind==="bool"){t.checked?X[d.k]=true:delete X[d.k]}
+  if(d.kind==="bool"||d.kind==="has"){t.checked?X[d.k]=true:delete X[d.k]}
   else{X[d.k]=X[d.k]||new Set();t.checked?X[d.k].add(t.value):X[d.k].delete(t.value);if(!X[d.k].size)delete X[d.k];refreshMs()}}
  else if(t.id==="unk")S.unk=t.checked;
  else if(t.dataset.s){t.checked?S[t.dataset.s].add(t.value):S[t.dataset.s].delete(t.value);refreshMs()}
@@ -328,12 +322,16 @@ function activeFilters(){let n=S.brand.size+S.brandEx.size+S.mat.size+S.country.
 function setPanel(open){document.body.classList.toggle("fopen",open);$("fbtn").setAttribute("aria-expanded",open?"true":"false")}
 $("fbtn").addEventListener("click",()=>{const open=!document.body.classList.contains("fopen");setPanel(open);if(open)$("f").scrollIntoView({block:"start"})});
 function render(){let r=W.filter(ok);const s=$("sort").value;
- r.sort((a,b)=>s==="rnd"?(b._img-a._img)||(a._r-b._r):s==="sa"?(a.size??99)-(b.size??99):s==="sd"?(b.size??0)-(a.size??0):s==="pa"?(a.price??1e9)-(b.price??1e9):s==="co"?(a.country||"￿").localeCompare(b.country||"￿")||a.brand.localeCompare(b.brand):a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name));
+ r.sort((a,b)=>s==="rnd"?((a.sold_out?1:0)-(b.sold_out?1:0))||(b._img-a._img)||(a._r-b._r):s==="sa"?(a.size??99)-(b.size??99):s==="sd"?(b.size??0)-(a.size??0):s==="pa"?(a.price??1e9)-(b.price??1e9):s==="co"?(a.country||"￿").localeCompare(b.country||"￿")||a.brand.localeCompare(b.brand):a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name));
+ const grouped=!!S.q&&(s==="rnd"||s==="name");
+ if(grouped){const n={},q=S.q;r.forEach(w=>{n[w.brand]=(n[w.brand]||0)+1});const hit=b=>q.split(/\s+/).some(t=>b.toLowerCase().includes(t))?0:1;
+  const pos=new Map(r.map((w,i)=>[w,i]));r.sort((a,b)=>hit(a.brand)-hit(b.brand)||n[b.brand]-n[a.brand]||a.brand.localeCompare(b.brand)||pos.get(a)-pos.get(b))}
  const nf=activeFilters();$("fcount").textContent=nf?String(nf):"";$("clearTop").hidden=!nf;
  if(!$("fdone")){const b=document.createElement("button");b.type="button";b.id="fdone";b.className="fdone";b.addEventListener("click",()=>{setPanel(false);$("count").scrollIntoView({block:"start"})});$("f").after(b)}
  $("fdone").textContent="Show "+r.length.toLocaleString()+" watches";
  SHOWN=r.slice(0,SHOW);$("count").textContent=r.length+" of "+W.length+" watches"+(r.length>SHOW?" (showing the first "+SHOW+")":"");
- $("grid").innerHTML=r.length?SHOWN.map(cardHTML).join("")+(r.length>SHOW?`<div class="mo"><button type="button" id="moreBtn">Show ${Math.min(PAGE,r.length-SHOW)} more (${r.length-SHOW} left)</button></div>`:""):`<div class="none">No watches match. Try loosening a filter.</div>`;writeParams()}
+ const bn={};if(grouped)r.forEach(w=>{bn[w.brand]=(bn[w.brand]||0)+1});
+ $("grid").innerHTML=r.length?SHOWN.map((w,k)=>(grouped&&(k===0||SHOWN[k-1].brand!==w.brand)?`<h2 class="grp">${esc(w.brand)}<small>${bn[w.brand]} match${bn[w.brand]>1?"es":""}</small></h2>`:"")+cardHTML(w,k)).join("")+(r.length>SHOW?`<div class="mo"><button type="button" id="moreBtn">Show ${Math.min(PAGE,r.length-SHOW)} more (${r.length-SHOW} left)</button></div>`:""):`<div class="none">No watches match. Try loosening a filter.</div>`;writeParams()}
 function syncCmpButtons(){const ids=WC.cmpGet();document.querySelectorAll(".cmpb").forEach(b=>{const on=ids.includes(b.dataset.cmp);b.setAttribute("aria-pressed",on);b.textContent=on?"✓ Comparing":"+ Compare"})}
 document.addEventListener("compare-change",syncCmpButtons);
 $("grid").addEventListener("click",e=>{if(e.target.id==="moreBtn"){SHOW+=PAGE;render();return}const cb=e.target.closest(".cmpb");if(cb){WC.cmpToggle(cb.dataset.cmp);return}const b=e.target.closest(".sw");if(!b)return;
@@ -360,7 +358,7 @@ const setP=(k,fn)=>{const v=g(k);if(v)v.split("|").filter(Boolean).forEach(fn)};
  if(num("tmin")!=null)S.tmin=Math.max(TH0,num("tmin"));if(num("tmax")!=null)S.tmax=Math.min(TH1,num("tmax"));if(num("l2lmin")!=null)S.l2lmin=Math.max(LL0,num("l2lmin"));if(num("l2l")!=null)S.l2l=Math.min(LL1,num("l2l"));
  if(num("pmin")!=null)S.pmin=num("pmin");if(num("pmax")!=null)S.pmax=num("pmax");if(g("unk")==="1")S.unk=true;
  for(const [k,v] of P0){if(!k.startsWith("x_")||!v)continue;const d=XF.find(x=>x.k===k.slice(2));if(!d)continue;
-  if(d.kind==="bool"){X[d.k]=true;continue}
+  if(d.kind==="bool"||d.kind==="has"){X[d.k]=true;continue}
   const set=new Set();v.split("|").filter(Boolean).forEach(t=>{if(d.kind==="band"){const n=+t,b=t!==""&&!isNaN(n)?d.bands.find(b=>n>=b[0]&&n<b[1]):d.bands.find(b=>b[2]===t);if(b)set.add(b[2])}else set.add(t)});
   if(set.size)X[d.k]=set}
 }

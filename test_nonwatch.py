@@ -106,3 +106,9 @@ def test_goods_that_are_not_watches_and_names_that_only_sound_like_it():
         assert N.reason({"brand": "X", "name": name, "size": 41}), name
     for name in ["BR 01 Compass", "Jack-O-Lantern Edition Watch", "Mixtape Green Lantern | Spring Edition", "Frame Automatic", "General Service Watch"]:
         assert not N.reason({"brand": "X", "name": name, "size": 41}), name
+
+
+def test_spanish_straps_and_ring_boxes():
+    for name in ["Correa | Apple Watch | Teca", "Estuche | Anillo de Compromiso | Nogal"]:
+        assert N.reason({"brand": "Agavus", "name": name, "size": 30.0}), name
+    assert not N.reason({"brand": "Agavus", "name": "Línea Agavia | 44mm | Caoba | Carátula Ébano", "size": 44.0})

@@ -6,7 +6,7 @@
     ["Listings", "/admin#listings", "/admin", ["listings", "decided"]],
     ["Data quality", "/admin#quality", "/admin", ["quality"]],
     ["News", "/admin/news#proposed", "/admin/news", null],
-    ["Theme preview", "/admin/theme-preview", "/admin/theme-preview", null]
+    ["Pages", "/admin/pages", "/admin/pages", null]
   ];
   var css = ".adminbar{position:sticky;top:0;z-index:20;background:var(--card,#fff);border-bottom:1px solid var(--line,#e3dfd7);font:14px system-ui,sans-serif}" +
     ".adminbar div{max-width:960px;margin:auto;padding:0 12px;display:flex;align-items:center;gap:2px;overflow-x:auto;white-space:nowrap}" +

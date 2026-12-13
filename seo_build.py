@@ -427,6 +427,7 @@ def summary_stats(ws):
     for k in ("mov", "mat", "country", "mov_model"):
         c = collections.Counter(w[k] for w in ws if has(w, k))
         s[k] = c.most_common(4)
+        s[k + "_n"] = len(c)                          # how many different values, for "+3 more"
     return s
 
 COUNTRY_CODE = {"Albania": "al", "Australia": "au", "Austria": "at", "Bahrain": "bh", "Belgium": "be", "Botswana": "bw", "Brazil": "br", "Bulgaria": "bg", "Canada": "ca",
@@ -455,10 +456,13 @@ def glance(s, country=None):
     if s["l2l"]: rows.append(("Lug-to-lug lengths", esc(rng(s["l2l"][0], s["l2l"][2], "mm"))))
     if s["usd"]:
         lo, _, hi, _ = s["usd"]; rows.append(("List prices (USD)", esc(f"${lo:,.0f}–${hi:,.0f}" if round(lo) != round(hi) else f"${lo:,.0f}")))
-    if s["mov"]: rows.append(("Movements", esc(", ".join(m for m, _ in s["mov"]))))
-    if s["mat"]: rows.append(("Case materials", esc(", ".join(m for m, _ in s["mat"]))))
+    def some(k, show=4):
+        top = [m for m, _ in s[k][:show]]; more = s.get(k + "_n", len(top)) - len(top)
+        return esc(", ".join(top)) + (f' <span class="more">+{more} more</span>' if more > 0 else "")
+    if s["mov"]: rows.append(("Movements", some("mov")))
+    if s["mat"]: rows.append(("Case materials", some("mat")))
     if s["pr"] and s["pr"][3] >= 5: rows.append(("Power reserves", esc(rng(s["pr"][0], s["pr"][2], "h"))))
-    if s["mov_model"]: rows.append(("Calibres", esc(", ".join(m for m, _ in s["mov_model"][:3]))))
+    if s["mov_model"]: rows.append(("Calibres", some("mov_model", 3)))
     return '<dl class="glance">' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows) + "</dl>"
 
 def diverse(ws, n):
@@ -915,7 +919,7 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
     idx = dist / "index.html"
     if idx.exists():
         t = idx.read_text()
-        t = t.replace("<!--SEO:BROWSE-->", browse_block(published, [(b, f"/brands/{bslug[b]}/") for b in sorted(top, key=str.lower)]))
+        t = t.replace("<!--SEO:BROWSE-->", "")          # owner removed the Popular Brands list from the home page (13 Dec 2026)
         idx.write_text(t)
     write(dist, "/feedback/", feedback_page())
     write(dist, "/stats/", page("/stats/", "Watch Statistics: Prices, Materials, Sizes and Movements", "The most and least expensive watches, case materials, movements, sizes, countries and more across every watch on Watch Chooser.",

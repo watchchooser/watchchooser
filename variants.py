@@ -181,9 +181,36 @@ def collapse_editions(w):
         return w
     return w
 
+ENGRAVING_AXIS = re.compile(r"engrav|inscri|monogram|personali[sz]|initials|caseback (?:text|message|design)", re.I)
+
+def collapse_engravings(w):
+    """An option that only changes the engraving (Filippo Loreti 'Caseback Engraving': 75 historic moments) is not a
+    colourway: the watch is the same. The axis is dropped and the number of choices kept in `engraving_choices`."""
+    vs, names = w.get("variants") or [], list(w.get("option_names") or [])
+    for i, label in enumerate(names):
+        if not ENGRAVING_AXIS.search(label or ""): continue
+        keep, at = [], {}
+        for v in vs:
+            opts = list(v.get("options") or [])
+            if len(opts) <= i: return w
+            rest = opts[:i] + opts[i + 1:]
+            k = tuple(rest)
+            if k in at:
+                if v.get("available"): keep[at[k]]["available"] = True
+                continue
+            at[k] = len(keep); keep.append(dict(v, options=rest, name=" / ".join(rest) if rest else w.get("name")))
+        n = len({(v.get("options") or [None] * (i + 1))[i] for v in vs})
+        w["engraving_choices"] = n
+        w["variants"] = keep if any(k.get("options") for k in keep) else []
+        w["option_names"] = names[:i] + names[i + 1:]
+        if not w["variants"]: w.pop("option_names", None)
+        w.setdefault("_fixes", []).append(("variants", len(vs), len(keep), f"engraving choices are not colourways ({n} choices)"))
+        return w
+    return w
+
 def group(watches):
     """Returns (watches with colourways folded into one record each, number of products folded away)."""
-    for w in watches: collapse_editions(w)
+    for w in watches: collapse_editions(w); collapse_engravings(w)
     for w in watches:                                    # one spelling per dial material, so the filter lists it once
         if isinstance(w.get("dial_mat"), str) and re.fullmatch(r"mother[- ]of[- ]pearl|mop", w["dial_mat"].strip(), re.I):
             w["dial_mat"] = "Mother-of-pearl"

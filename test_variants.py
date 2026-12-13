@@ -99,3 +99,14 @@ def test_brand_only_prefix_is_not_a_model():
           dict(T("Zegarek Tsao Baltimore - Morning Star - Red"), brand="Tsao Baltimore")]
     out, _ = V.group(ws)
     assert len(out) == 2
+
+
+def test_engraving_choices_are_not_colourways():
+    import variants
+    w = {"brand": "Filippo Loreti", "name": "NHRA 75 Red & Blue Chronograph Limited Edition", "option_names": ["Caseback Engraving"],
+         "variants": [{"name": f"Moment {i}", "options": [f"Moment {i}"], "price": 299.0, "available": i == 7} for i in range(75)]}
+    variants.collapse_engravings(w)
+    assert w["variants"] == [] and w["engraving_choices"] == 75
+    w2 = {"option_names": ["Colour", "Engraving"], "variants": [{"options": [c, e], "available": False} for c in ("Red", "Blue") for e in ("A", "B", "C")]}
+    variants.collapse_engravings(w2)
+    assert [v["options"] for v in w2["variants"]] == [["Red"], ["Blue"]]
