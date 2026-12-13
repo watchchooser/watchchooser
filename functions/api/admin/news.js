@@ -39,7 +39,8 @@ export async function onRequestGet({ request, env }) {
 
 const FROM = { approve: ["proposed", ...ARCHIVED], reject: ["proposed"], pull: ["published"] };
 const SET = {
-  approve: "status = 'published', published_at = datetime('now'), updated_at = NULL",
+  // the post is dated by its original article (so the news reads in the order things happened), never in the future
+  approve: "status = 'published', published_at = COALESCE(MIN(article_at, datetime('now')), datetime('now')), updated_at = NULL",
   reject: "status = 'rejected'",
   pull: "status = 'pulled'",
 };

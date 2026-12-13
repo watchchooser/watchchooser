@@ -12,7 +12,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const yesNo = v => v === true ? "Yes" : v === false ? "No" : v;
 const FIELDS = [
  // group, key, label, type, unit
- ["Identity", "ref", "Reference", "str"], ["Identity", "kind", "Watch type", "str"], ["Identity", "gender", "Men's / women's", "str"], ["Identity", "limited", "Limited edition", "num", "pieces"],
+ ["Identity", "ref", "Reference", "str"], ["Identity", "kind", "Watch type", "str"], ["Identity", "gender", "Men's / women's", "str"], ["Identity", "limited", "Limited edition", "num", "pieces"], ["Identity", "engraving_choices", "Engraving choices", "num"],
  ["Case", "size", "Case diameter", "num", "mm"], ["Case", "l2l", "Lug to lug", "num", "mm"], ["Case", "thick", "Thickness", "num", "mm"],
  ["Case", "lug", "Lug width", "num", "mm"], ["Case", "weight", "Total weight", "num", "g"], ["Case", "shape", "Case shape", "str"],
  ["Case", "mat", "Case material", "str"], ["Case", "caseback", "Caseback", "str"], ["Case", "caseback_screw", "Screw-down caseback", "bool"],
@@ -404,7 +404,26 @@ function priceText(w) {
  const f = w.currency && w.currency !== "USD", p = f ? w.currency + " " : "$";
  return p + lo.toLocaleString() + " – " + (f ? "" : "$") + hi.toLocaleString() + (f && w.fx ? " ($" + Math.round(lo * w.fx).toLocaleString() + " – $" + Math.round(hi * w.fx).toLocaleString() + ")" : "");
 }
+/** The finder's "More specs" filters, shared with advanced.html. kind: multi (pick values), bool (is true),
+ *  has (any confirmed value, e.g. a limited edition), band (number ranges: [from, below, label]). */
+const BANDS_PR = [[0,40,"Under 40 h"],[40,60,"40–59 h"],[60,80,"60–79 h"],[80,100,"80–99 h"],[100,Infinity,"100 h and up"]];
+const BANDS_WT = [[0,80,"Under 80 g"],[80,100,"80–99 g"],[100,120,"100–119 g"],[120,150,"120–149 g"],[150,Infinity,"150 g and up"]];
+const XF = [
+ {k:"availability",kind:"multi",label:"Availability",top:1},
+ {k:"gender",kind:"multi",label:"Men's / Women's",top:1},{k:"kind",kind:"multi",label:"Watch type",top:1},
+ {k:"dial_color",kind:"multi"},{k:"mov_maker",kind:"multi"},{k:"crystal",kind:"multi"},{k:"caseback",kind:"multi"},
+ {k:"screw_crown",kind:"bool",label:"Screw-down crown"},{k:"caseback_screw",kind:"bool",label:"Screw-down caseback"},
+ {k:"bezel",kind:"multi"},{k:"date_fn",kind:"multi"},{k:"pr",kind:"band",label:"Power reserve",bands:BANDS_PR},
+ {k:"freq",kind:"multi",label:"Frequency",fmt:v=>Number(v).toLocaleString()+" bph"},
+ {k:"hand_wind",kind:"bool",label:"Can be hand-wound"},{k:"hacking",kind:"bool",label:"Hacking seconds"},{k:"strap",kind:"multi"},{k:"micro_adj",kind:"bool",label:"Micro-adjustable clasp"},
+ {k:"weight",kind:"band",label:"Total weight",bands:BANDS_WT},
+ {k:"shape",kind:"multi"},{k:"dial_mat",kind:"multi"},{k:"markers",kind:"multi"},{k:"crystal_shape",kind:"multi"},
+ {k:"limited",kind:"has",label:"Limited edition"},{k:"engraving_choices",kind:"has",label:"Engraving choices"},
+ {k:"battery",kind:"band",label:"Battery life",bands:[[0,2,"Under 2 years"],[2,5,"2–4 years"],[5,10,"5–9 years"],[10,Infinity,"10 years and up"]]},
+ {k:"jewels",kind:"band",label:"Jewels",bands:[[0,21,"Under 21 jewels"],[21,25,"21–24 jewels"],[25,30,"25–29 jewels"],[30,Infinity,"30 jewels and up"]]},
+ {k:"mov_h",kind:"band",label:"Movement height",bands:[[0,4,"Under 4 mm"],[4,5,"4–4.9 mm"],[5,6,"5–5.9 mm"],[6,Infinity,"6 mm and up"]]},
+ {k:"lift",kind:"multi",label:"Lift angle",fmt:v=>v+"°"},{k:"accuracy",kind:"multi",label:"Rated accuracy"}];
 const soldOutBadge = w => w.sold_out ? ' <span class="soldout">Sold out</span>' : "";
 
-window.WC = {OPTIONAL, money, priceText, soldOutBadge, WR_BANDS, calKey, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
+window.WC = {XF, OPTIONAL, money, priceText, soldOutBadge, WR_BANDS, calKey, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
 })();

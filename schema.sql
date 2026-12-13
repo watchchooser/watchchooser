@@ -67,6 +67,7 @@ CREATE TABLE IF NOT EXISTS news_posts (
   sources      TEXT NOT NULL DEFAULT '[]',           -- JSON [{title, url}]
   review_notes TEXT NOT NULL DEFAULT '',             -- for the reviewer only, never shown on the site
   run_label    TEXT NOT NULL DEFAULT '',             -- which news run proposed it, e.g. "2026-12-13"
+  article_at   TEXT,                                 -- when the original article was published; becomes the publish date
   status       TEXT NOT NULL DEFAULT 'proposed' CHECK (status IN ('proposed', 'published', 'expired', 'rejected', 'pulled')),
   drafted_at   TEXT NOT NULL DEFAULT (datetime('now')),
   published_at TEXT,                                 -- set when approved (approving again later sets a new date)
@@ -76,3 +77,11 @@ CREATE TABLE IF NOT EXISTS news_posts (
 );
 CREATE INDEX IF NOT EXISTS idx_news_status ON news_posts (status, drafted_at);
 CREATE INDEX IF NOT EXISTS idx_news_pub    ON news_posts (status, published_at);
+
+-- Information pages edited in /admin/pages; a row replaces the built page's main content (lib/pages.js)
+CREATE TABLE IF NOT EXISTS site_pages (
+  path       TEXT PRIMARY KEY,                       -- "/about/"
+  title      TEXT NOT NULL,                          -- the page heading
+  body       TEXT NOT NULL,                          -- Markdown (renderMarkdown)
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

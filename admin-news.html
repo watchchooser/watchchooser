@@ -19,7 +19,7 @@ main{margin-top:14px;margin-bottom:60px;display:flex;flex-direction:column;gap:1
 .week{border:1px solid var(--line);border-radius:14px;padding:12px;background:color-mix(in srgb,var(--chip) 40%,transparent);display:flex;flex-direction:column;gap:10px}
 .wh{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.wh h2{font:600 18px Georgia,serif;margin:0;flex:1}
 .day{font:600 13px system-ui,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:6px 2px 0}
-.p{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.p{scroll-margin-top:64px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .p .t{font:600 18px Georgia,serif;margin:0}.p .t a{color:inherit}
 .p .m{color:var(--mut);font-size:12px;display:flex;flex-wrap:wrap;gap:4px 12px}
 .p .sum{font-size:15px;margin:0}
@@ -48,7 +48,7 @@ form.ed .pv{border:1px dashed var(--line);border-radius:8px;padding:10px 14px;fo
 </style>
 <link rel="stylesheet" href="/theme.css"></head><body>
 <script src="/admin/nav.js"></script>
-<header><h1>Watch News</h1><p>Proposed posts from the news runs. Nothing is on the site until you approve it; the publish date is the day you approve. Unreviewed posts move to the archive after 7 days, and archived posts are deleted after 45 days. Published posts stay in the published archive until you pull them.</p></header>
+<header><h1>Watch News</h1><p>Proposed posts from the news runs. Nothing is on the site until you approve it; a post is dated by its original article (the day you approve if that date is unknown), so the news page reads in the order things happened. Unreviewed posts move to the archive after 7 days, and archived posts are deleted after 45 days. Published posts stay in the published archive until you pull them.</p></header>
 <nav id="tabs">
  <button type="button" data-v="proposed" aria-pressed="true">Proposed <span id="c-proposed"></span></button>
  <button type="button" data-v="published" aria-pressed="false">Published <span id="c-published"></span></button>
@@ -79,6 +79,7 @@ function card(p){
  if(p.status==="proposed")meta.push("Drafted "+esc(fTime(p.drafted_at)),"Moves to the archive in "+daysLeft(p.drafted_at,7)+" day(s)");
  if(p.status==="published"){meta.push("Published "+esc(fDate(p.published_at)));if(p.updated_at)meta.push("Updated "+esc(fDate(p.updated_at)))}
  if(["expired","rejected","pulled"].includes(p.status))meta.push(`<span class="tag ${p.status}">${p.status==="expired"?"not reviewed in 7 days":p.status}</span>`,"Archived "+esc(fDate(p.status_at)),"Deleted in "+daysLeft(p.status_at,45)+" day(s)");
+ if(p.article_at)meta.push("Article "+esc(fDate(p.article_at)));
  if(p.run_label)meta.push("Run "+esc(p.run_label));
  meta.push("/blog/"+esc(p.slug)+"/");
  const acts=p.status==="proposed"?`<button type="button" class="btn ok" data-a="approve">Approve &amp; publish</button><button type="button" class="btn" data-a="edit">Edit</button><button type="button" class="btn no" data-a="reject">Reject</button>`
@@ -156,7 +157,10 @@ L.addEventListener("click",async e=>{
  if(a==="pull"&&!confirm("Take this post off the site now? It moves to the archive for 45 days and can be published again."))return;
  if(a==="reject"&&!confirm("Reject this post? It moves to the archive for 45 days."))return;
  b.disabled=true;
- try{await api({action:a,ids:[id]});box.style.opacity=.4;setTimeout(load,250)}catch(x){err.textContent=x.message;b.disabled=false}
+ const all=[...L.querySelectorAll(".p")],nx=all.slice(all.indexOf(box)+1).find(x=>x.dataset.id)||null,nextId=nx&&nx.dataset.id;   // after approving, go to the next post
+ try{await api({action:a,ids:[id]});box.style.opacity=.4;await new Promise(r=>setTimeout(r,250));await load();
+  if(a==="approve"||a==="reject"){const t=nextId&&L.querySelector(`.p[data-id="${nextId}"]`)||L.querySelector(".p");(t||L).scrollIntoView({behavior:"smooth",block:"start"})}}
+ catch(x){err.textContent=x.message;b.disabled=false}
 });
 L.addEventListener("submit",async e=>{
  const f=e.target.closest("form.ed");if(!f)return;e.preventDefault();

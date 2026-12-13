@@ -1,4 +1,5 @@
 import { hasBasic } from "../lib/server.js";
+import { isEditable, serveEdited } from "../lib/pages.js";
 
 // 1. Admin pages and admin API always need the admin login
 //    (ADMIN_USER / ADMIN_PASS; until those are set, the preview login BASIC_AUTH_USER / BASIC_AUTH_PASS is used).
@@ -21,8 +22,10 @@ export async function onRequest(context) {
     if (isAdminLogin) return context.next();
     return challenge("Watch Chooser admin");
   }
-  if (!env.BASIC_AUTH_USER || !env.BASIC_AUTH_PASS || isAdminLogin) return context.next();   // the admin login opens the whole site
-  if (hasBasic(request, env.BASIC_AUTH_USER, env.BASIC_AUTH_PASS)) return context.next();
+  // pages edited in /admin/pages are served with the saved text
+  const pass = () => (isEditable(path) ? serveEdited(context, path) : context.next());
+  if (!env.BASIC_AUTH_USER || !env.BASIC_AUTH_PASS || isAdminLogin) return pass();   // the admin login opens the whole site
+  if (hasBasic(request, env.BASIC_AUTH_USER, env.BASIC_AUTH_PASS)) return pass();
   return challenge("Watch Chooser (private preview)");
 }
 

@@ -287,11 +287,12 @@ def store_products(base):
     if base not in _FEEDS: _FEEDS[base] = list(shopify_products(base))
     return _FEEDS[base]
 
-def shopify_products(base):
-    """Yield all products from a Shopify store (paginated)."""
+def shopify_products(base, collection=None):
+    """Yield all products from a Shopify store (paginated); with `collection` (a collection handle), only that collection's."""
     page = 1
+    feed = f"{base}/collections/{collection}/products.json" if collection else f"{base}/products.json"
     while True:
-        r = get(f"{base}/products.json", params={"limit": 250, "page": page})
+        r = get(feed, params={"limit": 250, "page": page})
         items = r.json().get("products", [])
         if not items: return
         yield from items
@@ -685,7 +686,7 @@ from registry_check import curated_brands   # noqa: E402  (hand-listed brands th
 def pick_of(r):
     """The product filter for a brand that shares one store with sister brands (brands_extra.json fields
     `vendor`, `title_has`, `title_not`), or None for a normal one-brand store."""
-    f = {k: r.get(k) for k in ("vendor", "title_has", "title_not", "also_at") if r.get(k)}
+    f = {k: r.get(k) for k in ("vendor", "title_has", "title_not", "also_at", "collection") if r.get(k)}
     for k in ("title_has", "title_not"):
         if isinstance(f.get(k), str): f[k] = [f[k]]
     return f or None
@@ -763,19 +764,22 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
     if urlparse(base).netloc.endswith("squale.ch"):      # custom shop: its own reader
         import squale
         return squale.scrape(label, name, site, outdir, skipped, images, limit, country)
+    collection = vendor.get("collection") if isinstance(vendor, dict) else None   # a shop that sells watches only in one collection
+    if collection:
+        vendor = {k: v for k, v in vendor.items() if k != "collection"} or None
     currency = store_currency(base)
     if currency and currency != "USD":
         skipped.append(f"{label}: NOTE kept, but prices are in {currency}, not USD (no US storefront served). Tagged Verify on US site")
     log(f"{label}: reading product list ({base})")
     try:
-        if base in _FEEDS and not limit:
+        if base in _FEEDS and not limit and not collection:
             products = list(_FEEDS[base])
         else:
-            gen = shopify_products(base)
+            gen = shopify_products(base, collection)
             first = next(gen, None)          # fetch page 1 now so a non-Shopify site fails here
             allp = itertools.chain([first] if first else [], gen)
             products = list(itertools.islice(allp, 250 if limit else None))   # sample mode: page 1 only
-            if not limit: _FEEDS[base] = list(products)
+            if not limit and not collection: _FEEDS[base] = list(products)
     except (requests.RequestException, ValueError):
         if generic:                      # products.json missing or blocked: read the product pages instead
             import generic_adapter
@@ -895,7 +899,10 @@ def main():
     in_range = letters_matcher(a.letters)
     only = parse_only(a.only)
     if a.registry:
+        hand = {(c.get("name") or "").lower(): c for c in curated_brands()}   # a hand-listed brand's product filter wins over a stale registry
         for r in json.loads(pathlib.Path(a.registry).read_text()):
+            c = hand.get((r.get("name") or "").lower())
+            if c: r = {**r, **{k: c[k] for k in ("vendor", "title_has", "title_not", "also_at", "collection") if c.get(k)}}
             if a.tier != "all" and r["tier"] != a.tier: continue
             if not in_range(r.get("name")): continue
             if only and (r.get("name") or "").lower() not in only: continue

@@ -41,8 +41,8 @@ on:
       - site.css
       - theme.css
       - analytics.js
-      - admin-theme-preview.html
       - watch-page.js
+      - admin-pages.html
       - .github/workflows/deploy.yml
   workflow_run:
     workflows: ["Scrape watches", "Scrape watches (weekly light)", "Scrape chosen brands", "Publish scrape results", "Enrich from reviews", "Enrich from Timepiecepedia and Dials"]

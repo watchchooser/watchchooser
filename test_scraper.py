@@ -704,3 +704,17 @@ def test_prose_water_resistance_and_named_calibre():
     assert S.parse_specs("It resists 50 meters of water pressure.")["wr"] == 50
     assert S.parse_specs("Water resistance: 5 ATM")["wr"] == 50                      # unchanged: units still win
     assert S.parse_specs("Choose the NH35 or the SW200-1 movement")["mov_model"] is None   # two calibres named: don't guess
+
+
+def test_a_brand_can_be_read_from_one_collection(monkeypatch):
+    import scraper
+    seen = []
+    class R:
+        def __init__(self, items): self.items = items
+        def json(self): return {"products": self.items}
+    def fake(url, params=None, **kw):
+        seen.append(url); return R([{"title": "x"}] if params["page"] == 1 else [])
+    monkeypatch.setattr(scraper, "get", fake)
+    assert len(list(scraper.shopify_products("https://shop.example", "novelty-wrist-watches"))) == 1
+    assert seen[0] == "https://shop.example/collections/novelty-wrist-watches/products.json"
+    assert scraper.pick_of({"collection": "novelty-wrist-watches"}) == {"collection": "novelty-wrist-watches"}
