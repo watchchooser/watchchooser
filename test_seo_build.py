@@ -218,19 +218,30 @@ def test_offer_availability_follows_the_data(tmp_path):
     assert got[ws[3]["id"]] is None
 
 
-def test_about_section_only_with_the_makers_description(tmp_path):
-    """No description on the maker's page -> no 'About the ...' section and nothing written on its behalf."""
+def test_makers_description_is_never_copied(tmp_path):
+    """Search and ad reviews treat copied text as low value: the maker's words stay off our pages and schema."""
     (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
-    ws = [W(1, blurb="A 38 mm field watch inspired by Swedish archive designs, built to be worn every day. It is repaired easily by any watchmaker around the world."), W(2)]
+    ws = [W(1, blurb="A 38 mm field watch inspired by Swedish archive designs, built to be worn every day.")]
     S.build(tmp_path, ws, brands_json="/nonexistent")
-    p1 = (tmp_path / ws[0]["p"].strip("/") / "index.html").read_text()
-    p2 = (tmp_path / ws[1]["p"].strip("/") / "index.html").read_text()
-    assert "About the" in p1 and "inspired by Swedish archive designs" in p1 and "repaired easily by any watchmaker" in p1 and "Read the full description on Acme Watch Co" in p1
-    assert "About the" not in p2 and 'class="about"' not in p2
-    assert '"description":' not in "".join(re.findall(r'<script type="application/ld\+json">(.*?)</script>', p2, re.S)).split('"@type":"Product"')[-1][:600]
+    page = (tmp_path / ws[0]["p"].strip("/") / "index.html").read_text()
+    assert "inspired by Swedish archive designs" not in page
 
 
-# ---- no 404s for pages that fall out of the gate (10 Dec 2026) ----
+def test_thin_pages_are_noindex_without_ads(tmp_path):
+    (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
+    full, thin = W(1), W(2)
+    thin.pop("l2l", None)
+    S.build(tmp_path, [full, thin], brands_json="/nonexistent")
+    read = lambda w: (tmp_path / w["p"].strip("/") / "index.html").read_text()
+    sitemap = (tmp_path / "sitemaps/watches-1.xml").read_text()
+    for w, ok in ((full, S.score(full) >= S.INDEX_SCORE), (thin, False)):
+        assert ("noindex" not in read(w)) == ok
+        assert ("adsbygoogle.js" in read(w)) == ok
+        assert (w["p"] in sitemap) == ok
+    assert "adsbygoogle.js" in (tmp_path / "guides/watch-size/index.html").read_text()
+    assert "adsbygoogle.js" not in (tmp_path / "404.html").read_text()
+    assert "adsbygoogle.js" not in (tmp_path / "privacy/index.html").read_text()
+
 def _read_redirects(dist):
     return dict((l.split()[0], l.split()[1]) for l in (dist / "_redirects").read_text().splitlines() if l.count(" ") >= 2 and l.endswith("301"))
 

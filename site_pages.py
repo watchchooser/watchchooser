@@ -6,6 +6,7 @@ written as data-mail="user" and filled in by a few lines of script, so bots that
 """
 DOMAIN = "watchchooser.com"
 UPDATED = "December 4, 2026"
+PRIVACY_UPDATED = "December 13, 2026"
 
 def mail(user, text=None):
     """An email link filled in by MAIL_JS (shows 'user [at] watchchooser.com' to non-JS readers)."""
@@ -39,7 +40,7 @@ def about():
           "<p>The data is refreshed regularly, but makers change their ranges and prices, so always check the maker's own site before "
           "you buy. If you spot a mistake, the <b>Suggest a correction</b> button on every watch page sends it to us for review.</p>"),
          ("Independence",
-          "<p>Brands can't pay to change a watch's specs or to remove a competitor. How the site may earn money in future is explained "
+          "<p>Brands can't pay to change a watch's specs or to remove a competitor. How the site earns money is explained "
           "in our <a href=\"/disclosure/\">advertising &amp; affiliate disclosure</a>; anything paid will always be labelled.</p>"),
          ("Get in Touch",
           "<p>See the <a href=\"/contact/\">contact page</a>, or <a href=\"/feedback/\">send feedback</a>. Brands, start at "
@@ -138,7 +139,7 @@ def terms():
 
 def privacy():
     return ("/privacy/", "Privacy Policy", "How watchchooser.com handles personal information.", _page(
-        "Privacy Policy", f"Last updated {UPDATED}. Watch Chooser collects as little personal information as it can. This policy explains what we do collect, why, and your choices.",
+        "Privacy Policy", f"Last updated {PRIVACY_UPDATED}. Watch Chooser collects as little personal information as it can. This policy explains what we do collect, why, and your choices.",
         [("What We Collect",
           "<ul>"
           "<li><b>Corrections you submit.</b> The watch, the attribute, the value you suggest, your source link, any notes and any file "
@@ -154,14 +155,23 @@ def privacy():
           "<p>With your consent we use Google Analytics (Google LLC) to count visits and see which pages are useful. It sets cookies and "
           "receives your IP address (shortened) and page views. We only load it after you press Accept, and we don't load it if your browser sends a Global Privacy Control or Do Not Track signal. "
           "<button type=\"button\" onclick=\"window.wcConsentReset&&wcConsentReset()\">Change your analytics choice</button></p>"
-          "<p>We don't use advertising trackers. If that changes, for example if we add advertising, we'll update this policy first and ask for consent where the law requires it.</p>"),
+          "<p>Analytics data is not used to show you ads. Advertising is covered in the next section.</p>"),
+         ("Advertising and Cookies",
+          "<p>This site uses Google AdSense to show ads. Google and other third-party vendors use cookies and similar technologies, "
+          "and receive information such as your IP address and the page you are on, to serve ads based on your visits to this and other "
+          "websites, to limit how often you see an ad and to prevent fraud.</p>"
+          "<p>You can turn off personalised advertising in <a href=\"https://adssettings.google.com/\" rel=\"noopener\">Google's Ads Settings</a>, "
+          "or opt out of many vendors at <a href=\"https://www.aboutads.info/choices/\" rel=\"noopener\">aboutads.info</a>. "
+          "<a href=\"https://policies.google.com/technologies/partner-sites\" rel=\"noopener\">How Google uses information from sites that use its services</a>. "
+          "If your browser sends a Global Privacy Control or Do Not Track signal, we ask Google for non-personalised ads only. "
+          "Visitors in the EEA, the UK and Switzerland are asked for their consent by Google's consent message where it is required.</p>"),
          ("How We Use It",
           "<p>To review and publish corrections, reply to you, run and secure the Site, and prevent spam and abuse. Published corrections "
           "show the corrected value and its source, never your email address.</p>"),
          ("Sharing",
-          "<p>We don't sell or rent personal information, and we don't share it for cross-context behavioural advertising. We use service "
+          "<p>We don't sell or rent personal information for money. Showing personalised Google ads may count as sharing under California law; see Advertising and Cookies above for how to opt out. We use service "
           "providers who process data on our behalf to run the Site: Cloudflare (hosting, database, file storage, email forwarding, bot "
-          "protection) and Google (our inbox). We may disclose information if the law requires it or to protect the Site and its users.</p>"),
+          "protection) and Google (our inbox, analytics and advertising). We may disclose information if the law requires it or to protect the Site and its users.</p>"),
          ("How Long We Keep It",
           "<p>Correction submissions are kept as the record of why a value changed. Attachments and email addresses are deleted on request, "
           "or once they are no longer needed. Emails are kept as long as needed to deal with your message.</p>"),
@@ -169,7 +179,7 @@ def privacy():
           f"<p>You can ask to see, correct or delete personal information we hold about you by emailing {mail('privacy')}. We'll respond "
           "within 30 days. California residents have these rights under the CCPA, and we won't treat you differently for using them. "
           "You can clear your compare list at any time by clearing your browser's site data.</p>"
-          "<p><b>Do Not Track:</b> we don't track you across sites, so there is nothing for a Do Not Track signal to switch off.</p>"),
+          "<p><b>Do Not Track:</b> with a Do Not Track or Global Privacy Control signal we don't load analytics, and we ask for non-personalised ads.</p>"),
          ("Children",
           "<p>The Site isn't aimed at children under 13 and we don't knowingly collect their personal information. If you think a child "
           f"has sent us information, email {mail('privacy')} and we'll delete it.</p>"),
@@ -186,7 +196,7 @@ def disclosure():
           "<p>Some links to brands or retailers may be affiliate links. If you buy after clicking one, we may earn a commission at no extra "
           "cost to you. Affiliate links never change a watch's specifications.</p>"),
          ("Featured Placements and Advertising",
-          "<p>Brands may pay for a featured placement, and the Site may show advertising. Anything paid for is clearly labelled as "
+          "<p>Brands may pay for a featured placement, and the Site shows advertising through Google AdSense. Anything paid for is clearly labelled as "
           "<i>Sponsored</i>, <i>Featured</i> or <i>Ad</i>. A brand can't pay to change its specs, to change another brand's listing, or to "
           "have anything removed.</p>"),
          ("Our Data",
@@ -198,7 +208,7 @@ ALL = [about, contact, for_brands, terms, privacy, disclosure]
 PATHS = ["/about/", "/contact/", "/for-brands/", "/terms/", "/privacy/", "/disclosure/"]
 
 # Footer used on every page (generated pages via seo_build.FOOT, and index.html / watch.html / compare.html).
-FOOTER_LINKS = ('<nav class="footnav" aria-label="Footer"><a href="/about/">About</a><a href="/for-brands/">For Brands</a><a href="/stats/">Statistics</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/disclosure/">Ad &amp; Affiliate Disclosure</a></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p>')
+FOOTER_LINKS = ('<nav class="footnav" aria-label="Footer"><a href="/about/">About</a><a href="/guides/">Guides</a><a href="/for-brands/">For Brands</a><a href="/stats/">Statistics</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/disclosure/">Ad &amp; Affiliate Disclosure</a></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p>')
 FOOTER_CSS = (".footnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 24px;margin:16px 0 8px;font:13px system-ui,sans-serif}"
               ".footnav h4{margin:0 0 6px;font:600 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--mut)}"
               ".footnav a{display:block;padding:3px 0;color:var(--acc);text-decoration:none}.footnav a:hover{text-decoration:underline}"

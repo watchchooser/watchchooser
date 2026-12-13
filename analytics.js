@@ -15,7 +15,7 @@
     if (document.getElementById("wc-consent")) return;
     var b = document.createElement("div"); b.id = "wc-consent"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Analytics choice");
     b.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:560px;margin:0 auto;background:#0f1b33;color:#f2f4f8;border:1px solid #c9a24a;border-radius:10px;padding:14px 16px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4)";
-    b.innerHTML = '<p style="margin:0 0 10px">May we use Google Analytics to count visits and see which pages are useful? It sets cookies. Nothing is shown to advertisers. <a href="/privacy/" style="color:#e3c378">Privacy</a></p>' +
+    b.innerHTML = '<p style="margin:0 0 10px">May we use Google Analytics to count visits and see which pages are useful? It sets cookies. This choice covers analytics only. <a href="/privacy/" style="color:#e3c378">Privacy</a></p>' +
       '<button type="button" id="wc-yes" style="background:#c9a24a;color:#0f1b33;border:0;border-radius:6px;padding:8px 16px;font:600 14px system-ui;cursor:pointer;margin-right:8px">Accept</button>' +
       '<button type="button" id="wc-no" style="background:transparent;color:#f2f4f8;border:1px solid #8a93a6;border-radius:6px;padding:8px 16px;font:14px system-ui;cursor:pointer">Decline</button>';
     document.body.appendChild(b);

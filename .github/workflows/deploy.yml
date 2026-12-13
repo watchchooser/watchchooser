@@ -28,6 +28,7 @@ on:
       - build_site.py
       - seo_build.py
       - seo_landings.py
+      - guides.py
       - nonwatch.py
       - variants.py
       - models.py

@@ -24,6 +24,7 @@ from urllib.parse import quote
 from seo_landings import LANDINGS
 import nonwatch
 import site_pages
+import guides
 import stats
 
 SITE = "https://watchchooser.com"
@@ -39,6 +40,12 @@ HEADROOM = 300              # spare room for new static files without breaking d
 MIN_SCORE = 6               # of KEY specs
 MIN_WATCHES, MIN_BRANDS = 8, 3
 MIN_BRAND_WATCHES = 3
+INDEX_SCORE = len(("size", "thick", "lug", "l2l", "mat", "wr", "mov", "mov_model", "country", "price"))   # search engines only get watch pages with every key spec
+INDEX_BRAND_WATCHES = 20    # ... and brand pages with this many watch pages; thinner pages stay usable but noindex, without ads
+ADS_CLIENT = "ca-pub-7455278552185023"
+ADS_META = f'<meta name="google-adsense-account" content="{ADS_CLIENT}">'
+ADS_SCRIPT = ('<script>if(navigator.globalPrivacyControl||navigator.doNotTrack==="1"){(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=1}</script>'
+              f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADS_CLIENT}" crossorigin="anonymous"></script>')
 LIST_N = 48                 # watches shown on a landing page
 KEY = ("size", "thick", "lug", "l2l", "mat", "wr", "mov", "mov_model", "country", "price")
 SIG = ("size", "thick", "lug", "l2l", "mat", "wr", "mov", "mov_model", "comps", "dial_color", "crystal", "bezel")   # same watch if these match (strap/price may differ)
@@ -286,7 +293,7 @@ def plan(watches, reserved_files, stay=()):
     return dict(pages=pages, dyn=dyn, bslug=bslug, dupes=len(dupes) + len(merged), candidates=len(cands))
 
 # ------------------------------------------------------------------------------------------------ page shell
-NAV = ('<header class="top"><a class="logo" href="/" aria-label="Watch Chooser home"><b>W</b>atch<b>C</b>hooser</a><nav aria-label="Site"><a href="/advanced.html">Advanced</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/blog/">News</a><a href="/compare.html">Compare</a></nav></header>'
+NAV = ('<header class="top"><a class="logo" href="/" aria-label="Watch Chooser home"><b>W</b>atch<b>C</b>hooser</a><nav aria-label="Site"><a href="/advanced.html">Advanced</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/guides/">Guides</a><a href="/blog/">News</a><a href="/compare.html">Compare</a></nav></header>'
        + '<form class="topsearch" action="/" method="get" role="search"><input type="search" name="q" placeholder="Search watches: brand, model, colour, dial…" aria-label="Search all watches" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></form>')
 FOOT = ('<footer class="site"><p>Specs come from each maker\'s own product pages, the movement makers\' published specifications and open reference data, '
         'with sources marked on every watch. <i>Unknown</i> means a spec hasn\'t been published or found yet. Always confirm details on the maker\'s site before buying.</p>'
@@ -371,7 +378,7 @@ def crumbs_ld(crumbs):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": abs_url(u)} for i, (n, u) in enumerate(crumbs)]}
 
-def page(path, title, desc, body, crumbs=None, jsonld=(), noindex=False, og_image=None, og_type="website", scripts=""):
+def page(path, title, desc, body, crumbs=None, jsonld=(), noindex=False, og_image=None, og_type="website", scripts="", ads=False):
     canon = SITE + path
     head = [f"<title>{esc(title_tag(title))}</title>", f'<meta name="description" content="{esc(desc)}">', f'<link rel="canonical" href="{esc(canon)}">']
     if noindex:
@@ -381,6 +388,9 @@ def page(path, title, desc, body, crumbs=None, jsonld=(), noindex=False, og_imag
              f'<meta name="twitter:card" content="{"summary_large_image" if og_image else "summary"}">']
     if og_image:
         head.append(f'<meta property="og:image" content="{esc(abs_url(og_image))}">')
+    head.append(ADS_META)
+    if ads and not noindex:                             # ads only on pages with enough of their own content
+        head.append(ADS_SCRIPT)
     lds = list(jsonld) + ([crumbs_ld(crumbs)] if crumbs else [])
     return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             + "\n".join(head) + '\n<link rel="stylesheet" href="/site.css">\n<link rel="stylesheet" href="/theme.css">\n' + "".join(ld(x) for x in lds) + scripts + '<script src="/analytics.js" defer></script>' + "</head><body>\n" + NAV
@@ -393,9 +403,9 @@ def blog_templates(dist):
     d.mkdir(exist_ok=True)
     news = ("Watch News", "/blog/")
     (d / "blog-index.html").write_text(page("/blog/__WC_SUB__", "__WC_TITLE__", "__WC_DESC__", "__WC_BODY_HTML__",
-                                            [("Home", "/"), news], scripts="__WC_HEAD_HTML__"))
+                                            [("Home", "/"), news], scripts="__WC_HEAD_HTML__", ads=True))
     (d / "blog-post.html").write_text(page("/blog/__WC_SUB__", "__WC_TITLE__", "__WC_DESC__", "__WC_BODY_HTML__",
-                                           [("Home", "/"), news, ("__WC_TITLE__", "/blog/__WC_SUB__")], og_type="article", scripts="__WC_HEAD_HTML__"))
+                                           [("Home", "/"), news, ("__WC_TITLE__", "/blog/__WC_SUB__")], og_type="article", scripts="__WC_HEAD_HTML__", ads=True))
 
 def write(dist, path, text):
     out = dist / path.strip("/") / "index.html" if path.endswith("/") else dist / path.lstrip("/")
@@ -633,8 +643,8 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
             f'<div><dl class="keyspec">{key}</dl>' + (f'<div class="tg">{tags}</div>' if tags else "")
             + '<div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false" hidden>+ Add to compare</button><button type="button" id="fixBtn" hidden>Suggest a correction</button></div>'
             f'<a class="maker" id="makerLink" href="{esc(w["url"])}" target="_blank" rel="noopener">View on {esc(w["brand"])}\'s site →</a>' + offers_html(w) + "</div></div>"
-            + (f'<section class="about"><h2>About the {esc(core)}</h2>' + f'<p>{esc(w["blurb"])}</p><p class="src"><a href="{esc(w["url"])}" target="_blank" rel="noopener">Read the full description on {esc(w["brand"])}\'s page →</a></p></section>' if has(w, "blurb") else "")
-            + 
+            + (f'<section class="about"><h2>How It Compares</h2><ul>' + "".join(f"<li>{esc(x)}</li>" for x in ins) + "</ul></section>" if ins else "")
+            +
             f'<section class="specs" aria-labelledby="fs"><h2 id="fs">Full Specifications</h2><div class="cols"><div>' + "".join(table(g) for g in groups[:3]) + "</div><div>" + "".join(table(g) for g in groups[3:]) + "</div></div>"
             '<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet · <span class="st-na">N/A</span> = doesn\'t apply to this watch · '
             '<sup class="srcm">c</sup> from the movement calibre\'s published spec · <sup class="srcm">✓</sup> community-corrected · <sup class="srcm">†</sup> from a review or reference site</p></section>'
@@ -647,7 +657,6 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
     props = [{"@type": "PropertyValue", "name": BY_KEY[k]["label"], "value": fmt(w, k)} for k in ("size", "thick", "l2l", "lug", "mat", "wr", "mov", "mov_model", "pr", "crystal", "country") if k in BY_KEY and has(w, k)]
     prod = {"@context": "https://schema.org", "@type": "Product", "name": core, "url": SITE + w["p"],
             "brand": {"@type": "Brand", "name": w["brand"]}, "category": "Watch", "additionalProperty": props}
-    if has(w, "blurb"): prod["description"] = w["blurb"]            # only the maker's own words, shortened
     if has(w, "ref"): prod["mpn"] = w["ref"]                       # the reference people search for
     if main_img: prod["image"] = abs_url(main_img)
     if has(w, "price") and float(w["price"]) > 0 and not w.get("_price_bad"):
@@ -655,7 +664,8 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
         if w.get("available") is True: offer["availability"] = "https://schema.org/InStock"
         elif w.get("available") is False: offer["availability"] = "https://schema.org/OutOfStock"
         prod["offers"] = offer
-    return page(w["p"], title, desc, body, crumbs, [prod], og_image=main_img, og_type="product",
+    thin = score(w) < INDEX_SCORE
+    return page(w["p"], title, desc, body, crumbs, [prod], og_image=main_img, og_type="product", noindex=thin, ads=True,
                 scripts='<script src="/fields.js" defer></script><script src="/watch-page.js" defer></script>')
 
 # ------------------------------------------------------------------------------------------------ brand pages
@@ -682,7 +692,48 @@ document.addEventListener("click",function(e){var b=e.target.closest("table.sort
 def site_label(url):
     return re.sub(r"^www\.", "", re.sub(r"^https?://", "", (url or "").strip()).split("/")[0])
 
-def brand_page(b, path, ws_pages, ws_all, site, related=()):
+def catalogue_norms(ws):
+    """Catalogue-wide figures each brand is compared with."""
+    st = summary_stats(ws)
+    mech = sum(1 for w in ws if w.get("mov") in ("Automatic", "Manual")); known = sum(1 for w in ws if has(w, "mov"))
+    return dict(st, mech=mech / known if known else 0)
+
+def brand_intro(b, ws, s, norms):
+    """Plain sentences about this brand's range, each worked out from its own listings."""
+    if not norms or len(ws) < 3: return ""
+    name, out = brand_short(b), []
+    country = s["country"][0][0] if s["country"] else None
+    out.append(f"We track {len(ws):,} {name} watches" + (f". The brand is based in {country}" if country else "") + ".")
+    def against(x, y, more, less, tol):
+        return "about the same as" if abs(x - y) <= tol else more if x > y else less
+    if s["size"] and s["size"][3] >= 3 and norms["size"]:
+        lo, mid, hi, n = s["size"]
+        out.append(f"Across the {n:,} with a published diameter, the middle size is {num(mid)} mm (range {num(lo)} to {num(hi)} mm), "
+                   f"{against(mid, norms['size'][1], 'larger than', 'smaller than', 0.5)} the {num(norms['size'][1])} mm middle of our whole catalogue.")
+    if s["thick"] and s["thick"][3] >= 3 and norms["thick"]:
+        mid = s["thick"][1]
+        out.append(f"The middle thickness is {num(mid)} mm, {against(mid, norms['thick'][1], 'thicker than', 'slimmer than', 0.4)} the catalogue figure of {num(norms['thick'][1])} mm.")
+    p2 = []
+    known = [w for w in ws if has(w, "mov")]
+    if len(known) >= 3:
+        kinds = collections.Counter(w["mov"] for w in known).most_common(3)
+        p2.append("Of the watches with a known movement type, " + ", ".join(f"{c:,} {'are' if c != 1 else 'is'} {m.lower()}" for m, c in kinds) + ".")
+    spell = collections.defaultdict(collections.Counter)   # the same calibre written in different cases counts once
+    for w in ws:
+        if has(w, "mov_model"): spell[str(w["mov_model"]).lower()][str(w["mov_model"])] += 1
+    cals = [(c.most_common(1)[0][0], sum(c.values())) for c in sorted(spell.values(), key=lambda c: -sum(c.values()))[:3]]
+    if cals: p2.append("The calibres seen most often are " + ", ".join(f"{m} ({c:,})" for m, c in cals) + ".")
+    if s["usd"] and s["usd"][3] >= 3 and norms["usd"]:
+        lo, mid, hi, n = s["usd"]
+        p2.append(f"US dollar list prices run from ${lo:,.0f} to ${hi:,.0f}, with a middle price of ${mid:,.0f} "
+                  f"(catalogue: ${norms['usd'][1]:,.0f}).")
+    wr = [w for w in ws if has(w, "wr")]
+    if len(wr) >= 3:
+        k = sum(1 for w in wr if float(w["wr"]) >= 100)
+        p2.append(f"{k:,} of {len(wr):,} with a published water rating reach 100 m or more.")
+    return "".join(f'<p class="intro">{esc(" ".join(x))}</p>' for x in (out, p2) if x)
+
+def brand_page(b, path, ws_pages, ws_all, site, related=(), norms=None):
     s = summary_stats(ws_all)
     country = s["country"][0][0] if s["country"] else None
     top = diverse(ws_pages, 12)
@@ -701,7 +752,7 @@ def brand_page(b, path, ws_pages, ws_all, site, related=()):
     more = len(ws_all) - len(ws_pages)
     bs = brand_short(b)
     link = f' <a class="bsite" href="{esc(site)}" target="_blank" rel="noopener" title="{esc(b)} official website">{esc(site_label(site))} ↗</a>' if site else ""
-    body = (f'<main class="list-page"><h1>{esc(bs)}{link}</h1>{glance(s, country)}'
+    body = (f'<main class="list-page"><h1>{esc(bs)}{link}</h1>{brand_intro(b, ws_all, s, norms)}{glance(s, country)}'
             + f'<p class="note">Are you {esc(b)}? Fix a spec, change an image or get in touch: <a href="/for-brands/">information for brands</a>.</p>'
             + f'<div class="grid">{"".join(card(w, i < 4) for i, w in enumerate(top))}</div>{table}'
             + (f'<section><h2>Related Brands</h2><p class="pills">' + "".join(f'<a href="{esc(u)}">{esc(brand_short(n))}</a>' for n, u in related) + "</p></section>" if related else "")
@@ -712,7 +763,7 @@ def brand_page(b, path, ws_pages, ws_all, site, related=()):
     crumbs = [("Home", "/"), ("Brands", "/brands/"), (b, path)]
     coll = {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{bs} watches", "url": SITE + path, "about": {"@type": "Brand", "name": b},
             "mainEntity": {"@type": "ItemList", "numberOfItems": len(ws_pages), "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": SITE + w["p"]} for i, w in enumerate(top)]}}
-    return page(path, title, desc[:160], body, crumbs, [coll], noindex=len(ws_pages) < MIN_BRAND_WATCHES, og_image=img_of(top[0]) if top else None)
+    return page(path, title, desc[:160], body, crumbs, [coll], noindex=len(ws_pages) < INDEX_BRAND_WATCHES, ads=True, og_image=img_of(top[0]) if top else None)
 
 # ------------------------------------------------------------------------------------------------ landing pages
 def views(w):
@@ -753,7 +804,7 @@ def landing_page(l, matched_all, matched_pages, published, by_path):
     title = l["title"]
     coll = {"@context": "https://schema.org", "@type": "CollectionPage", "name": l["h1"], "url": SITE + l["path"], "description": l["desc"].replace("{n}", f"{n:,}"),
             "mainEntity": {"@type": "ItemList", "numberOfItems": len(show), "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": SITE + w["p"]} for i, w in enumerate(show)]}}
-    return page(l["path"], title, l["desc"].replace("{n}", f"{n:,}")[:160], body, crumbs, [coll], og_image=img_of(show[0]) if show else None)
+    return page(l["path"], title, l["desc"].replace("{n}", f"{n:,}")[:160], body, crumbs, [coll], ads=True, og_image=img_of(show[0]) if show else None)
 
 # ------------------------------------------------------------------------------------------------ main entry
 def browse_block(published, top_brands):
@@ -879,11 +930,12 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
     for b, ws in brand_pages.items():
         st = summary_stats(brand_all[b])
         binfo[b] = (st["country"][0][0] if st["country"] else None, st["mov"][0][0] if st["mov"] else None, len(ws))
-    indexable = [b for b, ws in brand_pages.items() if len(ws) >= MIN_BRAND_WATCHES]
+    indexable = [b for b, ws in brand_pages.items() if len(ws) >= INDEX_BRAND_WATCHES]
+    norms = catalogue_norms(real)
     for b, ws in brand_pages.items():
         path = f"/brands/{bslug[b]}/"
-        write(dist, path, brand_page(b, path, ws, brand_all[b], sites.get(b), related_brands(b, binfo, indexable) if len(indexable) > 1 else ()))
-        if len(ws) >= MIN_BRAND_WATCHES: indexable_brands.append(path)
+        write(dist, path, brand_page(b, path, ws, brand_all[b], sites.get(b), related_brands(b, binfo, indexable) if len(indexable) > 1 else (), norms))
+        if len(ws) >= INDEX_BRAND_WATCHES: indexable_brands.append(path)
     letters = collections.OrderedDict()
     for b in sorted(brand_pages, key=lambda b: slug(b)):
         letters.setdefault((slug(b)[:1] or "#").upper() if slug(b)[:1].isalpha() else "#", []).append(b)
@@ -893,7 +945,7 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
             + "".join(f'<h2 id="l-{esc(k)}">{esc(k)}</h2>' + a_list([(b, f"/brands/{bslug[b]}/", f"{len(brand_all[b])} watch{'es' if len(brand_all[b]) != 1 else ''}") for b in bs]) for k, bs in letters.items())
             + "</main>")
     write(dist, "/brands/", page("/brands/", "Watch Brands A–Z: Microbrands & Major Makers", f"Browse {len(brand_pages):,} watch brands and compare their watches by size, thickness, movement and price.",
-                                 body, [("Home", "/"), ("Brands", "/brands/")]))
+                                 body, [("Home", "/"), ("Brands", "/brands/")], ads=True))
     for l in published:
         write(dist, l["path"], landing_page(l, *matches[l["path"]], published, by_path))
     # browse hub
@@ -913,7 +965,7 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
             'To combine filters freely, use the <a href="/">watch finder</a>.</p>'
             + "".join(f"<h2>{esc(g)}</h2>" + a_list([(l["h1"], l["path"], f"{len(matches[l['path']][0]):,}") for l in ordered(ls)]) for g, ls in groups.items()) + "</main>")
     write(dist, "/browse/", page("/browse/", "Browse Watches by Material, Movement, Size & Price", "Curated watch collections by case material, movement, complication, case size, thickness, water resistance, price and brand origin.",
-                                 body, [("Home", "/"), ("Collections", "/browse/")]))
+                                 body, [("Home", "/"), ("Collections", "/browse/")], ads=True))
     # homepage: static browse links so crawlers can reach everything without running the app
     top = sorted(brand_pages, key=lambda b: -len(brand_pages[b]))[:30]
     idx = dist / "index.html"
@@ -923,7 +975,10 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
         idx.write_text(t)
     write(dist, "/feedback/", feedback_page())
     write(dist, "/stats/", page("/stats/", "Watch Statistics: Prices, Materials, Sizes and Movements", "The most and least expensive watches, case materials, movements, sizes, countries and more across every watch on Watch Chooser.",
-                                stats.body(real), [("Home", "/"), ("Statistics", "/stats/")]))
+                                stats.body(real), [("Home", "/"), ("Statistics", "/stats/")], ads=True))
+    for path, title, desc, body in guides.build(real):
+        crumbs = [("Home", "/"), ("Guides", "/guides/")] + ([(title, path)] if path != "/guides/" else [])
+        write(dist, path, page(path, title, desc, body, crumbs, og_type="article" if path != "/guides/" else "website", ads=True))
     for make in site_pages.ALL:                       # about, contact, for brands, terms, privacy, disclosure
         path, title, desc, body = make()
         write(dist, path, page(path, title, desc, body, [("Home", "/"), (title, path)]))
@@ -933,8 +988,8 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
     # sitemaps
     sm = dist / "sitemaps"; sm.mkdir(exist_ok=True)
     urlset = lambda urls: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{esc(SITE + u)}</loc></url>\n" for u in urls) + "</urlset>\n"
-    (sm / "pages.xml").write_text(urlset(["/", "/browse/", "/brands/", "/stats/", "/feedback/"] + site_pages.PATHS + [l["path"] for l in published] + sorted(indexable_brands)))
-    wurls = sorted(w["p"] for w in pages)
+    (sm / "pages.xml").write_text(urlset(["/", "/browse/", "/brands/", "/stats/", "/feedback/"] + guides.PATHS + site_pages.PATHS + [l["path"] for l in published] + sorted(indexable_brands)))
+    wurls = sorted(w["p"] for w in pages if score(w) >= INDEX_SCORE)
     names = []
     for i in range(0, len(wurls), 40000):
         names.append(f"watches-{i // 40000 + 1}.xml"); (sm / names[-1]).write_text(urlset(wurls[i:i + 40000]))
@@ -954,7 +1009,7 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
     files = sum(1 for p in dist.rglob("*") if p.is_file())
     report = dict(price_outliers=price_flags, watch_pages=len(pages), static_watch_pages=len(static_pages), on_request_watch_pages=len(dyn), data_shards=shards,
                   candidates=info["candidates"], duplicates_merged=info["dupes"], brand_pages=len(brand_pages),
-                  indexable_brand_pages=len(indexable_brands), landings_published=len(published), landings_skipped=len(LANDINGS) - len(published), files=files)
+                  indexable_brand_pages=len(indexable_brands), indexable_watch_pages=len(wurls), landings_published=len(published), landings_skipped=len(LANDINGS) - len(published), files=files)
     print("SEO build:", json.dumps(report))
     if files > FILE_LIMIT:
         raise SystemExit(f"dist/ has {files} files; Cloudflare Pages allows {FILE_LIMIT}")
