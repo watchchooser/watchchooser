@@ -8,6 +8,8 @@
 
 
 
+=== not watches ===
+1 products held for admin review (nonwatch.py)
+
 === compared with the last scrape ===
-51,452 watches from 966 brands (last time 51,807 from 966)
-Maurice de Mauriac: 65 watches, down from 420
+51,512 watches from 966 brands (last time 51,452 from 966)
