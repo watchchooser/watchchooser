@@ -151,7 +151,7 @@ Doussot Watches: NOTE kept, but prices are in CAD, not USD (no US storefront ser
 Electra: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
 Fossil: NOTE skipped on purpose (skip list)
 Glatt Watches: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://glattwatches.com
-Hegid: NOTE stopped at 392/457 watches (time budget reached)
+Hegid: NOTE stopped at 372/457 watches (time budget reached)
 Ibarra: NOTE kept, but prices are in PHP, not USD (no US storefront served). Tagged Verify on US site
 Islander Dive Watches: NOTE skipped on purpose (skip list)
 KOOKOO: NOTE skipped on purpose (skip list)
@@ -243,4 +243,4 @@ Yelang Watches: NOTE skipped on purpose (skip list)
 3712 products held for admin review (nonwatch.py)
 
 === compared with the last scrape ===
-51,901 watches from 966 brands (last time 51,946 from 966)
+51,888 watches from 966 brands (last time 51,901 from 966)
