@@ -3,14 +3,11 @@
 ==============================================
 
 
-1 note(s) — these brands WERE scraped
+0 note(s) — these brands WERE scraped
 ==============================================
-Agavus: NOTE 14 product(s) look like straps, parts or accessories (held for admin review)
 
 
-=== not watches ===
-14 products held for admin review (nonwatch.py)
 
 === compared with the last scrape ===
-51,807 watches from 966 brands (last time 51,888 from 966)
-The Unemployed Philosophers Guide: 2 watches, down from 78
+51,452 watches from 966 brands (last time 51,807 from 966)
+Maurice de Mauriac: 65 watches, down from 420
