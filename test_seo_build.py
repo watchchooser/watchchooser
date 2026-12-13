@@ -299,3 +299,10 @@ def test_ads_txt_is_published(tmp_path):
     (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
     S.build(tmp_path, [W(1)], brands_json="/nonexistent")
     assert (tmp_path / "ads.txt").read_text() == "google.com, pub-7455278552185023, DIRECT, f08c47fec0942fa0\n"
+
+
+def test_card_name_is_short_on_brand_pages():
+    import seo_build as sb
+    long = "Proxima PX1747 39mm Men Mechanical Watches C3 BGW9 Sunburst Dial Sapphire Glass Automatic Watch Ceramic Bezel"
+    assert sb.card_name({"brand": "Proxima", "name": long}) == "PX1747 39mm"
+    assert len(sb.card_name({"brand": "X", "name": "A very long model name that just keeps going and going on"})) <= 39

@@ -201,6 +201,19 @@ def model_name(w):
             return n[len(b):].strip(" -–:")
     return n
 
+_FLUFF = re.compile(r"\s+(?:men'?s?|women'?s?|ladies|unisex|mechanical|automatic\s+watch(?:es)?|watch(?:es)?|sapphire|sunburst|ceramic\s+bezel)\b.*$", re.I)
+
+def card_name(w, limit=38):
+    """The model, without the brand and the maker's keyword list: 'Proxima PX1747 39mm Men Mechanical Watches C3 BGW9 ...'
+    -> 'PX1747 39mm'. Used where many watches are listed (brand pages); the watch's own page keeps the full name."""
+    n = model_name(w)
+    n = re.sub(r"\s+(?:watch(?:es)?)$", "", n, flags=re.I)
+    cut = _FLUFF.sub("", n).strip(" -–:,")
+    if len(cut) >= 3: n = cut
+    if len(n) > limit:
+        n = n[:limit].rsplit(" ", 1)[0].rstrip(" -–:,(") + "…"
+    return n
+
 def display_name(w):
     """'Brand Model', without repeating the brand when the maker's product name already starts with it."""
     b, n = brand_short(w.get("brand")), (w.get("name") or "").strip()
@@ -413,12 +426,12 @@ def write(dist, path, text):
     out.write_text(text)
 
 # ------------------------------------------------------------------------------------------------ shared bits
-def card(w, eager=False):
+def card(w, eager=False, short=False):
     specs = [(BY_KEY[k]["label"], fmt(w, k)) for k in ("size", "thick", "l2l", "mov") if has(w, k)]
     pic = img_of(w)
     img = (f'<img src="{esc(pic)}" alt="{esc(display_name(w))}" width="220" height="160" decoding="async"{" fetchpriority=\"high\"" if eager else " loading=\"lazy\""}>' if pic else "")
     return (f'<article class="card"><a class="pic" href="{esc(w["p"])}" tabindex="-1" aria-hidden="true">{img}</a><div class="bd"><div class="br"><a href="/brands/{slug(w["brand"])}/">{esc(w["brand"])}</a></div>'
-            f'<a class="nm" href="{esc(w["p"])}">{esc(w["name"])}</a><dl class="sp">' + "".join(f"<dt>{esc(a)}</dt><dd>{esc(b)}</dd>" for a, b in specs)
+            f'<a class="nm" href="{esc(w["p"])}" title="{esc(w["name"])}">{esc(card_name(w) if short else w["name"])}</a><dl class="sp">' + "".join(f"<dt>{esc(a)}</dt><dd>{esc(b)}</dd>" for a, b in specs)
             + "</dl>" + (f'<div class="price">{esc(price_str(w))}{sold_badge(w)}</div>' if has(w, "price") or w.get("sold_out") else "") + "</div></article>")
 
 def a_list(items):
@@ -744,7 +757,7 @@ def brand_page(b, path, ws_pages, ws_all, site, related=(), norms=None):
         usd = lambda w: f"{float(w['price']) * (w.get('fx') or 1):.2f}" if has(w, "price") else ""
         table = ('<h2>All ' + esc(b) + ' Watches</h2><table class="list sortable"><thead><tr>' + th("Watch", "text") + th("Diameter", "num") + th("Thickness", "num") + th("Movement", "text") + th("Price", "num")
                  + '</tr></thead><tbody>'
-                 + "".join(f'<tr><td data-v="{esc(w["name"])}"><a href="{esc(w["p"])}">{esc(w["name"])}</a></td>'
+                 + "".join(f'<tr><td data-v="{esc(w["name"])}"><a href="{esc(w["p"])}" title="{esc(w["name"])}">{esc(card_name(w, 60))}</a></td>'
                            f'<td data-v="{w["size"] if has(w, "size") else ""}">{esc(fmt(w, "size")) if has(w, "size") else "–"}</td>'
                            f'<td data-v="{w["thick"] if has(w, "thick") else ""}">{esc(fmt(w, "thick")) if has(w, "thick") else "–"}</td>'
                            f'<td data-v="{esc(w.get("mov") or "")}">{esc(w.get("mov") or "–")}</td><td data-v="{usd(w)}">{esc(price_str(w)) or "–"}</td></tr>' for w in rest)
@@ -754,7 +767,7 @@ def brand_page(b, path, ws_pages, ws_all, site, related=(), norms=None):
     link = f' <a class="bsite" href="{esc(site)}" target="_blank" rel="noopener" title="{esc(b)} official website">{esc(site_label(site))} ↗</a>' if site else ""
     body = (f'<main class="list-page"><h1>{esc(bs)}{link}</h1>{brand_intro(b, ws_all, s, norms)}{glance(s, country)}'
             + f'<p class="note">Are you {esc(b)}? Fix a spec, change an image or get in touch: <a href="/for-brands/">information for brands</a>.</p>'
-            + f'<div class="grid">{"".join(card(w, i < 4) for i, w in enumerate(top))}</div>{table}'
+            + f'<div class="grid">{"".join(card(w, i < 4, True) for i, w in enumerate(top))}</div>{table}'
             + (f'<section><h2>Related Brands</h2><p class="pills">' + "".join(f'<a href="{esc(u)}">{esc(brand_short(n))}</a>' for n, u in related) + "</p></section>" if related else "")
             + (f'<p class="note">{more:,} more {esc(b)} listing{"s" if more != 1 else ""} with fewer published specs can be filtered in the <a href="/">watch finder</a>.</p>' if more > 0 else "")
             + "</main>")

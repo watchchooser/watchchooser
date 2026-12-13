@@ -252,6 +252,41 @@ def _model_photo(url, soup, current):
                 if u and _PHOTO_EXT.search(u) and not _NOT_PRODUCT_IMG.search(u) and stem(u) == leaf: return u
     return current
 
+_CHROME_TITLE = re.compile(r"^\s*(?:product\s+comparison|compare(?:\s+products)?|wish\s?list|shopping\s+cart|checkout|search|home|all\s+products|my\s+account)\s*$", re.I)
+
+def real_name(name, soup):
+    """A theme's JSON-LD sometimes carries a page-chrome title ("Product Comparison" on every OpenCart product page of
+    one theme). The page's own heading names the product."""
+    if name and not _CHROME_TITLE.match(name): return name
+    og = _meta(soup, "og:title")
+    if og and not _CHROME_TITLE.match(htmlmod.unescape(og)): return htmlmod.unescape(og).strip()
+    h = soup.find("h1")
+    sp = h.find_all("span") if h else []
+    t = (sp[-1] if sp else h).get_text(" ", strip=True) if h else None
+    return t if t and not _CHROME_TITLE.match(t) else None
+
+def opencart_urls(site, cap=600):
+    """OpenCart shops (index.php?route=product/product&product_id=N) have no usable sitemap: read the category listings,
+    100 to a page, and keep the product pages."""
+    base = f"{urlparse(site).scheme}://{urlparse(site).netloc}"
+    try: home = S.get(base + "/").text
+    except Exception: return []
+    if "route=product/" not in home and "route=common/home" not in home: return []
+    ids = {}
+    def take(html):
+        for pid in re.findall(r"route=product/product(?:&amp;|&)(?:path=[\d_]+(?:&amp;|&))?product_id=(\d+)", html): ids.setdefault(pid, None)
+    cats = sorted(set(re.findall(r"route=product/category(?:&amp;|&)path=([\d_]+)", home)))[:25]
+    pages = [f"{base}/index.php?route=product/catalog&limit=100"] + [f"{base}/index.php?route=product/category&path={c}&limit=100" for c in cats]
+    for p in pages:
+        n = 1
+        while n <= 12:
+            try: h = S.get(p + (f"&page={n}" if n > 1 else "")).text
+            except Exception: break
+            before = len(ids); take(h)
+            if len(ids) == before or f"page={n + 1}" not in h: break
+            n += 1
+    return [f"{base}/index.php?route=product/product&product_id={i}" for i in list(ids)[:cap]]
+
 def product_from_page(url, html):
     """Return a spec-bearing dict for a product page, or None if it isn't one."""
     soup = BeautifulSoup(html, "html.parser")
@@ -259,6 +294,7 @@ def product_from_page(url, html):
     variants, gallery = [], []
     if prods:
         d = prods[0]; name = d.get("name"); desc = d.get("description") or ""
+        name = real_name(name, soup)
         price, cur, avail = _price(d.get("offers")); image = _image(d.get("image"))
         props = "\n".join(f"{p.get('name')}: {p.get('value')}" for p in (d.get("additionalProperty") or []) if isinstance(p, dict))
         variants, gallery = jsonld_variants(d, url), _images(d.get("image"), url)
@@ -462,7 +498,8 @@ def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages
             break
     if limit: found = found[: limit * 4]
     if not found:  # 2. sitemap + product pages
-        cands = _pick(product_urls(sitemap_urls(website), website), max_pages, spread)
+        cands = _pick(opencart_urls(website), max_pages, spread)
+        cands = cands or _pick(product_urls(sitemap_urls(website), website), max_pages, spread)
         if not cands:                      # 3. no usable sitemap: follow the shop's own links
             S.log(f"{label}: no usable sitemap, following the site's own links instead")
             cands = _pick(product_urls(crawl_for_products(website), website), max_pages, spread)
