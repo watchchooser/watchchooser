@@ -1,0 +1,39 @@
+name: Probe pages
+# Downloads raw pages/JSON the way the scraper would (same fetcher, from GitHub's network) and keeps them as an artifact,
+# so a new reader for a custom shop can be written against the real HTML. Read-only; nothing is committed.
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Space-separated URLs'
+        required: true
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Fetch
+        env:
+          URLS: ${{ inputs.urls }}
+        run: |
+          mkdir -p probe
+          python3 - <<'PY'
+          import os, hashlib, scraper as S
+          for i, u in enumerate(os.environ["URLS"].split()):
+              try:
+                  r = S.get(u)
+                  open(f"probe/{i}.txt", "w").write(f"URL {u}\nSTATUS {r.status_code}\n\n" + r.text)
+                  print(i, u, r.status_code, len(r.text))
+              except Exception as e:
+                  print(i, u, "ERR", e)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: probe/
+          retention-days: 1
