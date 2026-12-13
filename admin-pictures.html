@@ -7,13 +7,13 @@
 :root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;--bad:#a8402a;--ok:#3d6b3a}
 @media (prefers-color-scheme:dark){:root{--bg:#141311;--card:#1e1c19;--ink:#f1ede4;--mut:#a29c8f;--line:#322f2a;--acc:#d9a45b;--chip:#2a2723;--bad:#e2795a;--ok:#8fc48a}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
-header,nav.tabs,main{max-width:900px;margin:auto;padding:0 16px}
-header{padding-top:16px}h1{font:600 24px Georgia,serif;margin:0 0 4px}header p{margin:0;color:var(--mut)}
-nav.tabs{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-nav.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;cursor:pointer;font:inherit}
-nav.tabs button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
-.filters{max-width:900px;margin:12px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+header{max-width:960px;margin:auto;padding:20px 16px 6px}
+#tabs,main{max-width:960px;margin:auto;padding:0 16px}h1{font:600 24px Georgia,serif;margin:0 0 4px}header p{margin:0;color:var(--mut)}
+#tabs{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;cursor:pointer;font:inherit}
+#tabs button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.filters{max-width:960px;margin:12px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px}
 .filters select,.filters input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0}
 .filters input{flex:1;min-width:140px}
 main{margin-top:12px;margin-bottom:60px;display:flex;flex-direction:column;gap:10px}
@@ -36,12 +36,13 @@ main{margin-top:12px;margin-bottom:60px;display:flex;flex-direction:column;gap:1
 .note{background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:8px;padding:8px 10px;font-size:13px}
 .saved{display:flex;gap:10px;align-items:center}.saved img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:6px}
 .more{align-self:center}
-.pub{max-width:900px;margin:12px auto 0;padding:0 16px}.pub .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.pub .box span{flex:1;min-width:180px}
-</style></head><body>
+.pub{max-width:960px;margin:12px auto 0;padding:0 16px}.pub .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.pub .box span{flex:1;min-width:180px}
+</style>
+<link rel="stylesheet" href="/theme.css"></head><body>
 <header><h1>Pictures</h1>
 <p>Listings with no picture (some turn out not to be watches: remove those). Paste the address of a web page or of the picture itself, check the picture, and save. A saved picture shows on the site within a minute. Press <b>Publish pictures</b> when you want them built into the pages.</p></header>
 <div class="pub" id="pub"></div>
-<nav class="tabs" aria-label="View">
+<nav id="tabs" aria-label="View">
  <button type="button" data-t="watches" aria-pressed="true">No picture at all <span id="n-watches"></span></button>
  <button type="button" data-t="colourways" aria-pressed="false">Colourways without their own <span id="n-colourways"></span></button>
  <button type="button" data-t="added" aria-pressed="false">Added <span id="n-added"></span></button>
@@ -90,7 +91,7 @@ function render(){
   $("#n-watches").textContent="("+new Set(GAPS.filter(x=>x.v===""&&!done.has(key(x.id,x.v))).map(x=>x.id)).size+")";
   $("#n-colourways").textContent="("+GAPS.filter(x=>x.v!==""&&!done.has(key(x.id,x.v))).length+")";
   $("#n-added").textContent="("+SAVED.length+")";
-  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===TAB));
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===TAB));
   $("#filters").style.display=TAB==="added"?"none":"";
   const L=$("#list");
   if(TAB==="added"){
@@ -112,7 +113,7 @@ $("#list").addEventListener("click",async e=>{
   if(t.id==="more"){SHOWN+=20;render();return}
   if(t.dataset.undo!==undefined){await fetch(`/api/admin/pictures?watch_id=${encodeURIComponent(t.dataset.undo)}&variant=${encodeURIComponent(t.dataset.v||"")}`,{method:"DELETE"});await load();return}
   if(t.hasAttribute("data-gone")){
-    const card=t.closest(".c"); if(!confirm("Remove this listing from the site? (You can undo it in Listings > decided.)")) return;
+    const card=t.closest(".c"); 
     t.disabled=true;
     const r=await fetch("/api/admin/listings",{method:"POST",body:JSON.stringify({id:card.dataset.id,decision:"removed"})}).then(r=>r.json()).catch(()=>({}));
     if(r.ok){GAPS=GAPS.filter(x=>x.id!==card.dataset.id);render()}else{t.disabled=false;alert("Couldn't remove it")}
@@ -138,7 +139,7 @@ $("#list").addEventListener("click",async e=>{
     else{t.disabled=false;set(r.error||"Couldn't save","err");if(r.can_force)row.querySelector(".cands").insertAdjacentHTML("beforeend",`<button type="button" class="btn" data-force>Save anyway</button>`)}
   }
 });
-document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;TAB=b.dataset.t;SHOWN=20;render()});
+document.querySelector("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;TAB=b.dataset.t;SHOWN=20;render()});
 $("#brand").addEventListener("change",()=>{SHOWN=20;render()});
 let tm;$("#q").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(()=>{SHOWN=20;render()},200)});
 load();
