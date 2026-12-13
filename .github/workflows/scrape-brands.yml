@@ -73,6 +73,8 @@ jobs:
         with:
           path: shards
       - name: Merge (brands not re-read keep their last records)
+        env:
+          ALLOW_SHRINK: ${{ inputs.allow_shrink == 'yes' && '1' || '' }}
         run: python3 merge_shards.py shards --only
       - name: Split watches.json into size-limited parts
         run: python3 split_watches.py
