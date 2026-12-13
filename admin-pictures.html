@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pictures – Watch Chooser admin</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;--bad:#a8402a;--ok:#3d6b3a}
+@media (prefers-color-scheme:dark){:root{--bg:#141311;--card:#1e1c19;--ink:#f1ede4;--mut:#a29c8f;--line:#322f2a;--acc:#d9a45b;--chip:#2a2723;--bad:#e2795a;--ok:#8fc48a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header,nav.tabs,main{max-width:900px;margin:auto;padding:0 16px}
+header{padding-top:16px}h1{font:600 24px Georgia,serif;margin:0 0 4px}header p{margin:0;color:var(--mut)}
+nav.tabs{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+nav.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;cursor:pointer;font:inherit}
+nav.tabs button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.filters{max-width:900px;margin:12px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px}
+.filters select,.filters input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0}
+.filters input{flex:1;min-width:140px}
+main{margin-top:12px;margin-bottom:60px;display:flex;flex-direction:column;gap:10px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.c h2{font:600 16px Georgia,serif;margin:0}.c .m{color:var(--mut);font-size:12px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.c a{color:var(--acc)}
+.row{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}.row:first-of-type{border-top:0;padding-top:0}
+.row .l{font-weight:600}
+.add{display:flex;gap:6px}.add input{flex:1;min-width:0;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.no{color:var(--bad);border-color:var(--bad);background:transparent}
+.btn:disabled{opacity:.5;cursor:default}
+.cands{display:flex;flex-wrap:wrap;gap:8px}
+.cands label{border:2px solid var(--line);border-radius:10px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;width:120px;font-size:11px;color:var(--mut)}
+.cands label:has(input:checked){border-color:var(--acc)}
+.cands img{width:110px;height:110px;object-fit:contain;background:#fff;border-radius:6px}
+.cands input{position:absolute;opacity:0}
+.st{font-size:13px}.st.err{color:var(--bad);font-weight:600}.st.ok{color:var(--ok);font-weight:600}
+.none{text-align:center;color:var(--mut);padding:40px}
+.note{background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:8px;padding:8px 10px;font-size:13px}
+.saved{display:flex;gap:10px;align-items:center}.saved img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:6px}
+.more{align-self:center}
+.pub{max-width:900px;margin:12px auto 0;padding:0 16px}.pub .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.pub .box span{flex:1;min-width:180px}
+</style></head><body>
+<header><h1>Pictures</h1>
+<p>Listings with no picture (some turn out not to be watches: remove those). Paste the address of a web page or of the picture itself, check the picture, and save. A saved picture shows on the site within a minute. Press <b>Publish pictures</b> when you want them built into the pages.</p></header>
+<div class="pub" id="pub"></div>
+<nav class="tabs" aria-label="View">
+ <button type="button" data-t="watches" aria-pressed="true">No picture at all <span id="n-watches"></span></button>
+ <button type="button" data-t="colourways" aria-pressed="false">Colourways without their own <span id="n-colourways"></span></button>
+ <button type="button" data-t="added" aria-pressed="false">Added <span id="n-added"></span></button>
+</nav>
+<div class="filters" id="filters"><select id="brand" aria-label="Brand"><option value="">All brands</option></select><input id="q" type="search" placeholder="Search name" aria-label="Search"></div>
+<main id="list"><div class="none">Loading…</div></main>
+<script src="/admin/nav.js"></script>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let GAPS=[], SAVED=[], TAB="watches", SHOWN=20, PUBLISHED=null, ASKED=false;
+const key=(id,v)=>id+"|"+(v||"");
+async function load(){
+  const [g,s]=await Promise.all([fetch("/admin/missing-pictures.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).catch(()=>[]),
+    fetch("/api/admin/pictures",{cache:"no-store"}).then(r=>r.json()).catch(()=>({links:[]}))]);
+  GAPS=g; SAVED=s.links||[]; PUBLISHED=s.publish||null;
+  const brands=[...new Set(GAPS.map(x=>x.brand))].sort();
+  $("#brand").innerHTML='<option value="">All brands</option>'+brands.map(b=>`<option>${esc(b)}</option>`).join("");
+  render();
+}
+function groups(kind){
+  const done=new Set(SAVED.map(l=>key(l.watch_id,l.variant)));
+  const m=new Map(), bq=$("#brand").value, q=$("#q").value.trim().toLowerCase();
+  for(const x of GAPS){
+    if(done.has(key(x.id,x.v))) continue;
+    if((kind==="watches")!==(x.v==="")) continue;
+    if(bq&&x.brand!==bq) continue;
+    if(q&&!(x.brand+" "+x.name+" "+x.variant).toLowerCase().includes(q)) continue;
+    if(!m.has(x.id)) m.set(x.id,{id:x.id,brand:x.brand,name:x.name,url:x.url,page:x.page,rows:[]});
+    m.get(x.id).rows.push(x);
+  }
+  return [...m.values()];
+}
+function pubBox(){
+  const fresh=SAVED.filter(l=>l.saved_at==="just now"||!PUBLISHED||l.saved_at>PUBLISHED).length;
+  $("#pub").innerHTML=`<div class="box"><span>${ASKED?"<b>Publishing started.</b> The pages update within about 15 minutes. You can keep adding pictures.":fresh?`<b>${fresh}</b> picture${fresh>1?"s":""} added since the last publish.`:"Nothing new to publish."}${PUBLISHED&&!ASKED?` Last published ${esc(PUBLISHED)} UTC.`:""}</span><button type="button" class="btn ok" id="publish" ${fresh&&!ASKED?"":"disabled"}>Publish pictures</button></div>`;
+}
+$("#pub").addEventListener("click",async e=>{
+  if(e.target.id!=="publish") return;
+  e.target.disabled=true;
+  const r=await fetch("/api/admin/pictures",{method:"POST",body:JSON.stringify({action:"publish"})}).then(r=>r.json()).catch(()=>({}));
+  if(r.ok){PUBLISHED=r.requested_at;ASKED=true;pubBox()}else{e.target.disabled=false;alert("Couldn't start the publish")}
+});
+function render(){
+  pubBox();
+  const done=new Set(SAVED.map(l=>key(l.watch_id,l.variant)));
+  $("#n-watches").textContent="("+new Set(GAPS.filter(x=>x.v===""&&!done.has(key(x.id,x.v))).map(x=>x.id)).size+")";
+  $("#n-colourways").textContent="("+GAPS.filter(x=>x.v!==""&&!done.has(key(x.id,x.v))).length+")";
+  $("#n-added").textContent="("+SAVED.length+")";
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===TAB));
+  $("#filters").style.display=TAB==="added"?"none":"";
+  const L=$("#list");
+  if(TAB==="added"){
+    L.innerHTML=(SAVED.length?`<div class="note">These are shown on the site now. They are built into the pages by the next automatic update.</div>`:"")+
+    (SAVED.map(l=>`<div class="c saved"><img src="${esc(l.url)}" alt="" loading="lazy"><div style="flex:1"><h2>${esc(l.brand||"")} ${esc(l.name||l.watch_id)}</h2><div class="m"><span>${esc(l.variant_name||(l.variant?l.variant:"Main picture"))}</span><span>${esc(l.saved_at)}</span><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">picture ↗</a></div></div><button type="button" class="btn no" data-undo="${esc(l.watch_id)}" data-v="${esc(l.variant)}">Undo</button></div>`).join("")||`<div class="none">Nothing added yet.</div>`);
+    return;
+  }
+  const gs=groups(TAB);
+  if(!gs.length){L.innerHTML=`<div class="none">${GAPS.length?"Nothing to review here.":"The list isn't available yet: it is created by the next site build."}</div>`;return}
+  L.innerHTML=gs.slice(0,SHOWN).map(g=>`<div class="c" data-id="${esc(g.id)}"><h2>${esc(g.brand)} – ${esc(g.name)}</h2>
+   <div class="m">${g.url?`<a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">Shop page ↗</a>`:""}${g.page?`<a href="${esc(g.page)}" target="_blank" rel="noopener">On our site ↗</a>`:""}<span>${g.rows.length} to fix</span>${TAB==="watches"?`<button type="button" class="btn no" data-gone>Not a watch – remove it</button>`:""}</div>
+   ${g.rows.slice(0,TAB==="colourways"?60:1).map(r=>rowHTML(g,r)).join("")}</div>`).join("")+(gs.length>SHOWN?`<button type="button" class="btn more" id="more">Show more (${gs.length-SHOWN} left)</button>`:"");
+}
+function rowHTML(g,r){return `<div class="row" data-v="${esc(r.v)}"><div class="l">${r.v?esc(r.variant||r.v):"Main picture"}</div>
+  <div class="add"><input type="url" inputmode="url" placeholder="Paste a page or picture address" aria-label="Address"><button type="button" class="btn" data-find>Find picture</button></div>
+  <div class="cands"></div><div class="st"></div></div>`}
+$("#list").addEventListener("click",async e=>{
+  const t=e.target;
+  if(t.id==="more"){SHOWN+=20;render();return}
+  if(t.dataset.undo!==undefined){await fetch(`/api/admin/pictures?watch_id=${encodeURIComponent(t.dataset.undo)}&variant=${encodeURIComponent(t.dataset.v||"")}`,{method:"DELETE"});await load();return}
+  if(t.hasAttribute("data-gone")){
+    const card=t.closest(".c"); if(!confirm("Remove this listing from the site? (You can undo it in Listings > decided.)")) return;
+    t.disabled=true;
+    const r=await fetch("/api/admin/listings",{method:"POST",body:JSON.stringify({id:card.dataset.id,decision:"removed"})}).then(r=>r.json()).catch(()=>({}));
+    if(r.ok){GAPS=GAPS.filter(x=>x.id!==card.dataset.id);render()}else{t.disabled=false;alert("Couldn't remove it")}
+    return}
+  const row=t.closest(".row"), card=t.closest(".c"); if(!row||!card) return;
+  const st=row.querySelector(".st"), set=(m,c)=>{st.textContent=m;st.className="st "+(c||"")};
+  const id=card.dataset.id, v=row.dataset.v, g=GAPS.find(x=>x.id===id&&x.v===v)||{};
+  if(t.hasAttribute("data-find")){
+    const url=row.querySelector("input").value.trim(); if(!url){set("Paste an address first","err");return}
+    t.disabled=true;set("Looking…");
+    const r=await fetch("/api/admin/pictures",{method:"POST",body:JSON.stringify({action:"find",url})}).then(r=>r.json()).catch(()=>({error:"Couldn't reach the server"}));
+    t.disabled=false;
+    if(r.error){set(r.error,"err");row.querySelector(".cands").innerHTML="";return}
+    row._src=url;
+    row.querySelector(".cands").innerHTML=r.candidates.map((c,i)=>`<label><img src="${esc(c.url)}" alt="" referrerpolicy="no-referrer"><input type="radio" name="p-${esc(id)}-${esc(v)}" value="${esc(c.url)}" ${i?"":"checked"}>${esc(c.kind)}</label>`).join("")+`<button type="button" class="btn ok" data-save>Save this picture</button>`;
+    set(r.candidates.length>1?"Tap the right picture, then save.":"Check the picture, then save.");
+  }else if(t.hasAttribute("data-save")||t.hasAttribute("data-force")){
+    const pick=row.querySelector("input[type=radio]:checked"); if(!pick) return;
+    t.disabled=true;set("Saving…");
+    const body={action:"save",watch_id:id,variant:v,url:pick.value,source_url:row._src,brand:g.brand||card.querySelector("h2").textContent,name:g.name,variant_name:g.variant,force:t.hasAttribute("data-force")};
+    const r=await fetch("/api/admin/pictures",{method:"POST",body:JSON.stringify(body)}).then(r=>r.json()).catch(()=>({error:"Couldn't reach the server"}));
+    if(r.ok){SAVED.unshift({watch_id:id,variant:v,url:pick.value,brand:g.brand,name:g.name,variant_name:g.variant,saved_at:"just now"});set("Saved. It shows on the site now.","ok");row.querySelector(".cands").innerHTML="";setTimeout(render,900)}
+    else{t.disabled=false;set(r.error||"Couldn't save","err");if(r.can_force)row.querySelector(".cands").insertAdjacentHTML("beforeend",`<button type="button" class="btn" data-force>Save anyway</button>`)}
+  }
+});
+document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;TAB=b.dataset.t;SHOWN=20;render()});
+$("#brand").addEventListener("change",()=>{SHOWN=20;render()});
+let tm;$("#q").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(()=>{SHOWN=20;render()},200)});
+load();
+</script></body></html>

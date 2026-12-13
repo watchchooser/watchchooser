@@ -15,6 +15,7 @@ import models
 import review
 import quality
 import audit
+import pictures
 import traits
 
 DROP_WATCH = {"images", "source", "spec_source", "product_type", "updated_at", "parser"}   # gallery photos etc. aren't shown on the site
@@ -104,6 +105,9 @@ def main(dist="dist"):
     watches, folded = variants.group(watches)          # colourways of one model -> one watch with variants
     if folded: print(f"folded {folded} colourway listings into the watch they belong to (see variants.py)")
     for w in watches: traits.apply(w)                  # sold out, men's / women's, pocket watch, solid gold
+    links = pictures.load_links()                      # pictures the admin added in /admin/pictures
+    done, stale = pictures.apply(watches, links)
+    if links: print(f"added {done} admin pictures ({len(stale)} for listings that no longer exist)")
     for w in watches:                                  # the model is the name without its trailing reference
         m = quality.model_of(w)
         if m and m != w.get("name"): w["model"] = m      # only when it differs from the name: no repeated data
@@ -129,13 +133,20 @@ def main(dist="dist"):
     if pathlib.Path("admin-pages.html").exists():                # edit About, For Brands, ...: /admin/pages (admin login only)
         (dist / "admin").mkdir(exist_ok=True)
         shutil.copy("admin-pages.html", dist / "admin" / "pages.html")
+    if pathlib.Path("admin-pictures.html").exists():             # add pictures to listings without one: /admin/pictures (admin login only)
+        (dist / "admin").mkdir(exist_ok=True)
+        shutil.copy("admin-pictures.html", dist / "admin" / "pictures.html")
     if pathlib.Path("admin-nav.js").exists():                    # top navigation shared by the admin pages: /admin/nav.js
         (dist / "admin").mkdir(exist_ok=True)
         shutil.copy("admin-nav.js", dist / "admin" / "nav.js")
     audit.report(watches, fixes, held, dist)          # what is still inconsistent: /admin and the Actions run summary
     seo_build.build(dist, watches, ledger_path=seo_build.LEDGER)   # static pages; also sets w["p"], the watch's own page
     bust_cache(dist)                                   # new code reaches browsers that cached the old files
+    gaps = pictures.missing(watches)                   # watches and colourways without a picture: /admin/pictures
+    (dist / "pictures-built.txt").write_text(pictures.load_marker())       # which "Publish pictures" request this build answers (pictures-sync.yml)
+    print(f"{len(gaps)} listings without a picture (watches {sum(1 for g in gaps if not g['v'])}, colourways {sum(1 for g in gaps if g['v'])})")
     (dist / "admin").mkdir(exist_ok=True)              # behind the admin login (functions/_middleware.js)
+    (dist / "admin" / "missing-pictures.json").write_text(json.dumps(gaps, ensure_ascii=False, separators=(",", ":")))
     (dist / "admin" / "review.json").write_text(json.dumps(
         [{"reason": r, "watch": {k: v for k, v in w.items() if not k.startswith("_")}} for w, r in held], ensure_ascii=False, separators=(",", ":")))
     for w in watches:                                  # build-only helper keys never reach the data files
