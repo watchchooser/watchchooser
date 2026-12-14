@@ -41,6 +41,9 @@ on:
       - watch-page.js
       - site.css
       - theme.css
+      - favicon.svg
+      - favicon.ico
+      - apple-touch-icon.png
       - analytics.js
       - watch-page.js
       - admin-pages.html

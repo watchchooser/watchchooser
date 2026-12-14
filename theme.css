@@ -41,6 +41,7 @@ header.top{
 header.top .logo{color:var(--band-ink);font:600 16px/1 var(--serif);letter-spacing:.3em;text-transform:uppercase}
 header.top .logo b{font-weight:600;font-size:1.4em;line-height:0}
 header.top .logo:hover{color:var(--gold-hi)}
+header.top .logo::before{content:"";display:inline-block;width:30px;height:30px;margin-right:10px;vertical-align:-9px;background:url(/favicon.svg) center/contain no-repeat}
 header.top nav{gap:22px}
 header.top nav a{color:var(--band-mut);font:500 13px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 0;border-bottom:1px solid transparent}
 header.top nav a:hover{color:var(--gold-hi);border-bottom-color:var(--gold);text-decoration:none}
@@ -174,6 +175,7 @@ footer .footnav a{padding:4px 0;line-height:1.3}
 @media (max-width:760px){
  header.top{padding:8px 10px 6px;gap:4px;flex-direction:column;align-items:stretch}
  header.top .logo{font-size:13px;letter-spacing:.24em}
+ header.top .logo::before{width:24px;height:24px;margin-right:8px;vertical-align:-7px}
  header.top nav{flex-wrap:nowrap;overflow-x:auto;justify-content:space-between;gap:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
  header.top nav::-webkit-scrollbar{display:none}
  header.top nav a{white-space:nowrap;font-size:11.5px;letter-spacing:0;text-transform:none;padding:6px 0}
