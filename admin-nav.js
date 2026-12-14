@@ -7,7 +7,8 @@
     ["Data quality", "/admin#quality", "/admin", ["quality"]],
     ["News", "/admin/news#proposed", "/admin/news", null],
     ["Pages", "/admin/pages", "/admin/pages", null],
-    ["Pictures", "/admin/pictures", "/admin/pictures", null]
+    ["Pictures", "/admin/pictures", "/admin/pictures", null],
+    ["Monetization preview ↗", "https://monetization.watchchooser.pages.dev/?wcmdemo=1", "/__none", null]
   ];
   var css = ".adminbar{position:sticky;top:0;z-index:20;background:var(--card,#fff);border-bottom:1px solid var(--line,#e3dfd7);font:14px system-ui,sans-serif}" +
     ".adminbar div{max-width:960px;margin:auto;padding:0 12px;display:flex;align-items:center;gap:2px;overflow-x:auto;white-space:nowrap}" +

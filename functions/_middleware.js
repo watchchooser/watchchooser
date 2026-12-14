@@ -7,7 +7,9 @@ import { isEditable, serveEdited } from "../lib/pages.js";
 //    Delete those two variables to open the site to the public; the admin area stays protected.
 export async function onRequest(context) {
   const { request, env } = context;
-  const path = new URL(request.url).pathname;
+  const url = new URL(request.url), path = url.pathname;
+  // the free Cloudflare address is only a second door to the same site: send it to the real domain (one address for Google and for logins)
+  if (url.hostname === "watchchooser.pages.dev") return Response.redirect("https://watchchooser.com" + path + url.search, 301);
   const isAdmin = path === "/admin" || path.startsWith("/admin.") || path.startsWith("/admin/") || path.startsWith("/api/admin/");
   const adminUser = env.ADMIN_USER || env.BASIC_AUTH_USER, adminPass = env.ADMIN_PASS || env.BASIC_AUTH_PASS;
   const isAdminLogin = hasBasic(request, adminUser, adminPass);
