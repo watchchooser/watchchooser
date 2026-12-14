@@ -2,13 +2,13 @@
  {
   "name": "Citizen",
   "tier": "mainstream",
-  "site": "https://www.citizenwatch.com",
+  "site": "https://www.citizen.com.hk/html/en/",
   "group": "Citizen",
   "url_verified": false,
   "country": "Japan",
-  "website": "https://www.citizenwatch.com/",
+  "website": "https://www.citizen.com.hk/html/en/",
   "reachable": true,
-  "base": "https://www.citizenwatch.com",
+  "base": "https://www.citizen.com.hk",
   "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
