@@ -194,6 +194,22 @@ def _dims(t):
     if c is not None and 4 <= c <= 20: out["thick"] = c
     return out
 
+_RECT_SIGN = re.compile(r"[\u00d8\u2300\u2205]\s*" + _N + r"\s*[x\u00d7*]\s*" + _N + r"(?!\s*[x\u00d7*]\s*\d)\s*mm", re.I)
+_RECT_LAB = re.compile(r"(?:case\s*)?(?:size|dimensions?|dimensioni(?: della cassa)?|ma\u00dfe|abmessungen|measurements?)[^\d]{0,12}"
+                       + _N + r"\s*[x\u00d7*]\s*" + _N + r"(?!\s*[x\u00d7*]\s*\d)\s*mm", re.I)
+ROUND_SHAPES = (None, "", "Round")
+
+def width_length(t, shape=None):
+    """Case width and length of a non-round watch whose maker gives two dimensions ('\u2205 34.2 x 35mm', 'Case size: 31 x 36 mm').
+    A diameter sign followed by two numbers is always a rectangle-ish case; a bare 'Case size: A x B' is read this way only
+    when the watch is known not to be round, because on round watches it means diameter x lug-to-lug.
+    Returns (width, length) with width <= length, or None."""
+    f = lambda x: float(x.replace(",", "."))
+    m = _RECT_SIGN.search(t) or (shape not in ROUND_SHAPES and _RECT_LAB.search(t))
+    if not m: return None
+    a, b = sorted((f(m.group(1)), f(m.group(2))))
+    return (a, b) if 15 <= a <= 60 and b <= 70 and b - a >= 0.2 else None
+
 def free_size(text):
     """Last resort for a description with no spec labels: one case size stated in prose ('these trendy 40mm mecha-quartz',
     'an elegant 36 mm octagonal watch'). Used only when exactly one plausible value is mentioned, ignoring strap, lug,
@@ -215,6 +231,7 @@ def parse_specs(raw, title=""):
     t = text_of(raw) if "<" in raw else raw
     t = lang.to_english(t)                # a page in another language: its spec labels read as English (lang.py)
     s = {}
+    t_raw = t                             # before the diameter sign is turned into a word: width_length() needs the sign
     t = re.sub(r"[\u00d8\u2300]\s*(?=\d)", "Diameter ", t)          # "Ø42mm", "⌀ 42 mm"
     dims = _dims(t)
     NB = r"\s*(?:lug[- ]?to[- ]?lug|l2l)\b(?!\s*[:=\-\u2013]?\s*\d)"
@@ -278,6 +295,10 @@ def parse_specs(raw, title=""):
     s["comps"] = sorted(set(comps) | set(extra.pop("comps_extra", [])))
     if s.get("mov_model") and extra.get("mov_maker") == "In-house": extra.pop("mov_maker")   # calibre table knows better
     s.update(extra)
+    wl = width_length(t_raw, s.get("shape"))
+    if wl:
+        s["case_width"], s["case_length"] = wl
+        if s.get("size") is None: s["size"] = wl[0]       # filters and cards keep working: the width stands in for the diameter
     return s
 
 _FEEDS = {}   # base -> full product list, so a store shared by several brands (or a reseller) is read once per run
@@ -860,6 +881,7 @@ def main():
     ap.add_argument("--no-images", action="store_true")
     ap.add_argument("--no-pages", action="store_true", help="skip fetching each product page (faster, but specs kept in page sections are missed)")
     ap.add_argument("--generic", action="store_true", help="also read non-Shopify sites (and Shopify stores that block products.json) via sitemap + product pages")
+    ap.add_argument("--browser", action="store_true", help="with --generic: sites the plain reader cannot read (JavaScript-rendered pages) are retried in a headless browser (needs Playwright + Chromium; see browser_adapter.py)")
     ap.add_argument("--max-pages", type=int, default=150, help="generic mode: product pages per brand")
     ap.add_argument("--letters", metavar="SPEC", help="only brands whose name starts with these letters: A, or A-H, or A-C,M,X-Z (# for names starting with a digit)")
     ap.add_argument("--only", metavar="NAMES", help="registry mode: only these brands, comma separated (e.g. 'Seiko'). A name that is not in the registry stops the run. Merge the result with 'merge_shards.py --only' so every other brand keeps its last records")
@@ -883,6 +905,9 @@ def main():
     if a.light:
         if a.full: ap.error("--light and --full cannot be combined")
         LIGHT, a.generic = True, False                  # the sitemap crawl of non-Shopify sites is left to the monthly scrape
+    if a.browser:
+        import generic_adapter
+        generic_adapter.BROWSER = a.generic = True          # the browser is the generic reader's last resort
     if a.max_minutes: DEADLINE = time.time() + a.max_minutes * 60
     skip_file = pathlib.Path(__file__).with_name("skip_brands.txt")
     skip = {x.strip().lower() for x in a.skip + (skip_file.read_text().splitlines() if skip_file.exists() else [])
