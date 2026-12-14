@@ -69,3 +69,6 @@ Apple Watch (smartwatch)
 # sells clocks and lights, not watches (owner, 2026-12-12)
 KOOKOO
 KooKoo
+# ultra-luxury, excluded for now but tracked on the ultra-luxury list (owner, 2026-12-14)
+A. Lange & Söhne
+A. Lange & Sohne
