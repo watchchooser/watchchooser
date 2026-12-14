@@ -3,13 +3,64 @@
 ==============================================
 
 
-0 note(s) — these brands WERE scraped
+32 note(s) — these brands WERE scraped
 ==============================================
-
+Buci Paris: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Buci Paris: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://www.buci-paris.com
+Cedric Bellon: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+Cedric Bellon: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://cedricbellonwatches.com
+Delbana: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://delbana.ch
+Gevril: NOTE 3 product(s) look like straps, parts or accessories (held for admin review)
+Gevril: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://www.gevril.com
+Herbelin: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
+Herbelin: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Herbelin: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://herbelin.com
+Hvilina: NOTE kept, but prices are in EUR, not USD (no US storefront served). Tagged Verify on US site
+Hvilina: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://hvilina.com
+Knopf: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://knopfwatches.com
+Le Jour: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://www.lejourwatches.ch
+Liberum: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://www.liberumwatches.com
+Louis Erard: NOTE kept, but prices are in CHF, not USD (no US storefront served). Tagged Verify on US site
+Louis Erard: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://www.louiserard.com
+MTM Watch: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://www.mtmwatch.com
+Mathey-Tissot: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://matheytissot.com
+Olivier Meylan: NOTE 2 product(s) look like straps, parts or accessories (held for admin review)
+Olivier Meylan: NOTE kept, but prices are in GBP, not USD (no US storefront served). Tagged Verify on US site
+Olivier Meylan: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://oliviermeylan.com
+Pequignet: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://us.pequignet.com
+SHER: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://www.sherwatch.com
+Solstice: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://solsticewatches.com
+Trey Stone: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
+Trey Stone: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://treystonewatches.com
+Vieren: NOTE 4 product(s) look like straps, parts or accessories (held for admin review)
+Vieren: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://vieren.co
+Voxel: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://voxelwatches.com
+Wolter: NOTE 2 product(s) look like straps, parts or accessories (held for admin review)
+Wolter: NOTE not in brands.json yet (run 'Rebuild brand registry'); scraped from https://wolterwatch.com
 
 
 === not watches ===
-1 products held for admin review (nonwatch.py)
+13 products held for admin review (nonwatch.py)
 
 === compared with the last scrape ===
-51,512 watches from 966 brands (last time 51,452 from 966)
+55,345 watches from 986 brands (last time 51,512 from 966)
+Gevril: new, 1218 watches
+Mathey-Tissot: new, 810 watches
+Herbelin: new, 440 watches
+Pequignet: new, 181 watches
+MTM Watch: new, 613 watches
+Louis Erard: new, 143 watches
+Delbana: new, 121 watches
+Le Jour: new, 83 watches
+Hvilina: new, 90 watches
+Olivier Meylan: new, 33 watches
+Cedric Bellon: new, 15 watches
+Knopf: new, 15 watches
+Solstice: new, 13 watches
+Buci Paris: new, 8 watches
+Wolter: new, 7 watches
+Trey Stone: new, 6 watches
+SHER: new, 5 watches
+Vieren: new, 24 watches
+Liberum: new, 5 watches
+Voxel: new, 3 watches
