@@ -163,6 +163,9 @@ def slug_brand(url, known_slugs):
 def name_key(name):
     return re.sub(r"[^a-z0-9]+", "", (name or "").lower())
 
+def registry_names(paths=("brands.json", "brands_extra.json")):
+    return [r.get("name") for p in paths if pathlib.Path(p).exists() for r in json.loads(pathlib.Path(p).read_text()) if r.get("name")]
+
 def known_names(paths=("brands.json", "brands_extra.json")):
     ns = set()
     for p in paths:
@@ -171,6 +174,27 @@ def known_names(paths=("brands.json", "brands_extra.json")):
             ns |= {name_key(r.get("name")) for r in json.loads(p.read_text()) if r.get("name")}
     ns.discard("")
     return ns
+
+def brand_key(name):
+    """'Swan and Edgar Watches', 'Swan & Edgar' and 'swanedgar' are one brand."""
+    w = [x for x in words(name) if x != "and"]
+    while len(w) > 1 and w[-1] in ("watch", "watches", "company", "co", "official"): w.pop()
+    return re.sub(r"(watches|watch|watchcompany)$", "", "".join(w)) or "".join(w)
+
+def in_registry(row, hosts, keys):
+    """True when a checked site is a brand we already have. Checked after the visit, because a link may redirect to a
+    known site, and a brand often has a second address (massenalab.com / massena-lab.com, usd.farer.com)."""
+    h = host(row.get("website"))
+    if h and any(h == k or h.endswith("." + k) or k.endswith("." + h) for k in hosts): return True
+    labels = h.split(".")
+    stem = labels[-2] if len(labels) > 1 else ""
+    return any(len(k) >= 3 and k in keys for k in (brand_key(row.get("name")), brand_key(stem)))
+
+def rejected_hosts(path="discovery_skip.txt"):
+    """Sites already looked at and found not to be a watch brand: never suggested again."""
+    p = pathlib.Path(path)
+    if not p.exists(): return set()
+    return {x.split("#")[0].strip().lower() for x in p.read_text().splitlines()} - {""}
 
 def words(name):
     return tuple(re.findall(r"[a-z0-9]+", (name or "").lower()))
@@ -352,7 +376,10 @@ def main():
         seen_hosts = {host(r["website"]) for r in rows if r.get("website")}
         rows += [r for r in ex.map(lambda n: {**safe(check_name, n), "found_on": len(new_names[n]["found_on"]), "first_seen_on": new_names[n]["found_on"][0]}, new_names)
                  if not r.get("website") or (host(r["website"]) not in seen_hosts and host(r["website"]) not in known)]
-    rows = [r for r in rows if not is_skipped(r.get("name"), skips)]
+    keys = {brand_key(n) for n in registry_names()} - {""}
+    rejected = rejected_hosts()
+    rows = [r for r in rows if not is_skipped(r.get("name"), skips) and not in_registry(r, known, keys)
+            and host(r.get("website")) not in rejected]
     rows.sort(key=lambda r: (ORDER.index(r["verdict"]), -r["found_on"], -r["watches"], r["name"].lower()))
     cols = ["verdict", "name", "website", "platform", "watches", "vendor", "found_on", "first_seen_on", "note"]
     with open(a.out, "w", newline="") as f:

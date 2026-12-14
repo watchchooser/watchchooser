@@ -1,0 +1,10 @@
+# Sites checked by hand and found not to be a watch brand. One domain per line; discover_brands.py drops them.
+smithswatches.com      # resells vintage Smiths watches
+casedintime.com        # cases and accessories
+filson.com             # outdoor clothing
+aiscollective.com      # watch care products
+islander.com           # fishing reels
+singer.com             # sewing machines
+delugs.com             # straps
+anchorstrapco.com      # straps
+bezelhold.com          # watch storage

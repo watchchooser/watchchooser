@@ -132,3 +132,14 @@ def test_skipped_names_are_never_suggested(tmp_path, monkeypatch):
     assert not D.is_skipped("Farer", s) and not D.is_skipped("Fossilized Co", s)
     assert not D.is_skipped("Winnerl", {D.words("Winner")}) and D.is_skipped("WINNER Watches", {D.words("Winner")})
     assert D.is_skipped("PaganiDesign", s)
+
+
+def test_brands_we_already_have_are_not_suggested_again():
+    keys = {D.brand_key(n) for n in ("Farer", "Swan and Edgar Watches", "Massena LAB", "Weiss Watch Company", "RZE Watches")}
+    hosts = {"usd.farer.com", "rzewatches.com"}
+    for name, site in (("Farer", "https://farer.com"), ("Swan & Edgar", "https://swanedgarwatches.com"),
+                       ("Massena LAB", "https://massenalab.com"), ("Weisswatches", "https://www.weisswatches.com"),
+                       ("Redirected", "https://www.rzewatches.com")):
+        assert D.in_registry({"name": name, "website": site}, hosts, keys), name
+    assert not D.in_registry({"name": "Herbelin", "website": "https://herbelin.com"}, hosts, keys)
+    assert not D.in_registry({"name": "Singer", "website": "https://singer.com"}, hosts, {D.brand_key("MeisterSinger")})
