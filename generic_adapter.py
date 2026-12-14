@@ -10,8 +10,9 @@ products, menus and reviews can't leak numbers in. Variants (colors) come from J
 (hasVariant / multiple offers) or WooCommerce variations. Honors robots.txt, caps pages
 per brand, and reports sites that need a real browser (JavaScript-rendered pages).
 """
-import gzip, html as htmlmod, itertools, json, re
+import gzip, html as htmlmod, itertools, json, pathlib, re
 from collections import Counter
+import traits
 from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 from bs4 import BeautifulSoup
@@ -157,7 +158,9 @@ def _price(offers):
 
 def _image(img):
     img = img[0] if isinstance(img, list) and img else img
-    return img.get("url") if isinstance(img, dict) else img
+    if isinstance(img, dict):
+        return img.get("url") or img.get("contentUrl") or img.get("@id")   # schema.org ImageObject uses either
+    return img
 
 def _images(img, url):
     imgs = img if isinstance(img, list) else [img]
@@ -204,9 +207,85 @@ def _text_price(lines):
         except ValueError: continue
     return None, None
 
+_NOT_PRODUCT_IMG = re.compile(r"logo|icon|sprite|avatar|favicon|placeholder|pixel|spinner|loading|badge|payment|flag|\.svg|\.gif|data:image", re.I)
+
+def _fallback_image(soup, name=""):
+    """A product photo when the structured data has none. Order: the tags every shop sets for social sharing,
+    then schema.org microdata, then the first sizeable-looking <img> whose alt names the product."""
+    for prop in ("og:image:secure_url", "og:image", "twitter:image", "twitter:image:src"):
+        v = _meta(soup, prop)
+        if v and v.strip() and not _NOT_PRODUCT_IMG.search(v): return v.strip()
+    t = soup.find("link", attrs={"rel": "image_src"})
+    if t and t.get("href"): return t["href"]
+    t = soup.find(attrs={"itemprop": "image"})
+    if t:
+        v = t.get("content") or t.get("src") or t.get("href")
+        if v and not _NOT_PRODUCT_IMG.search(v): return v
+    key = re.sub(r"\W+", " ", name or "").strip().lower()
+    for im in soup.find_all("img"):
+        src = im.get("src") or im.get("data-src") or im.get("data-lazy-src") or (im.get("srcset") or "").split(" ")[0]
+        if not src or _NOT_PRODUCT_IMG.search(src): continue
+        alt = re.sub(r"\W+", " ", im.get("alt") or "").strip().lower()
+        if key and alt and (alt in key or key in alt): return src
+    return None
+
 def _page_name(soup):
     t = _meta(soup, "og:title") or (soup.title.get_text() if soup.title else None) or (soup.h1.get_text() if soup.h1 else None)
     return re.split(r"\s+[|–—]\s+|\s+-\s+", t.strip())[0].strip() if t and t.strip() else None
+
+_MODEL_CODE = re.compile(r"^(?=[a-z0-9]*\d)(?=[a-z0-9]*[a-z])[a-z0-9]{4,}$", re.I)       # letters and digits: sje089j1
+_PHOTO_EXT = re.compile(r"\.(?:png|jpe?g|webp)(?:[?#]|$)", re.I)
+
+def _model_photo(url, soup, current):
+    """Seiko's og:image is a collection banner (KV_horizontal_0827.jpg); the watch's own photo sits in the page and is
+    named after the model code in the page address (.../kingseiko/sje089j1 -> .../SJE089J1.png). When the page address
+    ends in such a code and the current photo isn't named after it, an image on the page that is wins. Otherwise
+    the current photo is kept."""
+    leaf = re.sub(r"\.(?:html?|php|aspx?)$", "", ([x for x in urlparse(url).path.split("/") if x] or [""])[-1], flags=re.I).lower()
+    if not _MODEL_CODE.match(leaf): return current
+    def stem(u): return re.sub(r"\.[a-z0-9]{3,4}$", "", urlparse(u or "").path.rsplit("/", 1)[-1].lower())
+    if current and leaf in stem(current): return current
+    for tag, attrs in (("img", ("src", "data-src", "data-lazy-src")), ("a", ("href",)), ("source", ("srcset",))):
+        for el in soup.find_all(tag):
+            for a in attrs:
+                u = (el.get(a) or "").strip().split(" ")[0]
+                if u and _PHOTO_EXT.search(u) and not _NOT_PRODUCT_IMG.search(u) and stem(u) == leaf: return u
+    return current
+
+_CHROME_TITLE = re.compile(r"^\s*(?:product\s+comparison|compare(?:\s+products)?|wish\s?list|shopping\s+cart|checkout|search|home|all\s+products|my\s+account)\s*$", re.I)
+
+def real_name(name, soup):
+    """A theme's JSON-LD sometimes carries a page-chrome title ("Product Comparison" on every OpenCart product page of
+    one theme). The page's own heading names the product."""
+    if name and not _CHROME_TITLE.match(name): return name
+    og = _meta(soup, "og:title")
+    if og and not _CHROME_TITLE.match(htmlmod.unescape(og)): return htmlmod.unescape(og).strip()
+    h = soup.find("h1")
+    sp = h.find_all("span") if h else []
+    t = (sp[-1] if sp else h).get_text(" ", strip=True) if h else None
+    return t if t and not _CHROME_TITLE.match(t) else None
+
+def opencart_urls(site, cap=600):
+    """OpenCart shops (index.php?route=product/product&product_id=N) have no usable sitemap: read the category listings,
+    100 to a page, and keep the product pages."""
+    base = f"{urlparse(site).scheme}://{urlparse(site).netloc}"
+    try: home = S.get(base + "/").text
+    except Exception: return []
+    if "route=product/" not in home and "route=common/home" not in home: return []
+    ids = {}
+    def take(html):
+        for pid in re.findall(r"route=product/product(?:&amp;|&)(?:path=[\d_]+(?:&amp;|&))?product_id=(\d+)", html): ids.setdefault(pid, None)
+    cats = sorted(set(re.findall(r"route=product/category(?:&amp;|&)path=([\d_]+)", home)))[:25]
+    pages = [f"{base}/index.php?route=product/catalog&limit=100"] + [f"{base}/index.php?route=product/category&path={c}&limit=100" for c in cats]
+    for p in pages:
+        n = 1
+        while n <= 12:
+            try: h = S.get(p + (f"&page={n}" if n > 1 else "")).text
+            except Exception: break
+            before = len(ids); take(h)
+            if len(ids) == before or f"page={n + 1}" not in h: break
+            n += 1
+    return [f"{base}/index.php?route=product/product&product_id={i}" for i in list(ids)[:cap]]
 
 def product_from_page(url, html):
     """Return a spec-bearing dict for a product page, or None if it isn't one."""
@@ -215,6 +294,7 @@ def product_from_page(url, html):
     variants, gallery = [], []
     if prods:
         d = prods[0]; name = d.get("name"); desc = d.get("description") or ""
+        name = real_name(name, soup)
         price, cur, avail = _price(d.get("offers")); image = _image(d.get("image"))
         props = "\n".join(f"{p.get('name')}: {p.get('value')}" for p in (d.get("additionalProperty") or []) if isinstance(p, dict))
         variants, gallery = jsonld_variants(d, url), _images(d.get("image"), url)
@@ -231,14 +311,23 @@ def product_from_page(url, html):
         name, desc, props, image, avail = _page_name(soup), "", "", _meta(soup, "og:image"), ""
         price, cur = _text_price(S.page_lines(html))
     if not name: return None
-    if price is None:                     # no structured price: read the one printed on the page
+    if not image:                         # JSON-LD without a photo (Humbert-Droz), or no usable branch: og:image and friends
+        image = _fallback_image(soup, name)
+    image = _model_photo(url, soup, image)        # a banner in og:image, the watch's own photo named after its model code in the page
+    if price is None:                    # no structured price: read the one printed on the page
         price, cur2 = _text_price(S.page_lines(html))
         cur = cur or cur2
-    text = "\n".join([htmlmod.unescape(name), desc, props, S.spec_text(html)])[:30000]
+    en = S.english_of(url, html) if robots_ok(url) else None        # a page in another language: read its English twin first
+    text = "\n".join([htmlmod.unescape(name), desc, props, S.spec_text(en) if en else "", S.spec_text(html)])[:30000]
     text = htmlmod.unescape(re.sub(r"[ \t]+", " ", text))
     image = urljoin(url, image) if image else None
+    if traits.says_notify_me(html) and len(variants) <= 1:      # "Notify me" on the page: out of stock
+        avail = "OutOfStock"
+        for v in variants: v["available"] = False
+    meta = re.search(r'<meta[^>]+(?:name|property)="(?:og:)?description"[^>]+content="([^"]{10,600})"', html or "", re.I)
+    prose = "\n".join([htmlmod.unescape(name), desc, htmlmod.unescape(meta.group(1)) if meta else ""])   # the product's own words, no menus
     return {"name": htmlmod.unescape(name).strip(), "price": price, "currency": cur, "available": _avail(avail),
-            "image_url": image, "images": gallery or ([image] if image else []), "variants": variants, "text": text}
+            "image_url": image, "images": gallery or ([image] if image else []), "variants": variants, "text": text, "prose": prose, "desc": desc}
 
 def wc_variants(base, p):
     """Variable WooCommerce products: one request per variation (capped) for its price, stock and photo."""
@@ -275,17 +364,20 @@ def wc_products(base):
             yield {"name": htmlmod.unescape(p.get("name", "")), "url": p.get("permalink"), "price": price, "currency": pr.get("currency_code"),
                    "available": p.get("is_in_stock"), "image_url": imgs[0] if imgs else None, "images": imgs[:S.MAX_GALLERY],
                    "variants": wc_variants(base, p),
-                   "text": "\n".join([p.get("name", ""), BeautifulSoup(p.get("short_description", "") + p.get("description", ""), "html.parser").get_text("\n"), attrs])}
+                   "text": "\n".join([p.get("name", ""), BeautifulSoup(p.get("short_description", "") + p.get("description", ""), "html.parser").get_text("\n"), attrs]),
+                   "desc": p.get("short_description", "") + p.get("description", "")}
         page += 1
 
 def _record(brand, url, d, country=None):
     specs = S.parse_specs(d["text"], d["name"])
+    if specs.get("size") is None and d.get("prose"): specs["size"] = S.free_size(d["prose"])
     variants = d.get("variants") or []
     primary = d.get("image_url") or next((v["image_url"] for v in variants if v.get("image_url")), None)
     return S.enrich_record({"brand": brand, "name": d["name"], "url": url, "price": d["price"], "available": d["available"],
             "currency": d["currency"], "us_verified": d["currency"] == "USD", "image_url": primary,
             "images": [{"url": u, "alt": None} for u in (d.get("images") or [])][:S.MAX_GALLERY], "variants": variants,
-            "option_names": [], "spec_source": "page", "source": "generic", "country": country, **specs})
+            "option_names": [], "spec_source": "page", "source": "generic", "country": country, **specs,
+            **({"blurb": b} if (b := S.blurb(S.text_of(d.get("desc")), d["name"])) else {})})
 
 class Reseller(Exception):
     """The store sells other watch brands: not a brand's own shop."""
@@ -303,7 +395,7 @@ def shopify_json(base, own=""):
         out.append((rec["url"], {"name": rec["name"], "price": rec["price"], "currency": None,
                                  "available": rec["available"], "image_url": rec["image_url"],
                                  "images": [i["url"] for i in rec["images"]], "variants": rec["variants"],
-                                 "text": "\n".join([rec["name"], S.text_of(p.get("body_html"))])}))
+                                 "text": "\n".join([rec["name"], S.text_of(p.get("body_html"))]), "desc": p.get("body_html")}))
     return out
 
 def squarespace_products(website):
@@ -361,7 +453,34 @@ def working_address(website):
         except Exception: continue
     return website
 
+_OVERRIDES = {}
+
+def brand_override(name):
+    """Settings for one brand from scrape_overrides.json (keys are lower-case brand names): "max_pages" raises the number
+    of product pages read for a brand with a big sitemap, "spread" picks them evenly across the brand's collections."""
+    if not _OVERRIDES:
+        try: _OVERRIDES.update({k.lower(): v for k, v in json.loads(pathlib.Path(__file__).with_name("scrape_overrides.json").read_text()).items()})
+        except (OSError, ValueError, AttributeError): _OVERRIDES["_"] = {}
+    return _OVERRIDES.get((name or "").lower()) or {}
+
+def spread_urls(urls, cap):
+    """At most `cap` urls, the same ones on every run: grouped by parent path (a collection), each group in alphabetical
+    order, taken in turn so every collection is represented. The sitemap's own order changes from day to day."""
+    groups = {}
+    for u in sorted(set(urls)): groups.setdefault(u.rsplit("/", 1)[0], []).append(u)
+    out, rows = [], [groups[k] for k in sorted(groups)]
+    for i in range(max((len(g) for g in rows), default=0)):
+        for g in rows:
+            if i < len(g): out.append(g[i])
+            if len(out) >= cap: return out
+    return out
+
+def _pick(cands, max_pages, spread):
+    return spread_urls(cands, max_pages) if spread else cands[:max_pages]
+
 def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages=150, limit=None, known=None, country=None):
+    ov = brand_override(name or label)
+    max_pages, spread = max(max_pages, int(ov.get("max_pages") or 0)), bool(ov.get("spread"))
     website = working_address(website)
     base = f"{urlparse(website).scheme}://{urlparse(website).netloc}"
     found, from_feed = [], False
@@ -379,10 +498,11 @@ def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages
             break
     if limit: found = found[: limit * 4]
     if not found:  # 2. sitemap + product pages
-        cands = product_urls(sitemap_urls(website), website)[:max_pages]
+        cands = _pick(opencart_urls(website), max_pages, spread)
+        cands = cands or _pick(product_urls(sitemap_urls(website), website), max_pages, spread)
         if not cands:                      # 3. no usable sitemap: follow the shop's own links
             S.log(f"{label}: no usable sitemap, following the site's own links instead")
-            cands = product_urls(crawl_for_products(website), website)[:max_pages]
+            cands = _pick(product_urls(crawl_for_products(website), website), max_pages, spread)
         if not cands:
             skipped.append(f"{label}: no product pages found in its sitemap or its links (needs a browser adapter)"); return []
         misses = 0
@@ -409,11 +529,11 @@ def scrape_generic(label, name, website, outdir, skipped, images=True, max_pages
         if len(out) >= S.MAX_PER_BRAND or S.out_of_time(): break
         if S.SKIP_WORDS.search(d["name"]) and not re.search("watch", d["name"], re.I): continue
         rec = _record(name, u, d, country)
-        if nonwatch.reason(rec): continue                          # strap, part, merchandise or service
+        flagged = bool(nonwatch.reason(rec))                       # strap, part, merchandise: kept for admin review
         # A shop's own product feed lists what it sells, so a watch is kept even when it publishes no case size
         # (its size stays "Unknown"). A page found by crawling needs evidence that it is a watch.
-        if not from_feed and not S.has_watch_evidence(rec): continue
-        if from_feed and not (S.has_watch_evidence(rec) or S.is_watch({"title": d["name"]}) or S.is_watch_candidate({"title": d["name"]})): continue
+        if not flagged and not from_feed and not S.has_watch_evidence(rec): continue
+        if not flagged and from_feed and not (S.has_watch_evidence(rec) or S.is_watch({"title": d["name"]}) or S.is_watch_candidate({"title": d["name"]})): continue
         key = (re.sub(r"\W+", "", rec["name"]).lower(), rec["size"], rec["thick"])
         if key in seen: continue                                   # same product at another URL
         seen.add(key)

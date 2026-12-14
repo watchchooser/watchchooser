@@ -12,21 +12,27 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const yesNo = v => v === true ? "Yes" : v === false ? "No" : v;
 const FIELDS = [
  // group, key, label, type, unit
+ ["Identity", "ref", "Reference", "str"], ["Identity", "kind", "Watch type", "str"], ["Identity", "gender", "Men's / women's", "str"], ["Identity", "limited", "Limited edition", "num", "pieces"], ["Identity", "engraving_choices", "Engraving choices", "num"],
  ["Case", "size", "Case diameter", "num", "mm"], ["Case", "l2l", "Lug to lug", "num", "mm"], ["Case", "thick", "Thickness", "num", "mm"],
  ["Case", "lug", "Lug width", "num", "mm"], ["Case", "weight", "Total weight", "num", "g"], ["Case", "shape", "Case shape", "str"],
  ["Case", "mat", "Case material", "str"], ["Case", "caseback", "Caseback", "str"], ["Case", "caseback_screw", "Screw-down caseback", "bool"],
  ["Case", "screw_crown", "Screw-down crown", "bool"], ["Case", "wr", "Water resistance", "num", "m"], ["Case", "bezel", "Bezel", "str"],
  ["Crystal", "crystal", "Crystal material", "str"], ["Crystal", "crystal_shape", "Crystal shape", "str"],
- ["Dial", "dial_color", "Dial color", "list"], ["Dial", "dial_mat", "Dial material", "str"], ["Dial", "markers", "Numerals & markers", "list"],
+ ["Dial", "display", "Display (analog / digital)", "str"], ["Dial", "dial_color", "Dial color", "list"], ["Dial", "dial_mat", "Dial material", "str"], ["Dial", "markers", "Numerals & markers", "list"],
  ["Dial", "date_fn", "Day / date", "str"],
  ["Movement", "mov", "Movement type", "str"], ["Movement", "mov_model", "Movement (calibre)", "str"], ["Movement", "mov_maker", "Movement maker", "str"],
- ["Movement", "freq", "Frequency", "num", "bph"], ["Movement", "pr", "Power reserve", "num", "h"], ["Movement", "hand_wind", "Hand winding", "bool"],
+ ["Movement", "freq", "Frequency", "num", "bph"], ["Movement", "pr", "Power reserve", "num", "h"], ["Movement", "hand_wind", "Hand winding", "bool"], ["Movement", "hacking", "Hacking seconds", "bool"],
  ["Movement", "battery", "Battery life", "num", "years"],
+ ["Movement", "jewels", "Jewels", "num"], ["Movement", "mov_h", "Movement height", "num", "mm"], ["Movement", "lift", "Lift angle (degrees)", "num"], ["Movement", "accuracy", "Rated accuracy", "str"],
  ["Functions", "comps", "Complications", "list"],
  ["Strap", "strap", "Strap / bracelet", "list"], ["Strap", "micro_adj", "Micro-adjustment", "bool"],
  ["Origin", "country", "Country", "str"], ["Origin", "price", "Price", "num", "$"],
 ].map(([group, k, label, type, unit]) => ({group, k, label, type, unit}));
+/* movement details known only for some calibres: their rows are left out rather than shown as Unknown */
+const OPTIONAL = ["jewels", "mov_h", "lift", "accuracy"];
 const BY_KEY = Object.fromEntries(FIELDS.map(f => [f.k, f]));
+/** Water-resistance bands for the finder's multi-select: [from (m), up to but not including (m), label]. */
+const WR_BANDS = [[0, 100, "Under 100 m"], [100, 200, "100–199 m"], [200, 300, "200–299 m"], [300, Infinity, "300 m and up"]];
 
 function state(w, k) {
  if ((w.na || []).includes(k)) return "na";
@@ -35,7 +41,7 @@ function state(w, k) {
 }
 function fmt(w, k) {
  const f = BY_KEY[k], v = w[k];
- if (k === "price") return v == null ? "" : (w.currency && w.currency !== "USD" ? w.currency + " " : "$") + Number(v).toLocaleString();
+ if (k === "price") return priceText(w);
  if (f && f.type === "bool") return yesNo(v);
  if (Array.isArray(v)) return v.join(", ");
  if (k === "freq") return Number(v).toLocaleString() + " bph (" + (v / 7200).toFixed(v % 7200 ? 1 : 0) + " Hz)";
@@ -65,11 +71,86 @@ function attribution(w) {
  return parts.length ? `<p class="legend">† ${parts.join("; ")}.</p>` : "";
 }
 /** HTML for one attribute, showing all three states distinctly. */
+const matOfW = w => w.mat ? (w.mat.split(/[ ,(]/)[0] === "Stainless" ? "Stainless steel" : w.mat) : null;
+const BOOL_X = {screw_crown: 1, caseback_screw: 1};
+/** The finder URL that lists watches sharing this attribute value (null when the attribute has no filter). */
+function filterLink(w, k) {
+ const v = w[k]; if (state(w, k) !== "value") return null;
+ const q = p => "/?" + new URLSearchParams(p).toString();
+ const n = Number(v), first = String(v).split(" ")[0];
+ if (k === "brand") return brandUrl(v);
+ if (k === "country") return q({country: v});
+ if (k === "mat") return q({mat: matOfW(w)});
+ if (k === "mov") return q({mov: first});
+ if (k === "lug") return q({lug: v});
+ if (k === "wr") { const b = WR_BANDS.find(b => n >= b[0] && n < b[1]); return b ? q({wrb: b[0]}) : null }
+ if (k === "display") return q({disp: v});
+ if (k === "mov_model") { const c = calKey(v); return c ? q({cal: c}) : null }
+ if (k === "size" && n) return q({smin: n - 0.5, smax: n + 0.5});
+ if (k === "thick" && n) return q({tmin: n - 0.3, tmax: n + 0.3});
+ if (k === "l2l" && n) return q({l2l: n});
+ if (["dial_color", "mov_maker", "crystal", "caseback", "bezel", "date_fn"].includes(k)) return q({["x_" + k]: Array.isArray(v) ? v[0] : v});
+ if (BOOL_X[k] && v === true) return q({["x_" + k]: 1});
+ if ((k === "pr" || k === "freq") && n) return q({["x_" + k]: n});
+ return null;
+}
+/** Variant carousel on a watch page: previous/next buttons, dots (or a counter when there are many), swipe and arrow keys.
+ *  root = the .car element; go(i, user) shows variant i; getCur() says which one is showing. Returns {sync(i)}. */
+/** Calibre family from the free-text movement field: "Seiko NH35A" / "NH35" -> "Seiko NH35", "ETA 2824-2" -> "ETA 2824".
+ *  Returns null when the text doesn't name a recognisable calibre. */
+const CAL_MAKERS = ["Miyota", "Seiko", "Sellita", "ETA", "Ronda", "Soprod", "Valjoux", "Unitas", "Seagull", "Hangzhou", "La Joux-Perret", "Landeron", "Dixmont", "Peacock", "Citizen", "Vostok", "Swiss Tech", "Sea-Gull", "Orient", "Kenissi", "Concepto", "STP", "Technotime", "Dubois Dépraz", "Habring", "Zenith", "Rolex", "Omega", "Tudor", "Longines", "Tissot", "Hamilton", "Certina", "Mido", "Grand Seiko", "Bulova", "Epson", "Sinn", "Nomos", "Glashütte", "Christopher Ward", "Ochs und Junior"];
+const CAL_BARE = {"2824": "ETA", "2892": "ETA", "2836": "ETA", "2671": "ETA", "7750": "ETA", "7001": "ETA", "6497": "ETA", "6498": "ETA", "2804": "ETA", "9015": "Miyota", "9039": "Miyota", "9075": "Miyota", "9100": "Miyota", "8215": "Miyota", "8315": "Miyota", "821A": "Miyota", "8205": "Miyota", "8285": "Miyota", "9019": "Miyota", "90S5": "Miyota", "90S6": "Miyota", "2035": "Miyota", "2115": "Miyota", "2105": "Miyota"};
+function calKey(t) {
+ if (!t) return null;
+ const s = String(t).toUpperCase();
+ let m = s.match(/\b(NH|NE|VH|VK|VD|VS|PC|YN|PE|VX|VR|VT)\s?-?(\d{2})[A-Z]?\b/);
+ if (m) return "Seiko " + m[1] + m[2];
+ if ((m = s.match(/\bSW\s?-?(\d{3,4})/))) return "Sellita SW" + m[1];
+ let mk = null, at = Infinity;   // the maker named first in the text ("ETA2824/Sellita SW200" -> ETA)
+ for (const k of CAL_MAKERS) { const i = s.indexOf(k.toUpperCase()); if (i >= 0 && (i < at || (i === at && k.length > mk.length))) { mk = k; at = i } }
+ if (mk) {
+  const rest = s.slice(at + mk.length);
+  if ((m = rest.match(/^[\s:#-]*(?:CAL(?:IBRE|IBER)?\.?\s*)?(\d{2}[A-Z]\d|[A-Z]{0,3}\s?-?\d{2,4})/))) return (mk === "Sea-Gull" ? "Seagull" : mk) + " " + m[1].replace(/[\s-]/g, "");
+  return null;
+ }
+ if ((m = s.match(/\b(\d{4}|\d{2}[A-Z]\d|\d{3}A)\b/)) && CAL_BARE[m[1]]) return CAL_BARE[m[1]] + " " + m[1];
+ return null;
+}
+
+function carousel(root, n, getCur, go) {
+ if (!root || n < 2) return {sync() {}};
+ const prev = root.querySelector(".carbtn.prev"), next = root.querySelector(".carbtn.next"), dots = root.querySelector(".cardots");
+ root.classList.add("multi");
+ [prev, next, dots].forEach(b => { if (b) b.hidden = false });
+ const many = n > 12;
+ if (dots) dots.innerHTML = many ? `<span class="carcount"></span>` : Array.from({length: n}, (_, i) => `<button type="button" data-i="${i}" aria-label="Show variant ${i + 1} of ${n}"></button>`).join("");
+ const step = d => go((getCur() + d + n) % n, true);
+ if (prev) prev.onclick = e => { e.preventDefault(); step(-1) };
+ if (next) next.onclick = e => { e.preventDefault(); step(1) };
+ if (dots && !many) dots.onclick = e => { const b = e.target.closest("button[data-i]"); if (b) go(+b.dataset.i, true) };
+ root.addEventListener("keydown", e => { if (e.key === "ArrowLeft") { e.preventDefault(); step(-1) } else if (e.key === "ArrowRight") { e.preventDefault(); step(1) } });
+ let x0 = null, swiped = false;
+ root.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; swiped = false }, {passive: true});
+ root.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) { swiped = true; step(dx < 0 ? 1 : -1) } }, {passive: true});
+ root.addEventListener("click", e => { if (swiped) { e.preventDefault(); swiped = false } }, true);   // a swipe is not a click on the maker's link
+ return {sync(i) {
+  if (!dots) return;
+  if (many) { const c = dots.querySelector(".carcount"); if (c) c.textContent = (i + 1) + " / " + n }
+  else dots.querySelectorAll("button").forEach((b, j) => { b.classList.toggle("on", j === i); if (j === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current") });
+ }};
+}
+
+function brandUrl(b) {
+ let s = String(b).normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/\+/g, " plus ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+ if (s.length > 80) s = s.slice(0, 80).replace(/-[^-]*$/, "");
+ return "/brands/" + s + "/";
+}
 function cell(w, k) {
  const st = state(w, k);
  if (st === "na") return `<span class="st-na" title="Not applicable to this watch">N/A</span>`;
  if (st === "unknown") return `<span class="st-unk" title="Not published by the maker, or not found yet">Unknown</span>`;
- return esc(fmt(w, k)) + srcNote(w, k);
+ const link = filterLink(w, k), txt = esc(fmt(w, k));
+ return (link ? `<a class="fl" href="${esc(link)}" title="Show watches like this" style="color:inherit;text-decoration:underline dotted">${txt}</a>` : txt) + srcNote(w, k);
 }
 /** Plain comparable value, for spotting differences between watches. */
 const cmpKey = (w, k) => state(w, k) === "value" ? JSON.stringify(w[k]) : state(w, k);
@@ -81,17 +162,52 @@ async function loadWatches(src) {
  if (!r.ok) throw new Error(src + " was not found (HTTP " + r.status + ")");
  let d = await r.json();
  if (d && Array.isArray(d.parts)) d = (await Promise.all(d.parts.map(p => fetch(new URL(p, new URL(src, location.href)).href).then(r => { if (!r.ok) throw new Error(p + " was not found (HTTP " + r.status + ")"); return r.json() })))).flat();
- d.forEach(w => { if (!w.id) w.id = w.url });
+ d.forEach(w => { if (!w.id) w.id = w.url; w.availability = w.sold_out ? "Sold out" : "Available" });
  await applyOverrides(d);
  return d;
+}
+// ---- colourways -----------------------------------------------------------------------------------
+/* A watch made in several colourways is ONE record whose `variants` each carry `x`, the specs that differ for that
+   colourway (dial material, dial colour, case material...), `s`, a slug for links (?v=s), and `id`, the id the
+   colourway had when it was listed on its own (also in w.aka, so old corrections and compare lists still find it). */
+/** The watch as it is in colourway i: its own specs laid over the main record. */
+function vview(w, i) {
+ const v = (w.variants || [])[i];
+ if (!v || !v.x) return w;
+ return Object.assign({}, w, v.x);
+}
+/** Index of the colourway a ?v= slug (or a colourway's old id) names, or -1. */
+function vindex(w, key) {
+ if (!key || !w.variants) return -1;
+ return w.variants.findIndex(v => v.s === key || v.id === key);
+}
+/** id -> watch, including the ids colourways had on their own. */
+function indexById(watches) {
+ const m = new Map();
+ for (const w of watches) { m.set(w.id, w); for (const a of w.aka || []) if (!m.has(a)) m.set(a, w) }
+ return m;
 }
 /** Approved community corrections are served from /api/overrides and laid over the scraped data. */
 async function applyOverrides(watches) {
  let o;
  try { const r = await fetch("/api/overrides"); if (!r.ok) return; o = await r.json() } catch (e) { return }
- const byId = new Map(watches.map(w => [w.id, w]));
+ const L = o.listings || {};                         // held listings the admin published / removed since the last build
+ if (L.removed && L.removed.length) { const gone = new Set(L.removed); for (let i = watches.length - 1; i >= 0; i--) if (gone.has(watches[i].id)) watches.splice(i, 1) }
+ const have = new Set(watches.map(w => w.id));
+ for (const w of L.published || []) if (w && w.id && !have.has(w.id)) { watches.push(w); have.add(w.id) }
+ const byId = indexById(watches);
+ for (const im of o.images || []) {                  // pictures the admin added for listings that had none
+  const w = byId.get(im.id); if (!w || !/^https:\/\//.test(im.url || "")) continue;
+  const t = im.v ? (w.variants || []).find(v => v.s === im.v || v.name === im.v) : w;
+  if (t) { t.image_url = im.url; t.image = null }
+ }
  for (const [id, fields] of Object.entries(o.overrides || {})) {
-  const w = byId.get(id); if (!w) continue;
+  let w = byId.get(id); if (!w) continue;
+  if (w.id !== id) {                                 // a correction made to a colourway when it was listed on its own
+   const v = w.variants[vindex(w, id)]; if (!v) continue;
+   for (const [k, ov] of Object.entries(fields)) if (ov.state === "value") { v.x = v.x || {}; v.x[k] = ov.value }
+   continue;
+  }
   for (const [k, ov] of Object.entries(fields)) {
    w.na = (w.na || []).filter(x => x !== k);
    if (ov.state === "value") w[k] = ov.value;
@@ -102,6 +218,10 @@ async function applyOverrides(watches) {
   }
  }
 }
+
+/** Watch-level flag: some spec on this watch was corrected by a visitor and approved by the admin. */
+const corrected = w => Object.values(w.src || {}).includes("community");
+const correctedBadge = w => corrected(w) ? `<span class="cbadge" title="A visitor corrected at least one spec on this watch and the correction was approved">✓ Community-corrected</span>` : "";
 
 // ---- compare list (max 4, remembered in this browser) -------------------------------------------------
 const CMP_KEY = "wc_compare", CMP_MAX = 4;
@@ -119,7 +239,7 @@ function cmpToggle(id, w) {
 }
 const compareURL = ids => "/compare.html?ids=" + ids.map(encodeURIComponent).join(",");
 function mountTray(watches) {
- const byId = new Map(watches.map(w => [w.id, w]));
+ const byId = indexById(watches);
  let tray = document.getElementById("cmpTray");
  if (!tray) { tray = document.createElement("div"); tray.id = "cmpTray"; tray.setAttribute("role", "region"); tray.setAttribute("aria-label", "Compare list"); document.body.appendChild(tray) }
  const draw = () => {
@@ -151,10 +271,10 @@ function openCorrection(w, field) {
  dlg.className = "corr";
  const opts = FIELDS.map(f => `<option value="${f.k}"${f.k === field ? " selected" : ""}>${esc(f.group + " · " + f.label)}</option>`).join("");
  dlg.innerHTML = `<form method="dialog" class="cf" novalidate>
-  <h2>Suggest a correction</h2><p class="cw">${esc(w.brand)} ${esc(w.name)}</p>
+  <h2>Suggest a Correction</h2><p class="cw">${esc(w.brand)} ${esc(w.name)}</p>
   <label>Attribute<select name="field" required>${opts}</select></label>
   <p class="cur">Currently listed: <b id="cfCur"></b></p>
-  <fieldset><legend>The correct value is…</legend>
+  <fieldset><legend>The Correct Value Is…</legend>
    <label class="rad"><input type="radio" name="state" value="value" checked> A specific value</label>
    <label class="rad"><input type="radio" name="state" value="unknown"> Not published by the maker</label>
    <label class="rad"><input type="radio" name="state" value="na"> Not applicable to this watch</label></fieldset>
@@ -204,7 +324,7 @@ function openCorrection(w, field) {
    const r = await fetch("/api/corrections", {method: "POST", body: fd});
    const j = await r.json().catch(() => ({}));
    if (!r.ok) throw new Error(j.error || "The server said " + r.status);
-   form.innerHTML = `<h2>Thank you</h2><p>Your correction for <b>${esc(f.label)}</b> is in the review queue. Once it's checked against your source, the change goes live for everyone.</p><div class="cbtn"><button type="button" class="pri" id="cfOk">Done</button></div>`;
+   form.innerHTML = `<h2>Thank You</h2><p>Your correction for <b>${esc(f.label)}</b> is in the review queue. Once it's checked against your source, the change goes live for everyone.</p><div class="cbtn"><button type="button" class="pri" id="cfOk">Done</button></div>`;
    form.querySelector("#cfOk").onclick = () => dlg.close();
   } catch (x) { err.textContent = "Could not send: " + x.message; btn.disabled = false; btn.textContent = "Submit for review" }
  };
@@ -261,10 +381,54 @@ dialog.corr::backdrop{background:rgba(0,0,0,.45)}
 .cf .cbtn button{width:auto;margin:0;padding:9px 16px;border-radius:8px;font:600 14px system-ui,sans-serif;cursor:pointer}
 .cf .pri{background:var(--acc);border:1px solid var(--acc);color:#fff}.cf .sec{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .cf [hidden]{display:none}
+.car{position:relative}
+.carlink{display:flex;align-items:center;justify-content:center;width:100%;height:100%;cursor:pointer;text-decoration:none}
+.carbtn{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;margin:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:26px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;opacity:.92}
+.carbtn[hidden],.cardots[hidden]{display:none}
+.carbtn.prev{left:8px}.carbtn.next{right:8px}.carbtn:hover,.carbtn:focus-visible{border-color:var(--acc);opacity:1}
+.cardots{position:absolute;left:0;right:0;bottom:10px;display:flex;gap:6px;justify-content:center;z-index:2}
+.cardots button{width:8px;height:8px;min-width:0;padding:0;margin:0;border-radius:4px;border:0;background:var(--line);cursor:pointer}
+.cardots button.on{background:var(--acc);width:18px}
+.carcount{font:12px system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1px 9px}
+.car .carlink img{transition:opacity .15s}
 `;
 const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 document.addEventListener("compare-change", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 document.addEventListener("DOMContentLoaded", () => document.body.classList.toggle("has-tray", cmpGet().length > 0));
 
-window.WC = {FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
+/* Prices: one amount, or "low – high" when the variants are priced differently. */
+function money(w, v) {
+ const f = w.currency && w.currency !== "USD";
+ return (f ? w.currency + " " : "$") + Number(v).toLocaleString() + (f && w.fx ? " ($" + Math.round(v * w.fx).toLocaleString() + ")" : "");
+}
+function priceText(w) {
+ const ps = (w.variants || []).map(v => Number(v.price)).filter(p => p > 0);
+ if (!ps.length) return w.price == null ? "" : money(w, w.price);
+ const lo = Math.min(...ps), hi = Math.max(...ps);
+ if (lo === hi) return money(w, lo);
+ const f = w.currency && w.currency !== "USD", p = f ? w.currency + " " : "$";
+ return p + lo.toLocaleString() + " – " + (f ? "" : "$") + hi.toLocaleString() + (f && w.fx ? " ($" + Math.round(lo * w.fx).toLocaleString() + " – $" + Math.round(hi * w.fx).toLocaleString() + ")" : "");
+}
+/** The finder's "More specs" filters, shared with advanced.html. kind: multi (pick values), bool (is true),
+ *  has (any confirmed value, e.g. a limited edition), band (number ranges: [from, below, label]). */
+const BANDS_PR = [[0,40,"Under 40 h"],[40,60,"40–59 h"],[60,80,"60–79 h"],[80,100,"80–99 h"],[100,Infinity,"100 h and up"]];
+const BANDS_WT = [[0,80,"Under 80 g"],[80,100,"80–99 g"],[100,120,"100–119 g"],[120,150,"120–149 g"],[150,Infinity,"150 g and up"]];
+const XF = [
+ {k:"availability",kind:"multi",label:"Availability",top:1},
+ {k:"gender",kind:"multi",label:"Men's / Women's",top:1},{k:"kind",kind:"multi",label:"Watch type",top:1},
+ {k:"dial_color",kind:"multi"},{k:"mov_maker",kind:"multi"},{k:"crystal",kind:"multi"},{k:"caseback",kind:"multi"},
+ {k:"screw_crown",kind:"bool",label:"Screw-down crown"},{k:"caseback_screw",kind:"bool",label:"Screw-down caseback"},
+ {k:"bezel",kind:"multi"},{k:"date_fn",kind:"multi"},{k:"pr",kind:"band",label:"Power reserve",bands:BANDS_PR},
+ {k:"freq",kind:"multi",label:"Frequency",fmt:v=>Number(v).toLocaleString()+" bph"},
+ {k:"hand_wind",kind:"bool",label:"Can be hand-wound"},{k:"hacking",kind:"bool",label:"Hacking seconds"},{k:"strap",kind:"multi"},{k:"micro_adj",kind:"bool",label:"Micro-adjustable clasp"},
+ {k:"weight",kind:"band",label:"Total weight",bands:BANDS_WT},
+ {k:"shape",kind:"multi"},{k:"dial_mat",kind:"multi"},{k:"markers",kind:"multi"},{k:"crystal_shape",kind:"multi"},
+ {k:"limited",kind:"has",label:"Limited edition"},{k:"engraving_choices",kind:"has",label:"Engraving choices"},
+ {k:"battery",kind:"band",label:"Battery life",bands:[[0,2,"Under 2 years"],[2,5,"2–4 years"],[5,10,"5–9 years"],[10,Infinity,"10 years and up"]]},
+ {k:"jewels",kind:"band",label:"Jewels",bands:[[0,21,"Under 21 jewels"],[21,25,"21–24 jewels"],[25,30,"25–29 jewels"],[30,Infinity,"30 jewels and up"]]},
+ {k:"mov_h",kind:"band",label:"Movement height",bands:[[0,4,"Under 4 mm"],[4,5,"4–4.9 mm"],[5,6,"5–5.9 mm"],[6,Infinity,"6 mm and up"]]},
+ {k:"lift",kind:"multi",label:"Lift angle",fmt:v=>v+"°"},{k:"accuracy",kind:"multi",label:"Rated accuracy"}];
+const soldOutBadge = w => w.sold_out ? ' <span class="soldout">Sold out</span>' : "";
+
+window.WC = {XF, OPTIONAL, money, priceText, soldOutBadge, WR_BANDS, calKey, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
 })();

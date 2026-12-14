@@ -29,9 +29,9 @@
   },
 
   "ads": {
-    "_help": "Google AdSense. 'client' is your publisher id (ca-pub-...). Create one display ad unit per slot in AdSense and paste its slot id; a slot left empty shows nothing. grid_every = put an ad row after every N watch cards in the finder.",
+    "_help": "Leave client empty: the site-wide AdSense script and /ads.txt come from seo_build.py (ADS_CLIENT), so this section would load it a second time. Only fill it in to place manual ad units. Original note: Google AdSense. 'client' is your publisher id (ca-pub-...). Create one display ad unit per slot in AdSense and paste its slot id; a slot left empty shows nothing. grid_every = put an ad row after every N watch cards in the finder.",
     "provider": "adsense",
-    "client": "ca-pub-7455278552185023",
+    "client": "",
     "grid_every": 12,
     "slots": {
       "grid": "",

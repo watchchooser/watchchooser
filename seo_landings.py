@@ -20,6 +20,7 @@ Fields
   parent  path of the broader landing (used for breadcrumbs and related links)
 """
 import re
+from titlecase import title_case
 
 def _v(w, k):
     v = w.get(k)
@@ -93,14 +94,23 @@ def size_copy(mm):
     return [f"A {mm} mm case diameter is {feel}. Diameter is only part of the story, so we also show lug-to-lug length and thickness, which decide how a watch actually wears.",
             f"Listed here are watches whose published case diameter is at least {mm} mm and under {mm + 1} mm."]
 
-def country_copy(name, adj):
-    return [f"These are watches from brands based in {name}. The country shown is where the brand is based, which isn't always where the watch is assembled or where its movement comes from, so check each watch's movement maker and the brand's own information.",
-            f"Use the filters to compare {adj} brands by size, movement and price, or to discover smaller independent makers alongside the established names."]
-
 # ---------------------------------------------------------------------------------------------- landings
 L = []
 def add(path, group, title, h1, desc, intro, f, parent=None, tips=None):
-    L.append(dict(path=path, group=group, title=title, h1=h1, desc=desc, intro=intro, f=f, parent=parent, tips=tips or []))
+    L.append(dict(path=path, group=title_case(group), title=title, h1=title_case(h1), desc=desc, intro=intro, f=f, parent=parent, tips=tips or []))
+
+add("/pocket-watches/", "By Type", "Pocket Watches: Specs, Sizes & Prices", "Pocket Watches",
+    "Compare {n} pocket watches by case size, thickness, material, movement and price.",
+    ["A pocket watch is carried in a pocket, usually on a chain, rather than worn on the wrist. Open-faced cases leave the dial uncovered, while hunter cases close a metal lid over it."],
+    lambda w: w.get("kind") == "Pocket watch")
+add("/mens-watches/", "By Type", "Men's Watches: Specs, Sizes & Prices", "Men's Watches",
+    "Compare {n} watches that makers list for men or as unisex, by size, thickness, movement and price.",
+    ["These are watches the maker describes as men's or unisex. Many makers don't label their watches either way, so the case size and lug-to-lug filters are a good guide to how a watch will wear."],
+    lambda w: w.get("gender") in ("Men's", "Unisex"))
+add("/womens-watches/", "By Type", "Women's Watches: Specs, Sizes & Prices", "Women's Watches",
+    "Compare {n} watches that makers list for women or as unisex, by size, thickness, movement and price.",
+    ["These are watches the maker describes as women's or unisex. Many makers don't label their watches either way, so the case size and lug-to-lug filters are a good guide to how a watch will wear."],
+    lambda w: w.get("gender") in ("Women's", "Unisex"))
 
 G = "By case material"
 add("/materials/titanium/", G, "Titanium Watches: Specs, Sizes & Prices", "Titanium watches",
@@ -258,23 +268,7 @@ for p in (200, 500, 1000, 2000, 5000):
     add(f"/price/under-{p}/", G, f"Watches Under ${p:,}: Compare Specs", f"Watches under ${p:,}",
         "Compare {n} watches with a list price under $%s by size, thickness, material, movement and complications." % f"{p:,}", PRICE, usd_lt(p))
 
-G = "By brand origin"
-for name, adj, slug, c in [("Switzerland", "Swiss", "switzerland", "Switzerland"), ("Japan", "Japanese", "japan", "Japan"),
-                            ("Germany", "German", "germany", "Germany"), ("the United States", "American", "united-states", "United States"),
-                            ("the United Kingdom", "British", "united-kingdom", "United Kingdom"), ("Denmark", "Danish", "denmark", "Denmark"),
-                            ("France", "French", "france", "France"), ("Italy", "Italian", "italy", "Italy"), ("Canada", "Canadian", "canada", "Canada"),
-                            ("Australia", "Australian", "australia", "Australia"), ("the Netherlands", "Dutch", "netherlands", "Netherlands"),
-                            ("Singapore", "Singaporean", "singapore", "Singapore"), ("Hong Kong", "Hong Kong", "hong-kong", "Hong Kong"),
-                            ("China", "Chinese", "china", "China"), ("India", "Indian", "india", "India"), ("Sweden", "Swedish", "sweden", "Sweden"),
-                            ("Poland", "Polish", "poland", "Poland"), ("Spain", "Spanish", "spain", "Spain"), ("Malaysia", "Malaysian", "malaysia", "Malaysia")]:
-    add(f"/origin/{slug}/", G, f"{adj} Watch Brands & Watches", f"Watches from {adj} brands",
-        "Compare {n} watches from brands based in %s by size, material, movement and price." % name, country_copy(name, adj), country(c))
-add("/origin/switzerland/automatic/", G, "Swiss Automatic Watches Compared", "Automatic watches from Swiss brands",
-    "Compare {n} automatic watches from Swiss brands by size, thickness, calibre and price.", country_copy("Switzerland", "Swiss")[:1] + AUTOMATIC[:1],
-    all_of(country("Switzerland"), mov("Automatic")), parent="/origin/switzerland/")
-add("/origin/japan/automatic/", G, "Japanese Automatic Watches Compared", "Automatic watches from Japanese brands",
-    "Compare {n} automatic watches from Japanese brands by size, thickness, calibre and price.", country_copy("Japan", "Japanese")[:1] + AUTOMATIC[:1],
-    all_of(country("Japan"), mov("Automatic")), parent="/origin/japan/")
+# Country-of-origin pages were removed (Dec 2026): the finder's Country filter covers them; /origin/* redirects to the finder.
 
 MICRO = ["Microbrands are small, independent watch companies, often founded by enthusiasts, that sell mostly online and in limited runs. Many build on proven movements from Seiko, Miyota or Sellita and compete on design, materials and value for money.",
          "We count a brand as a microbrand when it is listed by Microbrand Atlas and is not one of the major watch groups or long-established mainstream makers."]
@@ -312,5 +306,13 @@ for slug, name, rx, parent, copy in [
 ]:
     add(f"/movements/calibre/{slug}/", G, f"Watches With the {name} Movement", f"Watches with the {name} movement",
         "Compare {n} watches powered by the %s by case size, thickness, lug-to-lug, brand and price." % name, [copy, CAL_NOTE], calibre(rx), parent=parent)
+
+# Browse list: a landing is listed under "Browse watches by specification" only when the finder's own filters can't
+# build it. Material, movement, calibre, complications, case size, thickness, lug width, lug-to-lug, water resistance and
+# price are all finder filters; brand tier (microbrand) is not. Every page stays published and in the sitemap either way.
+def finder_can_build(l):
+    # price (slider) and calibre (dropdown) are finder filters now; only the microbrand pages need a curated list
+    return not l["path"].startswith("/microbrands/")
+for _l in L: _l["browse"] = not finder_can_build(_l)
 
 LANDINGS = L

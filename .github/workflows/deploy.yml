@@ -6,6 +6,11 @@ on:
     branches: [main, monetization]   # monetization deploys as a preview (monetization.watchchooser.pages.dev), never to watchchooser.com
     paths:
       - index.html
+      - advanced.html
+      - review.py
+      - scraper.py
+      - skip_brands.txt
+      - brands_extra.json
       - watch.html
       - compare.html
       - admin.html
@@ -23,15 +28,33 @@ on:
       - build_site.py
       - seo_build.py
       - seo_landings.py
+      - guides.py
       - nonwatch.py
-      - site.css
+      - variants.py
+      - models.py
+      - quality.py
+      - traits.py
+      - stats.py
+      - audit.py
+      - registry_check.py
+      - site_pages.py
       - watch-page.js
       - monetize.js
       - monetize.json
       - monetize_build.py
+      - site.css
+      - theme.css
+      - favicon.svg
+      - favicon.ico
+      - apple-touch-icon.png
+      - analytics.js
+      - watch-page.js
+      - admin-pages.html
+      - admin-pictures.html
+      - pictures.py
       - .github/workflows/deploy.yml
   workflow_run:
-    workflows: ["Scrape watches", "Recover scrape artifacts", "Publish scrape results", "Enrich from reviews", "Enrich from Timepiecepedia and Dials"]
+    workflows: ["Scrape watches", "Scrape watches (weekly light)", "Scrape chosen brands", "Publish scrape results", "Enrich from reviews", "Enrich from Timepiecepedia and Dials"]
     types: [completed]
   workflow_dispatch:
 
@@ -43,6 +66,8 @@ jobs:
   deploy:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write              # to save published_pages.json after a deploy
     env:
       CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
@@ -58,6 +83,28 @@ jobs:
         if: env.CF_TOKEN != ''
         with:
           python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4          # the watch news tests (tests_js/) need node 22 for node:sqlite
+        if: env.CF_TOKEN != ''
+        with:
+          node-version: '22'
+      - name: Tests (a failing test stops the deploy, so a code change can't bring back a fixed data problem)
+        if: env.CF_TOKEN != ''
+        run: pip install -q -r requirements.txt pytest && python3 -m pytest -q
+      - name: Fetch the admin's decisions on held listings
+        if: env.CF_TOKEN != ''
+        continue-on-error: true          # site down or first deploy: build without them (nothing published is lost; it shows via the API)
+        run: |
+          curl -fsS --max-time 30 https://watchchooser.com/api/overrides -o /tmp/o.json && python3 -c "
+          import json; L = json.load(open('/tmp/o.json')).get('listings') or {}
+          json.dump({'published': [w['id'] for w in L.get('published', [])], 'removed': L.get('removed', [])}, open('listing_decisions.json', 'w'))
+          print(len(L.get('published', [])), 'published,', len(L.get('removed', [])), 'removed')"
+          python3 -c "
+          import json; I = json.load(open('/tmp/o.json')).get('images') or []
+          json.dump(I, open('image_links.json', 'w'))
+          print(len(I), 'pictures added by the admin')"
+          python3 -c "
+          import json; open('pictures_publish.txt', 'w').write(json.load(open('/tmp/o.json')).get('pictures_publish') or '')"
       - name: Build dist/
         if: env.CF_TOKEN != ''
         run: python3 build_site.py
@@ -70,3 +117,14 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: 523d5d017f1fe10a6e9a9b043dd37e4d
           command: pages deploy dist --project-name=watchchooser --branch=${{ github.event_name == 'workflow_run' && 'main' || github.ref_name }}
+      - name: Remember the published pages (a page that drops out later redirects instead of answering 404)
+        if: env.CF_TOKEN != '' && (github.event_name == 'workflow_run' || github.ref_name == 'main')   # a test-branch preview never writes to main
+        continue-on-error: true          # the ledger is only a safety net: a failed save never blocks or undoes the deploy
+        run: |
+          if [ -n "$(git status --porcelain published_pages.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add published_pages.json
+            git commit -m "Published pages ledger [skip ci]"
+            git pull --rebase origin main && git push origin HEAD:main
+          fi

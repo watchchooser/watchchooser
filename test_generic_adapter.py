@@ -315,3 +315,45 @@ def test_record_carries_country():
          "images": [], "variants": [], "text": "diameter 40mm"}
     rec = G._record("Acme", "https://acme.example/p/1", d, country="Switzerland")
     assert rec["country"] == "Switzerland"
+
+
+# ---- product photo when the structured data has none (Humbert-Droz: JSON-LD Product without image, og:image present) ----
+def test_image_falls_back_to_og_image_when_jsonld_has_none():
+    import generic_adapter as G
+    html = ('<html><head><meta property="og:type" content="product"><meta property="og:image" content="https://x.example/media/a.jpg">'
+            '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"HD Dobby","offers":{"price":"234","priceCurrency":"EUR"}}</script>'
+            '</head><body><h1>HD Dobby</h1><p>Case diameter 48 mm. Thickness 14 mm.</p></body></html>')
+    d = G.product_from_page("https://x.example/p/dobby", html)
+    assert d and d["image_url"] == "https://x.example/media/a.jpg" and d["images"] == ["https://x.example/media/a.jpg"]
+
+def test_image_object_content_url_and_logo_is_not_a_photo():
+    import generic_adapter as G
+    assert G._image({"@type": "ImageObject", "contentUrl": "https://x.example/c.jpg"}) == "https://x.example/c.jpg"
+    html = ('<html><head><meta property="og:image" content="https://x.example/assets/site-logo.png">'
+            '<script type="application/ld+json">{"@type":"Product","name":"Dive 40","offers":{"price":"100"}}</script></head>'
+            '<body><img src="/img/dive40.jpg" alt="Dive 40"><p>Diameter 40mm</p></body></html>')
+    d = G.product_from_page("https://x.example/p/dive", html)
+    assert d["image_url"] == "https://x.example/img/dive40.jpg"
+
+
+def test_chrome_title_in_jsonld_is_replaced_by_the_page_heading():
+    html = ('<html><head><meta property="og:title" content=" PROXIMA&amp;ORIGINAL PR173 Watch "/>'
+            '<meta property="og:description" content="Movement: automatic Diameter: 28.6mm Thickness: 8.9 mm"/></head><body>'
+            '<h1><a href="/">Proxima</a><span> PROXIMA&amp;ORIGINAL PR173 Watch </span></h1>'
+            '<script type="application/ld+json">{"@type":"Product","name":"Product Comparison","image":"","offers":{"price":"1500","priceCurrency":"USD"}}</script>'
+            '</body></html>')
+    d = G.product_from_page("https://www.proximawatches.com/index.php?route=product/product&product_id=598", html)
+    assert d["name"] == "PROXIMA&ORIGINAL PR173 Watch" and d["price"] == 1500
+
+
+def test_opencart_listing_ids(monkeypatch):
+    pages = {"https://x.com/": 'route=common/home <a href="index.php?route=product/category&amp;path=243">',
+             "https://x.com/index.php?route=product/catalog&limit=100": "none",
+             "https://x.com/index.php?route=product/category&path=243&limit=100":
+                 'a route=product/product&amp;path=243&amp;product_id=5 b route=product/product&product_id=7 page=2',
+             "https://x.com/index.php?route=product/category&path=243&limit=100&page=2": "route=product/product&product_id=9"}
+    class R:
+        def __init__(s, t): s.text = t
+    monkeypatch.setattr(G.S, "get", lambda u, **k: R(pages.get(u, "")))
+    got = G.opencart_urls("https://x.com")
+    assert [u.rsplit("=", 1)[1] for u in got] == ["5", "7", "9"]

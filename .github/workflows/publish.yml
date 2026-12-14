@@ -7,6 +7,10 @@ on:
       run_id:
         description: 'Id of the Scrape watches run (the number in its URL)'
         required: true
+      light:
+        description: 'Tick if that run was "Scrape watches (weekly light)" (brands it did not re-read keep their last records)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,6 +30,6 @@ jobs:
           path: shards
           run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
-      - run: python3 merge_shards.py shards
+      - run: python3 merge_shards.py shards ${{ inputs.light && '--light' || '' }}
       - run: python3 split_watches.py
       - run: ./commit_data.sh "Scraped update from run ${{ inputs.run_id }}"

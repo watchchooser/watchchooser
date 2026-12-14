@@ -435,9 +435,10 @@ def test_build_site_slims_and_limits(tmp_path, monkeypatch):
     (tmp_path / "index.html").write_text("<html>")
     (tmp_path / "watches.json").write_text(json.dumps([{"name": "A", "images": [{"url": "g"}], "spec_source": "page",
                                                        "variants": [{"name": "v", "sku": "S1", "price": 1}]}]))
+    monkeypatch.setattr(build_site.review, "reason", lambda w: None)   # bare test records would be held for review
     build_site.main("dist")
     w = json.loads((tmp_path / "dist" / "watches.json").read_text())
-    assert w == [{"name": "A", "variants": [{"name": "v", "price": 1}], "id": build_site.watch_id("A")}]
+    assert w == [{"name": "A", "variants": [{"name": "v", "price": 1}], "display": "Analog", "id": build_site.watch_id("A"), "kind": "Wristwatch"}]
     assert (tmp_path / "dist" / "images" / "a.webp").exists() and not (tmp_path / "dist" / "scraper.py").exists()
     # big data is split into parts that index.html loads through watches.json
     (tmp_path / "watches.json").write_text(json.dumps([{"name": "W%d" % i, "pad": "x" * 50} for i in range(40)]))
@@ -499,11 +500,221 @@ def test_vendor_filter_keeps_only_that_brand_on_a_shared_store(monkeypatch):
         if url.endswith("/products.json"): return R({"products": prods if kw.get("params", {}).get("page", 1) == 1 else []})
         return R({})
     monkeypatch.setattr(S, "get", fake_get)
-    # without a vendor every maker's watches would be published under the store's brand name
-    allrecs = S.scrape_site("m", "Merkur", "https://watchmerkur.example", __import__("pathlib").Path("/tmp"), [], images=False, fetch_pages=False)
-    assert len(allrecs) == 16
+    # without a filter the store sells several known brands (Seizenn, Pierre Paulin are in brands_extra.json): skipped as a reseller
+    sk = []
+    assert S.scrape_site("m", "Merkur", "https://watchmerkur.example", __import__("pathlib").Path("/tmp"), sk, images=False, fetch_pages=False) == []
+    assert "reseller" in sk[-1]
     recs = S.scrape_site("m", "Merkur", "https://watchmerkur.example", __import__("pathlib").Path("/tmp"), [], images=False, fetch_pages=False, vendor="Merkur")
     assert len(recs) == 4 and all(r["brand"] == "Merkur" for r in recs)
     sk = []
     assert S.scrape_site("m", "Nope", "https://watchmerkur.example", __import__("pathlib").Path("/tmp"), sk, images=False, fetch_pages=False, vendor="Nope") == []
-    assert "no products with vendor" in sk[-1]
+    assert "no products with vendor/title matching" in sk[-1]
+
+
+def test_pick_products_splits_a_store_whose_vendor_field_is_wrong():
+    # watchmerkur.com tags its sister brands' watches with the house vendor, so titles decide
+    prods = [{"title": t, "vendor": v} for t, v in [
+        ("Merkur Field Watch", "MERKUR"), ("MERKUR Jump Hour", "merkur"), ("Seizenn W10 A", "merkur"),
+        ("42mm PIERRE PAULIN Jumping Hour Watch", "MERKUR"), ("Sugess Chronograph Watch", "Sugess"), ("Crossline", "Sugess")]]
+    sis = ["Seizenn", "Pierre Paulin", "Sugess"]
+    names = lambda pick: [p["title"] for p in S.pick_products(prods, pick)]
+    assert names(S.pick_of({"vendor": "Merkur", "title_not": sis})) == ["Merkur Field Watch", "MERKUR Jump Hour"]
+    assert names(S.pick_of({"vendor": "Seizenn", "title_has": "Seizenn"})) == ["Seizenn W10 A"]
+    assert names(S.pick_of({"vendor": "Pierre Paulin", "title_has": ["Pierre Paulin"]})) == ["42mm PIERRE PAULIN Jumping Hour Watch"]
+    assert names(S.pick_of({"vendor": "Sugess", "title_has": ["Sugess"]})) == ["Sugess Chronograph Watch", "Crossline"]
+    assert S.pick_of({"name": "Plain"}) is None and S.pick_products(prods, None) == prods
+    assert names("Sugess") == ["Sugess Chronograph Watch", "Crossline"]      # a bare vendor string still works
+
+
+def test_brands_extra_shared_stores_give_each_watch_one_brand():
+    import json
+    extra = json.load(open("brands_extra.json"))
+    cases = {"https://watchmerkur.com": ["Merkur Salmon Watch", "MERKUR Jump Hour", "Seizenn California Blue", "Pierre Paulin Panda White"],
+             "https://www.sugessofficial.com": ["Sugess S481.P", "Seestern S435-2.SKS"]}
+    for site, titles in cases.items():
+        rows = [r for r in extra if r["site"] == site]
+        for t in titles:
+            owners = [r["name"] for r in rows if S.pick_products([{"title": t, "vendor": "Sugess" if "sugess" in site else "MERKUR"}], S.pick_of(r))]
+            assert len(owners) == 1, (site, t, owners)
+
+
+def test_model_ref():
+    assert S.model_ref("Seestern S435-2.SKS") == "S435-2"
+    assert S.model_ref("Seestern S435-2 Professional Diver Green Dial") == "S435-2"
+    assert S.model_ref("Sugess S481.P") == "S481"
+    assert S.model_ref("Sugess S481 Purple Crystalline Glaze Enamel Dial Automatic (Seagull ST2130 movement)") == "S481"
+    assert S.model_ref("42mm Field Watch NH35A") is None
+
+
+def test_reseller_offers(monkeypatch):
+    res = [{"title": "Sugess S481 Purple Enamel Dial Automatic", "handle": "s481-purple", "vendor": "Sugess", "variants": [{"price": "259.00"}]},
+           {"title": "Sugess S481 Red Enamel Dial Automatic", "handle": "s481-red", "vendor": "Sugess", "variants": [{"price": "249.00"}]},
+           {"title": "Seestern S435-2 Diver Green Dial Bracelet", "handle": "s435-b", "vendor": "Sugess", "variants": [{"price": "269.00"}]},
+           {"title": "Seestern S435-2 Diver Green Dial Rubber", "handle": "s435-r", "vendor": "Sugess", "variants": [{"price": "249.00"}]},
+           {"title": "Sugess S999 Moonphase", "handle": "s999", "vendor": "Sugess", "variants": [{"price": "0.00"}]}]
+    monkeypatch.setattr(S, "shopify_products", lambda base: iter(res))
+    S._FEEDS.clear()
+    monkeypatch.setattr(S, "store_currency", lambda base: "USD")
+    recs = [{"name": "Sugess S481.P", "dial_color": ["Purple"]}, {"name": "Sugess S481.X"}, {"name": "Sugess S777.A"}, {"name": "Sugess S999"}]
+    pick = {"vendor": "Sugess", "title_not": ["Seestern"]}
+    assert S.reseller_offers(recs, {"name": "sugesswatch.com", "site": "https://www.sugesswatch.com"}, pick, []) == 2
+    assert recs[0]["offers"] == [{"store": "sugesswatch.com", "url": "https://www.sugesswatch.com/products/s481-purple", "price": 259.0, "currency": "USD", "from": False}]
+    assert recs[1]["offers"][0]["from"] is True and recs[1]["offers"][0]["price"] == 249.0 and "search?q=S481" in recs[1]["offers"][0]["url"]
+    assert "offers" not in recs[2] and "offers" not in recs[3]       # no match / zero price
+    sea = [{"name": "Seestern S435-2.SKS"}]
+    S.reseller_offers(sea, {"site": "https://www.sugesswatch.com"}, {"vendor": "Seestern", "title_has": ["Seestern"]}, [])
+    assert sea[0]["offers"][0]["store"] == "sugesswatch.com" and sea[0]["offers"][0]["from"] and sea[0]["offers"][0]["price"] == 249.0
+    S.reseller_offers(recs, {"name": "sugesswatch.com", "site": "https://www.sugesswatch.com"}, pick, [])
+    assert len(recs[0]["offers"]) == 1                                 # re-running replaces, never duplicates
+
+
+def test_unchanged_products_are_reused_without_requests(monkeypatch, tmp_path):
+    prods = [{"title": "Field Watch 40mm Automatic", "handle": "fw", "vendor": "B", "product_type": "Watch", "updated_at": "2026-12-01T00:00:00Z",
+              "body_html": "<p>40mm case. 20mm lug width. Automatic.</p>",
+              "variants": [{"id": 1, "title": "Default Title", "price": "150.00", "available": False}], "images": []}]
+    calls = []
+    class R:
+        def __init__(s, d): s.d = d; s.text = ""
+        def json(s): return s.d
+    def fake_get(url, **kw):
+        calls.append(url)
+        if url.endswith("/meta.json"): return R({"currency": "USD"})
+        if url.endswith("/products.json"): return R({"products": prods if kw.get("params", {}).get("page", 1) == 1 else []})
+        return R({})
+    monkeypatch.setattr(S, "get", fake_get)
+    prev = {"https://b.example/products/fw": {"brand": "B", "name": "Field Watch", "url": "https://b.example/products/fw", "price": 120.0,
+            "available": True, "updated_at": "2026-12-01T00:00:00Z", "parser": S.PARSER_VERSION, "size": 40, "image": None}}
+    recs = S.scrape_site("b", "B", "https://b.example", tmp_path / "images", [], images=False, previous=prev)
+    assert len(recs) == 1 and recs[0]["size"] == 40 and recs[0]["price"] == 150.0 and recs[0]["available"] is False
+    assert not any("/products/fw" in c for c in calls)            # no product page request
+    prev["https://b.example/products/fw"]["updated_at"] = "older"
+    S._FEEDS.clear()
+    recs = S.scrape_site("b", "B", "https://b.example", tmp_path / "images", [], images=False, previous=prev)
+    assert recs[0]["updated_at"] == "2026-12-01T00:00:00Z" and recs[0]["parser"] == S.PARSER_VERSION
+
+
+def test_load_previous_reads_manifest(tmp_path):
+    import json
+    (tmp_path / "watches-0.json").write_text(json.dumps([{"url": "u1"}, {"url": "u2"}]))
+    (tmp_path / "watches.json").write_text(json.dumps({"parts": ["watches-0.json"]}))
+    assert set(S.load_previous(tmp_path / "watches.json")) == {"u1", "u2"}
+    assert S.load_previous(tmp_path / "missing.json") == {}
+
+
+def test_price_from_page_text():
+    assert S.price_from_text("Price €9,950 / USD $11,700 inquire") == (11700.0, "USD")
+    assert S.price_from_text("only €9,950") == (9950.0, "EUR")
+    assert S.price_from_text("0.00 EUR") is None
+
+
+# ------------------------------------------------------------------ weekly light pass
+def _light_store(monkeypatch, products, fetched):
+    class R:
+        def __init__(s, d=None, text="<html></html>"): s._d, s.text, s.content = d, text, b""
+        def json(s): return s._d
+    def fake(url, **kw):
+        if url.endswith("meta.json"): return R({"currency": "USD"})
+        if url.endswith("products.json"): return R({"products": products if kw.get("params", {}).get("page", 1) == 1 else []})
+        fetched.append(url); return R()
+    monkeypatch.setattr(S, "get", fake)
+    monkeypatch.setattr(S, "_FEEDS", {})
+
+def _lp(handle, title, price, available, updated):
+    return {"title": title, "handle": handle, "updated_at": updated, "body_html": "<p>Case size: 40mm. Lug width: 20mm.</p>",
+            "variants": [{"id": hash(handle) % 10**6, "title": "Default Title", "price": price, "available": available}],
+            "images": [], "options": []}
+
+def test_light_pass_refreshes_known_watches_without_page_fetches_and_reads_new_ones(monkeypatch, tmp_path):
+    base = "https://b.example"
+    old = S.to_record("B", base, _lp("ranger", "Ranger 40mm Automatic", "300.00", True, "2026-11-01T00:00:00Z"))
+    previous = {old["url"]: old}
+    feed = [_lp("ranger", "Ranger 40mm Automatic", "350.00", False, "2026-12-08T00:00:00Z"),   # edited since: price up, sold out
+            _lp("scout", "Scout 38mm Automatic", "250.00", True, "2026-12-08T00:00:00Z")]       # not seen before
+    fetched = []
+    _light_store(monkeypatch, feed, fetched)
+    monkeypatch.setattr(S, "LIGHT", True)
+    out = S.scrape_site("b", "B", base, tmp_path, [], images=False, previous=previous)
+    by = {w["name"]: w for w in out}
+    assert by["Ranger 40mm Automatic"]["price"] == 350.0 and by["Ranger 40mm Automatic"]["available"] is False
+    assert by["Ranger 40mm Automatic"]["updated_at"] == "2026-11-01T00:00:00Z"        # left old, so the monthly pass re-reads it
+    assert by["Scout 38mm Automatic"]["price"] == 250.0
+    assert any("scout" in u for u in fetched) and not any("ranger" in u for u in fetched)   # only the new watch costs a page fetch
+
+def test_without_light_an_edited_product_is_read_again(monkeypatch, tmp_path):
+    base = "https://b.example"
+    old = S.to_record("B", base, _lp("ranger", "Ranger 40mm Automatic", "300.00", True, "2026-11-01T00:00:00Z"))
+    fetched = []
+    _light_store(monkeypatch, [_lp("ranger", "Ranger 40mm Automatic", "350.00", True, "2026-12-08T00:00:00Z")], fetched)
+    monkeypatch.setattr(S, "LIGHT", False)
+    S.scrape_site("b", "B", base, tmp_path, [], images=False, previous={old["url"]: old})
+    assert any("ranger" in u for u in fetched)                                          # the contrast that proves the test above
+
+def test_light_needs_a_previous_scrape_and_refuses_full(monkeypatch, tmp_path):
+    import pytest
+    monkeypatch.setattr("sys.argv", ["scraper.py", "--light", "--registry", str(tmp_path / "r.json"), "--out", str(tmp_path / "w.json")])
+    with pytest.raises(SystemExit) as e: S.main()
+    assert "earlier scrape" in str(e.value)
+    monkeypatch.setattr("sys.argv", ["scraper.py", "--light", "--full", "--out", str(tmp_path / "w.json")])
+    with pytest.raises(SystemExit) as e: S.main()
+    assert e.value.code == 2
+    monkeypatch.setattr(S, "LIGHT", False)
+
+
+def test_menu_links_are_not_specs():
+    """A shop menu ('Chronograph Watch', 'GMT Watch') sat in the no-heading fallback and became every watch's complications."""
+    html = ("<html><body><nav><a>Home</a><a>Shop All</a><a>Chronograph Watch</a><a>GMT Watch</a><a>Dive Watch</a><a>Collections</a></nav>"
+            "<h1>AD2080 Diver</h1><p>Case size: 42 mm</p><p>Automatic</p><p>Sapphire crystal</p><p>Screw down crown</p><p>Exhibition caseback</p></body></html>")
+    s = S.parse_specs(S.spec_text(html), "AD2080 Diver")
+    assert s["comps"] == [] and s["size"] == 42
+    assert "Sapphire crystal" in S.spec_text(html)        # a run of short spec lines is not a menu
+
+
+def test_a_real_chronograph_line_still_reads():
+    html = "<html><body><h1>Racer</h1><p>Case size: 40 mm</p><p>Quartz chronograph with date</p></body></html>"
+    assert "Chronograph" in S.parse_specs(S.spec_text(html), "Racer")["comps"]
+
+
+def test_blurb_is_the_makers_prose_or_nothing():
+    body = ("<p>Archive: SOND is a quartz field watch drawn from Swedish military archives. It is made to be worn daily and repaired easily by any watchmaker.</p>"
+            "<p>Case size: 38 mm</p><p>Free shipping on orders over $100, delivered in 3-5 days with a two year warranty.</p>")
+    b = S.blurb(S.text_of(body), "Archive: SOND-Green")
+    assert "Swedish military archives" in b
+    assert "shipping" not in b and "Case size" not in b and len(b) <= 301
+    assert S.blurb(S.text_of("<p>Case size: 38 mm</p><p>Movement: Quartz</p><p>Free shipping on all orders over $100 worldwide.</p>")) is None
+    assert S.blurb("") is None and S.blurb(None) is None
+
+
+def test_blurb_is_three_or_four_sentences_without_dimensions():
+    body = ("<p>The Alpha is a field watch drawn from old Swedish military archives and made to be worn daily. "
+            "It has a 38 mm case and a 20 mm lug width for easy strap changes. "
+            "Its dial is printed in layers, which gives the numerals depth you notice when the light moves across it. "
+            "The strap is a soft woven fabric that dries quickly after a swim or a shower. "
+            "Every watch is assembled by hand in a small workshop and checked before it ships to you. "
+            "A sixth sentence that must not appear because only four are kept here.</p>")
+    b = S.blurb(S.text_of(body))
+    assert b.count(". ") == 3 and "38 mm" not in b and "sixth" not in b and "layers" in b and len(b) <= 650
+
+# ---- quality-gate work (10 Dec 2026): facts that sit in prose, and product photos behind structured data ----
+def test_prose_water_resistance_and_named_calibre():
+    t = ("The 42mm stainless steel case pairs with a rotating bezel and the dependable Swiss SW200-1 automatic movement. "
+         "Water-resistant to 200 meters, it keeps going.")
+    s = S.parse_specs(t, "Glycine Lagunare 42mm Automatic")
+    assert s["wr"] == 200 and s["mov_model"] == "SW200-1"
+    assert S.parse_specs("Waterproof up to 100 metres.")["wr"] == 100
+    assert S.parse_specs("It resists 50 meters of water pressure.")["wr"] == 50
+    assert S.parse_specs("Water resistance: 5 ATM")["wr"] == 50                      # unchanged: units still win
+    assert S.parse_specs("Choose the NH35 or the SW200-1 movement")["mov_model"] is None   # two calibres named: don't guess
+
+
+def test_a_brand_can_be_read_from_one_collection(monkeypatch):
+    import scraper
+    seen = []
+    class R:
+        def __init__(self, items): self.items = items
+        def json(self): return {"products": self.items}
+    def fake(url, params=None, **kw):
+        seen.append(url); return R([{"title": "x"}] if params["page"] == 1 else [])
+    monkeypatch.setattr(scraper, "get", fake)
+    assert len(list(scraper.shopify_products("https://shop.example", "novelty-wrist-watches"))) == 1
+    assert seen[0] == "https://shop.example/collections/novelty-wrist-watches/products.json"
+    assert scraper.pick_of({"collection": "novelty-wrist-watches"}) == {"collection": "novelty-wrist-watches"}

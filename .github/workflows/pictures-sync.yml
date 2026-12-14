@@ -1,0 +1,39 @@
+name: Pictures sync
+# Pictures the admin adds in /admin/pictures show on the site at once (live overlay) and are saved in the D1 table
+# image_links. They are built into the pages only when the admin presses "Publish pictures" there, which records a time.
+# This workflow checks every 5 minutes (cheap: one request) whether that time is newer than the one the live build holds
+# (/pictures-built.txt) and, only then, starts "Deploy site". Without a button press it never deploys.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Was Publish pictures pressed since the live build?
+        id: cmp
+        run: |
+          curl -fsS --max-time 30 https://watchchooser.com/api/overrides -o /tmp/o.json || { echo "site not reachable; try again next time"; echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; }
+          want=$(python3 -c "import json; print(json.load(open('/tmp/o.json')).get('pictures_publish') or '')")
+          have=$(curl -fsS --max-time 30 https://watchchooser.com/pictures-built.txt || echo none)
+          echo "publish pressed: ${want:-never}   live build holds: $have"
+          if [ -n "$want" ] && [ "$want" != "$have" ]; then echo "changed=1" >> "$GITHUB_OUTPUT"; else echo "changed=0" >> "$GITHUB_OUTPUT"; fi
+      - name: Start a deploy (when none is running)
+        if: steps.cmp.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          busy=$(gh api "repos/${{ github.repository }}/actions/workflows/deploy.yml/runs?per_page=5" --jq '[.workflow_runs[] | select(.status=="in_progress" or .status=="queued")] | length')
+          if [ "$busy" != "0" ]; then echo "a deploy is already running; it will pick the pictures up or the next check will retry"; exit 0; fi
+          gh workflow run deploy.yml --ref main
+          echo "started Deploy site"

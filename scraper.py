@@ -10,10 +10,10 @@ Usage:
   python scraper.py --all --limit 25
 Non-Shopify sites are logged to skipped.txt for a per-brand adapter later.
 """
-import argparse, hashlib, json, re, time, pathlib, html, itertools, threading
+import argparse, hashlib, json, re, sys, time, pathlib, html, itertools, threading
 import requests
-from specs_ext import parse_extra, enrich_record, LIST_FIELDS
-import nonwatch
+from specs_ext import parse_extra, enrich_record, LIST_FIELDS, NAME_CALIBRE
+import nonwatch, lang, traits
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse
 
@@ -25,6 +25,7 @@ IMG_WORKERS = 4    # photos fetched at once per watch
 T0 = time.time()
 MAX_PER_BRAND = 1500   # one store can't eat a whole shard (resellers list thousands of items)
 DEADLINE = None        # epoch seconds; set by --max-minutes so a shard stops cleanly and saves
+LIGHT = False          # --light: weekly pass that only refreshes price/stock of known watches and reads new ones
 def out_of_time():
     return DEADLINE is not None and time.time() > DEADLINE
 _LOG = threading.Lock()
@@ -43,10 +44,21 @@ US_REWRITES = [  # regional site paths -> US
     (r"^(https?://(?:www\.)?seikowatches\.com)/[a-z]{2,6}-en(?=/|$)", r"\1/us-en"),
     (r"^(https?://(?:www\.)?omegawatches\.com)/(?:en-[a-z]{2}|[a-z]{2}-[a-z]{2})(?=/|$)", r"\1/en-us"),
     (r"^(https?://(?:www\.)?breitling\.com)/[a-z]{2}-en(?=/|$)", r"\1/us-en"),
+    (r"^(https?://(?:www\.)?meistersinger\.com)/de(?=/|$)", r"\1/en"),      # the English storefront; lang.py also looks for the English twin of any page
 ]
 def us_url(u):
     for pat, rep in US_REWRITES: u = re.sub(pat, rep, u)
     return u
+
+def parse_only(spec):
+    """'Seiko, Grand Seiko' -> {'seiko', 'grand seiko'}; empty -> None (every brand)."""
+    names = {x.strip().lower() for x in (spec or "").split(",") if x.strip()}
+    return names or None
+
+def only_missing(only, labels):
+    """Names asked for with --only that no job carries (a typo must stop the run, not scrape nothing quietly)."""
+    have = {(l or "").lower() for l in labels}
+    return sorted(n for n in (only or ()) if n not in have)
 
 def letters_matcher(spec):
     """Turn 'A', 'a-h' or 'A-C,M,X-Z' into a test on a brand's first character.
@@ -75,7 +87,12 @@ def letters_matcher(spec):
     return match
 
 def store_currency(base):
-    """Shopify exposes the storefront currency at /meta.json."""
+    """The currency the store's product list is priced in for us. /cart.js follows the same market cookie as
+    products.json (a Mexican store serving US visitors answers USD); /meta.json is only the store's home currency."""
+    try:
+        cur = get(f"{base}/cart.js").json().get("currency")
+        if cur: return cur
+    except Exception: pass
     try: return get(f"{base}/meta.json").json().get("currency")
     except (requests.RequestException, ValueError): return None
 
@@ -115,6 +132,26 @@ def text_of(body_html):
     t = BeautifulSoup(body_html or "", "html.parser").get_text("\n")
     return html.unescape(re.sub(r"[ \t]+", " ", t))
 
+BLURB_SKIP = re.compile(r"shipping|delivery|warranty|returns?\b|refund|pre-?order|sold out|discount|subscribe|newsletter|click |cookie|"
+                        r"in stock|add to cart|\bsku\b|[$\u20ac\u00a3]\s?\d|whatsapp|\bemail\b|http", re.I)
+BLURB_SPEC = re.compile(r"\d\s?(?:mm|atm|bar|g\b|hz|bph)", re.I)   # a line of measurements
+def blurb(text, title="", sentences=4, limit=650):
+    """The maker's own description in brief: its first 3-4 prose sentences, leaving out sentences with dimensions or other
+    specs, prices, shipping or warranty text. None when the page has none. Nothing is written for the maker."""
+    out = []
+    for para in (text or "").split("\n"):
+        para = re.sub(r"\s+", " ", para).strip()
+        if len(para) < 40 or BLURB_SKIP.search(para) or re.match(r"[A-Za-z][\w ./-]{0,30}:\s*\d", para): continue
+        if title and para.lower().strip(". ") == title.lower().strip(". "): continue
+        for x in re.split(r"(?<=[.!?])\s+", para):
+            if len(x.split()) < 6 or BLURB_SKIP.search(x) or BLURB_SPEC.search(x) or re.search(r"\b\d+(?:[.,]\d+)?\s?(?:millimet|mm|m)\b", x, re.I): continue
+            if out and len(" ".join(out)) + len(x) > limit: break
+            out.append(x)
+            if len(out) == sentences: break
+        if len(out) == sentences or (out and len(" ".join(out)) > limit): break
+    txt = " ".join(out)
+    return txt if len(txt.split()) >= 12 else None
+
 def _num(pattern, text):
     m = re.search(pattern, text, re.I)
     return float(m.group(1).replace(",", ".")) if m else None
@@ -125,7 +162,7 @@ def _mm(t, labels, lo, hi, unitless=False, before=False, not_before=None):
     case diameter (28-55), even when a site lists them under one 'Case size' label."""
     num = r"(\d{1,3}(?:[.,]\d{1,2})?)"
     for m in re.finditer(labels, t, re.I):
-        n = re.search(num + r"\s*(mm)?", t[m.end(): m.end() + 40])
+        n = re.search(num + r"\s*(mm)?", t[m.end(): m.end() + 40], re.I)
         if n and re.search(r"[A-Za-z]{4,}", re.sub(r"\([^)]*\)", "", t[m.end(): m.end() + n.start()])):
             continue  # another label sits between this label and the number
         if n and not_before and re.match(not_before, t[m.end() + n.end(): m.end() + n.end() + 24], re.I):
@@ -139,18 +176,58 @@ def _mm(t, labels, lo, hi, unitless=False, before=False, not_before=None):
             if lo <= v <= hi: return v
     return None
 
+_N = r"(\d{2}(?:[.,]\d{1,2})?)"
+def _dims(t):
+    """Case dimensions given together: 'Diameter/thickness 42.00mm/11.70mm', 'Case size: 43 × 50.5 × 15.5 mm (W × H × T)',
+    'Dimensioni della cassa 40 x 47 x 13 mm', 'Case size - 39*46.5MM', 'Size: 38,5 x 43 mm'."""
+    f = lambda x: float(x.replace(",", "."))
+    m = re.search(r"diameter\s*/\s*(?:thickness|height)\W{0,6}" + _N + r"\s*mm\s*/\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*mm", t, re.I)
+    if m and 20 <= f(m.group(1)) <= 55 and 4 <= f(m.group(2)) <= 20: return {"size": f(m.group(1)), "thick": f(m.group(2))}
+    lab = r"(?:case\s*)?(?:size|dimensions?|dimensioni(?: della cassa)?|maße|abmessungen|measurements?)"
+    x = r"\s*[x×*]\s*"
+    m = re.search(lab + r"[^\d]{0,12}" + _N + x + _N + r"(?:" + x + r"(\d{1,2}(?:[.,]\d{1,2})?))?\s*mm", t, re.I)
+    if not m: return {}
+    a, b = f(m.group(1)), f(m.group(2)); c = f(m.group(3)) if m.group(3) else None
+    out = {}
+    if 20 <= a <= 55: out["size"] = a
+    if 30 <= b <= 65 and b >= a: out["l2l"] = b
+    if c is not None and 4 <= c <= 20: out["thick"] = c
+    return out
+
+def free_size(text):
+    """Last resort for a description with no spec labels: one case size stated in prose ('these trendy 40mm mecha-quartz',
+    'an elegant 36 mm octagonal watch'). Used only when exactly one plausible value is mentioned, ignoring strap, lug,
+    tourbillon and box sizes."""
+    t = text_of(text) if "<" in (text or "") else (text or "")
+    vals = set()
+    for m in re.finditer(r"(\d{2}(?:[.,]\d)?)\s?mm\b", t, re.I):
+        after, before = t[m.end(): m.end() + 30].lower(), t[max(0, m.start() - 30): m.start()].lower()
+        if re.search(r"^\W{0,3}(?:wide\s+)?(?:strap|band|bracelet|lug|nato|rubber|leather|tourbillon|box|buckle|clasp)|^\s*(?:tall|long|high)", after): continue
+        if re.search(r"(?:strap|band|bracelet|lugs?|tourbillon|box|buckle|width of|crown)\W{0,3}(?:\w+\W{1,3})?$", before): continue
+        v = float(m.group(1).replace(",", "."))
+        if 26 <= v <= 55: vals.add(v)
+    return vals.pop() if len(vals) == 1 else None
+
 def parse_specs(raw, title=""):
     title = title or ""
     """Pull the filterable specs out of free text. Unknown stays None."""
     raw = raw or ""                       # Shopify sends null, not "", for an empty field
     t = text_of(raw) if "<" in raw else raw
+    t = lang.to_english(t)                # a page in another language: its spec labels read as English (lang.py)
     s = {}
-    s["size"] = _mm(t, r"diameter|case\s*width|case\s*size", 28, 55, not_before=r"\s*(?:lug[- ]?to[- ]?lug|l2l)\b(?!\s*[:=\-\u2013]?\s*\d)") \
+    t = re.sub(r"[\u00d8\u2300]\s*(?=\d)", "Diameter ", t)          # "Ø42mm", "⌀ 42 mm"
+    dims = _dims(t)
+    NB = r"\s*(?:lug[- ]?to[- ]?lug|l2l)\b(?!\s*[:=\-\u2013]?\s*\d)"
+    s["size"] = _mm(t, r"(?<!\()(?<!opening )(?<!dial )(?<!glass )(?<!crystal )(?<!tourbillon )(?<!balance )diameter|case\s*width|case\s*size", 28, 55, not_before=NB) \
+        or dims.get("size") \
+        or _mm(t, r"(?<!\()(?<!opening )(?<!dial )(?<!glass )(?<!crystal )(?<!tourbillon )(?<!balance )diameter", 20, 55, not_before=NB) \
+        or _mm(t, r"case\s*:|case\s*measures", 20, 55) \
+        or _mm(t, r"\bsize(?:\s*approx(?:imately|\.)?)?(?=\s*[:\-\u2013]|\s+approx|\s+\d)|(?<!strap )(?<!band )(?<!lug )(?<!bracelet )\bwidth\s*:", 28, 55, not_before=NB) \
         or _mm(title, r"(?!)", 28, 55, before=False) \
         or next((float(x) for x in re.findall(r"(\d{2}(?:\.\d)?)\s*mm", title) if 28 <= float(x) <= 55), None) \
         or _mm(t, r"case|diameter", 28, 55, before=True)
-    s["l2l"] = _mm(t, r"lug[- ]?to[- ]?lug|\bl2l\b|lug\s*length|case\s*length", 35, 65, before=True)
-    s["thick"] = _mm(t, r"thickness|case\s*height|\bheight\b|\bthick\b", 5, 20, before=True)
+    s["l2l"] = _mm(t, r"lug[- ]?to[- ]?lug|\bl2l\b|lug\s*length|case\s*length|length over lugs|length between lugs", 35, 65, before=True) or dims.get("l2l")
+    s["thick"] = _mm(t, r"thickness|case\s*height|\bheight\b|\bthick\b", 5, 20, before=True) or dims.get("thick")
     s["lug"] = _mm(t, r"lug\s*width|distance between lugs|strap\s*(?:size|width)|lug\s*size", 12, 30, unitless=True, before=True)
     if s["lug"] is None:  # "20mm Genuine leather/stainless steel band", "Band width: 20mm"
         for pat in (r"(\d{2}(?:\.\d)?)\s*mm[^\n]{0,40}?\b(?:band|strap|bracelet)\b",
@@ -172,6 +249,9 @@ def parse_specs(raw, title=""):
     if not s["mov_model"]:
         cm = re.search(r"calib(?:er|re)(?:\s*(?:number|no\.?))?\W{0,3}([A-Z0-9][A-Za-z0-9.\-]{2,11})", t, re.I)
         if cm and re.search(r"\d", cm.group(1)): s["mov_model"] = cm.group(1)
+    if not s["mov_model"]:                # "the dependable Swiss SW200-1 automatic movement": one distinctive calibre named in the prose
+        hits = {m.group(0).upper().replace(" ", "") for m in re.finditer(NAME_CALIBRE, t, re.I)}
+        if len(hits) == 1: s["mov_model"] = hits.pop()
     low = t.lower()
     # "Automatic with manual winding" (Seiko 6R35, Miyota 9015...) is an automatic that can also be hand-wound, so test automatic first
     s["mov"] = ("Quartz" if "quartz" in low else "Automatic" if re.search(r"automatic|self[- ]?winding", low)
@@ -180,7 +260,7 @@ def parse_specs(raw, title=""):
     m = re.search(r"(\d{1,3})\s*(?:atm|bar)\b", t, re.I)                       # "10 ATM" = 100 m
     if m: s["wr"] = int(m.group(1)) * 10
     else:
-        m = re.search(r"(\d{2,4})\s*(?:m|meters|metres)\b\s*(?:water|wr|resist)|water[- ]?resist\w*\W{0,4}(\d{2,4})\s*(?:m\b|meters|metres)", t, re.I)
+        m = re.search(r"(\d{2,4})\s*(?:m|meters|metres)\b\s*(?:water|wr|resist)|water[- ]?(?:resist\w*|proof)\W{0,4}(?:(?:up\s+|down\s+)?to|of|at|rated\s+(?:to|at))?\W{0,3}(\d{2,4})\s*(?:m\b|meters|metres)|(\d{2,4})[- ]?(?:m|meter|metre)s?\s+of\s+water", t, re.I)
         if m: s["wr"] = int(next(g for g in m.groups() if g))
         else:
             m = re.search(r"water[- ]?resist\w*\W{0,4}(\d{3,4})\s*(?:ft|feet)|(\d{3,4})\s*(?:ft|feet)\b", t, re.I)
@@ -200,11 +280,19 @@ def parse_specs(raw, title=""):
     s.update(extra)
     return s
 
-def shopify_products(base):
-    """Yield all products from a Shopify store (paginated)."""
+_FEEDS = {}   # base -> full product list, so a store shared by several brands (or a reseller) is read once per run
+
+def store_products(base):
+    """Every product of a Shopify store, read once per run and shared by all brands and resellers using it."""
+    if base not in _FEEDS: _FEEDS[base] = list(shopify_products(base))
+    return _FEEDS[base]
+
+def shopify_products(base, collection=None):
+    """Yield all products from a Shopify store (paginated); with `collection` (a collection handle), only that collection's."""
     page = 1
+    feed = f"{base}/collections/{collection}/products.json" if collection else f"{base}/products.json"
     while True:
-        r = get(f"{base}/products.json", params={"limit": 250, "page": page})
+        r = get(feed, params={"limit": 250, "page": page})
         items = r.json().get("products", [])
         if not items: return
         yield from items
@@ -298,10 +386,56 @@ def page_lines(html):
     lines = (re.sub(r"\s+", " ", l).strip() for l in soup.get_text("\n").split("\n"))
     return [l for l in lines if l]
 
+_UNESC = [("\\u003c", "<"), ("\\u003e", ">"), ("\\u0026", "&"), ('\\"', '"'), ("\\/", "/"), ("\\r", " "), ("\\n", " "), ("\\t", " ")]
+_PAIR_LABEL = re.compile(r"diam|size|width|thick|height|lug|length|water|resist|case|material|movement|calib|crystal|glass|power|weight|strap|band|"
+                         r"durchm|höhe|gehäuse|diamètre|épaisseur|diametro|spessore|diámetro|grosor|dimension|maße|abmessung", re.I)
+def _clean(x):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip(" :")
+
+def spec_pairs(page):
+    """Label/value pairs the page states outright, as 'Label: value' lines: table rows (also ones held inside JSON
+    for variant pickers), label/value elements (Shopify metafields), and Wix rich-text blocks. A bare number under a
+    millimetre label gets its unit: 'Case Size (mm) | 50.0' -> 'Case Size: 50.0 mm', 'Diameter | 35' -> 'Diameter: 35 mm'."""
+    h = page or ""
+    for a, b in _UNESC: h = h.replace(a, b)
+    h = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), h)
+    h = re.sub(r"(?is)<(script|style)\b[^>]*>(?=\s*[^{\[\s])", "", h)   # keep JSON payloads, drop code
+    pairs = []
+    for m in re.finditer(r"(?is)<tr\b[^>]*>\s*<t[hd]\b[^>]*>(.{1,200}?)</t[hd]>\s*<td\b[^>]*>(.{1,300}?)</td>", h):
+        pairs.append((_clean(m.group(1)), _clean(m.group(2))))
+    for m in re.finditer(r'(?is)class="[^"]*(?:label|name|title|key)[^"]*"[^>]*>([^<]{2,50})</\w+>\s*<\w+[^>]*class="[^"]*value[^"]*"[^>]*>(.{1,200}?)</', h):
+        pairs.append((_clean(m.group(1)), _clean(m.group(2))))
+    for m in re.finditer(r"(?is)<dt\b[^>]*>(.{1,120}?)</dt>\s*<dd\b[^>]*>(.{1,300}?)</dd>", h):
+        pairs.append((_clean(m.group(1)), _clean(m.group(2))))
+    wix = [html.unescape(x) for x in re.findall(r'"textData":\{"text":"([^"]{1,300})"', h)]   # Wix: label and value are separate text nodes
+    out, seen = [], set()
+    for lab, val in pairs:
+        if not lab or not val or len(lab) > 60 or not _PAIR_LABEL.search(lab): continue
+        if re.fullmatch(r"\d{1,3}(?:[.,]\d{1,2})?", val) and re.search(r"\(mm\)|\bmm\b|diam|thick|height|width|size|lug|durchm|höhe|diamètre|épaisseur", lab, re.I):
+            val += " mm"
+        lab = re.sub(r"\s*\((?:mm|in mm)\)", "", lab, flags=re.I)
+        line = f"{lab}: {val}"
+        if line.lower() not in seen: seen.add(line.lower()); out.append(line)
+    if wix:
+        got = {}
+        for w in wix:
+            mm = re.fullmatch(r"\s*(\d{2}(?:[.,]\d{1,2})?)\s*mm\s*", w)
+            if not mm: out.append(w) if len(w) < 200 else None; continue
+            v = float(mm.group(1).replace(",", "."))
+            if "size" not in got and 20 <= v <= 55: got["size"] = 1; out.append(f"Diameter: {w.strip()}")
+            elif "size" in got and "thick" not in got and 5 <= v <= 20: got["thick"] = 1; out.append(f"Thickness: {w.strip()}")
+            else: out.append(w)
+    return "\n".join(out)
+
 def spec_text(html):
     """The specs block of a rendered product page ("THE DETAILS", "Specifications", ...).
     Shopify's products.json only carries the marketing description; many themes render the
     real specs in a separate section, so they have to come from the page itself."""
+    pairs = spec_pairs(html)
+    body = _spec_block(html)
+    return (pairs + "\n" + body) if pairs else body
+
+def _spec_block(html):
     lines = page_lines(html)
     def block(i, n=80):
         out = []
@@ -315,10 +449,28 @@ def spec_text(html):
     if best and score(best):
         return "\n".join(best)
     out = []                                    # no spec heading: everything before related items / reviews
-    for l in lines:
+    for l in _without_menus(lines):
         if len(l) < 70 and SPEC_STOP.search(l) and len(out) > 20: break
         out.append(l)
     return "\n".join(out)
+
+MENU_WORD = re.compile(r"\b(?:watch(?:es)?|collections?|shop|new|all|sale|brands?|about|contact|home|stor(?:y|ies)|blog|men|women|mens|womens|"
+                       r"straps?|accessories|gift|cart|log ?in|account|search|menu|news|journal|support|faq|shipping|returns)\b", re.I)
+
+def _without_menus(lines, run=4, short=36):
+    """Drop navigation menus: runs of `run`+ short label lines (no digits, no 'label: value') such as
+    'Chronograph Watch / GMT Watch / Dive Watch / Collections'. Read as specs, a shop's menu gave every
+    watch in the shop the complications its menu links name."""
+    def label(l): return len(l) <= short and not re.search(r"\d|[:=]", l) and len(l.split()) <= 5
+    def menu(b): return sum(bool(MENU_WORD.search(l)) for l in b) * 2 >= len(b)    # spec lists ("Sapphire crystal") stay
+    out, i = [], 0
+    while i < len(lines):
+        j = i
+        while j < len(lines) and label(lines[j]): j += 1
+        if j - i >= run and menu(lines[i:j]): i = j            # a menu: skip the whole run
+        elif j > i: out.extend(lines[i:j]); i = j
+        else: out.append(lines[i]); i += 1
+    return out
 
 def merge_specs(primary, fallback):
     out = {}
@@ -349,15 +501,93 @@ def shopify_variants(p):
     if len(out) == 1 and out[0]["name"] in ("Default Title", ""): return []
     return out
 
-def to_record(brand, base, p, currency=None, page_html=None, country=None):
+LANG_VERSION = 2     # bump when parsing improves: records with no size and no thickness are re-read once (2: table rows, dimension strings, Wix, tags, prose)
+PARSER_VERSION = 3   # bump when parse_specs/spec_text change, so the next scrape re-reads every product page
+
+def load_previous(path="watches.json"):
+    """{url: record} from the last published scrape (watches.json may be a {"parts": [...]} manifest)."""
+    try:
+        raw = json.loads(pathlib.Path(path).read_text())
+        if isinstance(raw, dict) and "parts" in raw:
+            raw = [w for part in raw["parts"] for w in json.loads((pathlib.Path(path).parent / part).read_text())]
+        return {w["url"]: w for w in raw if isinstance(w, dict) and w.get("url")}
+    except (OSError, ValueError):
+        return {}
+
+def unchanged(old, p):
+    """The store says this product hasn't changed since the record was made (same Shopify updated_at,
+    same parser), so its page and photos needn't be fetched again."""
+    if old and old.get("lang_v") != LANG_VERSION and old.get("size") is None and old.get("thick") is None:
+        return False                                  # nothing was read from this page: it may be in a language lang.py now handles
+    return bool(old and p.get("updated_at") and old.get("updated_at") == p.get("updated_at")
+                and old.get("parser") == PARSER_VERSION)
+
+def refresh(old, p, outdir, currency=None):
+    """Reuse a record, taking price and stock fresh from the product list (they can change without much else)."""
+    rec = dict(old)
+    if currency: rec["currency"], rec["us_verified"] = currency, currency == "USD"
+    prices = [float(v["price"]) for v in p.get("variants", []) if v.get("price")]
+    if prices: rec["price"] = min(prices)
+    rec["available"] = any(v.get("available") for v in p.get("variants", []))
+    if rec.get("variants") and len(rec["variants"]) == len(p.get("variants", [])):
+        rec["variants"] = [dict(v, price=float(s["price"]) if s.get("price") else v.get("price"), available=s.get("available"))
+                           for v, s in zip(rec["variants"], p["variants"])]
+    img = rec.get("image")
+    if img and not (pathlib.Path(outdir).parent / img).exists() and not (pathlib.Path(outdir) / pathlib.Path(img).name).exists():
+        return None                                  # its thumbnail is gone: scrape it properly
+    return rec
+
+_AMT = r"(\d{1,3}(?:[,.\s]\d{3})+|\d+)(?:\.\d{1,2})?"
+def price_from_text(text):
+    """(amount, currency) quoted in a page's text when the shop feed says 0 ('EUR 9,950 / USD $11,700'). USD wins."""
+    for pat, cur in ((r"USD\s*\$?\s*" + _AMT, "USD"), (r"US\$\s*" + _AMT, "USD"), (r"€\s*" + _AMT, "EUR"), (r"£\s*" + _AMT, "GBP")):
+        m = re.search(pat, text or "")
+        if m:
+            v = float(re.sub(r"[,.\s]", "", m.group(1)))
+            if v >= 20: return v, cur
+    return None
+
+def english_of(url, html):
+    """The English version of a product page that is in another language, as html, or None (see lang.english_page)."""
+    try: found = lang.english_page(url, html, lambda u: get(u).text)
+    except Exception: found = None
+    return found[0] if found else None
+
+def reserve_price(text, deposit):
+    """The watch's full price on a page that reads "$600 $18 to reserve" (the feed only knows the $18)."""
+    for m in re.finditer(r"\$\s?([\d,]+(?:\.\d\d)?)\W{1,6}\$\s?([\d,]+(?:\.\d\d)?) to reserve", text, re.I):
+        full, dep = (float(x.replace(",", "")) for x in m.groups())
+        if dep == deposit and full > dep * 3: return full
+    return None
+
+def to_record(brand, base, p, currency=None, page_html=None, country=None, page_html_en=None):
     title = p.get("title") or ""
-    body = parse_specs(p.get("body_html"), title)
+    tags = p.get("tags") or []
+    tags = tags.split(",") if isinstance(tags, str) else tags
+    tag_text = "\n".join(t.strip() for t in tags if ":" in t)        # spec tags: "Width: 37mm", "Movement: quartz"
+    body = parse_specs((p.get("body_html") or "") + ("\n" + tag_text if tag_text else ""), title)
     specs, source = body, "description"
     if page_html:
         specs, source = merge_specs(parse_specs(spec_text(page_html), title), body), "page"
+        if page_html_en:                                # the same page in English: its values win, the native page fills gaps
+            specs = merge_specs(parse_specs(spec_text(page_html_en), title), specs)
+    if specs.get("size") is None:                       # nothing labelled: one size stated in the description or the page summary
+        meta = re.search(r'<meta[^>]+(?:name|property)="(?:og:)?description"[^>]+content="([^"]{10,600})"', page_html or "", re.I)
+        specs["size"] = free_size(title) or free_size((p.get("body_html") or "") + "\n" + (html.unescape(meta.group(1)) if meta else ""))
     variants = shopify_variants(p)
     prices = [float(v["price"]) for v in p.get("variants", []) if v.get("price")]
     price = min(prices) if prices else None
+    if not price:                                       # feed says 0: the page may still print the real price
+        quoted = price_from_text(text_of(page_html) if page_html else text_of(p.get("body_html")))
+        if quoted: price, currency = quoted
+    if page_html and price and re.search(r"to reserve", page_html, re.I):      # the store sells a reservation deposit
+        full = reserve_price(" ".join(page_lines(page_html)), price)
+        if full:
+            for v in variants: v["price"] = full
+            price = full
+    if page_html and specs.get("size") is None:                                 # "40.0 × 46.0mm lug-to-lug"
+        m = re.search(r"\b([234]\d(?:\.\d)?)\s*(?:mm)?\s*[x×]\s*[345]\d(?:\.\d)?\s*mm\s+lug[- ]to[- ]lug", " ".join(page_lines(page_html)), re.I)
+        if m: specs["size"] = float(m[1])
     gallery = [{"url": sized(i.get("src")), "alt": i.get("alt")} for i in p.get("images", []) if i.get("src")][:MAX_GALLERY]
     primary = next((v["image_url"] for v in variants if v["image_url"]), None) or (gallery[0]["url"] if gallery else None)
     rec = {"brand": brand, "name": title.strip(), "url": f"{base}/products/{p['handle']}",
@@ -365,7 +595,15 @@ def to_record(brand, base, p, currency=None, page_html=None, country=None):
             "currency": currency, "us_verified": currency == "USD",
             "image_url": primary, "images": gallery, "variants": variants,
             "option_names": [o.get("name") for o in p.get("options", []) if o.get("name")],
-            "spec_source": source, "country": country, **specs}
+            "spec_source": source, "country": country, "updated_at": p.get("updated_at"), "parser": PARSER_VERSION, "lang_v": LANG_VERSION,
+            "product_type": (p.get("product_type") or "").strip() or None, **specs}
+    if len(variants) <= 1 and traits.says_notify_me(page_html):      # "Notify me" on the page: out of stock
+        rec["available"] = False
+        for v in rec["variants"]: v["available"] = False
+    g = traits.gender_in(title, rec["product_type"], " | ".join(t.strip() for t in tags))
+    if g: rec["gender"] = g
+    b = blurb(text_of(p.get("body_html")), title)
+    if b: rec["blurb"] = b                              # the maker's description in brief; the watch page shows it only when there is one
     return enrich_record(rec)
 
 SITE_ORIGIN = "https://watchchooser.com/"   # what a visitor's browser sends as Referer when it loads a photo
@@ -443,21 +681,108 @@ def atlas_website(slug):
                   if a["href"].startswith("http") and not any(s in a["href"] for s in skip)), None)
     return name, (a["href"].rstrip("/") if a else None)
 
-def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=True, generic=False, max_pages=150, limit=None, known=None, country=None, vendor=None):
+from registry_check import curated_brands   # noqa: E402  (hand-listed brands the registry may not have yet)
+
+def pick_of(r):
+    """The product filter for a brand that shares one store with sister brands (brands_extra.json fields
+    `vendor`, `title_has`, `title_not`), or None for a normal one-brand store."""
+    f = {k: r.get(k) for k in ("vendor", "title_has", "title_not", "also_at", "collection") if r.get(k)}
+    for k in ("title_has", "title_not"):
+        if isinstance(f.get(k), str): f[k] = [f[k]]
+    return f or None
+
+def pick_products(products, pick):
+    """Keep a store's products that belong to one of its brands. A product is kept when its Shopify vendor matches
+    `vendor` OR its title contains any `title_has` text; then any product whose title contains a `title_not` text is
+    dropped. Matching ignores case. Some stores label every product with the house brand's vendor (watchmerkur.com
+    tags Seizenn and Pierre Paulin watches "MERKUR"), so titles are the reliable signal there."""
+    if not pick: return products
+    if isinstance(pick, str): pick = {"vendor": pick}
+    want = (pick.get("vendor") or "").strip().lower()
+    has = [s.lower() for s in pick.get("title_has") or []]
+    nots = [s.lower() for s in pick.get("title_not") or []]
+    out = []
+    for p in products:
+        title = (p.get("title") or "").lower()
+        if want or has:
+            if not ((want and (p.get("vendor") or "").strip().lower() == want) or any(s in title for s in has)): continue
+        if any(s in title for s in nots): continue
+        out.append(p)
+    return out
+
+MODEL_REF = re.compile(r"(?<![\w-])([A-Z]{1,3}\d{2,5}(?:-\d{1,2})?)(?=[\s.,_/()]|$)", re.I)
+
+def model_ref(title):
+    """The model reference in a product title ('Seestern S435-2.SKS' -> 'S435-2', 'Sugess S481 Purple' -> 'S481'),
+    used to find the same watch at an authorised reseller. None when the title has no reference-like token."""
+    m = MODEL_REF.search(title or "")
+    return m.group(1).upper() if m else None
+
+def reseller_offers(recs, store, pick, skipped, label=""):
+    """Add the prices an authorised reseller (brands_extra.json `also_at`) charges for this brand's watches, as
+    rec["offers"] = [{"store", "url", "price", "currency", "from"}]. Watches are matched by model reference; when the
+    reseller lists several products for one reference (colours, straps), the dial colour narrows them, else the
+    lowest price is shown as "from" with a link to the reseller's search for that reference. Never adds watches."""
+    site = store.get("site") if isinstance(store, dict) else store
+    sname = (store.get("name") if isinstance(store, dict) else None) or urlparse(site).netloc.removeprefix("www.")
+    base = f"{urlparse(site).scheme}://{urlparse(site).netloc}"
+    try:
+        products = pick_products(store_products(base), {k: v for k, v in (pick or {}).items() if k != "also_at"})
+    except (requests.RequestException, ValueError) as e:
+        skipped.append(f"{label}: NOTE reseller {sname} not read ({e!r:.80})"); return 0
+    currency = store_currency(base) or "USD"
+    by_ref = {}
+    for p in products:
+        r = model_ref(p.get("title"))
+        if r: by_ref.setdefault(r, []).append(p)
+    n = 0
+    for rec in recs:
+        cands = by_ref.get(model_ref(rec.get("name")) or "")
+        if not cands: continue
+        colours = [c.lower() for c in (rec.get("dial_color") or []) if isinstance(c, str)]
+        narrowed = [p for p in cands if any(c in (p.get("title") or "").lower() for c in colours)]
+        if narrowed: cands = narrowed
+        priced = [(float(v["price"]), p) for p in cands for v in p.get("variants", []) if v.get("price")]
+        priced = [x for x in priced if x[0] > 0]
+        if not priced: continue
+        price, p = min(priced, key=lambda x: x[0])
+        one = len(cands) == 1
+        url = f"{base}/products/{p['handle']}" if one else f"{base}/search?q={model_ref(rec['name'])}"
+        rec["offers"] = [o for o in rec.get("offers", []) if o.get("store") != sname] + [
+            {"store": sname, "url": url, "price": price, "currency": currency, "from": not one}]
+        n += 1
+    log(f"{label}: {n} of {len(recs)} watches also priced at {sname}")
+    return n
+
+def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=True, generic=False, max_pages=150, limit=None, known=None, country=None, vendor=None, previous=None):
     """Scrape one brand's Shopify storefront. `site` is its (US) website.
-    `vendor`: keep only products whose Shopify vendor is this brand (for a store shared by sister brands)."""
+    `vendor`: for a store shared by sister brands, which products are this brand's: a vendor name, or a
+    pick_of() dict ({"vendor", "title_has", "title_not"}); see pick_products()."""
     if not site: skipped.append(f"{label}: no website listed"); return []
     site = us_url(site)
     base = f"{urlparse(site).scheme}://{urlparse(site).netloc}"
+    if urlparse(base).netloc.endswith("squale.ch"):      # custom shop: its own reader
+        import squale
+        return squale.scrape(label, name, site, outdir, skipped, images, limit, country)
+    if urlparse(base).netloc.endswith("mdm-uhren.ch"):   # WordPress with spec lines in the REST API: its own reader
+        import mdm
+        return mdm.scrape(label, name, site, outdir, skipped, images, limit, country)
+    collection = vendor.get("collection") if isinstance(vendor, dict) else None   # a shop that sells watches only in one collection
+    if collection:
+        vendor = {k: v for k, v in vendor.items() if k != "collection"} or None
     currency = store_currency(base)
     if currency and currency != "USD":
         skipped.append(f"{label}: NOTE kept, but prices are in {currency}, not USD (no US storefront served). Tagged Verify on US site")
     log(f"{label}: reading product list ({base})")
     try:
-        gen = shopify_products(base)
-        first = next(gen, None)          # fetch page 1 now so a non-Shopify site fails here
-        allp = itertools.chain([first] if first else [], gen)
-        products = list(itertools.islice(allp, 250 if limit else None))   # sample mode: page 1 only
+        if base in _FEEDS and not limit and not collection:
+            products = list(_FEEDS[base])
+        else:
+            gen = shopify_products(base, collection)
+            first = next(gen, None)          # fetch page 1 now so a non-Shopify site fails here
+            allp = itertools.chain([first] if first else [], gen)
+            products = list(itertools.islice(allp, 250 if limit else None))   # sample mode: page 1 only
+            if not limit and not collection: _FEEDS[base] = list(products)
     except (requests.RequestException, ValueError):
         if generic:                      # products.json missing or blocked: read the product pages instead
             import generic_adapter
@@ -465,10 +790,9 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
             return generic_adapter.scrape_generic(label, name, site, outdir, skipped, images, max_pages, limit, country=country)
         skipped.append(f"{label}: {base} is not Shopify (needs custom adapter, try --generic)"); return []
     if vendor:
-        want = vendor.strip().lower()
-        products = [p for p in products if (p.get("vendor") or "").strip().lower() == want]
+        products = pick_products(products, vendor)
         if not products:
-            skipped.append(f"{label}: no products with vendor {vendor!r} on {base} (check the vendor name in brands_extra.json)"); return []
+            skipped.append(f"{label}: no products with vendor/title matching {vendor!r} on {base} (check vendor / title_has in brands_extra.json)"); return []
     resold = aggregator_vendors(products, own=name or label)
     if resold:
         skipped.append(f"{label}: reseller/aggregator, skipped on purpose (sells {len(resold)}+ other brands: {', '.join(resold[:6])})")
@@ -484,11 +808,17 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
         skipped.append(f"{label}: NOTE kept only the first {MAX_PER_BRAND} of {len(watches)} products (per-brand cap)")
         watches = watches[:MAX_PER_BRAND]
     log(f"{label}: {len(products)} products listed, {len(watches)} to scrape" + (f" (sample of {limit})" if limit else ""))
-    out, reused, not_watches = [], 0, 0
+    out, reused, not_watches, same = [], 0, 0, 0
     for i, p in enumerate(watches, 1):
-        old = (known or {}).get(f"{base}/products/{p['handle']}")
+        url = f"{base}/products/{p['handle']}"
+        old = (known or {}).get(url)
         if old is not None:                      # --resume: already in the output file, leave it alone
             out.append(old); reused += 1; continue
+        prev = (previous or {}).get(url)
+        if unchanged(prev, p) or (LIGHT and prev is not None):   # same as last scrape (--light: any known watch): no page or photo requests
+            rec = refresh(prev, p, outdir, currency)
+            if rec is not None and rec.get("brand") == name:
+                out.append(rec); same += 1; continue
         if out_of_time():
             skipped.append(f"{label}: NOTE stopped at {i-1}/{len(watches)} watches (time budget reached)"); break
         log(f"{label}: watch {i}/{len(watches)}: {p.get('title','?')[:50]}")
@@ -497,15 +827,19 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
         if fetch_pages and any(quick[k] is None for k in ("size", "l2l", "thick", "lug", "mat", "mov")):
             try: html = get(f"{base}/products/{p['handle']}").text    # specs often live only on the rendered page
             except requests.RequestException: html = None
-        rec = to_record(name, base, p, currency, html, country)
+        html_en = english_of(f"{base}/products/{p['handle']}", html) if html else None
+        rec = to_record(name, base, p, currency, html, country, html_en)
         why = nonwatch.reason(rec)
-        if why or (id(p) in extra_ids and not has_watch_evidence(rec)):   # a strap, part, service or T-shirt, not a watch
-            not_watches += 1; continue
+        if why:                                   # a strap, part or T-shirt: kept so the admin can review it
+            not_watches += 1
+        elif id(p) in extra_ids and not has_watch_evidence(rec):          # nothing says it is a watch
+            continue
         if images: download_images(rec, outdir)
         else: rec["image"] = None
         out.append(rec)
     if reused: log(f"{label}: reused {reused} watch(es) already in the output file")
-    if not_watches: skipped.append(f"{label}: NOTE left out {not_watches} product(s) that are not watches (straps, parts, accessories)")
+    if same: log(f"{label}: {same} watch(es) unchanged since the last scrape, reused without fetching their pages")
+    if not_watches: skipped.append(f"{label}: NOTE {not_watches} product(s) look like straps, parts or accessories (held for admin review)")
     return out
 
 def scrape_brand(slug, outdir, skipped, images=True, fetch_pages=True, generic=False, max_pages=150, limit=None, known=None, country=None):
@@ -514,7 +848,7 @@ def scrape_brand(slug, outdir, skipped, images=True, fetch_pages=True, generic=F
     return scrape_site(slug, name, site, outdir, skipped, images, fetch_pages, generic, max_pages, limit, known, country)
 
 def main():
-    global MAX_GALLERY, DELAY, IMG_DELAY, MAX_PER_BRAND, DEADLINE
+    global MAX_GALLERY, DELAY, IMG_DELAY, MAX_PER_BRAND, DEADLINE, LIGHT
     from concurrent.futures import ThreadPoolExecutor
     ap = argparse.ArgumentParser()
     ap.add_argument("--brands", nargs="*", default=[], help="Atlas slugs, e.g. wasson blessington")
@@ -528,6 +862,7 @@ def main():
     ap.add_argument("--generic", action="store_true", help="also read non-Shopify sites (and Shopify stores that block products.json) via sitemap + product pages")
     ap.add_argument("--max-pages", type=int, default=150, help="generic mode: product pages per brand")
     ap.add_argument("--letters", metavar="SPEC", help="only brands whose name starts with these letters: A, or A-H, or A-C,M,X-Z (# for names starting with a digit)")
+    ap.add_argument("--only", metavar="NAMES", help="registry mode: only these brands, comma separated (e.g. 'Seiko'). A name that is not in the registry stops the run. Merge the result with 'merge_shards.py --only' so every other brand keeps its last records")
     ap.add_argument("--limit", type=int, help="scrape only the first N brands")
     ap.add_argument("--shard", metavar="I/N", help="process only job i of n (0-indexed), e.g. 2/8 for the 3rd of 8 even slices; "
                                                      "for splitting one run across several machines/runners")
@@ -540,13 +875,23 @@ def main():
     ap.add_argument("--max-per-brand", type=int, default=MAX_PER_BRAND, help=f"cap watches taken from one brand (default {MAX_PER_BRAND})")
     ap.add_argument("--max-minutes", type=float, help="stop starting new work after this many minutes, then save what was collected")
     ap.add_argument("--out", default="watches.json")
+    ap.add_argument("--full", action="store_true", help="re-read every product page and photo, even for products unchanged since the last scrape")
+    ap.add_argument("--light", action="store_true", help="weekly pass: Shopify stores only, known watches just get fresh price and stock from the product list, only watches not seen before are read in full. Needs a previous scrape; merge it with 'merge_shards.py --light'")
     a = ap.parse_args()
     MAX_GALLERY, DELAY, IMG_DELAY = max(0, a.gallery), a.delay, a.img_delay
     MAX_PER_BRAND = a.max_per_brand
+    if a.light:
+        if a.full: ap.error("--light and --full cannot be combined")
+        LIGHT, a.generic = True, False                  # the sitemap crawl of non-Shopify sites is left to the monthly scrape
     if a.max_minutes: DEADLINE = time.time() + a.max_minutes * 60
     skip_file = pathlib.Path(__file__).with_name("skip_brands.txt")
     skip = {x.strip().lower() for x in a.skip + (skip_file.read_text().splitlines() if skip_file.exists() else [])
             if x.strip() and not x.strip().startswith("#")}
+    previous = {} if a.full else load_previous(a.out)
+    if a.light and not previous:
+        sys.exit("--light needs the watches of an earlier scrape (watches.json); run the full 'Scrape watches' first")
+    if previous: log(f"Last scrape: {len(previous)} watches; products the store hasn't changed since are reused (--full to re-read all)"
+                     + ("; light pass: every known watch is reused with fresh price and stock" if a.light else ""))
     known = {}
     if a.resume:
         try: known = {w["url"]: w for w in json.loads(pathlib.Path(a.out).read_text()) if w.get("url")}
@@ -555,22 +900,41 @@ def main():
     root = pathlib.Path(a.out).resolve().parent; (root / "images").mkdir(parents=True, exist_ok=True)
     skipped, jobs = [], []
     in_range = letters_matcher(a.letters)
+    only = parse_only(a.only)
     if a.registry:
+        hand = {(c.get("name") or "").lower(): c for c in curated_brands()}   # a hand-listed brand's product filter wins over a stale registry
         for r in json.loads(pathlib.Path(a.registry).read_text()):
+            c = hand.get((r.get("name") or "").lower())
+            if c: r = {**r, **{k: c[k] for k in ("vendor", "title_has", "title_not", "also_at", "collection") if c.get(k)}}
             if a.tier != "all" and r["tier"] != a.tier: continue
             if not in_range(r.get("name")): continue
+            if only and (r.get("name") or "").lower() not in only: continue
             if (r.get("name") or "").lower() in skip: skipped.append(f"{r['name']}: NOTE skipped on purpose (skip list)"); continue
             if r.get("status") in ("Defunct",): continue
             if r.get("scrape") in ("needs-adapter", "unreachable") and a.generic and r.get("website"):
                 # "unreachable" only means the probe failed once; the site may well answer now
-                jobs.append((r["name"], r["name"], r["website"], "generic", r.get("country"), r.get("vendor"))); continue
+                jobs.append((r["name"], r["name"], r["website"], "generic", r.get("country"), pick_of(r))); continue
             if r.get("scrape") != "shopify":
-                skipped.append(f"{r['name']}: {r.get('scrape') or 'unknown'} ({r.get('platform')}) needs a custom adapter (try --generic)"); continue
+                if not a.light: skipped.append(f"{r['name']}: {r.get('scrape') or 'unknown'} ({r.get('platform')}) needs a custom adapter (try --generic)")
+                continue
             if a.us_only and r.get("currency") not in (None, "USD"): continue
-            jobs.append((r["name"], r["name"], r.get("base") or r["website"], "shopify", r.get("country"), r.get("vendor")))
+            jobs.append((r["name"], r["name"], r.get("base") or r["website"], "shopify", r.get("country"), pick_of(r)))
+        # brands added to brands_extra.json / brands_mainstream.json since the registry was last rebuilt are scraped
+        # anyway (Agelocer and Mondaine waited days for a rebuild). The registry rebuild still adds their details.
+        have = {(r.get("name") or "").lower() for r in json.loads(pathlib.Path(a.registry).read_text())}
+        for r in curated_brands():
+            n = r["name"]
+            if n.lower() in have or n.lower() in skip or not r.get("site") or not in_range(n): continue
+            if only and n.lower() not in only: continue
+            if a.tier != "all" and r.get("tier", "microbrand") != a.tier: continue
+            skipped.append(f"{n}: NOTE not in {a.registry} yet (run 'Rebuild brand registry'); scraped from {r['site']}")
+            jobs.append((n, n, r["site"], "auto", r.get("country"), pick_of(r)))
     else:
         slugs = [s for s in (atlas_brand_slugs() if a.all else a.brands) if in_range(s)]
         jobs = [(s, None, None, "shopify", None, None) for s in slugs]
+    if only:
+        gone = only_missing(only, [j[0] for j in jobs])
+        if gone: sys.exit(f"--only: not found in the registry (or on the skip list): {', '.join(gone)}")
     if a.shard:
         i, n = (int(x) for x in a.shard.split("/"))
         jobs = [j for idx, j in enumerate(jobs) if idx % n == i]
@@ -590,12 +954,20 @@ def main():
         with lock: started[0] += 1; nth = started[0]
         log(f"[brand {nth}/{total}] {label}: starting")
         try:
-            if kind == "generic":
+            if kind == "generic" and not any(h in (site or "") for h in ("squale.ch", "mdm-uhren.ch")):     # these have their own readers in scrape_site
                 import generic_adapter
                 recs = generic_adapter.scrape_generic(label, name, site, root / "images", sk, not a.no_images, a.max_pages, a.per_brand, known, country=country)
-            else: recs = (scrape_site(label, name, site, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country, vendor) if site
+            elif kind == "auto":                                 # platform not detected yet: Shopify first, then the generic reader
+                recs = scrape_site(label, name, site, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country, vendor, previous)
+                if not recs and a.generic:
+                    import generic_adapter
+                    recs = generic_adapter.scrape_generic(label, name, site, root / "images", sk, not a.no_images, a.max_pages, a.per_brand, known, country=country)
+            else: recs = (scrape_site(label, name, site, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country, vendor, previous) if site
                           else scrape_brand(label, root / "images", sk, not a.no_images, not a.no_pages, a.generic, a.max_pages, a.per_brand, known, country))
         except Exception as e: sk.append(f"{label}: {e!r}"); recs = []
+        for store in ((vendor or {}).get("also_at") or []) if recs and isinstance(vendor, dict) else []:
+            try: reseller_offers(recs, store, vendor, sk, label)
+            except Exception as e: sk.append(f"{label}: NOTE reseller prices failed ({e!r:.80})")
         with lock: done[0] += 1; n = done[0]
         log(f"[{n}/{total} brands done] {label}: {len(recs)} watches" + ("" if recs else "  <-- none, see the SKIPPED lines at the end"))
         return label, recs, sk

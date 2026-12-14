@@ -3,9 +3,242 @@
   "name": "Merkur",
   "tier": "microbrand",
   "site": "https://watchmerkur.com",
-  "vendor": "Merkur",
+  "title_not": [
+   "Seizenn",
+   "Pierre Paulin",
+   "Sugess"
+  ],
   "country": "China",
   "added": "2026-12-02",
-  "note": "Not on Microbrand Atlas. The store also sells sister brands Seizenn and Pierre Paulin, so only products whose Shopify vendor is Merkur are kept."
+  "note": "Not on Microbrand Atlas. Official store per the owner (2026-12-03); watchmerkur.com is not official. Seizenn and Pierre Paulin are Merkur lines, listed separately; Sugess is its own brand. Watches whose title names one of them are left to that brand."
+ },
+ {
+  "name": "Seizenn",
+  "tier": "microbrand",
+  "site": "https://watchmerkur.com",
+  "vendor": "Seizenn",
+  "title_has": [
+   "Seizenn"
+  ],
+  "country": "China",
+  "added": "2026-12-02",
+  "note": "A Merkur line, listed as its own brand. Read from watchmerkur.com, which tags most of these products with vendor MERKUR, so they are picked by the brand name in the product title. Move to merkurwatch.com if it sells them."
+ },
+ {
+  "name": "Pierre Paulin",
+  "tier": "microbrand",
+  "site": "https://watchmerkur.com",
+  "vendor": "Pierre Paulin",
+  "title_has": [
+   "Pierre Paulin"
+  ],
+  "country": "China",
+  "added": "2026-12-02",
+  "note": "A Merkur line, listed as its own brand. Read from watchmerkur.com, which tags most of these products with vendor MERKUR, so they are picked by the brand name in the product title. Move to merkurwatch.com if it sells them."
+ },
+ {
+  "name": "Sugess",
+  "tier": "microbrand",
+  "site": "https://www.sugessofficial.com",
+  "vendor": "Sugess",
+  "country": "China",
+  "added": "2026-12-02",
+  "note": "Official store per the owner (2026-12-03). It also sells Seestern (vendor Sugess, title 'Seestern ...'), listed separately. Prices at the authorised reseller sugesswatch.com are added as offers.",
+  "title_not": [
+   "Seestern"
+  ],
+  "also_at": [
+   {
+    "name": "sugesswatch.com",
+    "site": "https://www.sugesswatch.com",
+    "note": "authorised reseller"
+   }
+  ]
+ },
+ {
+  "name": "Seestern",
+  "tier": "microbrand",
+  "site": "https://www.sugessofficial.com",
+  "vendor": "Seestern",
+  "title_has": [
+   "Seestern"
+  ],
+  "also_at": [
+   {
+    "name": "sugesswatch.com",
+    "site": "https://www.sugesswatch.com",
+    "note": "authorised reseller"
+   }
+  ],
+  "homepage": "https://www.seesternwatches.com",
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "Brand site seesternwatches.com (GoDaddy) lists no products; its watches are sold on Sugess's official store, tagged vendor Sugess with 'Seestern' in the title."
+ },
+ {
+  "name": "Steeldive",
+  "tier": "microbrand",
+  "site": "https://steeldive.com",
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "Brand's own store."
+ },
+ {
+  "name": "Feice",
+  "tier": "microbrand",
+  "site": "https://feicewatch.com",
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "Brand's own store."
+ },
+ {
+  "name": "Tsar Bomba",
+  "tier": "microbrand",
+  "site": "https://www.tsarbomba.com",
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "Brand's own store. Country assumed China (Shenzhen); please verify."
+ },
+ {
+  "name": "Tandorio",
+  "tier": "microbrand",
+  "site": "https://tandoriowatch.com",
+  "vendor": "Tandorio",
+  "title_has": [
+   "Tandorio"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "Tandorio's own store; it also sells Corgeut, Cadisen, Thorn, San Martin and others, so only products named Tandorio are kept."
+ },
+ {
+  "name": "Corgeut",
+  "tier": "microbrand",
+  "site": "https://tandoriowatch.com",
+  "vendor": "Corgeut",
+  "title_has": [
+   "Corgeut"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from tandoriowatch.com (Tandorio's store), a multi-brand store, keeping only products named Corgeut."
+ },
+ {
+  "name": "Cadisen",
+  "tier": "microbrand",
+  "site": "https://tandoriowatch.com",
+  "vendor": "Cadisen",
+  "title_has": [
+   "Cadisen"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from tandoriowatch.com (Tandorio's store), a multi-brand store, keeping only products named Cadisen."
+ },
+ {
+  "name": "Thorn",
+  "tier": "microbrand",
+  "site": "https://tandoriowatch.com",
+  "vendor": "Thorn",
+  "title_has": [
+   "Thorn"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from tandoriowatch.com (Tandorio's store), a multi-brand store, keeping only products named Thorn."
+ },
+ {
+  "name": "Octopus Kraken",
+  "tier": "microbrand",
+  "site": "https://watchdives.com",
+  "vendor": "Octopus Kraken",
+  "title_has": [
+   "Octopus"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from watchdives.com, a multi-brand store, keeping only products named Octopus Kraken. Product titles there start with 'Octopus'."
+ },
+ {
+  "name": "Heimdallr",
+  "tier": "microbrand",
+  "site": "https://watchdives.com",
+  "vendor": "Heimdallr",
+  "title_has": [
+   "Heimdallr"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from watchdives.com, a multi-brand store, keeping only products named Heimdallr."
+ },
+ {
+  "name": "Hruodland",
+  "tier": "microbrand",
+  "site": "https://wrwatches.com",
+  "vendor": "Hruodland",
+  "title_has": [
+   "Hruodland"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from wrwatches.com (WR Watches), a multi-brand store, keeping only products named Hruodland."
+ },
+ {
+  "name": "Tactical Frog",
+  "tier": "microbrand",
+  "site": "https://wrwatches.com",
+  "vendor": "Tactical Frog",
+  "title_has": [
+   "Tactical Frog"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from wrwatches.com (WR Watches), a multi-brand store, keeping only products named Tactical Frog."
+ },
+ {
+  "name": "Lobinni",
+  "tier": "microbrand",
+  "site": "https://chinawatchshop.com",
+  "vendor": "LOBINNI",
+  "title_has": [
+   "LOBINNI"
+  ],
+  "country": "China",
+  "added": "2026-12-03",
+  "note": "No own web store found (sells mainly on AliExpress/eBay); read from chinawatchshop.com, a multi-brand store, keeping only products named Lobinni. Titles there are model numbers, so the Shopify vendor decides."
+ },
+ {
+  "name": "Agelocer",
+  "tier": "microbrand",
+  "site": "https://agelocer.com",
+  "country": "China",
+  "added": "2026-12-06",
+  "note": "Shopify store, USD prices; owner asked where it was (2026-12-06)."
+ },
+ {
+  "name": "Mondaine",
+  "tier": "mainstream",
+  "site": "https://mondaine.com",
+  "vendor": "Mondaine Watches",
+  "country": "Switzerland",
+  "added": "2026-12-06",
+  "note": "Shopify store (vendor Mondaine Watches); was only a suggestion in brand_candidates.csv until the owner asked (2026-12-06)."
+ },
+ {
+  "name": "Glatt Watches",
+  "tier": "microbrand",
+  "site": "https://glattwatches.com",
+  "country": "United States",
+  "added": "2026-12-12",
+  "note": "Added at the owner's request. Shopify; the feed price is the $18 reservation deposit, the full price is on the product page."
+ },
+ {
+  "name": "The Unemployed Philosophers Guide",
+  "tier": "microbrand",
+  "site": "https://philosophersguild.com",
+  "collection": "novelty-wrist-watches",
+  "country": "United States",
+  "added": "2026-12-13",
+  "note": "Mostly sells gifts; only its novelty wrist watch collection is read (owner, 2026-12-13)."
  }
 ]

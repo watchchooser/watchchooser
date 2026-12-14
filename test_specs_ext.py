@@ -48,7 +48,7 @@ def test_solar_beats_quartz():
 
 def test_calibre_table():
     cal, spec = calibre_for("Sellita SW200-1")
-    assert spec["freq"] == 28800 and spec["pr"] == 38
+    assert spec["freq"] == 28800 and spec["pr"] == 41
     assert calibre_for("Miyota 9039,")[1]["_date"] == "none"
     assert calibre_for("Movement Caliber Height") == (None, None)
 
@@ -78,7 +78,7 @@ def test_release_date_is_not_a_date_complication():
     assert "date_fn" not in parse_extra("Release date: March 2025. Ships by end of month.")
 
 def test_derive_na_drops_entries_with_values():
-    assert derive_na({"mov": "Quartz", "pr": 12}).get("na") == ["freq", "hand_wind"]
+    assert derive_na({"mov": "Quartz", "pr": 12}).get("na") == ["freq", "hacking", "hand_wind"]
 
 def test_calibre_from_title_only_when_unambiguous():
     assert enrich_record({"name": "Field Watch NH35 Automatic"})["mov_model"] == "NH35"
@@ -87,3 +87,36 @@ def test_calibre_from_title_only_when_unambiguous():
 def test_date_from_calibre_plus_page_mention():
     assert enrich_record({"name": "x", "mov_model": "6R35", "comps": ["Date"]})["date_fn"] == "Date"
     assert "date_fn" not in enrich_record({"name": "x", "mov_model": "6R35"})
+
+
+def test_calibre_values_are_refreshed_and_sw200_versions_differ():
+    r = enrich_record({"name": "A", "mov_model": "Sellita SW200-1", "pr": 38, "src": {"pr": "calibre:SW200-1"}})
+    assert r["pr"] == 41 and r["jewels"] == 26
+    assert enrich_record({"name": "B", "mov_model": "Sellita SW200-2"})["pr"] == 65
+    assert enrich_record({"name": "C", "mov_model": "Sellita SW200"})["pr"] == 38
+    assert enrich_record({"name": "D", "mov_model": "Sellita SW200-1", "pr": 38})["pr"] == 38      # the maker's own figure stays
+
+
+def test_calibres_16_to_50():
+    def cal(m): return calibre_for(m)[1] or {}
+    assert cal("Ronda 515.24H")["_comps"] == ["GMT"]
+    assert cal("Ronda 515")["battery"] == 3.8 and cal("Ronda 5152")["battery"] is None
+    assert cal("VALJOUX7750")["jewels"] == 25 and cal("ETA2892-A2")["pr"] == 50
+    assert cal("Sellita SW330-2")["pr"] == 56 and cal("Sellita SW330")["pr"] is None
+    assert cal("Sellita SW510")["jewels"] == 27 and cal("2315")["mov_h"] == 4.15
+
+
+def test_brand_page_beats_calibre_specs():
+    r = enrich_record({"name": "A", "mov_model": "Miyota 9039", "comps": ["Date"], "pr": 40, "jewels": 25})
+    assert r.get("date_fn") != "No date" and r["pr"] == 40 and r["jewels"] == 25
+
+
+def test_brand_page_movement_details_are_read_and_kept():
+    from specs_ext import parse_extra
+    s = parse_extra("NH35 automatic, 24 jewels. Movement height: 5,3 mm. Lift angle: 52°. Accuracy -10 to +15 seconds per day")
+    assert (s["jewels"], s["mov_h"], s["lift"], s["accuracy"]) == (24, 5.3, 52, "-10/+15 s/day")
+    r = enrich_record(dict(s, name="A", mov_model="NH35"))
+    assert (r["mov_h"], r["lift"], r["accuracy"]) == (5.3, 52, "-10/+15 s/day")
+    assert parse_extra("Accuracy: +/- 20 sec/month. Jewels: 1")["accuracy"] == "±20 s/month"
+    assert "jewels" not in parse_extra("12 jewel hour markers. Case height 12 mm, +5 seconds per day")
+    assert "mov_h" not in parse_extra("Case height 12 mm")

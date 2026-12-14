@@ -14,7 +14,7 @@ header{padding:16px;max-width:900px;margin:auto}
 header a.back{color:var(--acc);text-decoration:none;font:13px system-ui,sans-serif}
 header a.back:hover{text-decoration:underline}
 h1{margin:10px 0 0;font-size:26px;letter-spacing:.3px}
-.br{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--acc);font-family:system-ui,sans-serif;margin-top:14px}
+.br{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--acc);font-family:system-ui,sans-serif;margin-top:14px}.br a{color:inherit;text-decoration:none}.br a:hover{text-decoration:underline}
 main{max-width:900px;margin:auto;padding:0 16px 40px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
 @media(max-width:700px){main{grid-template-columns:1fr}}
 .pic{background:var(--chip);border:1px solid var(--line);border-radius:12px;height:320px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
@@ -32,6 +32,7 @@ main{max-width:900px;margin:auto;padding:0 16px 40px;display:grid;grid-template-
 .tg span{display:inline-block;background:var(--chip);border-radius:20px;padding:3px 10px;margin:2px 4px 0 0;font:12px system-ui,sans-serif}
 a.maker{display:inline-block;margin-top:18px;color:var(--acc);text-decoration:none;font:600 14px system-ui,sans-serif}
 a.maker:hover{text-decoration:underline}
+.offers{list-style:none;padding:0;margin:10px 0 0;font:14px system-ui,sans-serif}.offers li{margin:2px 0}.offers .oh{font-weight:600}
 .none{padding:60px 16px;text-align:center;color:var(--mut);font:15px system-ui,sans-serif;max-width:900px;margin:auto}
 .price{font:600 20px system-ui,sans-serif;margin-top:4px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
@@ -47,17 +48,26 @@ a.maker:hover{text-decoration:underline}
 .specs .ed:hover,.specs .ed:focus-visible{color:var(--acc);background:var(--chip)}
 .legend{font:12px system-ui,sans-serif;color:var(--mut);margin-top:14px;line-height:1.6}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}@media(max-width:700px){.cols{grid-template-columns:1fr}}
-</style></head><body>
+
+.topsearch{max-width:1100px;margin:0 auto;padding:12px 16px 0;display:flex;gap:8px;font:15px system-ui,sans-serif}.topsearch input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.topsearch input:focus{outline:2px solid var(--acc);outline-offset:1px}.topsearch button{width:auto;margin:0;font:600 15px system-ui,sans-serif;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 18px;cursor:pointer}
+
+.footnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 24px;margin:16px 0 8px;font:13px system-ui,sans-serif}.footnav h4{margin:0 0 6px;font:600 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--mut)}.footnav a{display:block;padding:3px 0;color:var(--acc);text-decoration:none}.footnav a:hover{text-decoration:underline}.copy{margin:10px 0 0;font:12px system-ui,sans-serif;color:var(--mut)}.prose{max-width:760px}.prose h2{font:600 20px Georgia,serif;margin:26px 0 8px}.prose p,.prose li{font:15px/1.6 system-ui,sans-serif}.prose ul{padding-left:20px}.contacts{list-style:none;padding:0}.contacts li{padding:5px 0}
+.sitename{display:block;font:600 18px Georgia,serif;color:var(--ink);text-decoration:none;padding:10px 16px 0}</style>
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/theme.css"></head><body>
+<header class="top"><a class="logo" href="/" aria-label="Watch Chooser home"><b>W</b>atch<b>C</b>hooser</a><nav aria-label="Site"><a href="/advanced.html">Advanced</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/guides/">Guides</a><a href="/blog/">News</a><a href="/compare.html">Compare</a></nav></header>
+<form class="topsearch" action="/" method="get" role="search"><input type="search" name="q" placeholder="Search watches: brand, model, colour, dial…" aria-label="Search all watches" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></form>
 <header><a class="back" href="/">← Back to all watches</a></header>
 <div id="app"></div>
-<footer style="max-width:1100px;margin:24px auto 0;padding:16px 16px 40px;border-top:1px solid var(--line);color:var(--mut);font:12px system-ui,sans-serif"><a href="/" style="color:var(--acc)">Watch finder</a> · <a href="/brands/" style="color:var(--acc)">All brands</a> · <a href="/feedback/" style="color:var(--acc)">Feedback</a></footer>
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 16px 18px;border-top:1px solid var(--line);color:var(--mut);font:12px system-ui,sans-serif"><nav class="footnav" aria-label="Footer"><a href="/about/">About</a><a href="/guides/">Guides</a><a href="/for-brands/">For Brands</a><a href="/stats/">Statistics</a><a href="/contact/">Contact</a><a href="/feedback/">Feedback</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/disclosure/">Ad &amp; Affiliate Disclosure</a></nav><p class="copy">© 2026 Watch Chooser. Brand names, logos and product images belong to their owners.</p></footer>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function art(){return `<svg viewBox="0 0 120 150" width="110" height="136" aria-hidden="true"><rect x="40" y="0" width="40" height="150" rx="8" fill="var(--line)"/><circle cx="60" cy="75" r="38" fill="var(--card)" stroke="var(--acc)" stroke-width="5"/><circle cx="60" cy="75" r="28" fill="var(--chip)"/><path d="M60 75V55M60 75l12 8" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>`}
 const ART=art().replace(/'/g,"&#39;");
 const picHTML=(w,src)=>src?`<img src="${esc(src)}" alt="${esc(w.brand+" "+w.name)}" loading="lazy" onerror="this.outerHTML=this.dataset.f" data-f='${ART}'>`:art();
 const priceStr=(w,p)=>p==null?null:(w.currency&&w.currency!=="USD"?w.currency+" ":"$")+Number(p).toLocaleString();
-const vLabel=v=>v.name+(v.available===false?" · sold out":"");
+let CUR=null;   // the watch on screen
+const vLabel=v=>v.name+(v.price&&CUR&&new Set((CUR.variants||[]).map(x=>x.price)).size>1?" · "+WC.money(CUR,v.price):"")+(v.available===false?" · sold out":"");
+const vHTML=v=>esc(vLabel(v).replace(/ · sold out$/,""))+(v.available===false?' · <span class="so">Sold out</span>':"");
 const row=(k,v)=>`<span>${k}</span><b>${v==null||v===""?"—":esc(v)}</b>`;
 const app=document.getElementById("app");
 function notFound(msg){
@@ -66,24 +76,28 @@ function notFound(msg){
 }
 function specSheet(w){
  const groups=[...new Set(WC.FIELDS.map(f=>f.group))];
- const table=g=>`<h2>${esc(g)}</h2><table>${WC.FIELDS.filter(f=>f.group===g).map(f=>`<tr><th scope="row">${esc(f.label)}</th><td>${WC.cell(w,f.k)}</td><td class="e"><button type="button" class="ed" data-k="${f.k}" aria-label="Suggest a correction to ${esc(f.label)}" title="Suggest a correction">✎</button></td></tr>`).join("")}</table>`;
+ const table=g=>`<h2>${esc(g)}</h2><table>${WC.FIELDS.filter(f=>f.group===g&&!(WC.OPTIONAL.includes(f.k)&&WC.state(w,f.k)==="unknown")).map(f=>`<tr><th scope="row">${esc(f.label)}</th><td>${WC.cell(w,f.k)}</td><td class="e"><button type="button" class="ed" data-k="${f.k}" aria-label="Suggest a correction to ${esc(f.label)}" title="Suggest a correction">✎</button></td></tr>`).join("")}</table>`;
  return `<div class="cols"><div>${groups.slice(0,3).map(table).join("")}</div><div>${groups.slice(3).map(table).join("")}</div></div>`;
 }
 function renderWatch(w){
+ CUR=w;
  document.title=w.brand+" "+w.name+" – Watch Chooser";
  const hasVariants=w.variants&&w.variants.length>0;
  const vlist=hasVariants?w.variants:[{name:w.name,image:w.image,image_url:w.image_url,price:w.price,available:w.us_verified!==false}];
  let active=0;
+ const link=()=>vlist[active].url||w.url;
+ const many=hasVariants&&w.variants.length>1;
+ const carHTML=()=>`<div class="pic car" id="car"><a class="carlink" id="carLink" href="${esc(link())}" target="_blank" rel="noopener" aria-label="${esc(w.brand+" "+w.name)} on the maker's site">${picHTML(w,mainSrc())}</a>${many?`<button type="button" class="carbtn prev" aria-label="Previous variant" hidden>‹</button><button type="button" class="carbtn next" aria-label="Next variant" hidden>›</button><div class="cardots" hidden></div>`:""}</div>`;
  const mainSrc=()=>vlist[active].image||vlist[active].image_url||w.image||w.image_url;
  const swatches=hasVariants&&w.variants.length>1?`<div class="vc">${w.variants.length} variant${w.variants.length>1?"s":""}${w.option_names&&w.option_names.length?" · "+esc(w.option_names.join(" / ")):""}</div><div class="vs" role="group" aria-label="${esc((w.option_names&&w.option_names[0])||"Variants")}">${vlist.map((v,j)=>{const src=v.image||v.image_url;
    return `<button type="button" class="sw${j?"":" on"}" data-v="${j}" aria-pressed="${j?"false":"true"}" aria-label="${esc(vLabel(v))}" title="${esc(vLabel(v))}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc(v.name)}</button>`}).join("")}</div>`:"";
- app.innerHTML=`<header style="padding-top:0"><div class="br">${esc(w.brand)}</div><h1>${esc(w.name)}</h1></header>
+ app.innerHTML=`<header style="padding-top:0"><div class="br"><a href="${WC.brandUrl(w.brand)}">${esc(w.brand)}</a></div><h1>${esc(w.name)}</h1>${WC.correctedBadge(w)}</header>
 <main>
-<div><div class="pic">${picHTML(w,mainSrc())}</div>${swatches}<div class="vn" id="vn">${hasVariants?esc(vLabel(vlist[0])):""}</div><div class="price" id="price">${priceStr(w,vlist[0].price??w.price)??""}</div></div>
+<div>${carHTML()}${swatches}<div class="vn" id="vn">${hasVariants?vHTML(vlist[0]):""}</div><div class="price" id="price">${WC.priceText(w)}${WC.soldOutBadge(w)}</div></div>
 <div><div class="sp">${["country","size","l2l","thick","lug","mat","mov","wr"].map(k=>`<span>${WC.BY_KEY[k].label}</span><b>${WC.cell(w,k)}</b>`).join("")}</div>
-<div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}${w.us_verified===false?`<span title="Specs not confirmed on the US storefront">Verify on US site</span>`:""}</div>
+<div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}</div>
 <div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false"></button><button type="button" id="fixBtn">Suggest a correction</button></div>
-<a class="maker" ${window.WCM?WCM.makerAttrs(w):`href="${esc(w.url)}" target="_blank" rel="noopener"`}>View on maker's site →</a>${window.WCM?WCM.buyBlock(w):""}</div>
+<a class="maker" ${window.WCM?WCM.makerAttrs(w,link()):`href="${esc(link())}" target="_blank" rel="noopener"`}>View on maker's site →</a>${window.WCM?WCM.buyBlock(w):""}${(w.offers||[]).filter(o=>o.url&&o.price).length?`<ul class="offers"><li class="oh">Also sold at</li>${w.offers.filter(o=>o.url&&o.price).map(o=>`<li><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.store)}</a> ${o.from?"from ":""}${priceStr({currency:o.currency},o.price)}</li>`).join("")}</ul>`:""}</div>
 <section class="specs" aria-label="Full specifications">${specSheet(w)}
 <p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet &nbsp;·&nbsp; <span class="st-na">N/A</span> = doesn't apply to this watch &nbsp;·&nbsp; <sup class="srcm">c</sup> from the movement calibre's published spec &nbsp;·&nbsp; <sup class="srcm">✓</sup> community-corrected &nbsp;·&nbsp; <sup class="srcm">†</sup> from a review or reference site (hover for the source)</p>${WC.attribution(w)}${window.WCM?WCM.adHTML("watch"):""}</section>
 </main>`;if(window.WCM)WCM.fillAds();
@@ -93,14 +107,16 @@ function renderWatch(w){
  cb.onclick=()=>WC.cmpToggle(w.id,w);
  document.getElementById("fixBtn").onclick=()=>WC.openCorrection(w);
  app.querySelectorAll(".ed").forEach(b=>b.onclick=()=>WC.openCorrection(w,b.dataset.k));
- if(hasVariants&&w.variants.length>1){
-  app.querySelectorAll(".sw").forEach(btn=>btn.addEventListener("click",()=>{
-   active=+btn.dataset.v;
-   app.querySelectorAll(".sw").forEach(x=>{const on=x===btn;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
-   app.querySelector(".pic").innerHTML=picHTML(w,mainSrc());
-   document.getElementById("vn").textContent=vLabel(vlist[active]);
-   document.getElementById("price").textContent=priceStr(w,vlist[active].price??w.price)??"";
-  }));
+ if(many){
+  const show=i=>{active=i;
+   app.querySelectorAll(".sw").forEach((x,j)=>{const on=j===i;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
+   const a=document.getElementById("carLink");a.innerHTML=picHTML(w,mainSrc());a.href=link();
+   const mk=app.querySelector("a.maker");if(mk)mk.href=link();
+   document.getElementById("vn").innerHTML=vHTML(vlist[i]);
+   car.sync(i)};
+  const car=WC.carousel(document.getElementById("car"),vlist.length,()=>active,i=>show(i));
+  car.sync(0);
+  app.querySelectorAll(".sw").forEach(btn=>btn.addEventListener("click",()=>show(+btn.dataset.v)));
  }
 }
 const id=new URLSearchParams(location.search).get("id");

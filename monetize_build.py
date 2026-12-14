@@ -2,9 +2,7 @@
 
 Writes into dist/:
   monetize.js        monetize.json (minus its _help notes) baked in front of the monetize.js runtime
-  ads.txt            only once an AdSense publisher id is set
   advertise/         'Feature your brand' page: what sponsors get, prices, contact link
-  privacy/           privacy policy + affiliate / sponsored / advertising disclosures
 """
 import json, pathlib, urllib.parse
 import seo_build
@@ -51,12 +49,6 @@ def check(cfg, brands):
 def runtime(cfg, src=pathlib.Path(__file__).with_name("monetize.js")):
     return "window.WCM_CONFIG=" + json.dumps(cfg, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n" + pathlib.Path(src).read_text()
 
-def ads_txt(cfg):
-    ads = cfg.get("ads") or {}
-    client = (ads.get("client") or "").strip()
-    if ads.get("provider") != "adsense" or not client.startswith("ca-pub-"): return None
-    return f"google.com, {client[3:]}, DIRECT, f08c47fec0942fa0\n"
-
 def advertise_page(cfg, n_watches, n_brands):
     tiers = (cfg.get("featured") or {}).get("pricing") or []
     mail = mail_link(cfg, "Email {email} →", "Featured placement on Watch Chooser",
@@ -78,32 +70,7 @@ def advertise_page(cfg, n_watches, n_brands):
             + f'<h2>Get in touch</h2><p>{mail}</p><p class="note">Or use the <a href="/feedback/">Feedback page</a> and pick “I run a watch brand”.</p>'
             + "</main>")
     return page("/advertise/", "Advertise: Feature Your Watch Brand", f"Put your watches in front of buyers filtering {n_watches:,} watches by spec. Featured placements for watch brands and microbrands.",
-                body, [("Home", "/"), ("Advertise", "/advertise/")], ad="")
-
-def privacy_page(cfg):
-    aff = cfg.get("affiliate") or {}
-    body = ('<main class="list-page"><h1>Privacy &amp; disclosures</h1>'
-            '<h2>How Watch Chooser makes money</h2>'
-            '<p><b>Sponsored listings.</b> Brands can pay to appear in the Sponsored strip above the watch finder results and to carry a Featured badge. '
-            'These placements are always labeled. Paying does not change a brand\'s specs, the filters, or the order of normal results.</p>'
-            f'<p><b>Affiliate links.</b> {esc(aff.get("disclosure") or "Some links are affiliate links: if you buy through them we may earn a commission, at no extra cost to you.")} '
-            'Affiliate links are marked for search engines with rel="sponsored". We list watches whether or not their maker has an affiliate program.</p>'
-            '<p><b>Advertising.</b> Some pages may show ads served by Google. Ads are labeled and are kept apart from the watch listings.</p>'
-            '<h2>What we collect</h2><ul>'
-            '<li><b>Your compare list</b> and a few display preferences are stored in your own browser (local storage). They never leave your device.</li>'
-            '<li><b>Correction suggestions</b> you send are stored with the details you enter (an email address is optional). To stop abuse we keep a salted, one-way hash of your IP address, never the address itself.</li>'
-            '<li><b>Hosting.</b> The site is served by Cloudflare, which processes standard request data (such as IP address and browser type) to deliver pages and protect against attacks.</li></ul>'
-            '<h2>Cookies and advertising</h2>'
-            '<p>When ads are shown, third-party vendors, including Google, use cookies to serve ads based on your prior visits to this and other websites. '
-            'Google\'s use of advertising cookies enables it and its partners to serve ads based on your visits to this site and/or other sites on the Internet. '
-            'You can opt out of personalized advertising in <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google Ads Settings</a>, '
-            'or opt out of many third-party vendors\' cookies at <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">aboutads.info</a>. '
-            'See also <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses information from sites that use its services</a>.</p>'
-            '<p>Affiliate partners may set a cookie when you follow one of their links, so the purchase can be credited to us.</p>'
-            + f'<h2>Contact</h2><p>Questions about this page: {mail_link(cfg, "{email}", "Privacy question")}</p>'
-            + "</main>")
-    return page("/privacy/", "Privacy & Disclosures", "How Watch Chooser handles your data, and how it makes money: sponsored listings, affiliate links and ads.",
-                body, [("Home", "/"), ("Privacy & disclosures", "/privacy/")], ad="")
+                body, [("Home", "/"), ("Advertise", "/advertise/")])
 
 def build(dist, watches, config=CONFIG):
     dist = pathlib.Path(dist)
@@ -111,12 +78,9 @@ def build(dist, watches, config=CONFIG):
     brands = {w.get("brand") for w in watches if w.get("brand")}
     for msg in check(cfg, brands): print("monetize.json:", msg)
     (dist / "monetize.js").write_text(runtime(cfg))
-    txt = ads_txt(cfg)
-    if txt: (dist / "ads.txt").write_text(txt)
     write(dist, "/advertise/", advertise_page(cfg, len(watches), len(brands)))
-    write(dist, "/privacy/", privacy_page(cfg))
     on = [k for k, v in (("featured", any(1 for _ in (cfg.get("featured") or {}).get("brands") or [] if _.get("brand") != "Example Brand")),
                          ("affiliate", any(r.get("enabled") for r in (cfg.get("affiliate") or {}).get("retailers") or [])
                           or any(b != "Example Brand" for b in (cfg.get("affiliate") or {}).get("brands") or {})),
-                         ("ads", bool(txt))) if v]
+                         ("ads", bool((cfg.get("ads") or {}).get("client")))) if v]
     print("monetize:", ", ".join(on) if on else "nothing switched on yet (preview with ?wcmdemo=1)")

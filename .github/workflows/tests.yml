@@ -1,0 +1,23 @@
+name: Tests
+# Every pull request and every push runs the whole test suite, including test_regressions.py: one test for each data
+# problem found so far (wrong movement types, case sizes, sale wording, warehouse copies, missing brands...).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4          # the watch news tests (tests_js/) need node 22 for node:sqlite
+        with:
+          node-version: '22'
+      - run: pip install -q -r requirements.txt pytest
+      - run: python3 -m pytest -q

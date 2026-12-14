@@ -22,9 +22,24 @@ NEVER = re.compile(r"\b("
     r"strap changing tool|spring bar tool|spring bars?|quick release pins?|strap tool|"
     r"bezel inserts?|replacement (?:dial|crystal|bezel|strap|band|bracelet|crown|hands?)|seconds hand|minute hand|hour hand|hands set|"
     r"crown upgrade|watch head replacement|crystal protector|screen protector|polishing cloth|cleaning (?:kit|cloth)|"
-    r"sweatshirt|hoodie|t-?shirt|tee shirt|polo shirt|beanie|socks|jacket|cufflinks?|keychains?|key ?rings?|lanyards?|wallets?|"
+    r"sweatshirt|hoodie|t[- ]?shirt|tee shirt|polo shirt|beanie|socks|jacket|cufflinks?|keychains?|key ?rings?|lanyards?|wallets?|"
     r"mugs?|stickers?|decals?|posters?|art prints?|tote bags?|backpacks?|sunglasses|pocket knife|"
-    r"loupe|tool kit|case opener|movement holder"
+    r"loupe|tool kit|case opener|movement holder|"
+    r"hair ?dryers?|juicers?|blenders?|(?:mini|portable|handheld|desk|electric|neck) fans?|humidifiers?|power banks?|"
+    # lifestyle shops (Shinola, Filson, ...): even with "watch" in the name these are not watches
+    r"watch garage|\d+ slot|collector'?s box|watch pendant|necklaces?|earrings?|belts?|(?:wall|table|desk|mantle|alarm|station) clocks?"
+    r")\b", re.I)
+
+# Jewelry, leather goods and home goods sold by lifestyle brands. Only applied when the name has no watch word
+# and no case size, so 'Pocket Watch with Chain' or 'Signet Ring Watch 38mm' stay.
+LIFESTYLE = re.compile(r"\b("
+    r"rings?|signet|hoops|studs|huggies|cuffs?|cuff links|chains?|pendants?|bangles?|brooch|"
+    r"bags?|crossbody|satchels?|totes?|duffle?s?|briefcases?|zip brief|computer brief|clutch|wristlet|"
+    r"card (?:case|holder)s?|money clip|bifold|billfold|passport (?:holder|cover)|travel kit|cosmetic case|jewelry case|tech case|"
+    r"journals?|journal cover|(?:hard|soft|plain|ruled|grid) sketchbook|planners?|notebooks?|pens?|pen holder|pencils?|"
+    r"candles?|blankets?|throws?|pillows?|dog beds?|leash|comfort mat|chess|poker|dominoes|matchbox|playing cards|"
+    r"(?<!o')clocks?|speakers?|headphones|turntables?|power supply|chargers?|charger cable|"
+    r"caps?(?! ferrat)|hats?|gloves|robes?|umbrellas?|flasks?|leather football|shoe (?:cream|polish)|factory tours?"
     r")\b", re.I)
 
 # The product is the accessory when the accessory noun directly follows the only "watch" in the name:
@@ -44,10 +59,18 @@ HARDWARE = re.compile(r"\b(buckles?|clasps?|deployants?|end ?links?|strap adapte
 FOR_MODEL = re.compile(r"\(for\b|\bfor (?:the )?[\w.-]+(?:[ -][\w.-]+)? (?:series|models?|collection)\b|\bcompatible\b", re.I)
 # Terms that can appear in a real watch's name ('GMT ... Bundle with Travel Case', 'Dial / Bezel Insert Aged',
 # 'VH31 seconds hand'): they only mark a non-watch when nothing in the name says watch type or dial.
-CONTEXTUAL = {"seconds hand", "minute hand", "hour hand", "bezel insert", "bezel inserts", "travel case", "travel pouch", "travel roll",
+CONTEXTUAL = {"necklace", "necklaces", "seconds hand", "minute hand", "hour hand", "bezel insert", "bezel inserts", "travel case", "travel pouch", "travel roll",
               "gift box", "gift boxes", "engraving", "pocket knife", "warranty extension", "extended warranty"}
 WATCH_TYPE = re.compile(r"\b(automatic|quartz|chronograph|diver|gmt|mechanical|hand-?wound|hand winding|solar|pilot|skeleton|tourbillon|moonphase|"
-                        r"limited edition|pocket watch|dial|sapphire|swiss|movement)\b", re.I)
+                        r"limited edition|pocket watch|pendant watch|dial|sapphire|swiss|movement)\b", re.I)
+# watch evidence that can't be a product color ("Belle Clutch - Sapphire" is a bag)
+NOT_LIFESTYLE = re.compile(r"\b(automatic|quartz|chronograph|diver|gmt|mechanical|hand-?wound|solar|pilot|skeleton|tourbillon|moonphase|"
+                           r"pocket watch|pendant watch|dial|movement|wristwatch)\b", re.I)
+# The store's own category (Shopify product_type) for things that are never watches. Categories that mention
+# watches ("Watches", "Watch Straps", "Watch Accessories") are left to the name rules.
+STORE_CATEGORY = re.compile(r"\b(belts?|bags?|leather goods|small leather|wallets?|jewel(?:le)?ry|rings?|necklaces?|earrings?|bracelets? \(jewel|"
+                            r"apparel|clothing|t-?shirts?|hats?|caps?|home|candles?|stationery|journals?|notebooks?|pens?|audio|speakers?|"
+                            r"bicycles?|bikes?|gift ?cards?|pet|dog)\b", re.I)
 PART_FOR = re.compile(r"\b(dial|hands?|bezel|crown|crystal|movement|case ?back|insert|rotor)\s+for\b", re.I)
 PART_HEAD = re.compile(r"\b(dial|hands?|bezel|crown|crystal|case ?back|insert|rotor)\s*(?:[-–|]|$)", re.I)
 # a name made only of strap words, colors and finishes: 'Grey nato', 'Black & White Oxford Leather', 'Locman Silicone'
@@ -61,9 +84,107 @@ def _only_strap_words(n, brand):
     rest = [x for x in words if x not in FILLER and x not in brand_words and not STRAP_WORDS.fullmatch(x)]
     return bool(words) and not rest
 
+# Store categories (exact product_type) that only hold straps and bracelets. A listing with a case size and a
+# normal price for its brand stays: some shops file complete watches under the strap they come on.
+STRAP_CATEGORY = re.compile(r"((mens |womens |men's |women's |leather |customi[sz]ed |animal friendly )?(watch )?(straps?|bands?|bracelets?)( serie?s| serises)?"
+                            r"|in-strap|straps? serises|cinturini( per orologi)?|correas\b.*|.*\bcorreas( .*)?|.* (rubber |leather )?straps?)", re.I)
+STRAP_CATEGORY_WATCH = re.compile(r"leather band|steel band|melting|\+ \d strap|& ", re.I)
+# Store categories that never hold a watch. Specs on these are noise picked up from page text, so they don't count.
+GOODS_CATEGORY = re.compile(r"(.*sunglass(es)?|shirt|mug|coffee cup|(digital )?print|books|handbag|writing tools|(col-)?merch|access - .*|gear|"
+                            r"(watch )?parts?|tools|wall clock|dual time clocks|\d+\W* clocks|magnifying glass|buckle|shipping|watch(making)? services?|"
+                            r"case backs|watch accessor(y|ies)|lifestyle|gift item|watch (- )?cases?|watch box|watch roll|(watch )?travel (pouch|cases)|"
+                            r"pouch|watch pad|lasers|flashlight|lighter|bougie|sav)", re.I)
+GOODS_CATEGORY_WATCH = re.compile(r"\bwatch head\b|\bautomatic watch\b|: .*\bautomatic$|\bpocket watch\b(?!.*chain)", re.I)
+# Never a watch, whatever specs were scraped with it.
+ALWAYS = re.compile(r"\b(long sleeve|sweatshirts?|coffee cup|insulated cup|whiske?y glass|travel holder|watch holder|mouse ?pad|pin buttons|"
+                    r"bandana|balaclava|apple watch (adapters?|bands?|straps?)|smart ?watch (uhrenband|armband|band|strap)|uhrenb(?:a|ä)nder?|compatible adapter|with your watch|einzelglied)\b|"
+                    r"\bwatch (travel |collector'?s? )cases?\b|\bwatch cases\b|"
+                    r"\b(strap|band|bracelet) to suit\b|\bwatch ?band holder\b|\bbottle holder\b|\bprotection case\b|\bsolo correa\b", re.I)
+# Only when the listing has no case size. English, German, French, Spanish, Italian and Polish shop words.
+NO_SIZE = re.compile(r"\b(shirt|sweater|tee(?= —|$)|neck ?tie|coasters?|leash|organi[sz]er|pouches|pouch|collector case|tool (and )?roll|"
+                     r"(wooden|luxury|commemorative) box|commemorative coin|lug screws?( pins)?|screwdriver|set of screws|screws|laser pointer|"
+                     r"uv torch|lighter|field notebook|cleaning machine|case for (samsung|iphone)|snap case|logo (\w+ )?hat|balance spring|"
+                     r"movement accessories|mechanical movement-|automatic movement$|"
+                     r"uhrenbeweger|uhrenbox|uhrenetui|uhrenband|reise-?etui|holz-etui|\w*-etui|etui|étui|hundeleine|schlüsselanhänger|"
+                     r"socken|handschuhe|kaffeebecher|maßband|tischständer|halteklammer|schreibbrett|manschettenknöpfe|gutschein|zertifikat|"
+                     r"boucle ardillon|set de vis|bougie|coffret|boîte étanche)\b|"
+                     r"^(\w+ )?(correas?|cinturin[oi]|brazalete|pasek|paski)\b|\| *correa\b|– correa\b|"
+                     r"\b(\d+|two|three|four|six)[- ](watch(es)?|montres)\b.*\b(case|roll|box|vault|cuir)\b|\bwatch (leather )?roll\b|\bcases$| print$|-correa\b|\bwood ?box\b|\bpresentation box\b|\bexhibition case\b|\btime roll\b|^watchstrap\b|"
+                     r"^watch case \d|"
+                     r"\b(dial|bezel|crown) (of|for) |\b(dial|bezel|crown) of the\b|^accessories for\b", re.I)
+# Found in the second audit: eyewear, buckles, chargers, repairs and fees, keepsakes. Only without a case size.
+MORE_GOODS = re.compile(r"\bpolarized\b|\bansi ?z87|\) - (floatable|lightweight)\b|\bshort sleeve\b|\bbaseball glove leather\b|\bleather with \w+ stitch\b|"
+                        r"\bboucle (semi-)?déployante\b|^boucle\b|^bracciale\b|\bset de deux outils\b|\w*etui\b|"
+                        r"\b(charging cable|cavo di ricarica|ladekabel|cable cargador|câble chargeur)\b|"
+                        r"^((dial|hand|crown) )?repair( level ?\d)?$|\brepair and shipment\b|\bafter sales service\b|\bservice and shipping\b|\bpayment link\b|"
+                        r"^free \w+ shipping$|\breship product\b|\bproduct (customi[sz]ation|comparison)\b|\bphoto print service\b|\bglass replacement\b|"
+                        r"\bspare parts?\b|\bbattery hatch\b|\btravel box\b|\bchallenge coin\b|\bpin set\b|\bfirst aid kit\b|\bchow kit\b|"
+                        r"\bpocket watch chain\b|\bcrown bead\b|^quest\b.*\(\d+ ?l\)|\bdesktop stand\b|\bwatch care kit\b|\bkit set for\b|\bback cover\b.*\bfor\b|\bband compatible with apple watch\b|\bwash basin\b|\bcase guard cover\b|\b(valet|exploration) tray\b|\bbook cover\b|\bparfüm\b|^accessories$", re.I)
+# strap leathers and weaves used as the whole product name ('Graues Family Flannel', 'Milanese')
+STRAP_MATERIAL = re.compile(r"\b(flannel|cordovan|milanese|mesh|saffiano|alligator|calfskin|kautschuk)\b", re.I)
+STRAP_IMAGE = re.compile(r"/straps?[-_][^/]*$", re.I)
+# shops that sell only watch displays
+ACCESSORY_BRANDS = {"fieldstand"}
+# 'Green nato strap / steel buckle for Tube watch T40'; Corrigia's hand-made straps ('PILOT13 Blue - ARTISAN CRAFTED')
+FOR_A_WATCH = re.compile(r"\b(strap|band|bracelet|buckle)\b.{0,40}\b(for|to suit)\b.{0,40}\bwatch(es)?\b|\bartisan crafted$", re.I)
+
+def _category_reason(w, n, pt, price_low):
+    size = w.get("size")
+    if pt and STRAP_CATEGORY.fullmatch(pt) and not STRAP_CATEGORY_WATCH.search(pt) and (not size or price_low):
+        return "store category: " + pt.lower()
+    if pt and GOODS_CATEGORY.fullmatch(pt) and not GOODS_CATEGORY_WATCH.search(n):
+        return "store category: " + pt.lower()
+    return None
+
+# Goods seen in the catalogue that the general rules missed. Each pattern is narrow on purpose: it must never
+# match a watch ('BR 01 Compass' and 'Frame Automatic' are watches).
+OTHER_GOODS = re.compile(r"("
+    r"\blantern light\b|motion sensor|\bbarometer\b|\bthermometer\b|wall ?clock|mantel clock|\bchimemantle clock\b|"
+    r"\b(?:tisch|wand)kalender\b|\bwatch book\b|north adventure book|eyeglass(?:es)? frames?|^frame$|"
+    r"hair pins|dress[- ]up set|desk pad|embroidered trucker|\bcrewneck\b|logo vest|ultra microfib(?:er|re)|sling pack|"
+    r"\brollerball\b|druckbleistift|tragetasche|personalisierte gravur|etuit? passeport|portefeuille|\bsac de voyage\b|\bklockfodral\b|"
+    r"\bbransoleta\b|\bquarter links\b|\b(?:clip|navigator) compass\b|sog\)? compass$|\bhumidor\b|\bcare kit\b|curated kit|"
+    r"^(?:watch )?service$|\brepair watch\b|\b(?:watch|movement) repair\b|shipping for watch|assembling service|^service (?:by|-)|^reservation$|"
+    r"crown with stem|handyh(?:ü|ue)lle|^correa\b|\bestuche\b|anillo de compromiso|^snow flakes watch hands$|\bmod case$|\bbagel case\b|^watch cap$|usb cable|pocket watch chains|gift set upgrade|^lentes de sol\b"
+    r")", re.I)
+
 def reason(w, price_low=False):
     """price_low: the record's US price is far below its brand's typical price (filter_watches works it out)."""
-    n = re.sub(r"\s+", " ", (w.get("name") or "")).strip()
+    n = re.sub(r"\s+", " ", re.sub("[­®™]", "", w.get("name") or "")).strip()
+    pt = (w.get("product_type") or "").strip()
+    if (w.get("brand") or "").lower() in ACCESSORY_BRANDS and not w.get("size"):
+        return "strap or accessory maker"
+    r = _category_reason(w, n, pt, price_low)
+    if r:
+        return r
+    m = OTHER_GOODS.search(n)
+    if m:
+        return "not a watch: " + m.group(0).strip().lower()
+    m = ALWAYS.search(n)
+    if m:
+        return "accessory or merchandise: " + m.group(0).lower()
+    if not w.get("size"):
+        if FOR_A_WATCH.search(n) and not re.match(r".*\bwatch\b.*\b(strap|band|bracelet|buckle)\b.*\bfor\b", n, re.I):
+            return "strap or bracelet"
+        bare = re.sub(r"(\bby )?\b[\w']+ watch co\b\.?", "", n, flags=re.I)     # a maker's name is not a watch word
+        if bare != n and STRAP_WORDS.search(bare) and SIZE_TAG.search(bare) and not re.search(r"\bwatch", bare, re.I):
+            return "strap or bracelet"
+        m = MORE_GOODS.search(n)
+        if m:
+            return "accessory, service or merchandise: " + m.group(0).strip().lower()
+        if price_low and re.search(r"\bansa \d\d ?mm\b", n, re.I):
+            return "strap or bracelet"
+        m = NO_SIZE.search(n)
+        if m and not re.search(r"(\bwith\b|\+|&|\bincl\w*) [\w ]{0,30}\b(pouch|etui|étui|coffret)\b", n, re.I):
+            return "accessory or merchandise: " + m.group(0).strip(" |–").lower()
+        if price_low and STRAP_MATERIAL.search(n) and not WATCH_TYPE.search(n):
+            return "strap or bracelet"
+        if STRAP_IMAGE.search((w.get("image_url") or "").split("?")[0]) and not WATCHISH.search(n):
+            return "strap (from its photo)"
+        if not w.get("mov") and re.search(r"(^(1[2-9]|2[0-6])\s?mm\b|\((1[2-9]|2[0-6])\s?mm\s?\)$)", n, re.I) and (price_low or not WATCHISH.search(n)):
+            return "strap or bracelet"
+    if pt and not re.search(r"\bwatch", pt, re.I) and STORE_CATEGORY.search(pt) and not w.get("size"):
+        return "store category: " + pt.lower()
     if not n:
         return None
     m = NEVER.search(n)
@@ -75,9 +196,12 @@ def reason(w, price_low=False):
     if watch_words or WATCHISH.search(n) or w.get("size"):
         return None                                   # names a watch, or has a case size: keep
     # no watch word and no case size from here on
+    m = LIFESTYLE.search(n)
+    if m and not NOT_LIFESTYLE.search(n):         # 'Melting Clock - Gold Case - White Dial' is a watch
+        return "lifestyle product: " + m.group(0).lower()
     if PART_FOR.search(n):
         return "watch part: " + PART_FOR.search(n).group(1).lower()
-    if PART_HEAD.search(n) and (price_low or not w.get("price")):
+    if PART_HEAD.search(n) and (price_low or not w.get("price")) and not re.search(r"\bcase\b.*\bdial\b", n, re.I):
         return "watch part: " + PART_HEAD.search(n).group(1).lower()
     if HARDWARE.search(n) or (STRAP_WORDS.search(n) and FOR_MODEL.search(n)):
         return "strap or bracelet"
@@ -85,19 +209,20 @@ def reason(w, price_low=False):
         return "strap or bracelet"
     return None
 
-def _usd(w):
+def _price(w):
     p = w.get("price")
-    return float(p) if p and (w.get("currency") or "USD") == "USD" and float(p) > 0 else None
+    return float(p) if isinstance(p, (int, float)) and p > 0 else None
 
 def filter_watches(watches):
     """Records that are watches, plus (record, reason) for those that are not."""
+    key = lambda w: (w.get("brand"), w.get("currency") or "USD")
     by = collections.defaultdict(list)
     for w in watches:
-        if _usd(w): by[w.get("brand")].append(_usd(w))
-    med = {b: statistics.median(v) for b, v in by.items() if len(v) >= 5}
+        if _price(w): by[key(w)].append(_price(w))
+    med = {k: statistics.median(v) for k, v in by.items() if len(v) >= 5}
     kept, removed = [], []
     for w in watches:
-        m, p = med.get(w.get("brand")), _usd(w)
+        m, p = med.get(key(w)), _price(w)
         r = reason(w, price_low=bool(m and p and p < 0.25 * m))
         (removed.append((w, r)) if r else kept.append(w))
     return kept, removed

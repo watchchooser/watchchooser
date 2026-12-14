@@ -28,8 +28,47 @@ def test_main_builds_dist_from_parts_manifest(tmp_path, monkeypatch):
     (tmp_path / "watches-0.json").write_text(json.dumps(watches))
     (tmp_path / "watches.json").write_text(json.dumps({"parts": ["watches-0.json"]}))
     (tmp_path / "index.html").write_text("<html></html>")
+    monkeypatch.setattr(B.review, "reason", lambda w: None)   # bare test records would be held for review
     B.main(str(tmp_path / "dist"))
     out = json.loads((tmp_path / "dist" / "watches.json").read_text())
     assert out[0]["brand"] == "Seiko"
     assert "images" not in out[0]
     assert "sku" not in out[0]["variants"][0]
+
+
+def test_non_watches_go_to_admin_review(tmp_path, monkeypatch):
+    import json, pathlib, shutil, build_site as B, review
+    root = pathlib.Path(__file__).parent
+    ws = [dict(brand="Acme", name=n, url=f"https://a.example/{i}", price=100.0, currency="USD", size=s)
+          for i, (n, s) in enumerate([("Diver 40", 40.0), ("Doppel Uhrenbeweger Navy", None), ("Watch Roll - Cork", None), ("Gift Card", None)])]
+    for p in root.iterdir():
+        if p.is_file() and p.suffix in (".html", ".js", ".css", ".py"): shutil.copy(p, tmp_path / p.name)
+    (tmp_path / "watches.json").write_text(json.dumps(ws))
+    ids = [B.watch_id(w["url"]) for w in ws]
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(review, "load_decisions", lambda *a: {"published": {ids[2]}, "removed": {ids[3]}})
+    B.main("dist")
+    held = json.loads((tmp_path / "dist/admin/review.json").read_text())
+    public = {w["id"] for w in json.loads((tmp_path / "dist/watches.json").read_text())}
+    assert [h["watch"]["id"] for h in held] == [ids[1]] and held[0]["reason"].startswith("Not a watch")
+    assert public == {ids[0], ids[2]}
+
+
+def test_admin_pages_share_one_top_nav():
+    """Every admin page loads /admin/nav.js (built from admin-nav.js), so the top tabs can't differ between pages."""
+    import pathlib
+    for page in ("admin.html", "admin-news.html", "admin-pages.html"):
+        assert '<script src="/admin/nav.js"></script>' in pathlib.Path(page).read_text(), page
+    js = pathlib.Path("admin-nav.js").read_text()
+    for target in ("/admin#listings", "/admin#quality", "/admin/news#proposed"):
+        assert target in js
+    assert 'admin-nav.js' in pathlib.Path("build_site.py").read_text()
+
+
+def test_site_css_keeps_phones_from_scrolling_sideways():
+    """Mobile rules that stop sideways scrolling: global clip, wrapping top menu, tables that shrink on phones."""
+    import pathlib
+    css = pathlib.Path("site.css").read_text()
+    assert "html,body{max-width:100%;overflow-x:clip}" in css
+    assert "header.top nav{display:flex;flex-wrap:wrap" in css
+    assert "table.list{table-layout:auto" in css

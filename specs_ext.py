@@ -120,17 +120,18 @@ DATE_FN = [(r"\bno[- ]date\b|date[- ]?less|without (?:a )?date|no date window", 
 # --- Movement calibres -------------------------------------------------------------------------------
 # Published manufacturer specs for common calibres. date: "date" / "day-date" / "none" describes the calibre;
 # only "none" is used to set the watch's date function, since brands sometimes hide a calibre's date wheel.
-def _c(maker, type_, freq=None, pr=None, hand=None, date=None, comps=()):
-    return {"mov_maker": maker, "mov": type_, "freq": freq, "pr": pr, "hand_wind": hand, "_date": date, "_comps": list(comps)}
+def _c(maker, type_, freq=None, pr=None, hand=None, date=None, comps=(), battery=None, jewels=None, mov_h=None, lift=None, accuracy=None):
+    return {"mov_maker": maker, "mov": type_, "freq": freq, "pr": pr, "hand_wind": hand, "_date": date, "_comps": list(comps),
+            "battery": battery, "jewels": jewels, "mov_h": mov_h, "lift": lift, "accuracy": accuracy}
 SEIKO, MIYOTA, ETA, SELLITA = "Seiko (TMI)", "Miyota (Citizen)", "ETA", "Sellita"
 CALIBRES = [
-    (r"\bNH35A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "date")),
-    (r"\bNH36A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "day-date")),
-    (r"\bNH38A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "none")),
-    (r"\bNH34A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "date", ["GMT"])),
-    (r"\bNH7[02]A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "none")),
+    (r"\bNH35A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "date", jewels=24, mov_h=5.32, lift=53, accuracy="-20/+40 s/day")),
+    (r"\bNH36A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "day-date", jewels=24, mov_h=5.32, lift=53, accuracy="-20/+40 s/day")),
+    (r"\bNH38A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "none", mov_h=5.32, lift=53, accuracy="-20/+40 s/day")),
+    (r"\bNH34A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "date", ["GMT"], jewels=24, mov_h=5.32, lift=53, accuracy="-20/+40 s/day")),
+    (r"\bNH7[02]A?\b", _c(SEIKO, "Automatic", 21600, 41, True, "none", jewels=24, mov_h=5.32, lift=53, accuracy="-20/+40 s/day")),
     (r"\b4R35\b", _c("Seiko", "Automatic", 21600, 41, True, "date")),
-    (r"\b4R36\b", _c("Seiko", "Automatic", 21600, 41, True, "day-date")),
+    (r"\b4R36\b", _c("Seiko", "Automatic", 21600, 41, True, "day-date", jewels=24, lift=53, accuracy="-35/+45 s/day")),
     (r"\b6R35\b", _c("Seiko", "Automatic", 21600, 70, True, "date")),
     (r"\b6R15\b", _c("Seiko", "Automatic", 21600, 50, True, "date")),
     (r"\b6R54\b", _c("Seiko", "Automatic", 21600, 72, True, "date", ["GMT"])),
@@ -139,36 +140,69 @@ CALIBRES = [
     (r"\b9S65\b", _c("Grand Seiko", "Automatic", 28800, 72, True)),
     (r"\b9SA5\b", _c("Grand Seiko", "Automatic", 36000, 80, True)),
     (r"\b9R65\b", _c("Grand Seiko", "Spring Drive", None, 72, True)),
+    (r"\bVK6[34]A?\b", _c(SEIKO, "Meca-quartz", comps=["Chronograph"], battery=3, mov_h=5.1)),
     (r"\bVK6[1-8]\b", _c(SEIKO, "Meca-quartz", comps=["Chronograph"])),
+    (r"\bVH31A?\b", _c(SEIKO, "Quartz", battery=2, mov_h=3.45)),
     (r"\bVH3[1-3]\b", _c(SEIKO, "Quartz")),
-    (r"\b8215\b|\b8205\b", _c(MIYOTA, "Automatic", 21600, 42, True)),
-    (r"\b8315\b", _c(MIYOTA, "Automatic", 21600, 60, True, "date")),
+    (r"\b8215\b", _c(MIYOTA, "Automatic", 21600, 42, True, "date", jewels=21, mov_h=5.67, lift=49, accuracy="-20/+40 s/day")),
+    (r"\b8205\b", _c(MIYOTA, "Automatic", 21600, 42, True, jewels=21, mov_h=5.67, lift=49, accuracy="-20/+40 s/day")),
+    (r"\b8315\b", _c(MIYOTA, "Automatic", 21600, 60, True, "date", jewels=21, mov_h=5.67, lift=49, accuracy="-20/+40 s/day")),
     (r"\b821A\b", _c(MIYOTA, "Automatic", 21600, 40, True, "date")),
-    (r"\b9015\b", _c(MIYOTA, "Automatic", 28800, 42, True, "date")),
-    (r"\b9039\b", _c(MIYOTA, "Automatic", 28800, 42, True, "none")),
-    (r"\b9075\b", _c(MIYOTA, "Automatic", 28800, 42, True, "date", ["GMT"])),
+    (r"\b9015\b", _c(MIYOTA, "Automatic", 28800, 42, True, "date", jewels=24, mov_h=3.9, accuracy="-10/+30 s/day")),
+    (r"\b9039\b", _c(MIYOTA, "Automatic", 28800, 42, True, "none", jewels=24, mov_h=3.9, accuracy="-10/+30 s/day")),
+    (r"\b9075\b", _c(MIYOTA, "Automatic", 28800, 42, True, "date", ["GMT"], jewels=24, mov_h=4.92, accuracy="-10/+30 s/day")),
     (r"\b90S5\b", _c(MIYOTA, "Automatic", 28800, 42, True, "date")),
+    (r"miyota\D{0,12}2035\b|^2035\b", _c(MIYOTA, "Quartz", battery=3, mov_h=3.15, accuracy="±20 s/month")),
+    (r"\b9122\b", _c(MIYOTA, "Automatic", 28800, 40, True, "date", jewels=26, mov_h=5.52, accuracy="-10/+30 s/day")),
+    (r"miyota\D{0,12}2315\b|^2315\b", _c(MIYOTA, "Quartz", battery=3, mov_h=4.15, accuracy="±20 s/month")),
+    (r"miyota\D{0,12}2305\b|^2305\b", _c(MIYOTA, "Quartz", battery=3, mov_h=4.15, accuracy="±20 s/month")),
+    (r"miyota\D{0,12}2115\b|^2115\b", _c(MIYOTA, "Quartz", battery=3, mov_h=4.15, accuracy="±20 s/month")),
+    (r"miyota\D{0,12}2025\b|^2025\b", _c(MIYOTA, "Quartz", battery=3, mov_h=3.15, accuracy="±20 s/month")),
+    (r"miyota\D{0,12}2036\b|^2036\b", _c(MIYOTA, "Quartz", battery=3, mov_h=3.15, accuracy="±20 s/month")),
+    (r"\b[0O]S20\b", _c(MIYOTA, "Quartz", comps=["Chronograph"], battery=5, mov_h=5.1, accuracy="±20 s/month")),
     (r"miyota\s*(?:cal(?:iber|ibre)?\.?\s*)?(?:1L|2[01]\d\d|2[23]\d\d|6P\d\d|0S\d\d|JS\d\d|FS\d\d|GL\d\d)", _c(MIYOTA, "Quartz")),
-    (r"\b2824(?:-2)?\b", _c(ETA, "Automatic", 28800, 38, True, "date")),
+    (r"(?<!\d)2824(?:-2)?\b", _c(ETA, "Automatic", 28800, 42, True, "date", jewels=25, mov_h=4.6, lift=50)),
     (r"\b2836(?:-2)?\b", _c(ETA, "Automatic", 28800, 38, True, "day-date")),
-    (r"\b2892(?:-A2)?\b", _c(ETA, "Automatic", 28800, 42, True, "date")),
+    (r"(?<!\d)2892(?:[-/ ]?A2)?(?!\d)", _c(ETA, "Automatic", 28800, 50, True, "date", jewels=21, mov_h=3.6, lift=51)),
+    (r"(?<!\d)2893-2(?!\d)", _c(ETA, "Automatic", 28800, 42, True, "date", ["GMT"], jewels=21, mov_h=4.1, lift=51)),
+    (r"(?<!\d)7001(?!\d)", _c(ETA, "Manual", 21600, 42, True, "none", jewels=17, mov_h=2.5)),
     (r"\b2671\b", _c(ETA, "Automatic", 28800, 38, True, "date")),
     (r"\b2804(?:-2)?\b", _c(ETA, "Manual", 28800, 42, True, "none")),
     (r"\b649[78](?:-[12])?\b", _c(ETA + " (Unitas)", "Manual", 18000, 46, True, "none")),
-    (r"\b775[03]\b", _c(ETA + " (Valjoux)", "Automatic", 28800, 42, True, comps=["Chronograph"])),
+    (r"(?<!soprod )(?<!\d)7750(?![\da-z])", _c(ETA + " (Valjoux)", "Automatic", 28800, 54, True, comps=["Chronograph"], jewels=25, mov_h=7.9, lift=49)),
+    (r"(?<!\d)7753(?!\d)", _c(ETA + " (Valjoux)", "Automatic", 28800, 42, True, comps=["Chronograph"])),
     (r"powermatic ?80|\bC07\.?111\b", _c(ETA, "Automatic", 21600, 80, True)),
     (r"\bH-?10\b", _c(ETA, "Automatic", 21600, 80, True)),
     (r"\bSW ?200(?:-1)?\s*b\b", _c(SELLITA, "Automatic", 28800, 41, True, "date")),
-    (r"\bSW ?200(?:-1)?\b", _c(SELLITA, "Automatic", 28800, 38, True, "date")),
+    (r"\bSW ?200-2", _c(SELLITA, "Automatic", 28800, 65, True, "date", jewels=26, mov_h=4.6, lift=50)),
+    (r"\bSW ?200-1\b", _c(SELLITA, "Automatic", 28800, 41, True, "date", jewels=26, mov_h=4.6, lift=50)),
+    # "SW200" alone could be the -1 (41 h typical) or the -2 (65 h): show only the 38 h both guarantee
+    (r"\bSW ?200\b", _c(SELLITA, "Automatic", 28800, 38, True, "date", jewels=26, mov_h=4.6, lift=50)),
     (r"\bSW ?220(?:-1)?\b", _c(SELLITA, "Automatic", 28800, 38, True, "day-date")),
-    (r"\bSW ?210(?:-1)?\b", _c(SELLITA, "Manual", 28800, 42, True, "none")),
-    (r"\bSW ?300(?:-1)?\b", _c(SELLITA, "Automatic", 28800, 42, True, "date")),
+    (r"\bSW ?210(?:-1)?\b", _c(SELLITA, "Manual", 28800, 45, True, "none", mov_h=3.35)),
+    (r"\bSW ?300(?:-1)?\b", _c(SELLITA, "Automatic", 28800, 56, True, "date", jewels=25, mov_h=3.6, lift=51)),
+    (r"\bSW ?330-2\b", _c(SELLITA, "Automatic", 28800, 56, True, "date", ["GMT"], jewels=25, mov_h=4.1)),
     (r"\bSW ?330(?:-[12])?\b", _c(SELLITA, "Automatic", 28800, None, True, "date", ["GMT"])),
-    (r"\bSW ?5[01]0\b", _c(SELLITA, "Automatic", 28800, None, True, comps=["Chronograph"])),
-    (r"soprod\s*P024|\bP024\b", _c("Soprod", "Automatic", 28800, None, True, "date")),
+    (r"\bSW ?500\b", _c(SELLITA, "Automatic", 28800, 62, True, comps=["Chronograph"], jewels=25, mov_h=7.9, lift=50)),
+    (r"\bSW ?510\b", _c(SELLITA, "Automatic", 28800, 62, True, comps=["Chronograph"], jewels=27, mov_h=7.9, lift=50)),
+    (r"soprod\s*P024|\bP024\b", _c("Soprod", "Automatic", 28800, 38, True, "date", jewels=25, mov_h=4.6)),
+    (r"soprod\W{0,3}M100\b", _c("Soprod", "Automatic", 28800, 42, True, "date", jewels=25, mov_h=3.6)),
     (r"soprod", _c("Soprod", None)),
-    (r"\bG100\b|la joux[- ]perret", _c("La Joux-Perret", "Automatic", 28800, 68, True)),
+    (r"\bG100\b", _c("La Joux-Perret", "Automatic", 28800, 68, True, jewels=24, mov_h=4.45)),
+    (r"la joux[- ]perret", _c("La Joux-Perret", None)),
     (r"\bPT5000\b", _c(None, "Automatic", 28800, 38, True, "date")),
+    (r"ronda\s*(?:cal(?:iber|ibre)?\.?\s*)?R\s?1[0-9]{2}", _c("Ronda", "Automatic", 28800, 40, True)),   # Ronda R150: mechanical
+    (r"ronda\D{0,12}515[.-]24\s?-?H\b", _c("Ronda", "Quartz", comps=["GMT"], battery=3.8, jewels=1, mov_h=3.0, accuracy="-10/+20 s/month")),
+    (r"ronda\D{0,12}515\.24(?![\d])", _c("Ronda", "Quartz", battery=3.8, jewels=1, mov_h=3.0, accuracy="-10/+20 s/month")),
+    (r"ronda\D{0,12}515(?![\d.a-z])", _c("Ronda", "Quartz", battery=3.8, jewels=1, mov_h=3.0)),
+    (r"ronda\D{0,12}762(?![\da-z])", _c("Ronda", "Quartz", battery=10, mov_h=2.5)),
+    (r"ronda\D{0,12}763(?![\da-z])", _c("Ronda", "Quartz", battery=3.3, mov_h=2.5)),
+    (r"ronda\D{0,12}751(?![\da-z])", _c("Ronda", "Quartz", battery=7, mov_h=2.5)),
+    (r"ronda\D{0,12}708(?![\d.a-z])", _c("Ronda", "Quartz", battery=5, mov_h=2.98)),
+    (r"ronda\D{0,12}1062(?![\da-z])", _c("Ronda", "Quartz", battery=6, mov_h=1.9, accuracy="-10/+20 s/month")),
+    (r"ronda\D{0,12}1069(?![\da-z])", _c("Ronda", "Quartz", battery=2.1, mov_h=2.3, accuracy="-10/+20 s/month")),
+    (r"ronda\D{0,12}3540\.?D\b", _c("Ronda", "Quartz", comps=["Chronograph"], battery=4.5, jewels=5, mov_h=4.9)),
+    (r"ronda\D{0,12}715(?![a-z0-9])", _c("Ronda", "Quartz", battery=5, mov_h=2.5)),
     (r"ronda", _c("Ronda", "Quartz")),
     (r"seagull|\bST\d{4}\b", _c("Seagull", None)),
     (r"hangzhou", _c("Hangzhou", None)),
@@ -179,9 +213,14 @@ CALIBRES = [
     (r"\b8900\b", _c("Omega", "Automatic", 25200, 60, True, "date")),
     (r"\bMT5602\b", _c("Tudor", "Automatic", 28800, 70, True, "none")),
     (r"\bMT5612\b", _c("Tudor", "Automatic", 28800, 70, True, "date")),
+    (r"\bF6724\b", _c("Orient", "Automatic", 21600, 40, True, "date", jewels=22)),
     (r"\bF6922\b", _c("Orient", "Automatic", 21600, 40, True, "date")),
     (r"\bF6722\b", _c("Orient", "Automatic", 21600, 40, True, "day-date")),
 ]
+
+# calibres whose maker publishes a stop-seconds (hacking) function; anything else stays unknown unless the page says
+HACKS = re.compile(r"NH3\d|NH7\d|[46]R[357]\d|6R[15]\d|8L35|^9[0-9]{3}$|9015|9039|9075|9019|90S[56]|8315|2824|2836|2892|2893|2671|2804|775[03]|9122|"
+                   r"SW ?[2-5]\d0|P024|PT5000|G100|Powermatic|C07|H-?10|3235|3230|3285|8800|8900|MT56", re.I)
 
 # Calibre names distinctive enough to trust when they appear in a product title.
 NAME_CALIBRE = (r"\bNH3[4-9]A?\b|\bNH7[02]A?\b|\b[46]R3[56]\b|\b6R15\b|\b6R54\b|\b8L35\b|\bVH31\b|\bVK6[1-8]\b|"
@@ -232,6 +271,29 @@ def _battery(t):
         if 0.5 <= v <= 20: return v
     return None
 
+def _movement_details(t):
+    """Jewels, movement height, lift angle and rated accuracy as the brand's own page states them."""
+    out = {}
+    m = re.search(r"\b(?:jewels|rubies)(?:\s*count)?\s*[:\-–|]\s*(\d{1,2})\b(?![.,]\d)", t, re.I) \
+        or re.search(r"\bnumber of (?:jewels|rubies)\W{0,4}(\d{1,2})\b", t, re.I) \
+        or re.search(r"(?<![\d.,])(\d{1,2})[ -]?(?:synthetic )?(?:ruby )?(?:jewels?|rubies)\b"
+                     r"(?![- ]?(?:hour|marker|ind[ei]|set\b|on the (?:dial|bezel)|at\b|like))", t, re.I)
+    if m and 1 <= int(m.group(1)) <= 80: out["jewels"] = int(m.group(1))
+    m = re.search(r"\b(?:movement|calib(?:er|re))\s*(?:height|thickness)\W{0,4}(\d(?:[.,]\d{1,2})?)\s*mm", t, re.I)
+    if m:
+        v = float(m.group(1).replace(",", "."))
+        if 1 <= v <= 10: out["mov_h"] = v
+    m = re.search(r"\b(?:lift(?:ing)? angle|angle of lift)\D{0,12}(\d{2})\b", t, re.I)
+    if m and 36 <= int(m.group(1)) <= 60: out["lift"] = int(m.group(1))
+    m = re.search(r"(±|\+\s?/\s?-|[-−–+]\s?(?=\d))\s?(\d{1,2})(?:\s*(?:/|~|to)\s*\+\s?(\d{1,2}))?"
+                  r"\s*(?:s|sec|secs|seconds?)\.?\s*(?:/|per\s+|a\s+)\s?(day|d\b|month|year)", t, re.I)
+    if m:
+        sign, a, b, unit = m.groups()
+        unit = "day" if unit.lower() == "d" else unit.lower()
+        if b and sign.strip() in ("-", "−", "–"): out["accuracy"] = f"-{a}/+{b} s/{unit}"
+        elif not b and (sign == "±" or "/" in sign): out["accuracy"] = f"±{a} s/{unit}"
+    return out
+
 def parse_extra(t, title="", base=None):
     """New fields found in a spec text. Unknown fields are simply left out."""
     base = base or {}
@@ -254,8 +316,12 @@ def parse_extra(t, title="", base=None):
     for key, fn in (("freq", _freq), ("pr", _pr), ("weight", _weight), ("battery", _battery)):
         v = fn(t or "")
         if v is not None: s[key] = v
+    s.update(_movement_details(t or ""))
     if re.search(r"no hand[- ]?wind|cannot be (?:hand|manually)[- ]?wound|non[- ]hand[- ]?wind", low): s["hand_wind"] = False
     elif re.search(r"hand[- ]?wind(?:ing)?|manual(?:ly)?[- ]?wind(?:ing)?|hand[- ]?wound|can be wound by hand", low): s["hand_wind"] = True
+    if re.search(r"no hack|non[- ]hack|(?:does not|doesn't|do not|don't|cannot|can't) hack|without hack|no stop[- ]seconds?", low): s["hacking"] = False
+    elif re.search(r"\bhack(?:ing|s)?\b[- ]*(?:seconds?|second[- ]hand|function|feature|mechanism|movement|device)|(?:seconds?|second[- ]hand) hack|"
+                   r"\bhack(?:ing)?\b[^.\n]{0,30}\bwind|\bwind[^.\n]{0,30}\bhacking\b|stop[- ]seconds?\b|stop second|second[- ]hand stops", low): s["hacking"] = True
     if re.search(r"spring drive", low): s["mov"] = "Spring Drive"
     elif re.search(r"meca[- ]?quartz|mecha[- ]?quartz|mechaquartz", low): s["mov"] = "Meca-quartz"
     elif re.search(r"\bsolar\b|eco[- ]drive|light[- ]powered|solar[- ]powered", both, re.I): s["mov"] = "Solar"
@@ -284,8 +350,8 @@ def derive_na(rec):
     """List the attributes that cannot exist for this watch (and are not already set)."""
     na = set(rec.get("na") or [])
     mov = rec.get("mov")
-    if mov in ("Quartz", "Meca-quartz"): na |= {"pr", "hand_wind", "freq"}
-    if mov == "Solar": na |= {"hand_wind", "freq", "battery"}
+    if mov in ("Quartz", "Meca-quartz"): na |= {"pr", "hand_wind", "freq", "hacking"}
+    if mov == "Solar": na |= {"hand_wind", "freq", "battery", "hacking"}
     if mov in ("Automatic", "Manual", "Kinetic", "Spring Drive"): na.add("battery")
     if mov == "Spring Drive": na.add("freq")
     straps = set(rec.get("strap") or [])
@@ -297,6 +363,13 @@ def derive_na(rec):
 
 def enrich_record(rec):
     """Derive what can be derived. Idempotent; never overwrites a confirmed value."""
+    # values that came from this table are worked out afresh, so a corrected spec replaces the stored one
+    src0 = rec.get("src") or {}
+    old = [k for k, s in src0.items() if str(s).startswith("calibre:")]
+    if old:
+        for k in old: rec.pop(k, None)
+        rec["src"] = {k: s for k, s in src0.items() if k not in old}
+        if not rec["src"]: del rec["src"]
     names = _name_text(rec)
     # a calibre named in the product title ("... NH35 Automatic") when the page didn't state one;
     # skipped when the title names more than one ("NH35/8215" = either movement)
@@ -311,11 +384,13 @@ def enrich_record(rec):
     cal, spec = calibre_for(model)
     if spec:
         src = "calibre:" + cal
-        for k in ("mov_maker", "freq", "pr", "hand_wind"):
+        for k in ("mov_maker", "freq", "pr", "hand_wind", "battery", "jewels", "mov_h", "lift", "accuracy"):
+            if k == "battery" and rec.get("mov") not in (None, "", "Quartz", "Meca-quartz") and spec["mov"] != "Meca-quartz": continue
             _set(rec, k, spec[k], src)
+        if HACKS.search(cal): _set(rec, "hacking", True, src)
         if spec["mov"] and (rec.get("mov") in (None, "") or (rec.get("mov") == "Quartz" and spec["mov"] == "Meca-quartz")):
             rec["mov"] = spec["mov"]; rec.setdefault("src", {})["mov"] = src
-        if spec["_date"] == "none": _set(rec, "date_fn", "No date", src)
+        if spec["_date"] == "none" and not {"Date", "Day"} & set(rec.get("comps") or []): _set(rec, "date_fn", "No date", src)
         elif spec["_date"] and "Date" in (rec.get("comps") or []):        # calibre has a date and the page mentions one
             _set(rec, "date_fn", "Day-date" if spec["_date"] == "day-date" and "Day" in rec["comps"] else "Date")
         for c in spec["_comps"]:

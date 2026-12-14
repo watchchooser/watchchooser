@@ -36,8 +36,8 @@
   return tpl.replace(/\{url_enc\}/g, encodeURIComponent(url)).replace(/\{url\}/g, url).replace(/\{path\}/g, path);
  }
  /** The maker link for a watch: {href, aff} where aff = true when it goes through an affiliate program. */
- function makerUrl(w) {
-  const url = w && w.url;
+ function makerUrl(w, override) {
+  const url = override || (w && w.url);
   if (!url) return {href: url, aff: false};
   const rule = (A.brands || {})[w.brand] || (demo ? {params: {ref: "DEMO"}} : null);
   if (!rule) return {href: url, aff: false};
@@ -53,8 +53,8 @@
  }
  const relFor = aff => aff ? "sponsored noopener" : "noopener";
  /** Ready-made attributes for an <a> to the maker: href, target and rel. */
- function makerAttrs(w) {
-  const m = makerUrl(w);
+ function makerAttrs(w, url) {
+  const m = makerUrl(w, url);
   return `href="${esc(m.href)}" target="_blank" rel="${relFor(m.aff)}"` + (m.aff ? ' data-aff="1"' : "");
  }
  const query = w => [w.brand, String(w.name || "").replace(new RegExp("^" + String(w.brand || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*", "i"), "")].join(" ").replace(/\s+/g, " ").trim();
@@ -73,7 +73,7 @@
   const aff = makerUrl(w).aff;
   if (!rs.length && !aff) return "";
   return (rs.length ? `<div class="wcm-buy"><span>Also available at</span>${rs.map(r => `<a href="${esc(r.href)}" target="_blank" rel="sponsored noopener">${esc(r.name)} →</a>`).join("")}</div>` : "")
-   + `<p class="wcm-disc">${esc(disclosure())} <a href="/privacy/">Disclosures</a></p>`;
+   + `<p class="wcm-disc">${esc(disclosure())} <a href="/disclosure/">Disclosures</a></p>`;
  }
 
  // ---- ads -----------------------------------------------------------------------------------------------

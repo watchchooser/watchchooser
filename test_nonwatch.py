@@ -33,3 +33,82 @@ def test_price_far_below_brand_marks_bare_strap_names():
     ws = [W(f"Model {i}", brand="Pricey", price=800.0, size=40.0) for i in range(6)] + [W("Black Rubber Adventure", brand="Pricey", price=90.0)]
     kept, removed = N.filter_watches(ws)
     assert [w["name"] for w, _ in removed] == ["Black Rubber Adventure"] and len(kept) == 6
+
+
+def test_lifestyle_goods_are_not_watches():
+    from nonwatch import reason
+    for n in ["1 1/2\" Canfield Belt - Bourbon", "Belle Clutch - Sapphire", ".25 Carat Diamond Coin Edge Stud Earrings",
+              "Runwell Watch Pendant Necklace - White", "8 Slot Watch Collector's Box - Oak / Tan", "Watch Garage 10 Slot Watch Case",
+              "Large Hard Ruled Journal", "Hotel 8oz Scented Candle", "14\" Runwell Clock", "Canfield ID Card Holder - Black",
+              "Detroit Graphic T Shirt", "Octagonal Inlay Signet Ring Petoskey", "Bixby Phone Crossbody - Merlot", "2 Port Power Supply - Sapphire"]:
+        assert reason({"name": n, "brand": "Shinola", "mov": "Quartz"}), n
+    for n in ["Runabout Watch - Emerald", "Bike Lock Watch - Silver", "Gilda Radner Runabout Watch - Red Jasper",
+              "Bedrock Chronograph Watch", "Mad 2 O'Clock", "Montre N°3 Douz - Noir Mat", "Melting Clock - ABS Gold Color Case - White Dial",
+              "Bourbon Charm", "Diamond Derby Watch - Silver + Gold Bracelet", "Pocket Watch with Chain"]:
+        assert reason({"name": n, "brand": "X", "price": 89.0}) is None, n
+
+
+def test_store_category():
+    from nonwatch import reason
+    assert reason({"name": "Canfield Classic", "product_type": "Leather Goods"})
+    assert reason({"name": "Coin Edge Hoop", "product_type": "Jewelry"})
+    assert reason({"name": "Runwell 41mm", "product_type": "Watches"}) is None
+    assert reason({"name": "Runwell", "product_type": "Bags", "size": 41}) is None     # a case size wins
+    assert reason({"name": "Runwell", "product_type": "Watch Straps"})                  # a straps-only category
+    assert reason({"name": "Runwell", "product_type": "Watch Accessories & Watches"}) is None
+
+
+def test_reported_non_watches():
+    """Listings reported as not watches (Dec 2026)."""
+    bad = [W("Green nato strap / steel buckle for Tube watch T40", price=50.0, lug=20.0),
+           W("The Titan - Black/Red Plaid Long Sleeve", price=89.0),
+           W("Evolvens® Travel Holder", product_type="watch case"),
+           W("Cognac", image_url="https://perun.watch/wp-content/uploads/2026/09/strap-cognac.webp"),
+           W("Rippl Coffee Cup | 12oz 340ML | Grey or Green", product_type="Coffee Cup", mov="Solar"),
+           W("Set of Four Kennett Black Watch Travel Cases", product_type="Travel Cases", mov="Solar"),
+           W("Kennett 6 Watch Hexagon Case - Black & Green PU Leather", product_type="Watch Roll", mov="Solar"),
+           W("Timex Apple Watch® Band (38mm - 41mm)", size=38.0),
+           W("Doppel Uhrenbeweger Navy"), W("Correa de piel color negro"), W("PILOT13 Blue - ARTISAN CRAFTED", brand="Corrigia"),
+           W("Forte (Black/Black Polarized)", product_type="Nylon Sunglasses"), W("Adina Watch PU band to suit Model NK129"),
+           W("Coromandel Watch Co. 20mm Premium FKM Rubber Strap – Black"), W("Watch case 3, for three watches"), W("WMT – Woodbox")]
+    missed = [w["name"] for w in bad if not N.reason(w)]
+    assert not missed, missed
+
+def test_watches_near_the_new_rules_are_kept():
+    ok = [W("Corrigia01 Bronze S-Blue Ref.608-613-576-577", brand="Corrigia", price=8900.0), W("TORCH LIMITED EDITION – NEW", price=3490.0),
+          W("Moon Grey (VESTERHAV 38mm)", size=38.0, product_type="Mens watch straps"), W("Bloc Large Silver", product_type="Leather Band"),
+          W("Dark Matter Interchangeable Automatic Watch Head", product_type="Watch Accessories"),
+          W("Field Watch with leather pouch"), W("Cartel (Mint Houndstooth/Black Leather) Watch", product_type="Accessory")]
+    wrong = [(w["name"], N.reason(w)) for w in ok if N.reason(w)]
+    assert not wrong, wrong
+
+
+def test_second_audit():
+    bad = ["Breach XL - Matte Black - Red Sunset Polarized ANSI Z87+", "Monaco (Blue/Black) - Lightweight", "B1 – #7 Shiro Nakai Baseball Glove Leather",
+           "BR-05 Boucle déployante en or rose", "Boucle titane grade 1", "Ladies Vitality Ladekabel", "Crown Repair", "TSAR BOMBA Payment Link",
+           "Green Travel Box", "Watch Care Kit", "Wooden Band Compatible with Apple Watch", "Bronze Watch Crown and Spring Kit Set for AD2104", "SAV - Sapphire Glass Replacement", "The Titan - White Short Sleeve", "Lederetui"]
+    assert not [n for n in bad if not N.reason(W(n))]
+    ok = ["Singularity Series: Rasengan.006 -Sapphire glass", "PROFESSIONAL 500 BLACK EDITION | NEOPREN-ARMBAND", "Archimede Pilot 42 jetzt kaufen",
+          "ICON LEGEND G.M.T. bracciale 3-link", "Classic Vegan", "Forest Service Edition Ranger"]
+    assert not [(n, N.reason(W(n))) for n in ok if N.reason(W(n))]
+
+
+def test_smartwatch_band_in_german_is_not_a_watch():
+    # Waidzeit sells 'Smartwatch Uhrenband' (a band for smartwatches) with a case size scraped from the product text
+    w = {"brand": "Waidzeit", "name": "Smartwatch Uhrenband aus Merino-Loden Grasgrün, Moosgrün & Schwarz", "size": 40.0}
+    assert N.reason(w)
+
+
+def test_goods_that_are_not_watches_and_names_that_only_sound_like_it():
+    goods = ["MoriMori Minimo: LED Lantern Light with Motion Sensor", "Coastline Ship's Barometer", "Retro Metal Eyeglass Frames",
+             "Frame", "Watch Service", "Navigator Compass", "Portefeuille Diplomate"]
+    for name in goods:
+        assert N.reason({"brand": "X", "name": name, "size": 41}), name
+    for name in ["BR 01 Compass", "Jack-O-Lantern Edition Watch", "Mixtape Green Lantern | Spring Edition", "Frame Automatic", "General Service Watch"]:
+        assert not N.reason({"brand": "X", "name": name, "size": 41}), name
+
+
+def test_spanish_straps_and_ring_boxes():
+    for name in ["Correa | Apple Watch | Teca", "Estuche | Anillo de Compromiso | Nogal"]:
+        assert N.reason({"brand": "Agavus", "name": name, "size": 30.0}), name
+    assert not N.reason({"brand": "Agavus", "name": "Línea Agavia | 44mm | Caoba | Carátula Ébano", "size": 44.0})
