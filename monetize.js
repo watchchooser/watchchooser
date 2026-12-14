@@ -21,6 +21,8 @@
   if (q === "0") localStorage.removeItem("wcm-demo");
   demo = localStorage.getItem("wcm-demo") === "1";
  } catch (e) { demo = /[?&]wcmdemo=1/.test(location.search) }
+ // test previews (any host except the live site) always show sponsors, affiliate tags and placeholder ads; ?wcmdemo=0 turns it off
+ try { if (!/^(www\.)?watchchooser\.com$|^watchchooser\.pages\.dev$|^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem("wcm-demo") !== "0") demo = true } catch (e) {}
 
  // ---- featured brands -----------------------------------------------------------------------------------
  const today = new Date().toISOString().slice(0, 10);

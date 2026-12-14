@@ -336,11 +336,12 @@ function render(){let r=W.filter(ok);const s=$("sort").value;
   const pos=new Map(r.map((w,i)=>[w,i]));r.sort((a,b)=>hit(a.brand)-hit(b.brand)||n[b.brand]-n[a.brand]||a.brand.localeCompare(b.brand)||pos.get(a)-pos.get(b))}
  const nf=activeFilters();$("fcount").textContent=nf?String(nf):"";$("clearTop").hidden=!nf;
  if(!$("fdone")){const b=document.createElement("button");b.type="button";b.id="fdone";b.className="fdone";b.addEventListener("click",()=>{setPanel(false);$("count").scrollIntoView({block:"start"})});$("f").after(b)}
+ if(M&&M.slotOn("sidebar")&&!$("sideAd")){const d=document.createElement("div");d.id="sideAd";d.innerHTML=M.adHTML("sidebar","side");$("f").appendChild(d)}
  $("fdone").textContent="Show "+r.length.toLocaleString()+" watches";
  SHOWN=r.slice(0,SHOW);$("count").textContent=r.length+" of "+W.length+" watches"+(r.length>SHOW?" (showing the first "+SHOW+")":"");
  const bn={};if(grouped)r.forEach(w=>{bn[w.brand]=(bn[w.brand]||0)+1});
  $("feat").innerHTML=M?M.featuredStrip(W,r):"";
- $("grid").innerHTML=r.length?SHOWN.map((w,k)=>(grouped&&(k===0||SHOWN[k-1].brand!==w.brand)?`<h2 class="grp">${esc(w.brand)}<small>${bn[w.brand]} match${bn[w.brand]>1?"es":""}</small></h2>`:"")+cardHTML(w,k)).join("")+(r.length>SHOW?`<div class="mo"><button type="button" id="moreBtn">Show ${Math.min(PAGE,r.length-SHOW)} more (${r.length-SHOW} left)</button></div>`:""):`<div class="none">No watches match. Try loosening a filter.</div>`;writeParams()}
+ $("grid").innerHTML=r.length?SHOWN.map((w,k)=>(M&&k>0&&k%M.gridEvery===0&&k/M.gridEvery<=3?M.adHTML("grid","row"):"")+(grouped&&(k===0||SHOWN[k-1].brand!==w.brand)?`<h2 class="grp">${esc(w.brand)}<small>${bn[w.brand]} match${bn[w.brand]>1?"es":""}</small></h2>`:"")+cardHTML(w,k)).join("")+(r.length>SHOW?`<div class="mo"><button type="button" id="moreBtn">Show ${Math.min(PAGE,r.length-SHOW)} more (${r.length-SHOW} left)</button></div>`:""):`<div class="none">No watches match. Try loosening a filter.</div>`;writeParams()}
 function syncCmpButtons(){const ids=WC.cmpGet();document.querySelectorAll(".cmpb").forEach(b=>{const on=ids.includes(b.dataset.cmp);b.setAttribute("aria-pressed",on);b.textContent=on?"✓ Comparing":"+ Compare"})}
 document.addEventListener("compare-change",syncCmpButtons);
 $("grid").addEventListener("click",e=>{if(e.target.id==="moreBtn"){SHOW+=PAGE;render();return}const cb=e.target.closest(".cmpb");if(cb){WC.cmpToggle(cb.dataset.cmp);return}const b=e.target.closest(".sw");if(!b)return;

@@ -663,6 +663,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
             f'<section class="specs" aria-labelledby="fs"><h2 id="fs">Full Specifications</h2><div class="cols"><div>' + "".join(table(g) for g in groups[:3]) + "</div><div>" + "".join(table(g) for g in groups[3:]) + "</div></div>"
             '<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet · <span class="st-na">N/A</span> = doesn\'t apply to this watch · '
             '<sup class="srcm">c</sup> from the movement calibre\'s published spec · <sup class="srcm">✓</sup> community-corrected · <sup class="srcm">†</sup> from a review or reference site</p></section>'
+            + '<div data-wcm-ad="watch"></div>'
             + (f'<section><h2>More From {esc(w["brand"])}</h2><div class="grid">' + "".join(card(x) for x in same) + f'</div><p><a href="{esc(bpath)}">All {esc(w["brand"])} watches →</a></p></section>' if same else "")
             + (f'<section><h2>Similar Watches from Other Brands</h2><div class="grid">' + "".join(card(x) for x in other) + "</div></section>" if other else "")
             + "</main>")
@@ -772,7 +773,7 @@ def brand_page(b, path, ws_pages, ws_all, site, related=(), norms=None):
             + f'<div class="grid">{"".join(card(w, i < 4, True) for i, w in enumerate(top))}</div>{table}'
             + (f'<section><h2>Related Brands</h2><p class="pills">' + "".join(f'<a href="{esc(u)}">{esc(brand_short(n))}</a>' for n, u in related) + "</p></section>" if related else "")
             + (f'<p class="note">{more:,} more {esc(b)} listing{"s" if more != 1 else ""} with fewer published specs can be filtered in the <a href="/">watch finder</a>.</p>' if more > 0 else "")
-            + "</main>")
+            + '<div data-wcm-ad="list"></div></main>')
     title = f"{bs} Watches: Specs, Sizes & Prices"
     desc = f"Compare {len(ws_all):,} {bs} watches by case size, thickness, lug-to-lug, movement and price." + (f" {b} is based in {country}." if country else "")
     crumbs = [("Home", "/"), ("Brands", "/brands/"), (b, path)]
