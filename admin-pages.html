@@ -77,6 +77,8 @@ function toMd(main){
   if(/^H[2-4]$/.test(t)){out.push("#".repeat(+t[1])+" "+inl(el).trim());continue}
   if(t==="UL"||t==="OL"){out.push([...el.children].map((li,i)=>(t==="UL"?"- ":(i+1)+". ")+inl(li).trim()).join("\n"));continue}
   if(t==="SCRIPT"||t==="STYLE")continue;
+  if(t==="FORM"||(t==="P"&&el.querySelector("#fb-addr")))break;        // the feedback form and its email line stay as built
+  if(t==="TABLE"){out.push([...el.rows].map((r,ri)=>"| "+[...r.cells].map(c=>inl(c).trim()).join(" | ")+" |"+(ri===0&&r.parentNode.tagName==="THEAD"?"\n|"+[...r.cells].map(()=>"---").join("|")+"|":"")).join("\n"));continue}
   const s=inl(el).trim();if(s)out.push(s)}
  return {title,body:out.join("\n\n")};
 }
@@ -94,7 +96,7 @@ async function load(){PAGES=(await api()).pages;drawPick()}
 $("pick").onclick=e=>{const b=e.target.closest("button");if(b)open(b.dataset.p)};
 $("ed").addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const f=$("f"),err=f.querySelector(".err");err.textContent="";
  try{if(b.dataset.a==="preview"){const j=await api({action:"preview",title:f.querySelector("[name=title]").value,body:f.querySelector("[name=body]").value});const pv=f.querySelector(".pv");pv.innerHTML=j.html;pv.hidden=false;pv.scrollIntoView({behavior:"smooth"})}
-  if(b.dataset.a==="reset"){if(!confirm("Undo all your edits to this page and go back to the original text?"))return;await api({action:"reset",path:CUR});await load();open(CUR)}}
+  if(b.dataset.a==="reset"){await api({action:"reset",path:CUR});await load();open(CUR)}}
  catch(x){err.textContent=x.message}});
 $("ed").addEventListener("submit",async e=>{e.preventDefault();const f=$("f"),err=f.querySelector(".err"),btn=f.querySelector("[type=submit]");err.textContent="";btn.disabled=true;
  try{await api({action:"save",path:CUR,title:f.querySelector("[name=title]").value,body:f.querySelector("[name=body]").value});await load();btn.disabled=false;err.textContent="";const s=document.createElement("span");s.className="hint";s.textContent="Saved. It's on the site now.";btn.after(s);setTimeout(()=>s.remove(),4000)}

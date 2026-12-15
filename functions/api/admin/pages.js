@@ -15,7 +15,7 @@ export async function onRequestGet({ env }) {
 export async function onRequestPost({ request, env }) {
   let b; try { b = await request.json() } catch { return json({ error: "Bad request" }, 400) }
   try {
-    if (b.action === "preview") return json({ html: mainHTML(cleanPage(b)) });
+    if (b.action === "preview") return json({ html: mainHTML(cleanPage(b)) + "</main>" });
     if (!EDITABLE.some(([p]) => p === b.path)) return json({ error: "That page can't be edited here" }, 400);
     if (b.action === "reset") { await env.DB.prepare("DELETE FROM site_pages WHERE path = ?").bind(b.path).run(); return json({ ok: true }) }
     if (b.action !== "save") return json({ error: "Unknown action" }, 400);
