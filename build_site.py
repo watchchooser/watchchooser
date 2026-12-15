@@ -10,6 +10,7 @@ from specs_ext import enrich_record
 import editorial
 import seo_build
 import nonwatch
+import monetize_build
 import variants
 import models
 import review
@@ -160,6 +161,7 @@ def main(dist="dist"):
         shutil.copy("admin-nav.js", dist / "admin" / "nav.js")
     audit.report(watches, fixes, held, dist)          # what is still inconsistent: /admin and the Actions run summary
     seo_build.build(dist, watches, ledger_path=seo_build.LEDGER)   # static pages; also sets w["p"], the watch's own page
+    monetize_build.build(dist, watches)               # monetize.js (+ config), /advertise/
     bust_cache(dist)                                   # new code reaches browsers that cached the old files
     gaps = pictures.missing(watches)                   # watches and colourways without a picture: /admin/pictures
     (dist / "pictures-built.txt").write_text(pictures.load_marker())       # which "Publish pictures" request this build answers (pictures-sync.yml)

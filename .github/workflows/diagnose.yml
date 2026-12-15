@@ -1,47 +1,36 @@
 name: Diagnose empty brands
-# Finds out why brands produced no watches (blocked, JavaScript-only, no sitemap, no size in the text, ...).
-# Polite: robots.txt honoured, one request per second per site. Writes diagnosis.json and prints a summary.
 on:
   workflow_dispatch:
-    inputs:
-      brands:
-        description: 'Only these brands (comma-separated, blank = every brand with no watches)'
-        required: false
-        default: ''
-      mode:
-        description: 'all = why brands are empty; feeds = for brands with a working feed, why products were dropped (needs diagnosis.json)'
-        required: false
-        default: 'all'
-      workers:
-        description: 'Brands checked at the same time'
-        required: false
-        default: '12'
-
 jobs:
-  diagnose:
+  deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    permissions:
-      contents: write
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: monetization-preview-deploy
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: requirements.txt
-      - run: pip install -r requirements.txt
-      - name: Diagnose
-        if: ${{ inputs.mode != 'feeds' }}
-        run: python3 diagnose.py --brands "${{ inputs.brands }}" --workers "${{ inputs.workers }}"
-      - name: Diagnose feed brands (why were their products dropped?)
-        if: ${{ inputs.mode == 'feeds' }}
-        run: python3 diagnose_feeds.py --workers "${{ inputs.workers }}"
-      - name: Commit diagnosis.json
+      - run: pip install -q -r requirements.txt
+      - name: Fetch the admin's decisions on held listings
+        continue-on-error: true          # site down or first deploy: build without them (nothing published is lost; it shows via the API)
         run: |
-          git config user.name "scraper-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add diagnosis.json diagnosis_feeds.json 2>/dev/null || true
-          git commit -m "Diagnosis of empty brands $(date -u +%Y-%m-%dT%H:%M:%SZ)" || { echo "nothing changed"; exit 0; }
-          for i in 1 2 3 4 5; do git push origin HEAD:main && exit 0; git fetch origin main; git rebase -X theirs origin/main; sleep $((i*5)); done
-          exit 1
+          curl -fsS --max-time 30 https://watchchooser.com/api/overrides -o /tmp/o.json && python3 -c "
+          import json; L = json.load(open('/tmp/o.json')).get('listings') or {}
+          json.dump({'published': [w['id'] for w in L.get('published', [])], 'removed': L.get('removed', [])}, open('listing_decisions.json', 'w'))
+          print(len(L.get('published', [])), 'published,', len(L.get('removed', [])), 'removed')"
+          python3 -c "
+          import json; I = json.load(open('/tmp/o.json')).get('images') or []
+          json.dump(I, open('image_links.json', 'w'))
+          print(len(I), 'pictures added by the admin')"
+      - name: Build dist/
+        run: python3 build_site.py
+      - name: Publish as the monetization preview only
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 523d5d017f1fe10a6e9a9b043dd37e4d
+          command: pages deploy dist --project-name=watchchooser --branch=monetization

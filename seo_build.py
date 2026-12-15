@@ -78,6 +78,8 @@ def robots_txt():
             "# Search engines are welcome. AI-training, bulk-data and SEO-tool crawlers are not.\n"
             "# The catalogue is a curated, hand-reviewed dataset; please do not copy it in bulk.\n\n"
             + groups +
+            # AdSense's crawler reads every page an ad can appear on (including watch.html?id=...) to pick relevant ads
+            "User-agent: Mediapartners-Google\nDisallow: /admin\nDisallow: /api/\n\n"
             "User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /_wdata/\nDisallow: /_tpl/\nDisallow: /*?\nDisallow: /*.json$\n\n"
             f"Sitemap: {SITE}/sitemap.xml\n")
 
@@ -415,7 +417,7 @@ def page(path, title, desc, body, crumbs=None, jsonld=(), noindex=False, og_imag
         head.append(ADS_SCRIPT)
     lds = list(jsonld) + ([crumbs_ld(crumbs)] if crumbs else [])
     return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            + "\n".join(head) + '\n<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="stylesheet" href="/site.css">\n<link rel="stylesheet" href="/theme.css">\n' + "".join(ld(x) for x in lds) + scripts + '<script src="/analytics.js" defer></script>' + "</head><body>\n" + NAV
+            + "\n".join(head) + '\n<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="stylesheet" href="/site.css">\n<link rel="stylesheet" href="/theme.css">\n' + "".join(ld(x) for x in lds) + scripts + '<script src="/analytics.js" defer></script><script src="/monetize.js" defer></script>' + "</head><body>\n" + NAV
             + (crumbs_html(crumbs) if crumbs else "") + "\n" + body + "\n" + FOOT + "\n</body></html>\n")
 
 def blog_templates(dist):
@@ -721,6 +723,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
             f'<section class="specs" aria-labelledby="fs"><h2 id="fs">Full Specifications</h2><div class="cols"><div>' + "".join(table(g) for g in groups[:3]) + "</div><div>" + "".join(table(g) for g in groups[3:]) + "</div></div>"
             '<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet · <span class="st-na">N/A</span> = doesn\'t apply to this watch · '
             '<sup class="srcm">c</sup> from the movement calibre\'s published spec · <sup class="srcm">✓</sup> community-corrected · <sup class="srcm">†</sup> from a review or reference site</p></section>'
+            + '<div data-wcm-ad="watch"></div>'
             + (f'<section><h2>More From {esc(w["brand"])}</h2><div class="grid">' + "".join(card(x) for x in same) + f'</div><p><a href="{esc(bpath)}">All {esc(w["brand"])} watches →</a></p></section>' if same else "")
             + (f'<section><h2>Similar Watches from Other Brands</h2><div class="grid">' + "".join(card(x) for x in other) + "</div></section>" if other else "")
             + "</main>")
@@ -830,7 +833,7 @@ def brand_page(b, path, ws_pages, ws_all, site, related=(), norms=None):
             + f'{listing(top + [w for w in ws_pages if w not in top], True)}<script src="/listing.js" defer></script>{table}'
             + (f'<section><h2>Related Brands</h2><p class="pills">' + "".join(f'<a href="{esc(u)}">{esc(brand_short(n))}</a>' for n, u in related) + "</p></section>" if related else "")
             + (f'<p class="note">{more:,} more {esc(b)} listing{"s" if more != 1 else ""} with fewer published specs can be filtered in the <a href="/">watch finder</a>.</p>' if more > 0 else "")
-            + "</main>")
+            + '<div data-wcm-ad="list"></div></main>')
     title = f"{bs} Watches: Specs, Sizes & Prices"
     desc = f"Compare {len(ws_all):,} {bs} watches by case size, thickness, lug-to-lug, movement and price." + (f" {b} is based in {country}." if country else "")
     crumbs = [("Home", "/"), ("Brands", "/brands/"), (b, path)]

@@ -4,6 +4,7 @@
 <title>Watch Chooser</title>
 <meta name="robots" content="noindex,follow">
 <script src="fields.js"></script>
+<script src="monetize.js"></script>
 <style>
 :root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141311;--card:#1e1c19;--ink:#f1ede4;--mut:#a29c8f;--line:#322f2a;--acc:#d9a45b;--chip:#2a2723}}
@@ -96,10 +97,10 @@ function renderWatch(w){
 <div><div class="sp">${["country","size","case_width","case_length","l2l","thick","lug","mat","mov","wr"].filter(k=>!(WC.OPTIONAL.includes(k)&&WC.state(w,k)==="unknown")).map(k=>`<span>${WC.BY_KEY[k].label}</span><b>${WC.cell(w,k)}</b>`).join("")}</div>
 <div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}</div>
 <div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false"></button><button type="button" id="fixBtn">Suggest a correction</button></div>
-<a class="maker" href="${esc(link())}" target="_blank" rel="noopener">View on maker's site →</a>${(w.offers||[]).filter(o=>o.url&&o.price).length?`<ul class="offers"><li class="oh">Also sold at</li>${w.offers.filter(o=>o.url&&o.price).map(o=>`<li><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.store)}</a> ${o.from?"from ":""}${priceStr({currency:o.currency},o.price)}</li>`).join("")}</ul>`:""}</div>
+<a class="maker" ${window.WCM?WCM.makerAttrs(w,link()):`href="${esc(link())}" target="_blank" rel="noopener"`}>View on maker's site →</a>${window.WCM?WCM.buyBlock(w):""}${(w.offers||[]).filter(o=>o.url&&o.price).length?`<ul class="offers"><li class="oh">Also sold at</li>${w.offers.filter(o=>o.url&&o.price).map(o=>`<li><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.store)}</a> ${o.from?"from ":""}${priceStr({currency:o.currency},o.price)}</li>`).join("")}</ul>`:""}</div>
 <section class="specs" aria-label="Full specifications">${specSheet(w)}
-<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet &nbsp;·&nbsp; <span class="st-na">N/A</span> = doesn't apply to this watch &nbsp;·&nbsp; <sup class="srcm">c</sup> from the movement calibre's published spec &nbsp;·&nbsp; <sup class="srcm">✓</sup> community-corrected &nbsp;·&nbsp; <sup class="srcm">†</sup> from a review or reference site (hover for the source)</p>${WC.attribution(w)}</section>
-</main>`;
+<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet &nbsp;·&nbsp; <span class="st-na">N/A</span> = doesn't apply to this watch &nbsp;·&nbsp; <sup class="srcm">c</sup> from the movement calibre's published spec &nbsp;·&nbsp; <sup class="srcm">✓</sup> community-corrected &nbsp;·&nbsp; <sup class="srcm">†</sup> from a review or reference site (hover for the source)</p>${WC.attribution(w)}${window.WCM?WCM.adHTML("watch"):""}</section>${window.WCM?WCM.adHTML("watch"):""}
+</main>`;if(window.WCM)WCM.fillAds();
  const cb=document.getElementById("cmpBtn");
  const syncCmp=()=>{const on=WC.cmpGet().includes(w.id);cb.setAttribute("aria-pressed",on);cb.textContent=on?"✓ In compare list":"+ Add to compare"};
  syncCmp();document.addEventListener("compare-change",syncCmp);
