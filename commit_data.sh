@@ -5,7 +5,7 @@ set -euo pipefail
 msg="$1"
 git config user.name "scraper-bot"
 git config user.email "actions@users.noreply.github.com"
-git add -A -- watches.json 'watches-*.json' images/ skipped.txt
+git add -A -- watches.json 'watches-*.json' images/ skipped.txt stock_events.json
 git commit -m "$msg" || { echo "nothing changed"; exit 0; }
 for attempt in 1 2 3 4 5; do
   if git push origin HEAD:main; then exit 0; fi

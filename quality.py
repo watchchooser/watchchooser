@@ -180,6 +180,33 @@ def strip_brand_anywhere(name, brand):
     out = re.sub(pat, "", name or "", flags=re.I)
     return re.sub(r"\s+", " ", out).strip(_BRAND_SEP) or name
 
+_STUFF = re.compile(r"\s+(?:men'?s?|man|male|women'?s?|ladies|unisex|luxury|fashion(?:able)?|mechanical|automatic|wristwatch(?:es)?|watch(?:es)?|"
+                    r"sapphire|sunburst|sports?|business|diver|waterproof|stainless|dress|retro|new)\b.*$", re.I)
+_CODE = re.compile(r"\b([A-Z]{1,4}-?\d{2,4}(?:-[A-Z0-9]{1,5})?)\b")
+_SIZE = re.compile(r"\b(\d{2}(?:\.\d)?)\s?mm\b", re.I)
+
+def shorten_stuffed(name, brand=""):
+    """Marketplace-style titles ('Proxima PX1747 39mm Men Mechanical Watches C3 BGW9 Sunburst Dial ... 10Bar Waterproof') become the model:
+    the product code and size when there is one, else the words before the first keyword. Only names over 70 characters are touched."""
+    if len(name) <= 70: return name
+    n = re.sub(r"^(?:(?:19|20)\d\d\s+)?(?:new\s+)?", "", strip_brand_anywhere(name, brand) if brand else name, flags=re.I).strip(" -–:,")
+    m = _CODE.search(n[:40])
+    if m:
+        z = _SIZE.search(n)
+        return f"{m.group(1)} {z.group(1)}mm" if z else m.group(1)
+    cut = _STUFF.sub("", n).strip(" -–:,")
+    if len(cut) < 4: cut = n
+    if len(cut) > 50: cut = cut[:50].rsplit(" ", 1)[0]
+    return cut
+
+def shorten(w):
+    """Shorten a keyword-stuffed name in place (run after the maker-specific naming rules)."""
+    short = shorten_stuffed(w.get("name") or "", w.get("brand") or "")
+    if short != w.get("name") and len(short) >= 3:
+        w.setdefault("listing_title", w["name"])
+        w.setdefault("_fixes", []).append(("name", w["name"], short, "keyword-stuffed title shortened to the model"))
+        w["name"] = short
+
 def clean(w):
     """Tidy the product name in place. The shop's own title stays in `listing_title` when it differs.
     A name that is only the brand ('Tourby Watches', 'GoS watches': the shop's page title, not the product's) is

@@ -46,24 +46,25 @@ main{margin-top:12px;margin-bottom:60px;display:flex;flex-direction:column;gap:1
  <button type="button" data-t="watches" aria-pressed="true">No picture at all <span id="n-watches"></span></button>
  <button type="button" data-t="colourways" aria-pressed="false">Colourways without their own <span id="n-colourways"></span></button>
  <button type="button" data-t="added" aria-pressed="false">Added <span id="n-added"></span></button>
+ <button type="button" data-t="asis" aria-pressed="false">Published as is <span id="n-asis"></span></button>
 </nav>
 <div class="filters" id="filters"><select id="brand" aria-label="Brand"><option value="">All brands</option></select><input id="q" type="search" placeholder="Search name" aria-label="Search"></div>
 <main id="list"><div class="none">Loading…</div></main>
 <script src="/admin/nav.js"></script>
 <script>
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let GAPS=[], SAVED=[], TAB="watches", SHOWN=20, PUBLISHED=null, ASKED=false;
+let GAPS=[], SAVED=[], ASIS=[], TAB="watches", SHOWN=20, PUBLISHED=null, ASKED=false;
 const key=(id,v)=>id+"|"+(v||"");
 async function load(){
   const [g,s]=await Promise.all([fetch("/admin/missing-pictures.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).catch(()=>[]),
     fetch("/api/admin/pictures",{cache:"no-store"}).then(r=>r.json()).catch(()=>({links:[]}))]);
-  GAPS=g; SAVED=s.links||[]; PUBLISHED=s.publish||null;
+  GAPS=g; SAVED=s.links||[]; ASIS=s.asis||[]; PUBLISHED=s.publish||null;
   const brands=[...new Set(GAPS.map(x=>x.brand))].sort();
   $("#brand").innerHTML='<option value="">All brands</option>'+brands.map(b=>`<option>${esc(b)}</option>`).join("");
   render();
 }
 function groups(kind){
-  const done=new Set(SAVED.map(l=>key(l.watch_id,l.variant)));
+  const done=new Set(SAVED.concat(ASIS).map(l=>key(l.watch_id,l.variant)));
   const m=new Map(), bq=$("#brand").value, q=$("#q").value.trim().toLowerCase();
   for(const x of GAPS){
     if(done.has(key(x.id,x.v))) continue;
@@ -87,22 +88,28 @@ $("#pub").addEventListener("click",async e=>{
 });
 function render(){
   pubBox();
-  const done=new Set(SAVED.map(l=>key(l.watch_id,l.variant)));
+  const done=new Set(SAVED.concat(ASIS).map(l=>key(l.watch_id,l.variant)));
   $("#n-watches").textContent="("+new Set(GAPS.filter(x=>x.v===""&&!done.has(key(x.id,x.v))).map(x=>x.id)).size+")";
   $("#n-colourways").textContent="("+GAPS.filter(x=>x.v!==""&&!done.has(key(x.id,x.v))).length+")";
   $("#n-added").textContent="("+SAVED.length+")";
+  $("#n-asis").textContent="("+ASIS.length+")";
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===TAB));
-  $("#filters").style.display=TAB==="added"?"none":"";
+  $("#filters").style.display=TAB==="added"||TAB==="asis"?"none":"";
   const L=$("#list");
   if(TAB==="added"){
     L.innerHTML=(SAVED.length?`<div class="note">These are shown on the site now. They are built into the pages by the next automatic update.</div>`:"")+
     (SAVED.map(l=>`<div class="c saved"><img src="${esc(l.url)}" alt="" loading="lazy"><div style="flex:1"><h2>${esc(l.brand||"")} ${esc(l.name||l.watch_id)}</h2><div class="m"><span>${esc(l.variant_name||(l.variant?l.variant:"Main picture"))}</span><span>${esc(l.saved_at)}</span><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">picture ↗</a></div></div><button type="button" class="btn no" data-undo="${esc(l.watch_id)}" data-v="${esc(l.variant)}">Undo</button></div>`).join("")||`<div class="none">Nothing added yet.</div>`);
     return;
   }
+  if(TAB==="asis"){
+    L.innerHTML=(ASIS.length?`<div class="note">These stay on the site without a picture. Undo puts one back in the list.</div>`:`<div class="none">Nothing here yet.</div>`)+
+    ASIS.map(l=>`<div class="c saved"><div style="flex:1"><h2>${esc(l.brand||"")} ${esc(l.name||l.watch_id)}</h2><div class="m"><span>${esc(l.variant_name||(l.variant?l.variant:"Main picture"))}</span><span>${esc(l.saved_at)}</span><button type="button" class="btn" data-asisundo="${esc(l.watch_id)}" data-v="${esc(l.variant)}">Undo</button></div></div></div>`).join("");
+    return;
+  }
   const gs=groups(TAB);
   if(!gs.length){L.innerHTML=`<div class="none">${GAPS.length?"Nothing to review here.":"The list isn't available yet: it is created by the next site build."}</div>`;return}
   L.innerHTML=gs.slice(0,SHOWN).map(g=>`<div class="c" data-id="${esc(g.id)}"><h2>${esc(g.brand)} – ${esc(g.name)}</h2>
-   <div class="m">${g.url?`<a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">Shop page ↗</a>`:""}${g.page?`<a href="${esc(g.page)}" target="_blank" rel="noopener">On our site ↗</a>`:""}<span>${g.rows.length} to fix</span>${TAB==="watches"?`<button type="button" class="btn no" data-gone>Not a watch – remove it</button>`:""}</div>
+   <div class="m">${g.url?`<a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">Shop page ↗</a>`:""}${g.page?`<a href="${esc(g.page)}" target="_blank" rel="noopener">On our site ↗</a>`:""}<span>${g.rows.length} to fix</span><button type="button" class="btn" data-asis>Publish as is</button>${TAB==="watches"?`<button type="button" class="btn no" data-gone>Not a watch – remove it</button>`:""}</div>
    ${g.rows.slice(0,TAB==="colourways"?60:1).map(r=>rowHTML(g,r)).join("")}</div>`).join("")+(gs.length>SHOWN?`<button type="button" class="btn more" id="more">Show more (${gs.length-SHOWN} left)</button>`:"");
 }
 function rowHTML(g,r){return `<div class="row" data-v="${esc(r.v)}"><div class="l">${r.v?esc(r.variant||r.v):"Main picture"}</div>
@@ -112,6 +119,13 @@ $("#list").addEventListener("click",async e=>{
   const t=e.target;
   if(t.id==="more"){SHOWN+=20;render();return}
   if(t.dataset.undo!==undefined){await fetch(`/api/admin/pictures?watch_id=${encodeURIComponent(t.dataset.undo)}&variant=${encodeURIComponent(t.dataset.v||"")}`,{method:"DELETE"});await load();return}
+  if(t.dataset.asisundo!==undefined){await fetch("/api/admin/pictures",{method:"POST",body:JSON.stringify({action:"asis_undo",watch_id:t.dataset.asisundo,variant:t.dataset.v||""})});await load();return}
+  if(t.hasAttribute("data-asis")){
+    const card=t.closest(".c"), id=card.dataset.id; t.disabled=true;
+    const rows=GAPS.filter(x=>x.id===id&&(TAB==="watches"?x.v==="":x.v!==""));
+    const r=await fetch("/api/admin/pictures",{method:"POST",body:JSON.stringify({action:"asis",items:rows.map(x=>({watch_id:x.id,variant:x.v,brand:x.brand,name:x.name,variant_name:x.variant}))})}).then(r=>r.json()).catch(()=>({}));
+    if(r.ok){await load()}else{t.disabled=false;alert("Couldn't save that")}
+    return}
   if(t.hasAttribute("data-gone")){
     const card=t.closest(".c"); 
     t.disabled=true;
