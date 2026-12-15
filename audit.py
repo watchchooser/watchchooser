@@ -6,7 +6,7 @@ brand where it happens, not only on the brand where someone first noticed it.
 
 Checks (severity: "fix" = almost certainly wrong, "check" = worth a look):
   movement     movement type contradicts the calibre or the words in the product name, and the evidence disagrees
-  size         case size contradicts the size in the name by 0.6-1 mm, or a spec is physically implausible
+  size         a spec is physically implausible (a size in the name always wins, see quality.reconcile)
   label        sale, stock, warehouse or condition wording, HTML or emoji still in a product name
   split        one model left as several watches (same brand and model name, same size and movement family)
   variants     a watch's colourways differ in case size or movement family (should be separate watches)
@@ -42,10 +42,8 @@ def record_checks(w):
         out.append(_issue("movement", "fix", w, f"name says {'/'.join(c for c, _ in tcal)}, movement field says {w.get('mov_model')}"))
     elif have and (tf or ff) and (tf or ff) != have:
         out.append(_issue("movement", "fix", w, f"movement {w.get('mov')} but calibre {'/'.join(c for c, _ in (tcal or fcal))} is {tf or ff}"))
-    # size
-    t, s = quality.size_in_name(name), _num(w.get("size"))
-    if t and s and 0.6 < abs(t - s) <= 1.0:
-        out.append(_issue("size", "check", w, f"name says {t:g} mm, case size is {s:g} mm"))
+    # size (a size stated in the name always wins in quality.reconcile, so a mismatch cannot survive to here)
+    s = _num(w.get("size"))
     th, lug, l2l = _num(w.get("thick")), _num(w.get("lug")), _num(w.get("l2l"))
     bad = []
     if s and not 15 <= s <= 62: bad.append(f"case {s:g} mm")
@@ -53,7 +51,8 @@ def record_checks(w):
     if th and s and th >= s: bad.append(f"thickness {th:g} ≥ case {s:g}")
     if lug and s and lug > s: bad.append(f"lug width {lug:g} > case {s:g}")
     if lug and not 6 <= lug <= 30: bad.append(f"lug width {lug:g} mm")
-    if l2l and s and not (0.9 * s <= l2l <= 1.75 * s): bad.append(f"lug-to-lug {l2l:g} vs case {s:g}")
+    rect = bool(w.get("case_width") or w.get("case_length") or w.get("shape") not in (None, "", "Round"))   # 47 x 28 mm: no diameter to compare
+    if l2l and s and not rect and not (0.8 * s <= l2l <= 1.75 * s): bad.append(f"lug-to-lug {l2l:g} vs case {s:g}")
     wr = _num(w.get("wr"))
     if wr and wr > 12000: bad.append(f"water resistance {wr:g} m")
     if bad: out.append(_issue("size", "fix", w, "implausible: " + ", ".join(bad)))
@@ -143,9 +142,18 @@ def registry_checks(brands_path="brands.json"):
     return [{"check": "registry", "severity": "fix", "brand": b, "id": None, "name": None, "url": None, "detail": d}
             for b, d in registry_check.validate(json.loads(p.read_text()))]
 
+def verified_filter(issues, path="quality_verified.json"):
+    """Drop issues the admin has confirmed against the maker's own page (quality_verified.json)."""
+    p = pathlib.Path(__file__).with_name(path)
+    if not p.exists(): return issues
+    rules = json.loads(p.read_text()).get("verified", [])
+    def ok(i):
+        return any(r["brand"] == i["brand"] and r["check"] == i["check"] and r.get("name_has", "").lower() in (i.get("name") or "").lower() for r in rules)
+    return [i for i in issues if not ok(i)]
+
 def report(watches, fixes=(), held=(), dist=None, brands_path="brands.json"):
     """Run every check; write dist/admin/quality.json and the Actions summary. Returns the issue list."""
-    issues = [i for w in watches for i in record_checks(w)] + catalogue_checks(watches) + registry_checks(brands_path)
+    issues = verified_filter([i for w in watches for i in record_checks(w)] + catalogue_checks(watches) + registry_checks(brands_path))
     fix_counts = collections.Counter(f[2][0] for f in fixes)
     by_check = collections.Counter(i["check"] for i in issues)
     data = {"issues": issues, "fixed": dict(fix_counts), "held": len(held),

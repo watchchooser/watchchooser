@@ -138,7 +138,9 @@ def test_name_calibre_replaces_a_different_page_calibre():
     ("Toccata Quartz Watch, 31 x 36 mm", 31.0, 31.0),         # a rectangle: no single diameter
     ("Correa 20 mm Verde", None, None),                       # a strap width on its own fills nothing
     ("Couple Watch Set – 36mm Men & 28mm Women", 36.0, 36.0),  # two sizes: no change
-    ("ADDIESDIVE 39mm NH35 Automatic Watch AD2077", 38.0, 38.0),   # within 1 mm: left for the audit
+    ("ADDIESDIVE 39mm NH35 Automatic Watch AD2077", 38.0, 39.0),   # the title always wins, even by 1 mm
+    ("Native 32mm", 31.1, 32.0),                              # 40mm in the title vs 41 in the listing -> 40 (admin rule, 15 Dec 2026)
+    ("Dive Watch 40mm", 41.0, 40.0),
 ])
 def test_case_size_follows_the_name(name, have, want):
     assert Q.reconcile({"name": name, "size": have}).get("size") == want
@@ -652,3 +654,83 @@ def test_keyword_stuffed_titles_become_the_model():
     w = {"brand": "Proxima", "name": long}
     quality.clean(w); quality.shorten(w)
     assert w["name"] == "PX1747 39mm" and w["listing_title"] == long
+
+
+# ---------------------------------------------------------------------------------------------- 15 Dec 2026: data quality admin
+MAKER_SPEC_TEXTS = [   # the spec lines exactly as the maker pages print them (read from the live pages 15 Dec 2026)
+    ("Henry Archer", "40 mm diameter. 20 mm lug width. 47 mm lug-to-lug, 10.6 mm height.\nStrap: 20 mm width. Fits wrists with sizes between 15 - 21.5 cm", (40, 47, 20, 10.6)),
+    ("Zelos", "Case : 42mm Diameter, 22mm Lug width, 48.5mm Lug to Lug Length, 10.5mm thickness without crystal", (42, 48.5, 22, 10.5)),
+    ("Draken", "42mm diameter, 22mm lugs, 48.5mm lug to lug, 14mm thick", (42, 48.5, 22, 14)),
+    ("Nine Four", "40mm Diameter\n20mm lugs\n12mm thickness with glass\n48mm lug to lug", (40, 48, 20, 12)),
+    ("Orion", "39mm Diameter\n20mm Lug Width\n47mm Lug to Lug\n10.5mm Thickness (incl. crystal)", (39, 47, 20, 10.5)),
+    ("Canister", "41mm Diameter\n20mm Lug width\n50mm Lug to lug", (41, 50, 20, None)),
+    ("Argos", "38mm case diameter\n46mm lug-to-lug\n20mm lug width\n12mm thickness", (38, 46, 20, 12)),
+    ("Marcks", "40mm diameter · 10.4mm thick\n47mm lug-to-lug · 20mm lug width", (40, 47, 20, 10.4)),
+    ("Millechron", "40.5mm case diameter\n46.8mm lug to lug\n20mm strap width at lugs\n11.5mm thin", (40.5, 46.8, 20, None)),
+    ("Höglund", "40 mm diameter\n20 mm lug width\n46.5 mm lug-to-lug length\n12.5 mm thickness", (40, 46.5, 20, 12.5)),
+    ("Horage", "Dimensions: 38.5mm case diameter, 20mm lug width, 46mm lug-to-lug.", (38.5, 46, 20, None)),
+    ("Oceaneva", "44mm Case Diameter\n54.00mm Lug to Lug Width\n22mm Lug Width For strap\n18.95mm Case Thickness with Sapphire At Thickest Point", (44, 54, 22, None)),
+    ("Xeric", "Case Size: 41 mm\nLug to Lug: 36 mm\nCase Thickness: 15.4 mm\nBand Width: 24 mm", (41, 36, None, 15.4)),
+    ("AndoAndoAndo", "Lug-to-Lug: 36 mm\nLug Width: 22 mm\nCase Width: 41 mm\nCase Thickness: 10.7 mm", (41, 36, 22, 10.7)),
+]
+
+@pytest.mark.parametrize("brand,text,want", MAKER_SPEC_TEXTS, ids=[m[0] for m in MAKER_SPEC_TEXTS])
+def test_number_before_its_label_is_not_the_next_labels_number(brand, text, want):
+    """Henry Archer, Zelos, Draken ...: '40 mm diameter. 20 mm lug width' was read as a 20 mm case (the lug width). 236 + 131 +
+    ... watches showed 'lug-to-lug 49 vs case 22' in Data quality while the maker pages had the right numbers all along."""
+    import scraper
+    s = scraper.parse_specs(text, "X")
+    got = (s["size"], s["l2l"], s["lug"] if want[2] is not None else None, s["thick"] if want[3] is not None else None)
+    assert got == tuple(want)
+
+def test_title_size_always_wins_over_the_listing():
+    assert Q.reconcile({"name": "Dive Watch 40mm", "size": 41.0})["size"] == 40.0     # even 1 mm
+    assert Q.reconcile({"name": "Native 32mm", "size": 31.1})["size"] == 32.0
+
+def test_a_strap_width_in_the_title_is_not_the_case_size():
+    assert Q.size_in_name("Saffiano Calf Leather - Blue (18mm) | Forward Watch Co.") is None
+    assert Q.reconcile({"name": "Saffiano Calf Leather - Blue (18mm)", "size": 39.0})["size"] == 39.0
+    assert Q.size_in_name("Dive 40mm with Leather strap") == 40.0
+
+def test_lug_width_taken_for_the_diameter_is_cleared():
+    w = Q.reconcile({"name": "Havstrøm Event Horizon DLC", "size": 20.0, "lug": 20.0, "l2l": 47.0})
+    assert w["size"] is None and w["_fixes"][0][0] == "size"
+    assert Q.reconcile({"name": "Sylph", "size": 39.0, "lug": 20.0, "l2l": 47.0})["size"] == 39.0
+    assert Q.reconcile({"name": "Sylph 42mm", "size": 20.0, "lug": 20.0, "l2l": 47.0})["size"] == 42.0   # the title wins and fills it
+
+def test_impossible_thickness_is_cleared():
+    assert Q.reconcile({"name": "Unimatic U1", "size": 40.0, "thick": 31.6})["thick"] is None
+    assert Q.reconcile({"name": "Unimatic U1", "size": 40.0, "thick": 11.0})["thick"] == 11.0
+
+def test_audit_accepts_a_published_short_lug_to_lug_and_rectangles():
+    ok = lambda **kw: not [i for i in audit.record_checks({"brand": "B", "name": "W", "url": "https://x/p", **kw}) if i["check"] == "size"]
+    assert ok(size=41.0, l2l=36.0, lug=22.0)                    # Xeric / AndoAndoAndo / Makoto: printed that way on the maker pages
+    assert ok(size=47.0, l2l=35.0, case_width=28.0, case_length=47.0)   # Exaequo rectangle
+    assert not ok(size=22.0, l2l=49.0)                          # a lug width read as the case
+
+def test_reservation_deposit_is_not_the_price_even_without_a_rescrape():
+    """Glatt Watches: $600, '$18 to reserve'. The stored feed price was the $18 deposit."""
+    w = {"brand": "Glatt Watches", "name": "The Bagel", "price": 18.0, "currency": "USD", "variants": [
+        {"name": "Reservation ($18 deposit)", "price": 18.0}, {"name": "Full price (claim link only)", "price": 600.0}]}
+    Q.fix_reservation(w)
+    assert (w["price"], w["deposit"], len(w["variants"])) == (600.0, 18.0, 1)
+    plain = {"name": "Dive", "price": 300.0, "variants": [{"name": "Black", "price": 300.0}, {"name": "Blue", "price": 320.0}]}
+    assert Q.fix_reservation(plain)["price"] == 300.0
+
+def test_article_pages_are_not_watches():
+    assert nonwatch.reason({"brand": "Vannin Watches", "name": "Women's watch sizes: the 26 to 36 mm convention", "url": "https://vanninwatches.com/articles/womens-watch-sizes", "size": 36.0})
+    assert not nonwatch.reason({"brand": "Vannin Watches", "name": "Cardinal 38mm", "url": "https://vanninwatches.com/products/cardinal-38", "size": 38.0})
+
+def test_spec_confirmed_on_the_maker_page_is_not_flagged_again():
+    issues = [{"brand": "BOTTA Design", "check": "size", "name": "MONDO GMT Automatikuhr"}, {"brand": "BOTTA Design", "check": "size", "name": "Other"}, {"brand": "Xeric", "check": "size", "name": "MONDO GMT"}]
+    assert [i["name"] for i in audit.verified_filter(issues)] == ["Other", "MONDO GMT"]
+
+def test_rectangle_given_as_case_dimensions_keeps_width_and_length():
+    import scraper
+    s = scraper.parse_specs("Case dimensions: 47 × 28 mm\nCase thickness: 9.6 mm\nLug to lug: 35 mm\nLug width: 16 mm", "Classic Melting")
+    assert (s["case_width"], s["case_length"]) == (28.0, 47.0)
+    assert scraper.width_length("Case size: 41 x 36 mm") is None            # a round watch's diameter x lug-to-lug
+
+def test_dash_separated_case_size_is_read():
+    import scraper
+    assert scraper.parse_specs("Case - 41mm, 316L Stainless Steel\nLug To Lug - 48mm", "100m Sport")["size"] == 41.0

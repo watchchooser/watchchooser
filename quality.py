@@ -10,7 +10,8 @@ per-brand rule. Three parts:
 2. reconcile(w) specs that contradict the product's own name are corrected, most specific evidence first:
                 - movement type vs a calibre named in the title or the movement field (NH35 is never quartz)
                 - movement type vs "Automatic"/"Quartz"/"Mechanical" in the title
-                - case diameter vs a single "NNmm" in the title (a "36mm" watch listed at 46 mm)
+                - case diameter vs a single "NNmm" in the title (a "36mm" watch listed at 46 mm). The title ALWAYS wins,
+                  even by 0.1 mm (title "40mm", listing "41mm" -> 40): the admin's standing rule
                 Every change is logged in `_fixes` and appears in the quality report.
 3. dedupe(ws)   the same product listed more than once in one shop (regional warehouse, sale, sample or pre-owned
                 copies of a catalogue watch): one watch kept, the other ids kept in `aka` so corrections and compare
@@ -333,6 +334,8 @@ def _title_calibre(name):
 SIZE_IN_NAME = re.compile(r"(?<![\d.])(\d{2}(?:[.,]\d{1,2})?)\s?mm\b(?!\s*(?:strap|band|bracelet|lugs?|wide|width|thick))", re.I)
 LUG_BEFORE = re.compile(r"(?:lugs?|strap|band|bracelet|thick(?:ness)?|height|l2l|lug[- ]to[- ]lug)\W{0,3}$", re.I)
 
+STRAP_WORDS_NEAR = re.compile(r"\b(?:leather|strap|band|bracelet|nato|rubber|canvas|calf|suede|silicone|nylon|lugs?)\b", re.I)
+
 def size_in_name(name):
     """The one case diameter a product name states, or None (none, several, a rectangle 'W x H mm', or not a case size)."""
     n = name or ""
@@ -341,8 +344,23 @@ def size_in_name(name):
     for m in SIZE_IN_NAME.finditer(n):
         if LUG_BEFORE.search(n[max(0, m.start() - 14):m.start()]): continue
         v = float(m.group(1).replace(",", "."))
+        if v <= 26 and STRAP_WORDS_NEAR.search(n[max(0, m.start() - 30): m.end() + 30]): continue   # "Saffiano Calf Leather - Blue (18mm)": a strap width
         if 18 <= v <= 60: vals.add(v)
     return vals.pop() if len(vals) == 1 else None
+
+def clear_misreads(w):
+    """A value that is physically impossible is a misread, and unknown is more honest than wrong (the three-state rule).
+    - case size equal to the lug width with a lug-to-lug far larger ("40 mm diameter. 20 mm lug width ..." read as 20): the
+      lug width was taken for the diameter. Blank, so the next scrape (or the title) fills the real one.
+    - thickness above 28 mm or not below the case size (a page's other number read as thickness)."""
+    s, lug, l2l, th = (w.get(k) if isinstance(w.get(k), (int, float)) and not isinstance(w.get(k), bool) else None for k in ("size", "lug", "l2l", "thick"))
+    if s and lug and s == lug and (l2l is None or l2l >= 1.5 * s) and not w.get("case_width"):
+        w["size"] = None; w.setdefault("_fixes", []).append(("size", s, None, f"case size {s:g} mm is the lug width, not the diameter"))
+    elif s and s < 26 and l2l and l2l >= 1.8 * s and not w.get("case_width"):
+        w["size"] = None; w.setdefault("_fixes", []).append(("size", s, None, f"case size {s:g} mm against a {l2l:g} mm lug-to-lug is a misread"))
+    if th and (th > 28 or (s and th >= s)):
+        w["thick"] = None; w.setdefault("_fixes", []).append(("thick", th, None, f"thickness {th:g} mm is impossible"))
+    return w
 
 def reconcile(w):
     """Correct specs that contradict the product's own name. Returns w (changed in place)."""
@@ -369,6 +387,7 @@ def reconcile(w):
     elif want and not have and want != "Mechanical":
         w["mov"] = want
         w.setdefault("_fixes", []).append(("mov", None, want, why))
+    clear_misreads(w)
     # case diameter
     t = size_in_name(name)
     s = w.get("size")
@@ -376,7 +395,7 @@ def reconcile(w):
         if not isinstance(s, (int, float)):
             if t < 26: return w                                  # '20 mm', '22mm' on its own is usually a strap width
             w["size"] = t; w.setdefault("_fixes", []).append(("size", s, t, "case size in the product name"))
-        elif abs(s - t) > 1.0:
+        elif abs(s - t) > 0.05:                                  # any mismatch: the title always wins (Eric's rule, 15 Dec 2026)
             w["size"] = t; w.setdefault("_fixes", []).append(("size", s, t, "case size in the product name"))
     return w
 
@@ -389,6 +408,25 @@ TLD_CURRENCY = {"uk": "GBP", "au": "AUD", "de": "EUR", "fr": "EUR", "it": "EUR",
 def _tld(url):
     m = re.match(r"https?://([^/:?#]+)", url or "")
     return m.group(1).rsplit(".", 1)[-1].lower() if m else ""
+
+_DEPOSIT = re.compile(r"reserv|deposit|pre-?order|hold", re.I)
+
+def fix_reservation(w):
+    """A shop that sells a small reservation deposit as the product's price ("$18 to reserve", full price $600 on claim)
+    lists the deposit in the feed. When one option is a reservation/deposit and another costs 3x or more (or is named
+    "full price"), the watch's price is the full price and the deposit is kept as `deposit`. Glatt Watches: $600, $18 to reserve."""
+    vs = w.get("variants") or []
+    dep = [v for v in vs if _DEPOSIT.search(v.get("name") or "") and isinstance(v.get("price"), (int, float)) and v["price"] > 0]
+    if not dep: return w
+    d = min(v["price"] for v in dep)
+    full = [v for v in vs if v not in dep and isinstance(v.get("price"), (int, float)) and v["price"] >= 3 * d]
+    if not full: return w
+    top = max(v["price"] for v in full)
+    if w.get("price") != top:
+        w.setdefault("_fixes", []).append(("price", w.get("price"), top, f"price was the {d:g} reservation deposit, the full price is {top:g}"))
+    w["price"] = top; w["deposit"] = d
+    w["variants"] = [v for v in vs if v not in dep]
+    return w
 
 def fix_price(w):
     """Price and currency that cannot be right are corrected or cleared (a missing price is honest, a wrong one is not).
@@ -528,7 +566,7 @@ def model_of(w):
 def prepare(watches):
     """clean + reconcile every record. In place; returns the list."""
     for w in watches:
-        clean(w); reconcile(w); fix_price(w)
+        clean(w); reconcile(w); fix_reservation(w); fix_price(w)
     return watches
 
 # ---------------------------------------------------------------------------------------------- 4. complications

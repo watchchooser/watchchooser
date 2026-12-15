@@ -112,3 +112,15 @@ CREATE TABLE IF NOT EXISTS picture_asis (
   watch_id TEXT NOT NULL, variant TEXT NOT NULL DEFAULT '', brand TEXT, name TEXT, variant_name TEXT,
   saved_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (watch_id, variant)
 );
+
+-- Data-quality issues the admin ignores forever (/admin -> Data quality; functions/api/admin/quality-ignores.js).
+-- key = "<watch id or brand:Name>|<check>", so one ignore covers that check on that watch whatever the wording of the issue.
+CREATE TABLE IF NOT EXISTS quality_ignores (
+  key        TEXT PRIMARY KEY,
+  watch_id   TEXT,
+  check_name TEXT NOT NULL,
+  brand      TEXT,
+  name       TEXT,
+  detail     TEXT,
+  ignored_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

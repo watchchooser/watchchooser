@@ -156,17 +156,19 @@ def _num(pattern, text):
     m = re.search(pattern, text, re.I)
     return float(m.group(1).replace(",", ".")) if m else None
 
-def _mm(t, labels, lo, hi, unitless=False, before=False, not_before=None):
+def _mm(t, labels, lo, hi, unitless=False, before=False, not_before=None, labels_only=False):
     """First value near one of `labels` that lies in [lo, hi] mm.
     The range check is what keeps thickness (5-20) from ever being read as
     case diameter (28-55), even when a site lists them under one 'Case size' label."""
     num = r"(\d{1,3}(?:[.,]\d{1,2})?)"
-    for m in re.finditer(labels, t, re.I):
+    for m in ([] if labels_only else re.finditer(labels, t, re.I)):
         n = re.search(num + r"\s*(mm)?", t[m.end(): m.end() + 40], re.I)
         if n and re.search(r"[A-Za-z]{4,}", re.sub(r"\([^)]*\)", "", t[m.end(): m.end() + n.start()])):
             continue  # another label sits between this label and the number
         if n and not_before and re.match(not_before, t[m.end() + n.end(): m.end() + n.end() + 24], re.I):
             continue  # e.g. "Case Size - 48mm lug to lug" is the lug-to-lug, not the diameter
+        if n and re.search(r"\d\s*mm\b", t[t.rfind("\n", 0, m.start()) + 1: m.start()], re.I) and re.search(r"[\n,.;\u00b7|]", t[m.end(): m.end() + n.start()]):
+            continue  # "40mm Diameter\n20mm Lug width", "42mm diameter, 22mm lugs": the label is this line's own, the next number is the next item's
         if n and (n.group(2) or unitless):
             v = float(n.group(1).replace(",", "."))
             if lo <= v <= hi: return v
@@ -205,9 +207,12 @@ def width_length(t, shape=None):
     when the watch is known not to be round, because on round watches it means diameter x lug-to-lug.
     Returns (width, length) with width <= length, or None."""
     f = lambda x: float(x.replace(",", "."))
-    m = _RECT_SIGN.search(t) or (shape not in ROUND_SHAPES and _RECT_LAB.search(t))
+    m = _RECT_SIGN.search(t)
+    lab = shape not in ROUND_SHAPES and _RECT_LAB.search(t)
+    m = m or lab or (_RECT_LAB.search(t) if shape in ROUND_SHAPES else None)
     if not m: return None
     a, b = sorted((f(m.group(1)), f(m.group(2))))
+    if m is not lab and m.re is _RECT_LAB and a / b >= 0.75: return None     # round watch: 'A x B' is diameter x lug-to-lug (41 x 36 is Xeric's)
     return (a, b) if 15 <= a <= 60 and b <= 70 and b - a >= 0.2 else None
 
 def free_size(text):
@@ -234,18 +239,20 @@ def parse_specs(raw, title=""):
     t_raw = t                             # before the diameter sign is turned into a word: width_length() needs the sign
     t = re.sub(r"[\u00d8\u2300]\s*(?=\d)", "Diameter ", t)          # "Ø42mm", "⌀ 42 mm"
     dims = _dims(t)
-    NB = r"\s*(?:lug[- ]?to[- ]?lug|l2l)\b(?!\s*[:=\-\u2013]?\s*\d)"
+    # a number that belongs to the NEXT label ("40 mm diameter. 20 mm lug width. 47 mm lug-to-lug") is not this label's value
+    NB = r"\s*(?:lug[- ]?to[- ]?lug|l2l|lug\s*width|strap\b|band\b|height|thick(?:ness)?)(?!\s*[:=\-\u2013]?\s*\d)"
     s["size"] = _mm(t, r"(?<!\()(?<!opening )(?<!dial )(?<!glass )(?<!crystal )(?<!tourbillon )(?<!balance )diameter|case\s*width|case\s*size", 28, 55, not_before=NB) \
         or dims.get("size") \
         or _mm(t, r"(?<!\()(?<!opening )(?<!dial )(?<!glass )(?<!crystal )(?<!tourbillon )(?<!balance )diameter", 20, 55, not_before=NB) \
-        or _mm(t, r"case\s*:|case\s*measures", 20, 55) \
+        or _mm(t, r"case\s*[:\-\u2013\u2014]|case\s*measures", 20, 55) \
         or _mm(t, r"\bsize(?:\s*approx(?:imately|\.)?)?(?=\s*[:\-\u2013]|\s+approx|\s+\d)|(?<!strap )(?<!band )(?<!lug )(?<!bracelet )\bwidth\s*:", 28, 55, not_before=NB) \
         or _mm(title, r"(?!)", 28, 55, before=False) \
         or next((float(x) for x in re.findall(r"(\d{2}(?:\.\d)?)\s*mm", title) if 28 <= float(x) <= 55), None) \
         or _mm(t, r"case|diameter", 28, 55, before=True)
     s["l2l"] = _mm(t, r"lug[- ]?to[- ]?lug|\bl2l\b|lug\s*length|case\s*length|length over lugs|length between lugs", 35, 65, before=True) or dims.get("l2l")
     s["thick"] = _mm(t, r"thickness|case\s*height|\bheight\b|\bthick\b", 5, 20, before=True) or dims.get("thick")
-    s["lug"] = _mm(t, r"lug\s*width|distance between lugs|strap\s*(?:size|width)|lug\s*size", 12, 30, unitless=True, before=True)
+    s["lug"] = _mm(t, r"lug\s*width|distance between lugs|strap\s*(?:size|width)|lug\s*size", 12, 30, unitless=True, before=True) \
+        or _mm(t, r"lugs\b(?![\s-]*to)", 12, 30, before=True, labels_only=True)
     if s["lug"] is None:  # "20mm Genuine leather/stainless steel band", "Band width: 20mm"
         for pat in (r"(\d{2}(?:\.\d)?)\s*mm[^\n]{0,40}?\b(?:band|strap|bracelet)\b",
                     r"\b(?:band|strap|bracelet)\b[^\n]{0,25}?(\d{2}(?:\.\d)?)\s*mm"):

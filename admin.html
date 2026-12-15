@@ -144,27 +144,39 @@ function decidedDraw(){
  L.innerHTML=LST.decided.length?`<table><thead><tr><th>Listing</th><th>Decision</th><th>Why it was held</th><th>When (UTC)</th><th></th></tr></thead><tbody>${LST.decided.map(d=>`<tr><td>${esc(d.brand||"")} ${esc(d.name||d.watch_id)}</td><td><span class="tag ${d.decision==="published"?"approved":"rejected"}">${d.decision==="published"?"added to site":"removed forever"}</span></td><td>${esc(d.reason||"")}</td><td>${esc(d.decided_at)}</td><td><button type="button" class="btn" data-undo-l="${esc(d.watch_id)}">Undo</button></td></tr>`).join("")}</tbody></table>`:`<div class="none">No decisions yet.</div>`;
 }
 // Data quality: written by audit.py on every build. Fixes are already applied; issues need a look (or a rule).
-let QJ=null;const QNAME={movement:"Movement vs calibre",size:"Size or implausible spec",label:"Sale/stock wording left in name",split:"One model listed as several watches",
+let QJ=null,QI=new Map();   // QI: ignored issues, key "<watch id|brand:Name>|<check>" -> row (D1 table quality_ignores)
+const qkey=i=>(i.id||"brand:"+(i.brand||""))+"|"+i.check;
+async function qualityIgnores(){try{const r=await fetch("/api/admin/quality-ignores");if(!r.ok)throw new Error("HTTP "+r.status);QI=new Map((await r.json()).ignored.map(x=>[x.key,x]))}catch(e){QI=new Map();QJ.ignoreError=e.message}}
+async function qualityIgnore(i,action){
+ const r=await fetch("/api/admin/quality-ignores",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action,items:[{id:i.id,check:i.check,brand:i.brand,name:i.name,detail:i.detail}]})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"HTTP "+r.status);
+ if(action==="ignore")QI.set(qkey(i),{key:qkey(i),ignored_at:new Date().toISOString()});else QI.delete(qkey(i));
+}
+const QNAME={movement:"Movement vs calibre",size:"Size or implausible spec",label:"Sale/stock wording left in name",split:"One model listed as several watches",
  variants:"Colourways that differ in size or movement",template:"Same value on every watch of a brand",coverage:"Brand mostly missing a spec",registry:"Brand registry",stale:"Not refreshed for 30+ days"};
 function qualityDraw(){
- const L=document.getElementById("list"),f=QJ.fixed||{},iss=QJ.issues||[];
- const cq=(document.getElementById("qc")||{}).value||"",bq=((document.getElementById("qb")||{}).value||"").toLowerCase();
+ const L=document.getElementById("list"),f=QJ.fixed||{},all=QJ.issues||[];
+ const cq=(document.getElementById("qc")||{}).value||"",bq=((document.getElementById("qb")||{}).value||"").toLowerCase(),vq=(document.getElementById("qv")||{}).value||"open";
+ const open=all.filter(i=>!QI.has(qkey(i))),gone=all.filter(i=>QI.has(qkey(i))),iss=vq==="ignored"?gone:open;
+ document.getElementById("c-quality").textContent=open.length?"("+open.length+")":"";
  const rows=iss.filter(i=>(!cq||i.check===cq)&&(!bq||(i.brand||"").toLowerCase().includes(bq)));
  const counts={};iss.forEach(i=>counts[i.check]=(counts[i.check]||0)+1);
  if(!document.getElementById("qc")){
   L.innerHTML=`<p class="d" style="margin:0 0 8px;color:var(--mut)">Corrected automatically in the last build: ${Object.entries(f).map(([k,n])=>`${n.toLocaleString()} ${esc(k==="mov"?"movement types":k==="mov_model"?"calibres":k==="size"?"case sizes":k==="name"?"product names":k==="listing"?"duplicate listings merged":k)}`).join(", ")||"nothing"}. Held for review: ${(QJ.held||0).toLocaleString()}. Below: what is still inconsistent. Fix a value with a correction, or tell Claude about a pattern so a rule catches it on every brand.</p>
-   <div class="lbar"><select id="qc"><option value="">All checks</option>${Object.keys(counts).map(k=>`<option value="${esc(k)}">${esc(QNAME[k]||k)} (${counts[k]})</option>`).join("")}</select><input id="qb" type="search" placeholder="Filter by brand"></div><div id="qrows"></div>`;
-  document.getElementById("qc").onchange=qualityDraw;document.getElementById("qb").oninput=qualityDraw;
+   <div class="lbar"><select id="qv"><option value="open">Open issues</option><option value="ignored">Ignored forever (${gone.length})</option></select><select id="qc"></select><input id="qb" type="search" placeholder="Filter by brand"></div>${QJ.ignoreError?`<p class="err">Could not load the ignore list (${esc(QJ.ignoreError)}). Ignoring needs the quality_ignores table: run schema.sql.</p>`:""}<div id="qrows"></div>`;
+  document.getElementById("qc").onchange=qualityDraw;document.getElementById("qb").oninput=qualityDraw;document.getElementById("qv").onchange=()=>{document.getElementById("qc").value="";qualityDraw()};
  }
- document.getElementById("qrows").innerHTML=rows.length?`<table><thead><tr><th>Brand</th><th>Watch</th><th>Check</th><th>What is wrong</th></tr></thead><tbody>${rows.slice(0,500).map(i=>`<tr><td>${esc(i.brand||"")}</td><td>${i.id?`<a href="/watch.html?id=${encodeURIComponent(i.id)}" target="_blank" rel="noopener">${esc(i.name||i.id)}</a>`:esc(i.name||"")}${i.url?` · <a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">maker</a>`:""}</td><td><span class="tag ${i.severity==="fix"?"rejected":"pending"}">${esc(QNAME[i.check]||i.check)}</span></td><td>${esc(i.detail)}</td></tr>`).join("")}</tbody></table>${rows.length>500?`<div class="none">Showing 500 of ${rows.length}.</div>`:""}`:`<div class="none">Nothing to look at.</div>`;
+ const qc=document.getElementById("qc");qc.innerHTML=`<option value="">All checks</option>`+Object.keys(counts).map(k=>`<option value="${esc(k)}">${esc(QNAME[k]||k)} (${counts[k]})</option>`).join("");qc.value=cq;
+ document.querySelector("#qv option[value=ignored]").textContent=`Ignored forever (${gone.length})`;
+ document.getElementById("qrows").innerHTML=rows.length?`<table><thead><tr><th>Brand</th><th>Watch</th><th>Check</th><th>What is wrong</th><th></th></tr></thead><tbody>${rows.slice(0,500).map((i,n)=>`<tr><td>${esc(i.brand||"")}</td><td>${i.id?`<a href="/watch.html?id=${encodeURIComponent(i.id)}" target="_blank" rel="noopener">${esc(i.name||i.id)}</a>`:esc(i.name||"")}${i.url?` · <a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">maker</a>`:""}</td><td><span class="tag ${i.severity==="fix"?"rejected":"pending"}">${esc(QNAME[i.check]||i.check)}</span></td><td>${esc(i.detail)}</td><td><button type="button" class="btn${vq==="ignored"?"":" no"}" data-qi="${vq==="ignored"?"restore":"ignore"}" data-k="${esc(qkey(i))}">${vq==="ignored"?"Show again":"Ignore forever"}</button></td></tr>`).join("")}</tbody></table>${rows.length>500?`<div class="none">Showing 500 of ${rows.length}.</div>`:""}`:`<div class="none">Nothing to look at.</div>`;
 }
 async function load(){
  const y=window.scrollY;await load1();requestAnimationFrame(()=>scrollTo(0,y))}
 async function load1(){
  const L=document.getElementById("list");
  try{
-  if(tab==="quality"){if(!QJ){L.innerHTML=`<div class="none">Loading…</div>`;const r=await fetch("/admin/quality.json");if(!r.ok)throw new Error("HTTP "+r.status);QJ=await r.json()}
-   document.getElementById("c-quality").textContent=QJ.issues.length?"("+QJ.issues.length+")":"";qualityDraw();return}
+  if(tab==="quality"){if(!QJ){L.innerHTML=`<div class="none">Loading…</div>`;const r=await fetch("/admin/quality.json");if(!r.ok)throw new Error("HTTP "+r.status);QJ=await r.json();await qualityIgnores()}
+   qualityDraw();return}
   if(tab==="listings"||tab==="decided"){if(!LST)L.innerHTML=`<div class="none">Loading…</div>`;await lstLoad();if(tab==="listings")lstDraw();else decidedDraw();return}
   if(tab==="live"){
    const r=await fetch("/api/admin/overrides");const j=await r.json();
@@ -186,6 +198,10 @@ function fromHash(){const b=document.querySelector(`#tabs button[data-t="${locat
 addEventListener("hashchange",()=>{if(fromHash()){showGroup();load()}});fromHash();showGroup();
 document.getElementById("list").addEventListener("change",e=>{if(e.target.classList.contains("pick"))lstSel()});
 document.getElementById("list").addEventListener("click",async e=>{
+ const qb=e.target.closest("[data-qi]");
+ if(qb){const i=(QJ.issues||[]).find(x=>qkey(x)===qb.dataset.k);if(!i)return;qb.disabled=true;
+  try{await qualityIgnore(i,qb.dataset.qi);qualityDraw()}catch(err){qb.disabled=false;qb.textContent="Failed: "+err.message}
+  return}
  const lb=e.target.closest("[data-l]"),bk=e.target.closest("[data-bulk]"),ul=e.target.closest("[data-undo-l]");
  if(lb||bk||ul){
   const ids=lb?[lb.closest(".li").dataset.id]:bk?[...document.querySelectorAll("#lrows .pick:checked")].map(c=>c.closest(".li").dataset.id):[ul.dataset.undoL];
