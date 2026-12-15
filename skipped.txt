@@ -3,28 +3,10 @@
 ==============================================
 
 
-16 note(s) — these brands WERE scraped
+0 note(s) — these brands WERE scraped
 ==============================================
-AndoAndoAndo: NOTE 11 product(s) look like straps, parts or accessories (held for admin review)
-AndoAndoAndo: NOTE kept, but prices are in EUR, not USD (no US storefront served)
-Ares Watch Co: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
-Argos Watch Corporation: NOTE kept, but prices are in PHP, not USD (no US storefront served)
-Canister Watches: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
-Choosz: NOTE 2 product(s) look like straps, parts or accessories (held for admin review)
-Exaequo: NOTE kept, but prices are in CHF, not USD (no US storefront served)
-Henry Archer: NOTE 46 product(s) look like straps, parts or accessories (held for admin review)
-Henry Archer: NOTE kept, but prices are in DKK, not USD (no US storefront served)
-Millechron: NOTE kept, but prices are in SGD, not USD (no US storefront served)
-Oceaneva: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
-Straton Watch Company: NOTE 4 product(s) look like straps, parts or accessories (held for admin review)
-Ugly Watch Co: NOTE 5 product(s) look like straps, parts or accessories (held for admin review)
-Unimatic: NOTE 5 product(s) look like straps, parts or accessories (held for admin review)
-Xeric Watches: NOTE 3 product(s) look like straps, parts or accessories (held for admin review)
-Zelos Watches: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 
 
-=== not watches ===
-108 products held for admin review (nonwatch.py)
 
 === compared with the last scrape ===
-55,336 watches from 986 brands (last time 55,345 from 986)
+55,336 watches from 986 brands (last time 55,336 from 986)
