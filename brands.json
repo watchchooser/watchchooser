@@ -352,6 +352,22 @@
   "us_store": null
  },
  {
+  "tier": "mainstream",
+  "source": "manual",
+  "name": "Gevril",
+  "site": "https://www.gevril.com",
+  "country": "United States",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://www.gevril.com/",
+  "reachable": true,
+  "base": "https://www.gevril.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
   "name": "Glashütte Original",
   "tier": "mainstream",
   "site": "https://www.glashuette-original.com/en",
@@ -406,6 +422,22 @@
   "platform": "magento",
   "scrape": "needs-adapter",
   "us_store": null
+ },
+ {
+  "tier": "mainstream",
+  "source": "manual",
+  "name": "Herbelin",
+  "site": "https://herbelin.com",
+  "country": "France",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://herbelin.com/en-us",
+  "reachable": true,
+  "base": "https://herbelin.com",
+  "platform": "shopify",
+  "currency": "EUR",
+  "scrape": "shopify",
+  "us_store": false
  },
  {
   "name": "Hublot",
@@ -492,6 +524,22 @@
   "us_store": null
  },
  {
+  "tier": "mainstream",
+  "source": "manual",
+  "name": "Louis Erard",
+  "site": "https://www.louiserard.com",
+  "country": "Switzerland",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://www.louiserard.com/",
+  "reachable": true,
+  "base": "https://www.louiserard.com",
+  "platform": "shopify",
+  "currency": "CHF",
+  "scrape": "shopify",
+  "us_store": false
+ },
+ {
   "name": "Luminox",
   "tier": "mainstream",
   "site": "https://www.luminox.com",
@@ -501,6 +549,22 @@
   "website": "https://luminox.com/",
   "reachable": true,
   "base": "https://luminox.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
+  "tier": "mainstream",
+  "source": "manual",
+  "name": "Mathey-Tissot",
+  "site": "https://matheytissot.com",
+  "country": "Switzerland",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://matheytissot.com/",
+  "reachable": true,
+  "base": "https://matheytissot.com",
   "platform": "shopify",
   "currency": "USD",
   "scrape": "shopify",
@@ -678,6 +742,22 @@
   "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
+ },
+ {
+  "tier": "mainstream",
+  "source": "manual",
+  "name": "Pequignet",
+  "site": "https://us.pequignet.com",
+  "country": "France",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://us.pequignet.com/",
+  "reachable": true,
+  "base": "https://us.pequignet.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
  },
  {
   "name": "Piaget",
@@ -959,9 +1039,9 @@
   "reachable": true,
   "base": "https://11i11sa.at",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "1776-atelier",
@@ -1119,9 +1199,9 @@
   "reachable": true,
   "base": "https://www.abart.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "abingdon-co",
@@ -1163,9 +1243,9 @@
   "reachable": true,
   "base": "https://acizemwatches.com",
   "platform": "shopify",
-  "currency": "USD",
+  "currency": "CAD",
   "scrape": "shopify",
-  "us_store": true
+  "us_store": false
  },
  {
   "slug": "addiesdive",
@@ -1250,9 +1330,9 @@
   "reachable": true,
   "base": "https://aera.co",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "aeroluft-watch-company",
@@ -1261,10 +1341,10 @@
   "country": "Spain",
   "status": "",
   "site": "https://myaeroluft.com/en",
-  "website": "https://myaeroluft.com/en/",
+  "website": "https://myaeroluft.com/en",
   "reachable": true,
   "base": "https://myaeroluft.com",
-  "platform": "prestashop",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -1275,11 +1355,11 @@
   "country": "France",
   "status": "",
   "site": "https://www.aeromatwatches.com",
-  "website": "https://www.aeromatwatches.com",
-  "reachable": false,
-  "platform": null,
-  "error": "HTTPError('503 Server Error: SERVICE UNAVAILABLE for url: https://www.aeromatwatches.com/')",
-  "scrape": "unreachable",
+  "website": "https://www.aeromatwatches.com/",
+  "reachable": true,
+  "base": "https://www.aeromatwatches.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -1351,9 +1431,9 @@
   "reachable": true,
   "base": "https://www.agavus.us",
   "platform": "shopify",
-  "currency": "MXN",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "tier": "microbrand",
@@ -1411,9 +1491,9 @@
   "reachable": true,
   "base": "https://aisiondesign.com",
   "platform": "shopify",
-  "currency": "HKD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "ajwain-watches",
@@ -1484,9 +1564,9 @@
   "reachable": true,
   "base": "https://alanti.me",
   "platform": "shopify",
-  "currency": "CAD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "alato",
@@ -1499,9 +1579,9 @@
   "reachable": true,
   "base": "https://www.alato.se",
   "platform": "shopify",
-  "currency": "SEK",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "albany-watches",
@@ -1528,9 +1608,9 @@
   "reachable": true,
   "base": "https://albedowatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "albishorn",
@@ -1567,11 +1647,11 @@
   "country": "Australia",
   "status": "",
   "site": "https://www.alexanderdauvin.com",
-  "website": "https://www.alexanderdauvin.com",
-  "reachable": false,
-  "platform": null,
-  "error": "ConnectionError(ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')",
-  "scrape": "unreachable",
+  "website": "https://www.alexanderdauvin.com/",
+  "reachable": true,
+  "base": "https://www.alexanderdauvin.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -1628,9 +1708,9 @@
   "reachable": true,
   "base": "https://alkinwatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "allemano-time",
@@ -1701,9 +1781,9 @@
   "reachable": true,
   "base": "https://alvionwatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "amaux-boze",
@@ -1716,9 +1796,9 @@
   "reachable": true,
   "base": "https://amauxboze.com",
   "platform": "shopify",
-  "currency": "CHF",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "amida",
@@ -1746,9 +1826,9 @@
   "reachable": true,
   "base": "https://andersandcotimepieces.com",
   "platform": "shopify",
-  "currency": "SEK",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "andersmann-watch-co",
@@ -1821,9 +1901,9 @@
   "reachable": true,
   "base": "https://anomawatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "anonimo",
@@ -1836,9 +1916,9 @@
   "reachable": true,
   "base": "https://anonimo.com",
   "platform": "shopify",
-  "currency": "CHF",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "anordain-watches",
@@ -1851,9 +1931,9 @@
   "reachable": true,
   "base": "https://anordain.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "ansley-watches",
@@ -1865,7 +1945,7 @@
   "website": "https://www.ansleywatches.com/",
   "reachable": true,
   "base": "https://www.ansleywatches.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -1919,11 +1999,11 @@
   "country": "Austria",
   "status": "",
   "site": "https://aquadive.com",
-  "website": "https://aquadive.com",
-  "reachable": false,
-  "platform": null,
-  "error": "HTTPError('502 Server Error: Bad Gateway for url: https://aquadive.com/')",
-  "scrape": "unreachable",
+  "website": "https://aquadive.com/",
+  "reachable": true,
+  "base": "https://aquadive.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -1995,9 +2075,9 @@
   "reachable": true,
   "base": "https://arcandcowatches.com",
   "platform": "shopify",
-  "currency": "JPY",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "arcaido",
@@ -2040,9 +2120,9 @@
   "reachable": true,
   "base": "https://arcange-watches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "archetype",
@@ -2270,7 +2350,7 @@
   "website": "https://arminstrom.com/",
   "reachable": true,
   "base": "https://arminstrom.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -2285,9 +2365,9 @@
   "reachable": true,
   "base": "https://www.arsenelippens.com",
   "platform": "shopify",
-  "currency": "CHF",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "art-watch-gallery",
@@ -2359,9 +2439,9 @@
   "reachable": true,
   "base": "https://aryonwatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "ash-s-watches",
@@ -2419,9 +2499,9 @@
   "reachable": true,
   "base": "https://ateliercaradant.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "atelier-holgur",
@@ -2449,9 +2529,9 @@
   "reachable": true,
   "base": "https://atelierjalaper.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "atelier-nossedh",
@@ -2474,13 +2554,13 @@
   "country": "Hong Kong",
   "status": "",
   "site": "https://atelierwen.com",
-  "website": "https://us.atelierwen.com/?shpxid=14fc4b0f-9b68-42bb-a75a-45211d5ae98d",
+  "website": "https://us.atelierwen.com/?shpxid=80cb1e85-18f7-4b0b-9ee1-bc36c0dc3834",
   "reachable": true,
   "base": "https://us.atelierwen.com",
   "platform": "shopify",
-  "currency": "HKD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "atlantic-watches",
@@ -2638,9 +2718,9 @@
   "reachable": true,
   "base": "https://av86.com",
   "platform": "shopify",
-  "currency": "DKK",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "averitas",
@@ -2652,7 +2732,7 @@
   "website": "https://averitas.com/",
   "reachable": true,
   "base": "https://averitas.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -2724,7 +2804,7 @@
   "website": "https://aarkcollective.com/",
   "reachable": true,
   "base": "https://aarkcollective.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -2739,9 +2819,9 @@
   "reachable": true,
   "base": "https://ba111od.com",
   "platform": "shopify",
-  "currency": "CHF",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "bahrami-watches",
@@ -2813,9 +2893,9 @@
   "reachable": true,
   "base": "https://balticus-watches.com",
   "platform": "shopify",
-  "currency": "PLN",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "bamford-of-london",
@@ -2828,9 +2908,9 @@
   "reachable": true,
   "base": "https://bamfordlondon.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "bangalore-watch-company",
@@ -2945,9 +3025,9 @@
   "reachable": true,
   "base": "https://beaubleu-paris.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "beaucroft-watches",
@@ -2960,9 +3040,9 @@
   "reachable": true,
   "base": "https://beaucroftwatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "beaufort",
@@ -2975,9 +3055,9 @@
   "reachable": true,
   "base": "https://www.beaufort-watches.com",
   "platform": "shopify",
-  "currency": "NZD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "beda-a",
@@ -3105,9 +3185,9 @@
   "reachable": true,
   "base": "https://belvans.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "benarus",
@@ -3134,9 +3214,9 @@
   "reachable": true,
   "base": "https://benjaminjameswatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "benlydesign",
@@ -3179,9 +3259,9 @@
   "reachable": true,
   "base": "https://bermudawatchcompany.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "bernhardt",
@@ -3263,11 +3343,11 @@
   "country": "United States",
   "status": "",
   "site": "https://www.bespokewatchprojects.com",
-  "website": "https://www.bespokewatchprojects.com",
-  "reachable": false,
-  "platform": null,
-  "error": "HTTPError('502 Server Error: Bad Gateway for url: https://www.bespokewatchprojects.com/')",
-  "scrape": "unreachable",
+  "website": "https://www.bespokewatchprojects.com/",
+  "reachable": true,
+  "base": "https://www.bespokewatchprojects.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -3339,9 +3419,9 @@
   "reachable": true,
   "base": "https://blackcat-watches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "blacklist",
@@ -3369,9 +3449,9 @@
   "reachable": true,
   "base": "https://blackout-watches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "blessington",
@@ -3559,9 +3639,9 @@
   "reachable": true,
   "base": "https://www.botta-design.de",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "bovaro",
@@ -3603,9 +3683,9 @@
   "reachable": true,
   "base": "https://bowerwatches.shop",
   "platform": "shopify",
-  "currency": "AUD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "bragdur",
@@ -3736,9 +3816,9 @@
   "reachable": true,
   "base": "https://brifault.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "brigade-watch-co",
@@ -3795,9 +3875,9 @@
   "reachable": true,
   "base": "https://briston-watches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "broad-and-swan",
@@ -3853,9 +3933,9 @@
   "reachable": true,
   "base": "https://bruviktime.com",
   "platform": "shopify",
-  "currency": "NOK",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "bryan-laurent",
@@ -3864,11 +3944,11 @@
   "country": "Singapore",
   "status": "",
   "site": "https://bryanlaurent.com",
-  "website": "https://bryanlaurent.com",
-  "reachable": false,
-  "platform": null,
-  "error": "ConnectionError(ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')",
-  "scrape": "unreachable",
+  "website": "https://bryanlaurent.com/",
+  "reachable": true,
+  "base": "https://bryanlaurent.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -3883,6 +3963,22 @@
   "base": "https://bshqrf.com",
   "platform": "shopify",
   "currency": "KWD",
+  "scrape": "shopify",
+  "us_store": false
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Buci Paris",
+  "site": "https://www.buci-paris.com",
+  "country": "France",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://www.buci-paris.com/",
+  "reachable": true,
+  "base": "https://www.buci-paris.com",
+  "platform": "shopify",
+  "currency": "EUR",
   "scrape": "shopify",
   "us_store": false
  },
@@ -3941,9 +4037,9 @@
   "reachable": true,
   "base": "https://buurwatches.com",
   "platform": "shopify",
-  "currency": "DKK",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "buyalov",
@@ -4105,9 +4201,9 @@
   "reachable": true,
   "base": "https://www.canisterwatches.com",
   "platform": "shopify",
-  "currency": "CAD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "canopy-watch-company",
@@ -4135,9 +4231,9 @@
   "reachable": true,
   "base": "https://canucktimepieces.com",
   "platform": "shopify",
-  "currency": "CAD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "carl-suchy-sohne",
@@ -4222,9 +4318,9 @@
   "reachable": true,
   "base": "https://www.caughtwatches.com",
   "platform": "shopify",
-  "currency": "HKD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "cauny",
@@ -4237,9 +4333,9 @@
   "reachable": true,
   "base": "https://www.cauny.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "caveman-watches",
@@ -4254,6 +4350,22 @@
   "platform": "woocommerce",
   "scrape": "needs-adapter",
   "us_store": null
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Cedric Bellon",
+  "site": "https://cedricbellonwatches.com",
+  "country": "Switzerland",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://cedricbellonwatches.com/",
+  "reachable": true,
+  "base": "https://cedricbellonwatches.com",
+  "platform": "shopify",
+  "currency": "CHF",
+  "scrape": "shopify",
+  "us_store": false
  },
  {
   "slug": "celegin",
@@ -4324,9 +4436,9 @@
   "reachable": true,
   "base": "https://cestrianwatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "charles-berret",
@@ -4354,9 +4466,9 @@
   "reachable": true,
   "base": "https://charlie-paris.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "chesapeake-watch-co",
@@ -4442,9 +4554,9 @@
   "reachable": true,
   "base": "https://chronoastra.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "chronodivers",
@@ -4453,11 +4565,11 @@
   "country": "United Kingdom",
   "status": "",
   "site": "https://chronodivers.co.uk",
-  "website": "https://chronodivers.co.uk",
-  "reachable": false,
-  "platform": null,
-  "error": "ConnectionError(ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')",
-  "scrape": "unreachable",
+  "website": "https://chronodivers.co.uk/",
+  "reachable": true,
+  "base": "https://chronodivers.co.uk",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -4657,9 +4769,9 @@
   "reachable": true,
   "base": "https://constellartimepieces.com",
   "platform": "shopify",
-  "currency": "SGD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "contrarian-watches",
@@ -4835,11 +4947,11 @@
   "country": "Spain",
   "status": "",
   "site": "https://www.crepaswatches.com/en",
-  "website": "https://www.crepaswatches.com/en",
-  "reachable": false,
-  "platform": null,
-  "error": "HTTPError('404 Client Error: Not Found for url: https://www.crepaswatches.com/en')",
-  "scrape": "unreachable",
+  "website": "https://www.crepaswatches.com/en/",
+  "reachable": true,
+  "base": "https://www.crepaswatches.com",
+  "platform": "woocommerce",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -5066,11 +5178,11 @@
   "country": "Japan",
   "status": "",
   "site": "https://www.dedegumo.jp",
-  "website": "https://www.dedegumo.jp",
-  "reachable": false,
-  "platform": null,
-  "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='www.dedegumo.jp', port=443): Max retries exceeded with url: / (Caused ",
-  "scrape": "unreachable",
+  "website": "https://www.dedegumo.jp/",
+  "reachable": true,
+  "base": "https://www.dedegumo.jp",
+  "platform": "wix",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -5100,6 +5212,22 @@
   "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Delbana",
+  "site": "https://delbana.ch",
+  "country": "Switzerland",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://delbana.ch/",
+  "reachable": true,
+  "base": "https://delbana.ch",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
  },
  {
   "slug": "delft-watch-works",
@@ -5155,7 +5283,7 @@
   "website": "https://deltawatch.co/",
   "reachable": true,
   "base": "https://deltawatch.co",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -5244,9 +5372,9 @@
   "reachable": true,
   "base": "https://detrash.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "detroit-mint",
@@ -5317,9 +5445,9 @@
   "reachable": true,
   "base": "https://www.diatomwatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "dietrich",
@@ -5371,11 +5499,11 @@
   "country": "Switzerland",
   "status": "",
   "site": "https://direnzowatches.com",
-  "website": "https://direnzowatches.com",
-  "reachable": false,
-  "platform": null,
-  "error": "HTTPError('502 Server Error: Bad Gateway for url: https://direnzowatches.com/')",
-  "scrape": "unreachable",
+  "website": "https://direnzowatches.com/",
+  "reachable": true,
+  "base": "https://direnzowatches.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -5447,7 +5575,7 @@
   "website": "https://www.drakenwatches.com/",
   "reachable": true,
   "base": "https://www.drakenwatches.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -5476,9 +5604,9 @@
   "reachable": true,
   "base": "https://www.driftelement.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "dryden-watch-company",
@@ -5518,9 +5646,9 @@
   "reachable": true,
   "base": "https://www.deutsche-uhrenfabrik.de",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "dufrane-watches",
@@ -5548,9 +5676,9 @@
   "reachable": true,
   "base": "https://dug-glashuette.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "dumoreau",
@@ -5577,7 +5705,7 @@
   "website": "https://dunlaingwatches.com/",
   "reachable": true,
   "base": "https://dunlaingwatches.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -5621,7 +5749,22 @@
   "reachable": true,
   "base": "https://www.dwiss.com",
   "platform": "shopify",
-  "currency": "CHF",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
+  "slug": "dedale",
+  "tier": "microbrand",
+  "name": "DÉDALE",
+  "country": "France",
+  "status": "",
+  "site": "https://www.dedale-watch.com/en",
+  "website": "https://www.dedale-watch.com/en",
+  "reachable": true,
+  "base": "https://www.dedale-watch.com",
+  "platform": "shopify",
+  "currency": "EUR",
   "scrape": "shopify",
   "us_store": false
  },
@@ -5695,9 +5838,9 @@
   "reachable": true,
   "base": "https://echoneutra.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "eclock",
@@ -5751,9 +5894,9 @@
   "reachable": true,
   "base": "https://edwardchristopher.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "eho",
@@ -5779,7 +5922,7 @@
   "website": "https://ekwatchcompany.com/",
   "reachable": true,
   "base": "https://ekwatchcompany.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -5794,9 +5937,9 @@
   "reachable": true,
   "base": "https://www.ekwatch.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "electra",
@@ -5881,9 +6024,9 @@
   "reachable": true,
   "base": "https://www.emberwatchcompany.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "emg-watches",
@@ -5925,9 +6068,9 @@
   "reachable": true,
   "base": "https://www.byenoksen.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "eone-watches",
@@ -5983,7 +6126,7 @@
   "website": "https://www.epoch.se/",
   "reachable": true,
   "base": "https://www.epoch.se",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -6071,9 +6214,9 @@
   "reachable": true,
   "base": "https://escudo-watches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "eska-watches",
@@ -6086,9 +6229,9 @@
   "reachable": true,
   "base": "https://www.eskawatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "esoteric-watches",
@@ -6115,9 +6258,9 @@
   "reachable": true,
   "base": "https://eternalwatches.com.au",
   "platform": "shopify",
-  "currency": "AUD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "evant",
@@ -6214,7 +6357,7 @@
   "country": "Switzerland",
   "status": "",
   "site": "https://www.fpjourne.com",
-  "website": "https://www.fpjourne.com/en",
+  "website": "https://www.fpjourne.com/",
   "reachable": true,
   "base": "https://www.fpjourne.com",
   "platform": "custom",
@@ -6377,9 +6520,9 @@
   "reachable": true,
   "base": "https://feynman.watch",
   "platform": "shopify",
-  "currency": "SGD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "fieldstand",
@@ -6431,11 +6574,11 @@
   "country": "Germany",
   "status": "",
   "site": "https://www.finewatches.berlin",
-  "website": "https://www.finewatches.berlin",
-  "reachable": false,
-  "platform": null,
-  "error": "ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='www.finewatches.berlin', port=443): Read timed out. (read timeou",
-  "scrape": "unreachable",
+  "website": "https://www.finewatches.berlin/",
+  "reachable": true,
+  "base": "https://www.finewatches.berlin",
+  "platform": "woocommerce",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -6449,9 +6592,9 @@
   "reachable": true,
   "base": "https://firlewatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "first-stage",
@@ -6478,9 +6621,9 @@
   "reachable": true,
   "base": "https://fjordson.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "fleddermann-von-rieste",
@@ -6637,9 +6780,9 @@
   "reachable": true,
   "base": "https://shop.fukushima-watch.com",
   "platform": "shopify",
-  "currency": "JPY",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "furlan-marri",
@@ -6682,9 +6825,9 @@
   "reachable": true,
   "base": "https://www.fwm-watches.co.uk",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "g-gerlach",
@@ -6754,9 +6897,9 @@
   "reachable": true,
   "base": "https://galvinwatchcompany.com.au",
   "platform": "shopify",
-  "currency": "AUD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "gambrell-renard",
@@ -6839,9 +6982,9 @@
   "reachable": true,
   "base": "https://www.geckota.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "geist",
@@ -6854,9 +6997,9 @@
   "reachable": true,
   "base": "https://geistwatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "geltier",
@@ -6927,9 +7070,9 @@
   "reachable": true,
   "base": "https://geylangwatchco.store",
   "platform": "shopify",
-  "currency": "SGD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "ghosttown",
@@ -6952,11 +7095,11 @@
   "country": "United States",
   "status": "",
   "site": "https://ginault.com",
-  "website": "https://ginault.com",
-  "reachable": false,
-  "platform": null,
-  "error": "HTTPError('520 Server Error: <none> for url: https://ginault.com/')",
-  "scrape": "unreachable",
+  "website": "https://ginault.com/",
+  "reachable": true,
+  "base": "https://ginault.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -6972,6 +7115,22 @@
   "platform": "woocommerce",
   "scrape": "needs-adapter",
   "us_store": null
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Glatt Watches",
+  "site": "https://glattwatches.com",
+  "country": "United States",
+  "added": "2026-12-12",
+  "note": "Added at the owner's request. Shopify; the feed price is the $18 reservation deposit, the full price is on the product page.",
+  "website": "https://glattwatches.com/",
+  "reachable": true,
+  "base": "https://glattwatches.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
  },
  {
   "slug": "gloriousdays",
@@ -7268,13 +7427,13 @@
   "country": "United Kingdom",
   "status": "",
   "site": "https://www.hagleywest.com",
-  "website": "https://www.us-hagleywest.com/?shpxid=0e5e3d3f-3a86-4127-8db7-07e2a1106235",
+  "website": "https://www.us-hagleywest.com/?shpxid=fe767787-be8b-41f7-8089-01ea80c936ab",
   "reachable": true,
   "base": "https://www.us-hagleywest.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "haigh-hastings",
@@ -7287,9 +7446,9 @@
   "reachable": true,
   "base": "https://www.haighandhastings.com",
   "platform": "shopify",
-  "currency": "AUD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "haim-watch-company",
@@ -7346,7 +7505,7 @@
   "website": "https://www.haldawatches.com/",
   "reachable": true,
   "base": "https://www.haldawatches.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -7464,9 +7623,9 @@
   "reachable": true,
   "base": "https://hegid.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "tier": "microbrand",
@@ -7557,9 +7716,9 @@
   "reachable": true,
   "base": "https://heliconwatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "helm",
@@ -7659,9 +7818,9 @@
   "reachable": true,
   "base": "https://www.hgp-watches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "hilli-watch-company",
@@ -7674,9 +7833,9 @@
   "reachable": true,
   "base": "https://hilli.co.uk",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "hilts",
@@ -7805,7 +7964,7 @@
   "website": "https://www.horapictor.com/",
   "reachable": true,
   "base": "https://www.horapictor.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -7877,9 +8036,9 @@
   "reachable": true,
   "base": "https://houtmanwatch.com",
   "platform": "shopify",
-  "currency": "AUD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "hrotsky",
@@ -7926,9 +8085,9 @@
   "reachable": true,
   "base": "https://htdwatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "huizen-watches",
@@ -7941,9 +8100,9 @@
   "reachable": true,
   "base": "https://huizenwatches.com",
   "platform": "shopify",
-  "currency": "AUD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "hult",
@@ -7990,6 +8149,22 @@
   "us_store": true
  },
  {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Hvilina",
+  "site": "https://hvilina.com",
+  "country": "Poland",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://hvilina.com/",
+  "reachable": true,
+  "base": "https://hvilina.com",
+  "platform": "shopify",
+  "currency": "EUR",
+  "scrape": "shopify",
+  "us_store": false
+ },
+ {
   "slug": "hz-watches",
   "tier": "microbrand",
   "name": "Hz Watches",
@@ -8000,9 +8175,9 @@
   "reachable": true,
   "base": "https://hzwatches.com",
   "platform": "shopify",
-  "currency": "AUD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "heron-watch-co",
@@ -8176,9 +8351,9 @@
   "reachable": true,
   "base": "https://www.inercy.fr",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "infrared-watches",
@@ -8202,13 +8377,12 @@
   "country": "South Korea",
   "status": "",
   "site": "https://inklingswatches.com",
-  "website": "https://inklingswatches.com/",
-  "reachable": true,
-  "base": "https://inklingswatches.com",
-  "platform": "shopify",
-  "currency": "USD",
-  "scrape": "shopify",
-  "us_store": true
+  "website": "https://inklingswatches.com",
+  "reachable": false,
+  "platform": null,
+  "error": "HTTPError('402 Client Error: Payment Required for url: https://inklingswatches.com/')",
+  "scrape": "unreachable",
+  "us_store": null
  },
  {
   "slug": "iota",
@@ -8250,9 +8424,9 @@
   "reachable": true,
   "base": "https://isotopewatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "itanano",
@@ -8276,11 +8450,11 @@
   "country": "Israel",
   "status": "",
   "site": "https://www.itay-noy.com",
-  "website": "https://www.itay-noy.com",
-  "reachable": false,
-  "platform": null,
-  "error": "HTTPError('520 Server Error: <none> for url: https://www.itay-noy.com/')",
-  "scrape": "unreachable",
+  "website": "https://www.itay-noy.com/",
+  "reachable": true,
+  "base": "https://www.itay-noy.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -8309,9 +8483,9 @@
   "reachable": true,
   "base": "https://www.jbergwatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "j-ciro",
@@ -8369,9 +8543,9 @@
   "reachable": true,
   "base": "https://jacquesbianchi.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "jacques-du-manoir",
@@ -8509,11 +8683,11 @@
   "country": "Mexico",
   "status": "",
   "site": "https://justinianiwatches.com",
-  "website": "https://justinianiwatches.com",
-  "reachable": false,
-  "platform": null,
-  "error": "ConnectionError(ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')",
-  "scrape": "unreachable",
+  "website": "https://justinianiwatches.com/",
+  "reachable": true,
+  "base": "https://justinianiwatches.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -8556,9 +8730,9 @@
   "reachable": true,
   "base": "https://karlleimonwatches.com",
   "platform": "shopify",
-  "currency": "JPY",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "keaton-myrick",
@@ -8600,9 +8774,9 @@
   "reachable": true,
   "base": "https://kennettonline.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "kent-hall-co",
@@ -8686,9 +8860,9 @@
   "reachable": true,
   "base": "https://kiwametokyo.com",
   "platform": "shopify",
-  "currency": "JPY",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "klo-co",
@@ -8730,9 +8904,25 @@
   "reachable": true,
   "base": "https://en.knis-kyoto.com",
   "platform": "shopify",
-  "currency": "JPY",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Knopf",
+  "site": "https://knopfwatches.com",
+  "country": "United States",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://knopfwatches.com/",
+  "reachable": true,
+  "base": "https://knopfwatches.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
  },
  {
   "slug": "knot-watches",
@@ -8760,9 +8950,9 @@
   "reachable": true,
   "base": "https://knutgadd.com",
   "platform": "shopify",
-  "currency": "SEK",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "kobold",
@@ -8804,7 +8994,7 @@
   "website": "https://www.kompaswatches.com/",
   "reachable": true,
   "base": "https://www.kompaswatches.com",
-  "platform": "squarespace",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -8819,9 +9009,9 @@
   "reachable": true,
   "base": "https://en.koniferwatch.com",
   "platform": "shopify",
-  "currency": "CAD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "konstantin-chaykin",
@@ -8859,11 +9049,11 @@
   "country": "Switzerland",
   "status": "",
   "site": "https://www.krayon.ch",
-  "website": "https://www.krayon.ch",
-  "reachable": false,
-  "platform": null,
-  "error": "ConnectionError(ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')",
-  "scrape": "unreachable",
+  "website": "https://www.krayon.ch/",
+  "reachable": true,
+  "base": "https://www.krayon.ch",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -8949,7 +9139,7 @@
   "reachable": true,
   "base": "https://kuruvakka.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "AUD",
   "scrape": "shopify",
   "us_store": false
  },
@@ -9112,6 +9302,21 @@
   "us_store": null
  },
  {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Le Jour",
+  "site": "https://www.lejourwatches.ch",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://www.lejourwatches.ch/",
+  "reachable": true,
+  "base": "https://www.lejourwatches.ch",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
   "slug": "le-pin-watches",
   "tier": "microbrand",
   "name": "Le Pin Watches",
@@ -9121,7 +9326,7 @@
   "website": "https://lepinwatches.com/",
   "reachable": true,
   "base": "https://lepinwatches.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -9210,6 +9415,22 @@
   "us_store": null
  },
  {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Liberum",
+  "site": "https://www.liberumwatches.com",
+  "country": "Italy",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://www.liberumwatches.com/",
+  "reachable": true,
+  "base": "https://www.liberumwatches.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
   "slug": "ligure",
   "tier": "microbrand",
   "name": "Ligure",
@@ -9219,9 +9440,8 @@
   "website": "https://www.ligurewatches.com/",
   "reachable": true,
   "base": "https://www.ligurewatches.com",
-  "platform": "shopify",
-  "currency": null,
-  "scrape": "shopify",
+  "platform": "wix",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -9275,11 +9495,11 @@
   "country": "United Kingdom",
   "status": "",
   "site": "https://lindewerdelin.com",
-  "website": "https://lindewerdelin.com",
-  "reachable": false,
-  "platform": null,
-  "error": "ConnectionError(ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')",
-  "scrape": "unreachable",
+  "website": "https://lindewerdelin.com/",
+  "reachable": true,
+  "base": "https://lindewerdelin.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -9372,9 +9592,9 @@
   "reachable": true,
   "base": "https://lockeandking.ca",
   "platform": "shopify",
-  "currency": "CAD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "locman",
@@ -9387,9 +9607,9 @@
   "reachable": true,
   "base": "https://www.locman.it",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "lonard",
@@ -9402,9 +9622,9 @@
   "reachable": true,
   "base": "https://lonardwatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "lorca-watch-co",
@@ -9432,9 +9652,9 @@
   "reachable": true,
   "base": "https://loresum.watch",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "lorier",
@@ -9548,9 +9768,9 @@
   "reachable": true,
   "base": "https://lerinwatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "loci",
@@ -9766,9 +9986,9 @@
   "reachable": true,
   "base": "https://www.makydo.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "malm-watches",
@@ -9781,9 +10001,9 @@
   "reachable": true,
   "base": "https://malmwatches.com",
   "platform": "shopify",
-  "currency": "SEK",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "man-of-the-sea",
@@ -9944,9 +10164,9 @@
   "reachable": true,
   "base": "https://marchandwatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "marcks-co",
@@ -10046,9 +10266,9 @@
   "reachable": true,
   "base": "https://www.marloewatchcompany.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "marnaut",
@@ -10117,9 +10337,9 @@
   "reachable": true,
   "base": "https://www.merairterre.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "mater-made",
@@ -10201,11 +10421,11 @@
   "country": "Switzerland",
   "status": "",
   "site": "https://mdm-uhren.ch",
-  "website": "https://mdm-uhren.ch/",
-  "reachable": true,
-  "base": "https://mdm-uhren.ch",
-  "platform": "woocommerce",
-  "scrape": "needs-adapter",
+  "website": "https://mdm-uhren.ch",
+  "reachable": false,
+  "platform": null,
+  "error": "HTTPError('500 Server Error: Internal Server Error for url: https://mdm-uhren.ch/')",
+  "scrape": "unreachable",
   "us_store": null
  },
  {
@@ -10219,9 +10439,9 @@
   "reachable": true,
   "base": "https://eu.mavenwatches.com",
   "platform": "shopify",
-  "currency": "USD",
+  "currency": "EUR",
   "scrape": "shopify",
-  "us_store": true
+  "us_store": false
  },
  {
   "slug": "max-twelve",
@@ -10234,9 +10454,9 @@
   "reachable": true,
   "base": "https://max-twelve.com",
   "platform": "shopify",
-  "currency": "CHF",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "maystone-watch-co",
@@ -10249,9 +10469,9 @@
   "reachable": true,
   "base": "https://www.maystonewatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "mazzucato",
@@ -10294,9 +10514,9 @@
   "reachable": true,
   "base": "https://mcquaide.co.uk",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "md-watches-studio",
@@ -10339,9 +10559,9 @@
   "reachable": true,
   "base": "https://mediniwatchcompany.com",
   "platform": "shopify",
-  "currency": "AED",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "meia-lua",
@@ -10354,9 +10574,9 @@
   "reachable": true,
   "base": "https://www.meialuawatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "meistersinger",
@@ -10365,7 +10585,7 @@
   "country": "Germany",
   "status": "",
   "site": "https://meistersinger.com",
-  "website": "https://meistersinger.com/de/",
+  "website": "https://meistersinger.com/en/",
   "reachable": true,
   "base": "https://meistersinger.com",
   "platform": "woocommerce",
@@ -10383,9 +10603,9 @@
   "reachable": true,
   "base": "https://www.melbournewatch.com.au",
   "platform": "shopify",
-  "currency": "AUD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "memphis-belle",
@@ -10427,9 +10647,9 @@
   "reachable": true,
   "base": "https://www.meridiano.fr",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "tier": "microbrand",
@@ -10551,9 +10771,9 @@
   "reachable": true,
   "base": "https://milus.com",
   "platform": "shopify",
-  "currency": "CHF",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "minase",
@@ -10594,9 +10814,9 @@
   "reachable": true,
   "base": "https://minim-watches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "minor-watches",
@@ -10682,9 +10902,9 @@
   "reachable": true,
   "base": "https://www.mn-watches.com",
   "platform": "shopify",
-  "currency": "CHF",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "moels",
@@ -10726,9 +10946,9 @@
   "reachable": true,
   "base": "https://monawatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "monarte-watches",
@@ -10740,7 +10960,7 @@
   "website": "https://monartewatches.com/",
   "reachable": true,
   "base": "https://monartewatches.com",
-  "platform": "wordpress",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -10755,9 +10975,9 @@
   "reachable": true,
   "base": "https://monbrey.com",
   "platform": "shopify",
-  "currency": "HKD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "monceau",
@@ -10770,9 +10990,9 @@
   "reachable": true,
   "base": "https://monceauwatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "monchard-watches",
@@ -10785,9 +11005,9 @@
   "reachable": true,
   "base": "https://monchardwatches.com",
   "platform": "shopify",
-  "currency": "SEK",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "mondia-swiss",
@@ -10815,9 +11035,9 @@
   "reachable": true,
   "base": "https://monogriis.com",
   "platform": "shopify",
-  "currency": "JPY",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "monro-adventure-watches",
@@ -10830,9 +11050,9 @@
   "reachable": true,
   "base": "https://monroadventure.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "monserrate-atelier",
@@ -10845,9 +11065,9 @@
   "reachable": true,
   "base": "https://monserrate.eu",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "monta",
@@ -10875,9 +11095,9 @@
   "reachable": true,
   "base": "https://monterawatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "monterey-watch-co",
@@ -11011,6 +11231,22 @@
   "us_store": null
  },
  {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "MTM Watch",
+  "site": "https://www.mtmwatch.com",
+  "country": "United States",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://www.mtmwatch.com/",
+  "reachable": true,
+  "base": "https://www.mtmwatch.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
   "slug": "mu-n-watches",
   "tier": "microbrand",
   "name": "Mu:n",
@@ -11078,9 +11314,9 @@
   "reachable": true,
   "base": "https://nadirwatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "naga-watches",
@@ -11093,9 +11329,9 @@
   "reachable": true,
   "base": "https://nagawatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "namica-watches",
@@ -11165,9 +11401,9 @@
   "reachable": true,
   "base": "https://nazarenorossetti.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "neat-watches",
@@ -11223,9 +11459,9 @@
   "reachable": true,
   "base": "https://neotypewatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "nepro",
@@ -11305,11 +11541,11 @@
   "country": "Sweden",
   "status": "",
   "site": "https://www.nezumistudios.com",
-  "website": "https://www.nezumistudios.com",
-  "reachable": false,
-  "platform": null,
-  "error": "ConnectionError(ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')",
-  "scrape": "unreachable",
+  "website": "https://www.nezumistudios.com/",
+  "reachable": true,
+  "base": "https://www.nezumistudios.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -11352,9 +11588,9 @@
   "reachable": true,
   "base": "https://www.nimawatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "nine-four-watches",
@@ -11393,13 +11629,13 @@
   "country": "United Kingdom",
   "status": "",
   "site": "https://www.nitewatches.com",
-  "website": "https://us.nitewatches.com/?shpxid=039ca3f5-65ee-4a4b-904e-cfefcc8716a6",
+  "website": "https://us.nitewatches.com/?shpxid=d38e0f51-3506-4801-b828-cf23c19e4898",
   "reachable": true,
   "base": "https://us.nitewatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "nivada-grenchen",
@@ -11485,9 +11721,9 @@
   "reachable": true,
   "base": "https://noctuawatchcorp.com",
   "platform": "shopify",
-  "currency": "CAD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "nodus-watches",
@@ -11529,9 +11765,9 @@
   "reachable": true,
   "base": "https://nordgreen.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "nordic-marine",
@@ -11574,9 +11810,9 @@
   "reachable": true,
   "base": "https://norqain.com",
   "platform": "shopify",
-  "currency": "CHF",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "northern-star-watch",
@@ -11603,9 +11839,9 @@
   "reachable": true,
   "base": "https://www.northgatewatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "nove",
@@ -11706,7 +11942,7 @@
   "website": "http://objest.com/",
   "reachable": true,
   "base": "http://objest.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -11873,9 +12109,9 @@
   "reachable": true,
   "base": "https://officinetecnichewatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "ofteq",
@@ -11920,6 +12156,22 @@
   "us_store": null
  },
  {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Olivier Meylan",
+  "site": "https://oliviermeylan.com",
+  "country": "United Kingdom",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://oliviermeylan.com/",
+  "reachable": true,
+  "base": "https://oliviermeylan.com",
+  "platform": "shopify",
+  "currency": "GBP",
+  "scrape": "shopify",
+  "us_store": false
+ },
+ {
   "slug": "ollech-wajs",
   "tier": "microbrand",
   "name": "Ollech & Wajs Zurich",
@@ -11960,9 +12212,9 @@
   "reachable": true,
   "base": "https://omnis-watches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "omologato",
@@ -11971,11 +12223,11 @@
   "country": "United Kingdom",
   "status": "",
   "site": "https://www.omologatowatches.com",
-  "website": "https://www.omologatowatches.com",
-  "reachable": false,
-  "platform": null,
-  "error": "HTTPError('403 Client Error: Forbidden for url: https://www.omologatowatches.com/')",
-  "scrape": "unreachable",
+  "website": "https://www.omologatowatches.com/",
+  "reachable": true,
+  "base": "https://www.omologatowatches.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -11989,9 +12241,9 @@
   "reachable": true,
   "base": "https://onticwatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "oosik-tactical-timepieces",
@@ -12114,11 +12366,11 @@
   "country": "United Kingdom",
   "status": "",
   "site": "https://www.osstime.uk",
-  "website": "https://www.osstime.uk",
-  "reachable": false,
-  "platform": null,
-  "error": "HTTPError('520 Server Error: <none> for url: https://www.osstime.uk/')",
-  "scrape": "unreachable",
+  "website": "https://www.osstime.uk/",
+  "reachable": true,
+  "base": "https://www.osstime.uk",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -12232,9 +12484,9 @@
   "reachable": true,
   "base": "https://www.palmos-watches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "panzera",
@@ -12247,9 +12499,9 @@
   "reachable": true,
   "base": "https://panzerawatches.com",
   "platform": "shopify",
-  "currency": "AUD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "papar-watch-co",
@@ -12304,9 +12556,9 @@
   "reachable": true,
   "base": "https://pareawatches.com",
   "platform": "shopify",
-  "currency": "AUD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "paros",
@@ -12334,9 +12586,9 @@
   "reachable": true,
   "base": "https://www.bowmanlondon.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "paulin",
@@ -12349,9 +12601,9 @@
   "reachable": true,
   "base": "https://www.paulinwatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "peacock-watches",
@@ -12393,9 +12645,9 @@
   "reachable": true,
   "base": "https://pellikaantiming.nl",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "peren",
@@ -12498,9 +12750,9 @@
   "reachable": true,
   "base": "https://pilo-watches.com",
   "platform": "shopify",
-  "currency": "CHF",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "pinchbeck",
@@ -12523,11 +12775,11 @@
   "country": "United Kingdom",
   "status": "",
   "site": "https://www.pinionwatches.com",
-  "website": "https://www.pinionwatches.com",
-  "reachable": false,
-  "platform": null,
-  "error": "HTTPError('502 Server Error: Bad Gateway for url: https://www.pinionwatches.com/')",
-  "scrape": "unreachable",
+  "website": "https://www.pinionwatches.com/",
+  "reachable": true,
+  "base": "https://www.pinionwatches.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -12569,9 +12821,9 @@
   "reachable": true,
   "base": "https://pompeak.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "ponctuel",
@@ -12800,9 +13052,9 @@
   "reachable": true,
   "base": "https://raconteurwatches.com",
   "platform": "shopify",
-  "currency": "SEK",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "radcliffe-watches",
@@ -12844,9 +13096,9 @@
   "reachable": true,
   "base": "https://radiuminstruments.no",
   "platform": "shopify",
-  "currency": "NOK",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "rafter-watches",
@@ -13062,9 +13314,9 @@
   "reachable": true,
   "base": "https://ressencewatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "retrovivo",
@@ -13189,11 +13441,11 @@
   "country": "United Kingdom",
   "status": "",
   "site": "https://richkingwatch.com",
-  "website": "https://richkingwatch.com/",
-  "reachable": true,
-  "base": "https://richkingwatch.com",
-  "platform": "woocommerce",
-  "scrape": "needs-adapter",
+  "website": "https://richkingwatch.com",
+  "reachable": false,
+  "platform": null,
+  "error": "ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='richkingwatch.com', port=443): Read timed out. (read timeout=20)",
+  "scrape": "unreachable",
   "us_store": null
  },
  {
@@ -13236,9 +13488,9 @@
   "reachable": true,
   "base": "https://www.rileywatchco.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "riskers",
@@ -13279,9 +13531,9 @@
   "reachable": true,
   "base": "https://robotfigs.com",
   "platform": "shopify",
-  "currency": "HKD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "rockwell-time",
@@ -13352,9 +13604,9 @@
   "reachable": true,
   "base": "https://rosenbusch-watches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "roskopf",
@@ -13396,9 +13648,9 @@
   "reachable": true,
   "base": "https://rotatenorth.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "rotoris",
@@ -13538,11 +13790,11 @@
   "country": "China",
   "status": "",
   "site": "https://sanmartin-watch.com",
-  "website": "https://sanmartin-watch.com",
-  "reachable": false,
-  "platform": null,
-  "error": "HTTPError('403 Client Error: Forbidden for url: https://sanmartin-watch.com/')",
-  "scrape": "unreachable",
+  "website": "https://sanmartin-watch.com/",
+  "reachable": true,
+  "base": "https://sanmartin-watch.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -13641,11 +13893,11 @@
   "country": "United Kingdom",
   "status": "",
   "site": "https://www.satoriwatches.com",
-  "website": "https://www.satoriwatches.com",
-  "reachable": false,
-  "platform": null,
-  "error": "HTTPError('403 Client Error: Forbidden for url: https://www.satoriwatches.com/')",
-  "scrape": "unreachable",
+  "website": "https://www.satoriwatches.com/",
+  "reachable": true,
+  "base": "https://www.satoriwatches.com",
+  "platform": "woocommerce",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -13673,7 +13925,7 @@
   "website": "https://schofieldwatchcompany.com/",
   "reachable": true,
   "base": "https://schofieldwatchcompany.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -13868,9 +14120,9 @@
   "reachable": true,
   "base": "https://serica-watches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "serket-watch-co",
@@ -13898,9 +14150,9 @@
   "reachable": true,
   "base": "https://serowatchcompany.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "seven-dunes",
@@ -13972,9 +14224,24 @@
   "website": "https://shelbywatchco.ca/",
   "reachable": true,
   "base": "https://shelbywatchco.ca",
-  "platform": "wordpress",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "SHER",
+  "site": "https://www.sherwatch.com",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://www.sherwatch.com/",
+  "reachable": true,
+  "base": "https://www.sherwatch.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
  },
  {
   "slug": "sherpa-watches",
@@ -14055,11 +14322,11 @@
   "country": "Sweden",
   "status": "",
   "site": "https://store.siduna.watch",
-  "website": "https://store.siduna.watch",
-  "reachable": false,
-  "platform": null,
-  "error": "ConnectionError(ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')",
-  "scrape": "unreachable",
+  "website": "https://store.siduna.watch/",
+  "reachable": true,
+  "base": "https://store.siduna.watch",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -14103,9 +14370,9 @@
   "reachable": true,
   "base": "https://slomowatches.com",
   "platform": "shopify",
-  "currency": "CAD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "slow-watches",
@@ -14114,10 +14381,10 @@
   "country": "Germany",
   "status": "",
   "site": "https://www.slow-watches.com",
-  "website": "https://be.slow-watches.com/fr/",
+  "website": "https://www.slow-watches.com/",
   "reachable": true,
-  "base": "https://be.slow-watches.com",
-  "platform": "woocommerce",
+  "base": "https://www.slow-watches.com",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -14143,11 +14410,11 @@
   "country": "Switzerland",
   "status": "",
   "site": "https://www.snglrtywatch.com",
-  "website": "https://www.snglrtywatch.com",
-  "reachable": false,
-  "platform": null,
-  "error": "HTTPError('502 Server Error: Bad Gateway for url: https://www.snglrtywatch.com/')",
-  "scrape": "unreachable",
+  "website": "https://www.snglrtywatch.com/",
+  "reachable": true,
+  "base": "https://www.snglrtywatch.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -14161,9 +14428,24 @@
   "reachable": true,
   "base": "https://www.solioswatches.com",
   "platform": "shopify",
-  "currency": "CAD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Solstice",
+  "site": "https://solsticewatches.com",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://solsticewatches.com/",
+  "reachable": true,
+  "base": "https://solsticewatches.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
  },
  {
   "slug": "soner",
@@ -14205,9 +14487,9 @@
   "reachable": true,
   "base": "https://www.sortiewatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "sovrygn",
@@ -14220,9 +14502,9 @@
   "reachable": true,
   "base": "https://sovrygnwatches.com",
   "platform": "shopify",
-  "currency": "CAD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "spaceone",
@@ -14279,9 +14561,9 @@
   "reachable": true,
   "base": "https://www.splitwatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "squale",
@@ -14395,9 +14677,9 @@
   "reachable": true,
   "base": "https://www.sternglas.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "stewart-dawson",
@@ -14410,9 +14692,9 @@
   "reachable": true,
   "base": "https://stewartdawson.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "stowa",
@@ -14498,9 +14780,9 @@
   "reachable": true,
   "base": "https://underd0g.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "tier": "microbrand",
@@ -14599,9 +14881,9 @@
   "reachable": true,
   "base": "https://swanandedgar.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "swiss-watch-company",
@@ -14629,9 +14911,9 @@
   "reachable": true,
   "base": "https://www.syewatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "szanto",
@@ -14770,9 +15052,9 @@
   "reachable": true,
   "base": "https://tapferkeit.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "technik4x",
@@ -14797,9 +15079,9 @@
   "reachable": true,
   "base": "https://www.technewatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "tedoro",
@@ -14898,9 +15180,9 @@
   "reachable": true,
   "base": "https://www.tensewatch.com",
   "platform": "shopify",
-  "currency": "CAD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "terranova-watches",
@@ -14942,9 +15224,9 @@
   "reachable": true,
   "base": "https://tesse-watches.com",
   "platform": "shopify",
-  "currency": "CAD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "thacker-merali",
@@ -14971,9 +15253,9 @@
   "reachable": true,
   "base": "https://www.camdenwatchcompany.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "the-electricianz",
@@ -15030,17 +15312,19 @@
   "reachable": true,
   "base": "https://thesustainablewatchcompany.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
-  "slug": "the-unemployed-philosophers-guide",
   "tier": "microbrand",
+  "source": "manual",
   "name": "The Unemployed Philosophers Guide",
-  "country": "United States",
-  "status": "",
   "site": "https://philosophersguild.com",
+  "collection": "novelty-wrist-watches",
+  "country": "United States",
+  "added": "2026-12-13",
+  "note": "Mostly sells gifts; only its novelty wrist watch collection is read (owner, 2026-12-13).",
   "website": "https://philosophersguild.com/",
   "reachable": true,
   "base": "https://philosophersguild.com",
@@ -15109,7 +15393,7 @@
   "website": "https://timeless-watch.ch/",
   "reachable": true,
   "base": "https://timeless-watch.ch",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -15124,9 +15408,9 @@
   "reachable": true,
   "base": "https://timorwatch.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "tin-can-timepieces",
@@ -15346,9 +15630,9 @@
   "reachable": true,
   "base": "https://trematicwatch.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "trenyo",
@@ -15361,9 +15645,24 @@
   "reachable": true,
   "base": "https://trenyo.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Trey Stone",
+  "site": "https://treystonewatches.com",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://treystonewatches.com/",
+  "reachable": true,
+  "base": "https://treystonewatches.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
  },
  {
   "slug": "trifoglio-italia",
@@ -15390,9 +15689,9 @@
   "reachable": true,
   "base": "https://trilobe.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "trintec",
@@ -15538,9 +15837,9 @@
   "reachable": true,
   "base": "https://tuseno.com",
   "platform": "shopify",
-  "currency": "SEK",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "tuul",
@@ -15564,11 +15863,11 @@
   "country": "Netherlands",
   "status": "",
   "site": "https://www.twcowatches.com",
-  "website": "https://www.twcowatches.com",
-  "reachable": false,
-  "platform": null,
-  "error": "ConnectionError(ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')",
-  "scrape": "unreachable",
+  "website": "https://www.twcowatches.com/",
+  "reachable": true,
+  "base": "https://www.twcowatches.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -15655,9 +15954,9 @@
   "reachable": true,
   "base": "https://ugolinimeccanicawatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "ultramarine",
@@ -15728,9 +16027,9 @@
   "reachable": true,
   "base": "https://www.unimaticwatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "uwo",
@@ -15772,9 +16071,9 @@
   "reachable": true,
   "base": "https://www.valhallaofnorway.no",
   "platform": "shopify",
-  "currency": "NOK",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "valimor",
@@ -15783,11 +16082,11 @@
   "country": "Hong Kong",
   "status": "",
   "site": "https://www.valimor.com",
-  "website": "https://www.valimor.com",
-  "reachable": false,
-  "platform": null,
-  "error": "HTTPError('502 Server Error: Bad Gateway for url: https://www.valimor.com/')",
-  "scrape": "unreachable",
+  "website": "https://www.valimor.com/",
+  "reachable": true,
+  "base": "https://www.valimor.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -15800,7 +16099,7 @@
   "website": "https://valourwatch.com/",
   "reachable": true,
   "base": "https://valourwatch.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -15859,9 +16158,9 @@
   "reachable": true,
   "base": "https://vapaus.co",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "vario-watches",
@@ -15903,9 +16202,9 @@
   "reachable": true,
   "base": "https://vasco.watch",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "vaymont",
@@ -16035,7 +16334,7 @@
   "website": "https://www.veriwatch.it/",
   "reachable": true,
   "base": "https://www.veriwatch.it",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -16065,9 +16364,9 @@
   "reachable": true,
   "base": "https://versionwatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "vertex",
@@ -16095,9 +16394,9 @@
   "reachable": true,
   "base": "https://www.vertigowatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "vescari",
@@ -16110,9 +16409,9 @@
   "reachable": true,
   "base": "https://vescari.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "vesuviate-watches",
@@ -16124,7 +16423,7 @@
   "website": "https://vesuviate.com/",
   "reachable": true,
   "base": "https://vesuviate.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -16158,6 +16457,21 @@
   "us_store": null
  },
  {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Vieren",
+  "site": "https://vieren.co",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://vieren.co/",
+  "reachable": true,
+  "base": "https://vieren.co",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
   "slug": "viis",
   "tier": "microbrand",
   "name": "VIIS",
@@ -16168,9 +16482,9 @@
   "reachable": true,
   "base": "https://viiswatch.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "viqueria",
@@ -16179,11 +16493,11 @@
   "country": "Italy",
   "status": "",
   "site": "https://www.viqueriawatches.com",
-  "website": "https://www.viqueriawatches.com",
-  "reachable": false,
-  "platform": null,
-  "error": "ConnectionError(ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')",
-  "scrape": "unreachable",
+  "website": "https://www.viqueriawatches.com/",
+  "reachable": true,
+  "base": "https://www.viqueriawatches.com",
+  "platform": "custom",
+  "scrape": "needs-adapter",
   "us_store": null
  },
  {
@@ -16193,10 +16507,10 @@
   "country": "Austria",
   "status": "",
   "site": "https://www.viribusunitis-watches.com/en",
-  "website": "https://www.viribusunitis-watches.com/en",
+  "website": "https://www.viribusunitis-watches.com/en/",
   "reachable": true,
   "base": "https://www.viribusunitis-watches.com",
-  "platform": "custom",
+  "platform": "woocommerce",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -16282,9 +16596,9 @@
   "reachable": true,
   "base": "https://www.voidwatches.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "von-doren",
@@ -16297,9 +16611,9 @@
   "reachable": true,
   "base": "https://www.vondoren.com",
   "platform": "shopify",
-  "currency": "NOK",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "von-vogel",
@@ -16325,6 +16639,22 @@
   "website": "https://vorticwatches.com/",
   "reachable": true,
   "base": "https://vorticwatches.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Voxel",
+  "site": "https://voxelwatches.com",
+  "country": "France",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://voxelwatches.com/",
+  "reachable": true,
+  "base": "https://voxelwatches.com",
   "platform": "shopify",
   "currency": "USD",
   "scrape": "shopify",
@@ -16369,9 +16699,9 @@
   "reachable": true,
   "base": "https://vulcain.ch",
   "platform": "shopify",
-  "currency": "CHF",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "vultura",
@@ -16413,9 +16743,9 @@
   "reachable": true,
   "base": "https://waktuhorology.com",
   "platform": "shopify",
-  "currency": "SGD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "waldor-and-co",
@@ -16502,9 +16832,9 @@
   "reachable": true,
   "base": "https://watchly.com",
   "platform": "shopify",
-  "currency": "CAD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "wayforth",
@@ -16517,9 +16847,9 @@
   "reachable": true,
   "base": "https://wayforthwatches.com",
   "platform": "shopify",
-  "currency": "CAD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "weiss-watch-company",
@@ -16576,9 +16906,9 @@
   "reachable": true,
   "base": "https://whitbywatchco.com",
   "platform": "shopify",
-  "currency": "CAD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "wicked-watch-co",
@@ -16604,7 +16934,7 @@
   "website": "https://www.wilkwatchworks.com/",
   "reachable": true,
   "base": "https://www.wilkwatchworks.com",
-  "platform": "custom",
+  "platform": "wix",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -16663,7 +16993,7 @@
   "website": "https://wmtwatches.com/",
   "reachable": true,
   "base": "https://wmtwatches.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -16678,9 +17008,9 @@
   "reachable": true,
   "base": "https://wolbrook.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "wolf-creek-watch-co",
@@ -16726,6 +17056,22 @@
   "us_store": null
  },
  {
+  "tier": "microbrand",
+  "source": "manual",
+  "name": "Wolter",
+  "site": "https://wolterwatch.com",
+  "country": "United States",
+  "added": "2026-12-14",
+  "note": "From brand discovery; approved by the owner (2026-12-14).",
+  "website": "https://wolterwatch.com/",
+  "reachable": true,
+  "base": "https://wolterwatch.com",
+  "platform": "shopify",
+  "currency": "USD",
+  "scrape": "shopify",
+  "us_store": true
+ },
+ {
   "slug": "worden-watch-studio",
   "tier": "microbrand",
   "name": "Worden Watch Studio",
@@ -16764,7 +17110,7 @@
   "website": "https://wristhardware.com/",
   "reachable": true,
   "base": "https://wristhardware.com",
-  "platform": "woocommerce",
+  "platform": "custom",
   "scrape": "needs-adapter",
   "us_store": null
  },
@@ -16779,9 +17125,9 @@
   "reachable": true,
   "base": "https://wrystwatches.com",
   "platform": "shopify",
-  "currency": "GBP",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "xalt-watches",
@@ -16853,9 +17199,9 @@
   "reachable": true,
   "base": "https://yema.com",
   "platform": "shopify",
-  "currency": "EUR",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "yonger-bresson",
@@ -16958,9 +17304,9 @@
   "reachable": true,
   "base": "https://www.zealandic.co.nz",
   "platform": "shopify",
-  "currency": "NZD",
+  "currency": "USD",
   "scrape": "shopify",
-  "us_store": false
+  "us_store": true
  },
  {
   "slug": "zelos-watches",
