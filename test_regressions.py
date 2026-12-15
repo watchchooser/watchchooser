@@ -745,3 +745,20 @@ def test_goods_found_by_the_15_dec_trial_scrape_are_not_watches(name, size, pric
 @pytest.mark.parametrize("name", ["Patchwork Automatic 40", "Why Not 38 Automatic", "Gift of Time Diver", "Calf Rider 40mm"])
 def test_the_new_goods_rules_do_not_catch_watches(name):
     assert not nonwatch.reason({"brand": "B", "name": name, "size": 40.0, "price": 300.0, "url": "https://x/products/y"})
+
+def test_thickness_listed_per_movement_keeps_all_three_and_the_lug_width_is_not_a_thickness():
+    """5280 Antero: THICKNESS Sellita SW210-4b 12.47 / La Joux-Perret G101M 12.57 / Vaucher VMF 3002 12.77. The Wix page's
+    bare '20mm' node (LUG WIDTH) had been read as the thickness (20.0 on 8 colourways)."""
+    import scraper
+    t = "CASE SIZE 40mm\nTHICKNESS Sellita SW210-4b: 12.47mm La Joux-Perret G101M: 12.57mm Vaucher VMF 3002: 12.77mm\nLUG-TO-LUG 46mm\nLUG WIDTH 20mm"
+    s = scraper.parse_specs(t, "Antero (40mm)")
+    assert (s["size"], s["l2l"], s["lug"], s["thick"]) == (40.0, 46.0, 20.0, 12.47)
+    assert s["thick_by_mov"] == "Sellita SW210-4b 12.47 mm; La Joux-Perret G101M 12.57 mm; Vaucher VMF 3002 12.77 mm"
+    assert scraper.parse_specs("Thickness: 11.2mm (incl. crystal)", "x").get("thick_by_mov") is None
+    h = '{"textData":{"text":"CASE SIZE"}},{"textData":{"text":"40mm"}},{"textData":{"text":"LUG WIDTH"}},{"textData":{"text":"20mm"}}'
+    assert scraper.parse_specs(scraper.spec_pairs(h), "x")["thick"] is None
+
+def test_thickness_equal_to_the_lug_width_is_a_misread():
+    w = Q.reconcile({"name": "Antero (40mm) - Deep Cobalt Blue Dial", "size": 40.0, "l2l": 46.0, "lug": 20.0, "thick": 20.0})
+    assert w["thick"] is None and w["lug"] == 20.0
+    assert Q.reconcile({"name": "Diver", "size": 40.0, "lug": 20.0, "thick": 12.5})["thick"] == 12.5

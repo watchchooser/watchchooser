@@ -229,6 +229,17 @@ def free_size(text):
         if 26 <= v <= 55: vals.add(v)
     return vals.pop() if len(vals) == 1 else None
 
+_THICK_OPT = re.compile(r"([A-Za-z][A-Za-z0-9 .\-/+]{2,40}?)\s*[:\u2013-]\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*mm", re.I)
+
+def thick_by_movement(t):
+    """Thickness given once per movement: 'THICKNESS Sellita SW210-4b: 12.47mm La Joux-Perret G101M: 12.57mm Vaucher VMF 3002: 12.77mm'
+    -> [('Sellita SW210-4b', 12.47), ...]. Needs two or more; read up to the next label (lug-to-lug, lug width, ...)."""
+    m = re.search(r"thickness\W{0,3}", t, re.I)
+    if not m: return None
+    seg = re.split(r"lug[- ]to[- ]lug|lug\s*width|case\s*size|diameter|water|movement\b|crystal", t[m.end(): m.end() + 400], 1, flags=re.I)[0]
+    opts = [(re.sub(r"\s+", " ", n).strip(" -:"), float(v.replace(",", "."))) for n, v in _THICK_OPT.findall(seg) if 4 <= float(v.replace(",", ".")) <= 28]
+    return opts if len(opts) >= 2 and len({n for n, _ in opts}) == len(opts) else None
+
 def parse_specs(raw, title=""):
     title = title or ""
     """Pull the filterable specs out of free text. Unknown stays None."""
@@ -250,7 +261,9 @@ def parse_specs(raw, title=""):
         or next((float(x) for x in re.findall(r"(\d{2}(?:\.\d)?)\s*mm", title) if 28 <= float(x) <= 55), None) \
         or _mm(t, r"case|diameter", 28, 55, before=True)
     s["l2l"] = _mm(t, r"lug[- ]?to[- ]?lug|\bl2l\b|lug\s*length|case\s*length|length over lugs|length between lugs", 35, 65, before=True) or dims.get("l2l")
-    s["thick"] = _mm(t, r"thickness|case\s*height|\bheight\b|\bthick\b", 5, 20, before=True) or dims.get("thick")
+    opts = thick_by_movement(t)
+    if opts: s["thick"], s["thick_by_mov"] = min(v for _, v in opts), "; ".join(f"{n} {v:g} mm" for n, v in opts)
+    else: s["thick"] = _mm(t, r"thickness|case\s*height|\bheight\b|\bthick\b", 5, 20, before=True) or dims.get("thick")
     s["lug"] = _mm(t, r"lug\s*width|distance between lugs|strap\s*(?:size|width)|lug\s*size", 12, 30, unitless=True, before=True) \
         or _mm(t, r"lugs\b(?![\s-]*to)", 12, 30, before=True, labels_only=True)
     if s["lug"] is None:  # "20mm Genuine leather/stainless steel band", "Band width: 20mm"
@@ -420,6 +433,8 @@ _PAIR_LABEL = re.compile(r"diam|size|width|thick|height|lug|length|water|resist|
 def _clean(x):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip(" :")
 
+_WIX_LABEL = re.compile(r"(?:case\s*size|case\s*diameter|diameter|thickness|height|lug[- ]to[- ]lug|lug\s*width|strap\s*width|band\s*width|case\s*width)\s*:?", re.I)
+
 def spec_pairs(page):
     """Label/value pairs the page states outright, as 'Label: value' lines: table rows (also ones held inside JSON
     for variant pickers), label/value elements (Shopify metafields), and Wix rich-text blocks. A bare number under a
@@ -445,12 +460,16 @@ def spec_pairs(page):
         line = f"{lab}: {val}"
         if line.lower() not in seen: seen.add(line.lower()); out.append(line)
     if wix:
-        got = {}
+        got, prev = {}, ""
         for w in wix:
             mm = re.fullmatch(r"\s*(\d{2}(?:[.,]\d{1,2})?)\s*mm\s*", w)
-            if not mm: out.append(w) if len(w) < 200 else None; continue
+            if not mm: out.append(w) if len(w) < 200 else None; prev = w; continue
             v = float(mm.group(1).replace(",", "."))
-            if "size" not in got and 20 <= v <= 55: got["size"] = 1; out.append(f"Diameter: {w.strip()}")
+            if _WIX_LABEL.fullmatch(prev.strip()):          # "LUG WIDTH" / "20mm": the label is the node before (5280 Antero: lug width 20 was read as the thickness)
+                out.append(f"{prev.strip()}: {w.strip()}")
+                if re.search(r"diam|case\s*size", prev, re.I): got["size"] = 1
+                if re.search(r"thick", prev, re.I): got["thick"] = 1
+            elif "size" not in got and 20 <= v <= 55: got["size"] = 1; out.append(f"Diameter: {w.strip()}")
             elif "size" in got and "thick" not in got and 5 <= v <= 20: got["thick"] = 1; out.append(f"Thickness: {w.strip()}")
             else: out.append(w)
     return "\n".join(out)
