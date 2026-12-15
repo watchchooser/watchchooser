@@ -566,8 +566,21 @@ class Insights:
         for w in watches:
             if has(w, "mov") and has(w, "thick") and w["thick"] > 0: self.thick[w["mov"]].append(float(w["thick"]))
             if has(w, "mov") and has(w, "price") and (w.get("currency") or "USD") == "USD" and w["price"] > 0 and not w.get("_price_bad"): self.price[w["mov"]].append(float(w["price"]))
+        self.all = {k: sorted(float(w[k]) for w in watches if has(w, k) and w[k] > 0) for k in ("size", "l2l", "wr", "thick")}
+        self.brand = collections.defaultdict(lambda: collections.defaultdict(list))
+        for w in watches:
+            for k in ("size", "thick", "l2l"):
+                if has(w, k) and w[k] > 0: self.brand[w["brand"]][k].append(float(w[k]))
+            if has(w, "price") and (w.get("currency") or "USD") == "USD" and w["price"] > 0 and not w.get("_price_bad"): self.brand[w["brand"]]["price"].append(float(w["price"]))
         for d in (self.thick, self.price):
             for v in d.values(): v.sort()
+        for b in self.brand.values():
+            for v in b.values(): v.sort()
+
+    @staticmethod
+    def _pct(xs, x):
+        """(percent of the list below x, percent above x)"""
+        return 100 * bisect.bisect_left(xs, x) / len(xs), 100 * (len(xs) - bisect.bisect_right(xs, x)) / len(xs)
     def lines(self, w):
         out, m = [], w.get("mov")
         label = {"Manual": "manual-wind"}.get(m, (m or "").lower())
@@ -580,6 +593,28 @@ class Insights:
         if has(w, "price") and (w.get("currency") or "USD") == "USD" and not w.get("_price_bad") and len(ps) >= 200:
             below = bisect.bisect_left(ps, float(w["price"]))
             out.append(f"Priced higher than {round(100 * below / len(ps))}% of the {len(ps):,} {label} watches with a US dollar list price.")
+        # Catalogue-wide ranks for the other dimensions
+        for k, word, unit, lo, hi in (("size", "diameter", "mm", "Smaller", "Larger"), ("l2l", "lug-to-lug", "mm", "Shorter", "Longer"), ("wr", "water resistance", "m", "Less", "More")):
+            xs = self.all.get(k, [])
+            if has(w, k) and len(xs) >= 200:
+                b, a = self._pct(xs, float(w[k]))
+                if max(a, b) >= 60:
+                    out.append(f"{hi if b >= a else lo} {word} than {min(99, round(max(a, b)))}% of the {len(xs):,} watches that publish it." if k != "wr" else
+                               f"{'Better' if b >= a else 'Lower'} water resistance than {round(max(a, b))}% of the {len(xs):,} watches that publish it.")
+        # Against the rest of its own brand
+        bd = self.brand.get(w["brand"], {})
+        for k, word, hi, lo in (("size", "diameter", "Larger", "Smaller"), ("thick", "thickness", "Thicker", "Thinner"), ("price", "price", "", "")):
+            xs = bd.get(k, [])
+            if has(w, k) and len(xs) >= 6 and (k != "price" or ((w.get("currency") or "USD") == "USD" and not w.get("_price_bad"))):
+                b, a = self._pct(xs, float(w[k]))
+                if max(a, b) >= 70:
+                    out.append(f"{hi if b >= a else lo}{'' if k == 'thick' else ' ' + word} than {round(max(a, b))}% of {w['brand']}'s {len(xs):,} watches that publish it." if k != "price" else
+                               f"{'More expensive' if b >= a else 'Cheaper'} than {round(max(a, b))}% of {w['brand']}'s {len(xs):,} priced watches.")
+        # How it wears
+        if has(w, "size") and has(w, "l2l") and w["size"] > 0:
+            r = float(w["l2l"]) / float(w["size"])
+            if r >= 1.28: out.append(f"Wears larger than its {num(w['size'])} mm diameter: the {num(w['l2l'])} mm lug-to-lug is {round(100 * (r - 1))}% longer than the case is wide.")
+            elif r <= 1.12: out.append(f"Wears smaller than its {num(w['size'])} mm diameter: the {num(w['l2l'])} mm lug-to-lug is only {round(100 * (r - 1))}% longer than the case is wide.")
         return out
 
 def similar(w, brand_pages, bucket):
