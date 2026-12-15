@@ -2,6 +2,8 @@ name: Deploy site
 # Publishes index.html + the data to Cloudflare Pages (project "watchchooser" -> watchchooser.com).
 # Runs after a scrape or recovery finishes, when the site files change on main, or by hand.
 on:
+  schedule:
+    - cron: '41 10 * * *'      # daily: recalculates every count, percentile and 'how it compares' figure from the latest data and admin decisions
   push:
     branches: [main]
     paths:

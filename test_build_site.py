@@ -72,3 +72,24 @@ def test_site_css_keeps_phones_from_scrolling_sideways():
     assert "html,body{max-width:100%;overflow-x:clip}" in css
     assert "header.top nav{display:flex;flex-wrap:wrap" in css
     assert "table.list{table-layout:auto" in css
+
+
+def test_stock_changes_logged(tmp_path):
+    import merge_shards as m
+    prev = [{"url": "a", "brand": "B", "name": "A", "available": True}, {"url": "b", "brand": "B", "name": "B", "available": False},
+            {"url": "c", "brand": "B", "name": "C", "available": True}]
+    new = [{"url": "a", "brand": "B", "name": "A", "available": False}, {"url": "b", "brand": "B", "name": "B", "available": True},
+           {"url": "c", "brand": "B", "name": "C", "available": True}, {"url": "d", "brand": "B", "name": "D", "available": False}]
+    ev = {e["url"]: e["e"] for e in m.stock_changes(prev, new, "2026-12-14")}
+    assert ev == {"a": "sold_out", "b": "back", "d": "new_sold_out"}
+    import build_site
+    (tmp_path / "e.json").write_text('[{"d":"2026-12-01","url":"a","e":"sold_out"},{"d":"2026-12-02","url":"b","e":"sold_out"},{"d":"2026-12-05","url":"b","e":"back"},{"d":"2026-12-06","url":"d","e":"new_sold_out"}]')
+    assert build_site.stock_dates(str(tmp_path / "e.json")) == {"a": "2026-12-01", "d": "~2026-12-06"}
+
+
+def test_how_it_compares_extra_lines():
+    import seo_build as S
+    ws = [{"brand": "A", "size": 38 + i % 8, "thick": 9 + i % 5, "l2l": 44 + i % 6, "wr": 50 * (1 + i % 6), "price": 100 + i, "currency": "USD", "mov": "Automatic", "id": i} for i in range(300)]
+    out = S.Insights(ws).lines(dict(ws[5], size=46, l2l=60))
+    assert any("Larger diameter than" in x for x in out) and any("Wears larger than its 46 mm" in x for x in out)
+    assert any("water resistance than" in x for x in out) and any("A's" in x for x in out)

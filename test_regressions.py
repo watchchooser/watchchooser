@@ -642,3 +642,13 @@ def test_every_browser_script_parses():
     for f in sorted(root.glob("*.js")):
         r = subprocess.run([node, "--check", str(f)], capture_output=True, text=True)
         assert r.returncode == 0, f"{f.name}: {r.stderr}"
+
+
+def test_keyword_stuffed_titles_become_the_model():
+    import quality
+    long = "Proxima PX1747 39mm Men Mechanical Watches C3 BGW9 Sunburst Dial Sapphire Glass Automatic Watch Ceramic Bezel 10Bar"
+    assert quality.shorten_stuffed(long, "Proxima") == "PX1747 39mm"
+    assert quality.shorten_stuffed("Seiko 5 Sports", "Seiko") == "Seiko 5 Sports"
+    w = {"brand": "Proxima", "name": long}
+    quality.clean(w); quality.shorten(w)
+    assert w["name"] == "PX1747 39mm" and w["listing_title"] == long

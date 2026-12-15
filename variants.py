@@ -208,6 +208,9 @@ def collapse_engravings(w):
         return w
     return w
 
+# Brands whose listings are separate watches even when the names look alike (Eric: each Glatt flavour is its own watch)
+KEEP_SEPARATE = {"glatt watches"}
+
 def group(watches):
     """Returns (watches with colourways folded into one record each, number of products folded away)."""
     for w in watches: collapse_editions(w); collapse_engravings(w)
@@ -218,7 +221,7 @@ def group(watches):
     by_brand = collections.defaultdict(list)     # brand -> [[watch, model, colourway]] before grouping
     alone = []
     for w in watches:
-        if not w.get("brand") or not w.get("name"):
+        if not w.get("brand") or not w.get("name") or w["brand"].strip().lower() in KEEP_SEPARATE:
             alone.append(w); continue
         if w.get("_model"):                                  # models.py knows this shop's naming
             model, desc = w["_model"], w.get("_colour") or ""

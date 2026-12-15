@@ -106,3 +106,9 @@ CREATE TABLE IF NOT EXISTS pictures_publish (
   id           INTEGER PRIMARY KEY CHECK (id = 1),
   requested_at TEXT NOT NULL
 );
+
+-- Listings the admin chose to keep without a picture ("Publish as is" in /admin/pictures); they leave the to-do list.
+CREATE TABLE IF NOT EXISTS picture_asis (
+  watch_id TEXT NOT NULL, variant TEXT NOT NULL DEFAULT '', brand TEXT, name TEXT, variant_name TEXT,
+  saved_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (watch_id, variant)
+);

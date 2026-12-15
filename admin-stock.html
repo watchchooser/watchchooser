@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Stock changes – Watch Chooser admin</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;--bad:#a8402a;--ok:#3d6b3a}
+@media (prefers-color-scheme:dark){:root{--bg:#141311;--card:#1e1c19;--ink:#f1ede4;--mut:#a29c8f;--line:#322f2a;--acc:#d9a45b;--chip:#2a2723;--bad:#e2795a;--ok:#8fc48a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+header,main,.filters{max-width:960px;margin:auto;padding:0 16px}header{padding-top:20px}h1{font:600 24px Georgia,serif;margin:0 0 4px}header p{margin:0 0 10px;color:var(--mut)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px auto}select,input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}td,th{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600}
+.so{color:var(--bad);font-weight:600}.bk{color:var(--ok);font-weight:600}a{color:var(--acc)}
+button{font:inherit;padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;margin:12px 0}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="stylesheet" href="/theme.css"></head><body>
+<header><h1>Stock changes</h1><p>Every time a scrape saw a listing sell out or come back in stock (newest first). "First seen sold out" means it was already sold out when we first read it, so the real date is earlier. Watch pages show "Sold out since …" from this list.</p></header>
+<div class="filters"><select id="ev"><option value="">All changes</option><option value="sold_out">Sold out</option><option value="back">Back in stock</option><option value="new_sold_out">First seen sold out</option></select><input id="q" type="search" placeholder="Search brand or name" aria-label="Search"><span id="n"></span></div>
+<main><table><thead><tr><th>Date</th><th>Brand</th><th>Watch</th><th>Change</th></tr></thead><tbody id="rows"></tbody></table><button type="button" id="more" hidden>Show more</button></main>
+<script src="/admin/nav.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LAB={sold_out:["Sold out","so"],back:["Back in stock","bk"],new_sold_out:["First seen sold out","so"]};
+let E=[],N=100;
+function render(){const ev=$("#ev").value,q=$("#q").value.trim().toLowerCase();
+ const r=E.filter(e=>(!ev||e.e===ev)&&(!q||((e.brand||"")+" "+(e.name||"")).toLowerCase().includes(q)));
+ $("#n").textContent=r.length.toLocaleString()+" changes";
+ $("#rows").innerHTML=r.slice(0,N).map(e=>`<tr><td>${esc(e.d)}</td><td>${esc(e.brand)}</td><td><a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.name)}</a></td><td class="${LAB[e.e][1]}">${LAB[e.e][0]}</td></tr>`).join("")||`<tr><td colspan="4">${E.length?"Nothing matches.":"No changes recorded yet: the first scrape after this update starts the list."}</td></tr>`;
+ $("#more").hidden=r.length<=N}
+$("#ev").onchange=()=>{N=100;render()};$("#q").oninput=()=>{N=100;render()};$("#more").onclick=()=>{N+=100;render()};
+fetch("/admin/stock-events.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(d=>{E=d;render()});
+</script></body></html>

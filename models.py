@@ -183,6 +183,7 @@ def prepare(watches):
             if _slug(model) in _slug(colour): continue                # the title already names the model
             w["_model"], w["_colour"] = model, colour
             w["name"] = f"{model} - {colour}"
+    for w in ws: quality.shorten(w)
     return ws
 
 def display_type(w):

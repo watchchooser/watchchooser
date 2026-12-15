@@ -8,6 +8,7 @@
     ["News", "/admin/news#proposed", "/admin/news", null],
     ["Pages", "/admin/pages", "/admin/pages", null],
     ["Pictures", "/admin/pictures", "/admin/pictures", null],
+    ["Stock", "/admin/stock", "/admin/stock", null],
     ["Monetization preview ↗", "https://monetization.watchchooser.pages.dev/?wcmdemo=1", "/__none", null]
   ];
   var css = ".adminbar{position:sticky;top:0;z-index:20;background:var(--card,#fff);border-bottom:1px solid var(--line,#e3dfd7);font:14px system-ui,sans-serif}" +

@@ -66,6 +66,35 @@ def reread_shrink(previous, new, ratio=0.5):
     old_n, new_n = collections.Counter(w.get("brand") for w in previous), collections.Counter(w.get("brand") for w in new)
     return [(b, old_n[b], n) for b, n in new_n.items() if old_n.get(b, 0) >= 10 and n < ratio * old_n[b]]
 
+EVENTS_FILE = "stock_events.json"
+EVENTS_KEEP = 40000
+
+def stock_changes(previous, watches, today):
+    """Events for listings whose stock changed since the last scrape: [{d, url, brand, name, e}] with e = "sold_out" (was
+    available, now not), "back" (was sold out, now available) or "new_sold_out" (first seen already sold out)."""
+    prev = {w.get("url"): w for w in previous if w.get("url")}
+    out = []
+    for w in watches:
+        u = w.get("url")
+        if not u or w.get("stale") or w.get("available") is None: continue
+        p = prev.get(u)
+        if p is None: e = "new_sold_out" if w["available"] is False else None
+        elif p.get("available") is None or p.get("stale"): e = None
+        elif p["available"] and not w["available"]: e = "sold_out"
+        elif not p["available"] and w["available"]: e = "back"
+        else: e = None
+        if e: out.append({"d": today, "url": u, "brand": w.get("brand"), "name": w.get("name"), "e": e})
+    return out
+
+def log_stock(previous, watches, path=EVENTS_FILE, today=None):
+    today = today or datetime.date.today().isoformat()
+    try: log = json.loads(pathlib.Path(path).read_text())
+    except (OSError, ValueError): log = []
+    new = stock_changes(previous, watches, today)
+    log = (log + new)[-EVENTS_KEEP:]
+    pathlib.Path(path).write_text(json.dumps(log, separators=(",", ":"), ensure_ascii=False))
+    return len(new)
+
 def main(root="shards", light=False, only=False):
     shards = sorted(pathlib.Path(root).glob("shard-*"))
     if not shards: sys.exit(f"no shard-* folders under {root}/")
@@ -104,6 +133,8 @@ def main(root="shards", light=False, only=False):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f: f.write("## Compared with the last scrape\n\n" + "\n".join(f"- {l}" for l in lines) + "\n")
     if fatal and not os.environ.get("ALLOW_SHRINK"):
         sys.exit(fatal + "; refusing to replace watches.json (set ALLOW_SHRINK=1 to accept)")
+    n_stock = log_stock(previous, watches)
+    print(f"{n_stock} stock changes logged in {EVENTS_FILE}")
     pathlib.Path("watches.json").write_text(json.dumps(watches, indent=1, ensure_ascii=False))
     pathlib.Path("skipped.txt").write_text("\n\n".join(skipped_sections) + "\n")
     print(f"Merged {len(watches)} watches from {len(shards)} shard(s) into watches.json")
