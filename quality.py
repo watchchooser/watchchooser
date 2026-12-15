@@ -358,7 +358,7 @@ def clear_misreads(w):
         w["size"] = None; w.setdefault("_fixes", []).append(("size", s, None, f"case size {s:g} mm is the lug width, not the diameter"))
     elif s and s < 26 and l2l and l2l >= 1.8 * s and not w.get("case_width"):
         w["size"] = None; w.setdefault("_fixes", []).append(("size", s, None, f"case size {s:g} mm against a {l2l:g} mm lug-to-lug is a misread"))
-    if th and (th > 28 or (s and th >= s)):
+    if th and (th > 28 or (s and th >= s) or (lug and th == lug and th >= 16)):      # thickness equal to the lug width (5280 Antero: 20.0 on 8 colourways)
         w["thick"] = None; w.setdefault("_fixes", []).append(("thick", th, None, f"thickness {th:g} mm is impossible"))
     return w
 

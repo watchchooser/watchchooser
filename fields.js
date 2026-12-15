@@ -13,7 +13,7 @@ const yesNo = v => v === true ? "Yes" : v === false ? "No" : v;
 const FIELDS = [
  // group, key, label, type, unit
  ["Identity", "ref", "Reference", "str"], ["Identity", "kind", "Watch type", "str"], ["Identity", "gender", "Men's / women's", "str"], ["Identity", "limited", "Limited edition", "num", "pieces"], ["Identity", "engraving_choices", "Engraving choices", "num"],
- ["Case", "size", "Case diameter", "num", "mm"], ["Case", "case_width", "Case width", "num", "mm"], ["Case", "case_length", "Case length", "num", "mm"], ["Case", "l2l", "Lug to lug", "num", "mm"], ["Case", "thick", "Thickness", "num", "mm"],
+ ["Case", "size", "Case diameter", "num", "mm"], ["Case", "case_width", "Case width", "num", "mm"], ["Case", "case_length", "Case length", "num", "mm"], ["Case", "l2l", "Lug to lug", "num", "mm"], ["Case", "thick", "Thickness", "num", "mm"], ["Case", "thick_by_mov", "Thickness by movement", "str"],
  ["Case", "lug", "Lug width", "num", "mm"], ["Case", "weight", "Total weight", "num", "g"], ["Case", "shape", "Case shape", "str"],
  ["Case", "mat", "Case material", "str"], ["Case", "caseback", "Caseback", "str"], ["Case", "caseback_screw", "Screw-down caseback", "bool"],
  ["Case", "screw_crown", "Screw-down crown", "bool"], ["Case", "wr", "Water resistance", "num", "m"], ["Case", "bezel", "Bezel", "str"],
@@ -29,7 +29,7 @@ const FIELDS = [
  ["Origin", "country", "Country", "str"], ["Origin", "price", "Price", "num", "$"],
 ].map(([group, k, label, type, unit]) => ({group, k, label, type, unit}));
 /* movement details known only for some calibres: their rows are left out rather than shown as Unknown */
-const OPTIONAL = ["jewels", "mov_h", "lift", "accuracy", "case_width", "case_length"];
+const OPTIONAL = ["jewels", "mov_h", "lift", "accuracy", "case_width", "case_length", "thick_by_mov"];
 const BY_KEY = Object.fromEntries(FIELDS.map(f => [f.k, f]));
 /** Water-resistance bands for the finder's multi-select: [from (m), up to but not including (m), label]. */
 const WR_BANDS = [[0, 100, "Under 100 m"], [100, 200, "100–199 m"], [200, 300, "200–299 m"], [300, Infinity, "300 m and up"]];

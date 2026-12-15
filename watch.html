@@ -93,7 +93,7 @@ function renderWatch(w){
  app.innerHTML=`<header style="padding-top:0"><div class="br"><a href="${WC.brandUrl(w.brand)}">${esc(w.brand)}</a></div><h1>${esc(w.name)}</h1>${WC.correctedBadge(w)}</header>
 <main>
 <div>${carHTML()}${swatches}<div class="vn" id="vn">${hasVariants?vHTML(vlist[0]):""}</div><div class="price" id="price">${WC.priceText(w)}${WC.soldOutBadge(w)}</div></div>
-<div><div class="sp">${["country","size","case_width","case_length","l2l","thick","lug","mat","mov","wr"].filter(k=>!(WC.OPTIONAL.includes(k)&&WC.state(w,k)==="unknown")).map(k=>`<span>${WC.BY_KEY[k].label}</span><b>${WC.cell(w,k)}</b>`).join("")}</div>
+<div><div class="sp">${["country","size","case_width","case_length","l2l","thick","thick_by_mov","lug","mat","mov","wr"].filter(k=>!(WC.OPTIONAL.includes(k)&&WC.state(w,k)==="unknown")).map(k=>`<span>${WC.BY_KEY[k].label}</span><b>${WC.cell(w,k)}</b>`).join("")}</div>
 <div class="tg">${(w.comps||[]).map(c=>`<span>${esc(c)}</span>`).join("")}</div>
 <div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false"></button><button type="button" id="fixBtn">Suggest a correction</button></div>
 <a class="maker" href="${esc(link())}" target="_blank" rel="noopener">View on maker's site →</a>${(w.offers||[]).filter(o=>o.url&&o.price).length?`<ul class="offers"><li class="oh">Also sold at</li>${w.offers.filter(o=>o.url&&o.price).map(o=>`<li><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.store)}</a> ${o.from?"from ":""}${priceStr({currency:o.currency},o.price)}</li>`).join("")}</ul>`:""}</div>
