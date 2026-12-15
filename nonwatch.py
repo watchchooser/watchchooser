@@ -147,7 +147,9 @@ OTHER_GOODS = re.compile(r"("
     r"^(?:watch )?service$|\brepair watch\b|\b(?:watch|movement) repair\b|shipping for watch|assembling service|^service (?:by|-)|^reservation$|"
     r"crown with stem|ohrringe?\b|ohrstecker|halskette|manschettenkn(?:ö|oe)pfe|handyh(?:ü|ue)lle|^correa\b|\bestuche\b|anillo de compromiso|^snow flakes watch hands$|\bmod case$|\bbagel case\b|^watch cap$|usb cable|pocket watch chains|gift set upgrade|^lentes de sol\b|"
     # French jewellery sold beside watches (Herbelin: ring, necklace, bangle), and straps sold as spares
-    r"^(?:bague|collier|jonc)\b(?!.*\b(?:montre|quartz|automatique)\b)|^spare\b.*\bstraps?\b"
+    r"^(?:bague|collier|jonc)\b(?!.*\b(?:montre|quartz|automatique)\b)|^spare\b.*\bstraps?\b|"
+    # found by the 15 Dec 2026 trial scrape: merchandise patches, sticky notes, gift vouchers, a strap sold by its leather and width
+    r"^[\w' -]*\bpatch(?:es)?$|haftnotiz|\bsticky notes?\b|geschenk(?:gutschein|karte)|\bgift (?:card|voucher|certificate)s?\b|\b(?:saffiano|calf) leather\b.*\(\d{2} ?mm\)$"
     r")", re.I)
 
 def reason(w, price_low=False):
@@ -161,6 +163,8 @@ def reason(w, price_low=False):
     r = _category_reason(w, n, pt, price_low)
     if r:
         return r
+    if not w.get("size") and not w.get("price") and re.match(r"(?:why|how|what|when|the (?:history|story) of|a guide to)\b", n, re.I):
+        return "article, not a product"          # "Why HORAGE Reinvented Watch Regulation": no size, no price
     m = OTHER_GOODS.search(n)
     if m:
         return "not a watch: " + m.group(0).strip().lower()

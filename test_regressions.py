@@ -734,3 +734,14 @@ def test_rectangle_given_as_case_dimensions_keeps_width_and_length():
 def test_dash_separated_case_size_is_read():
     import scraper
     assert scraper.parse_specs("Case - 41mm, 316L Stainless Steel\nLug To Lug - 48mm", "100m Sport")["size"] == 41.0
+
+@pytest.mark.parametrize("name,size,price", [
+    ("Draken Patch", None, 20.0), ("First Aid Patch", None, 20.0), ("Zeitnotiz: 24-Stunden-Haftnotizen", None, 10.0),
+    ("Geschenkgutschein", None, 50.0), ("Gift Card", None, 50.0), ("Saffiano Calf Leather - Gray (18mm)", 39.0, 20.0),
+    ("Why HORAGE Reinvented Watch Regulation", None, None)])
+def test_goods_found_by_the_15_dec_trial_scrape_are_not_watches(name, size, price):
+    assert nonwatch.reason({"brand": "B", "name": name, "size": size, "price": price, "url": "https://x/products/y"})
+
+@pytest.mark.parametrize("name", ["Patchwork Automatic 40", "Why Not 38 Automatic", "Gift of Time Diver", "Calf Rider 40mm"])
+def test_the_new_goods_rules_do_not_catch_watches(name):
+    assert not nonwatch.reason({"brand": "B", "name": name, "size": 40.0, "price": 300.0, "url": "https://x/products/y"})
