@@ -629,3 +629,16 @@ def test_round_case_has_no_width_length(text):
     import scraper as S
     s = S.parse_specs(text)
     assert not s.get("case_width") and not s.get("case_length")
+
+
+def test_every_browser_script_parses():
+    """14 Dec 2026: a merge declared OPTIONAL twice in fields.js, so no watches loaded anywhere on the site."""
+    import pathlib, shutil, subprocess
+    node = shutil.which("node")
+    if not node:
+        import pytest
+        pytest.skip("node not installed")
+    root = pathlib.Path(__file__).parent
+    for f in sorted(root.glob("*.js")):
+        r = subprocess.run([node, "--check", str(f)], capture_output=True, text=True)
+        assert r.returncode == 0, f"{f.name}: {r.stderr}"

@@ -31,10 +31,6 @@ const FIELDS = [
 /* movement details known only for some calibres: their rows are left out rather than shown as Unknown */
 const OPTIONAL = ["jewels", "mov_h", "lift", "accuracy", "case_width", "case_length"];
 const BY_KEY = Object.fromEntries(FIELDS.map(f => [f.k, f]));
-/** Shown only on watches that have a value: width and length are given by makers of rectangular cases, so on a round watch
- *  a row saying "Unknown" would be noise. */
-const OPTIONAL = new Set(["case_width", "case_length"]);
-const shown = (w, k) => !OPTIONAL.has(k) || state(w, k) === "value";
 /** Water-resistance bands for the finder's multi-select: [from (m), up to but not including (m), label]. */
 const WR_BANDS = [[0, 100, "Under 100 m"], [100, 200, "100–199 m"], [200, 300, "200–299 m"], [300, Infinity, "300 m and up"]];
 
