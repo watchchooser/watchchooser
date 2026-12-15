@@ -145,7 +145,9 @@ OTHER_GOODS = re.compile(r"("
     r"\brollerball\b|druckbleistift|tragetasche|personalisierte gravur|etuit? passeport|portefeuille|\bsac de voyage\b|\bklockfodral\b|"
     r"\bbransoleta\b|\bquarter links\b|\b(?:clip|navigator) compass\b|sog\)? compass$|\bhumidor\b|\bcare kit\b|curated kit|"
     r"^(?:watch )?service$|\brepair watch\b|\b(?:watch|movement) repair\b|shipping for watch|assembling service|^service (?:by|-)|^reservation$|"
-    r"crown with stem|handyh(?:ü|ue)lle|^correa\b|\bestuche\b|anillo de compromiso|^snow flakes watch hands$|\bmod case$|\bbagel case\b|^watch cap$|usb cable|pocket watch chains|gift set upgrade|^lentes de sol\b"
+    r"crown with stem|handyh(?:ü|ue)lle|^correa\b|\bestuche\b|anillo de compromiso|^snow flakes watch hands$|\bmod case$|\bbagel case\b|^watch cap$|usb cable|pocket watch chains|gift set upgrade|^lentes de sol\b|"
+    # French jewellery sold beside watches (Herbelin: ring, necklace, bangle), and straps sold as spares
+    r"^(?:bague|collier|jonc)\b(?!.*\b(?:montre|quartz|automatique)\b)|^spare\b.*\bstraps?\b"
     r")", re.I)
 
 def reason(w, price_low=False):

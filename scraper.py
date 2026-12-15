@@ -793,7 +793,7 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
         vendor = {k: v for k, v in vendor.items() if k != "collection"} or None
     currency = store_currency(base)
     if currency and currency != "USD":
-        skipped.append(f"{label}: NOTE kept, but prices are in {currency}, not USD (no US storefront served). Tagged Verify on US site")
+        skipped.append(f"{label}: NOTE kept, but prices are in {currency}, not USD (no US storefront served)")
     log(f"{label}: reading product list ({base})")
     try:
         if base in _FEEDS and not limit and not collection:

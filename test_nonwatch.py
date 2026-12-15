@@ -112,3 +112,10 @@ def test_spanish_straps_and_ring_boxes():
     for name in ["Correa | Apple Watch | Teca", "Estuche | Anillo de Compromiso | Nogal"]:
         assert N.reason({"brand": "Agavus", "name": name, "size": 30.0}), name
     assert not N.reason({"brand": "Agavus", "name": "Línea Agavia | 44mm | Caoba | Carátula Ébano", "size": 44.0})
+
+
+def test_french_jewellery_and_spare_straps():
+    for n in ("BAGUE NEWPORT - ACIER", "COLLIER NEWPORT DUO - TITANE", "JONC NEWPORT - ACIER & OR", "Spare silicone straps for Sher Kids Watch"):
+        assert N.reason({"name": n, "brand": "Herbelin", "size": 40}), n
+    for n in ("PERLES - QUARTZ - NACRE & DIAMANTS", "COFFRET ANTARES", "NEWPORT - AUTOMATIQUE - BLEU", "Diver with Spare Strap", "Moorea Vintage watch: Quartz Baguette"):
+        assert not N.reason({"name": n, "brand": "Herbelin", "size": 36}), n
