@@ -1,0 +1,6 @@
+{
+  "_about": "Specs checked against the maker's own page that look implausible to audit.py but are what the maker prints. Matched on brand + check + a word of the watch name. Add a line when a flagged spec is confirmed correct.",
+  "verified": [
+    {"brand": "BOTTA Design", "check": "size", "name_has": "MONDO GMT", "source": "https://www.botta-design.de/products/mondo-gmt-automatikuhr-45mm", "note": "45 mm diameter, lug-to-lug 35.5 mm (Durchmesser row), 15 Dec 2026"}
+  ]
+}
