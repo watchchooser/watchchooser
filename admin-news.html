@@ -146,7 +146,7 @@ L.addEventListener("click",async e=>{
  const wk=e.target.closest("[data-week-approve]");
  if(wk){const sec=wk.closest(".week"),ids=[...sec.querySelectorAll(".p")].map(a=>+a.dataset.id);
   const titles=ids.map(i=>"• "+byId(i).title).join("\n");
-  if(!confirm(`Publish all ${ids.length} posts from this week now?\n\n${titles}`))return;
+  
   wk.disabled=true;try{const j=await api({action:"approve",ids});if(j.skipped)alert(j.skipped+" post(s) were no longer waiting and were left alone.");load()}catch(err){alert(err.message);wk.disabled=false}return}
  const b=e.target.closest("[data-a]");if(!b)return;
  const box=b.closest(".p,form.ed"),id=+box.dataset.id,err=box.querySelector(".err");if(err)err.textContent="";
@@ -154,8 +154,8 @@ L.addEventListener("click",async e=>{
  if(a==="edit"){box.outerHTML=editor(byId(id));return}
  if(a==="cancel"){box.outerHTML=card(byId(id));return}
  if(a==="preview"){const pv=box.querySelector(".pv");try{const j=await api({action:"preview",post:{body:box.querySelector("[name=body]").value}});pv.innerHTML=j.html;pv.hidden=false}catch(x){err.textContent=x.message}return}
- if(a==="pull"&&!confirm("Take this post off the site now? It moves to the archive for 45 days and can be published again."))return;
- if(a==="reject"&&!confirm("Reject this post? It moves to the archive for 45 days."))return;
+ 
+ 
  b.disabled=true;
  const all=[...L.querySelectorAll(".p")],nx=all.slice(all.indexOf(box)+1).find(x=>x.dataset.id)||null,nextId=nx&&nx.dataset.id;   // after approving, go to the next post
  try{await api({action:a,ids:[id]});box.style.opacity=.4;await new Promise(r=>setTimeout(r,250));await load();
