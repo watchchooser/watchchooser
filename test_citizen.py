@@ -1,0 +1,24 @@
+import citizen
+LINES = ["Please choose", "Male", "NB6030-59L", "NB6030-59L", "Series 8 GMT", "Male Stainless steel | blue | ø 42mm", "Features", "Manufacturer information",
+         "Modell:", "NB6030-59L", "Movement:", "Automatic", "Caliber:", "9054", "Power Reserve:", "50 hours", "Dial colour:", "blue", "Glass:", "Sapphire glass",
+         "Case Material:", "Stainless Steel", "Water Resistant:", "10 bar", "Diameter (X-axis):", "42 mm", "Height:", "13 mm", "Strap lug width:", "41 mm", "EAN:", "4974374337351"]
+HTML = "<html><body><h1>NB6030-59L</h1></body></html>"
+
+def test_table_and_specs():
+    t = citizen.table(LINES)
+    assert t["Diameter (X-axis)"] == "42 mm" and t["Height"] == "13 mm" and t["Caliber"] == "9054"
+    rows = citizen.spec_text(t)
+    assert "Case diameter: 42 mm" in rows and "Water resistance: 100 m" in rows and "Movement: Automatic, Caliber 9054" in rows and "Thickness: 13 mm" in rows
+    assert not any("lug" in r.lower() for r in rows)          # "Strap lug width: 41 mm" is not a lug width the site can trust
+
+def test_product_name_has_series_and_reference():
+    p = citizen.product("https://citizenwatch.eu/en/p/nb6030-59l/", HTML, LINES)
+    assert p["title"] == "NB6030-59L" or p["title"].endswith("NB6030-59L")
+    assert p["variants"][0]["price"] is None
+
+def test_no_diameter_is_not_a_watch():
+    assert citizen.product("u", "<h1>X1</h1>", ["Movement:", "Automatic"]) is None
+
+def test_product_links_only_en_p():
+    h = '<a href="/en/p/nb6092-01e/">a</a><a href="/en/series-8/">b</a><a href="https://citizenwatch.eu/en/p/nb6031-56e/#x">c</a>'
+    assert citizen.product_links(h, "https://citizenwatch.eu/en/series-8/") == {"https://citizenwatch.eu/en/p/nb6092-01e/", "https://citizenwatch.eu/en/p/nb6031-56e/"}

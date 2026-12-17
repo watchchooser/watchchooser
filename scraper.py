@@ -808,6 +808,9 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
     if not site: skipped.append(f"{label}: no website listed"); return []
     site = us_url(site)
     base = f"{urlparse(site).scheme}://{urlparse(site).netloc}"
+    if urlparse(base).netloc.endswith("citizenwatch.com"):     # its US store is thin; the European shop prints full spec tables
+        import citizen
+        return citizen.scrape(label, name, site, outdir, skipped, images, limit, country)
     if urlparse(base).netloc.endswith("squale.ch"):      # custom shop: its own reader
         import squale
         return squale.scrape(label, name, site, outdir, skipped, images, limit, country)
