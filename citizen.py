@@ -45,7 +45,9 @@ def product(url, html, lines):
         i = [k for k, l in enumerate(lines) if l == ref]
         if i and i[-1] + 1 < len(lines): sub = lines[i[-1] + 1]
     if not ref or not re.search(r"\d", ref): return None
-    series = sub.strip() if sub and not sub.lower().startswith(("male", "female", "unisex", "featured")) else ""
+    sub = re.split(r"\s+(?:Male|Female|Unisex)\b|\s*\|", sub)[0].strip()      # "AR3120-16A Eco-Drive Suratto Male Leather | silver" -> the series words
+    sub = re.sub(r"^" + re.escape(ref) + r"\s*", "", sub, flags=re.I)
+    series = sub if sub and not sub.lower().startswith(("male", "female", "unisex", "featured")) else ""
     title = f"{series} {ref}".strip() if series else ref
     imgs = [urljoin(url, i["src"]) for i in soup.find_all("img", src=True) if "/media/" in i["src"] and ref.lower().replace("-", "") in i["src"].lower().replace("-", "")]
     return {"title": title, "handle": ref.lower(), "tags": [], "product_type": "",

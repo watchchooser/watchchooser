@@ -22,3 +22,10 @@ def test_no_diameter_is_not_a_watch():
 def test_product_links_only_en_p():
     h = '<a href="/en/p/nb6092-01e/">a</a><a href="/en/series-8/">b</a><a href="https://citizenwatch.eu/en/p/nb6031-56e/#x">c</a>'
     assert citizen.product_links(h, "https://citizenwatch.eu/en/series-8/") == {"https://citizenwatch.eu/en/p/nb6092-01e/", "https://citizenwatch.eu/en/p/nb6031-56e/"}
+
+def test_name_drops_gender_strap_and_colour():
+    lines = ["AR3120-16A", "AR3120-16A", "AR3120-16A Eco-Drive Suratto Male Leather | silver", "Diameter (X-axis):", "38.4 mm"]
+    lines = lines[:4]; lines[3:3] = []
+    L = ["AR3120-16A", "AR3120-16A", "AR3120-16A Eco-Drive Suratto Male Leather | silver", "Diameter (X-axis):", "38.4 mm"]
+    p = citizen.product("u", "<h1>AR3120-16A</h1>", L)
+    assert p["title"] == "Eco-Drive Suratto AR3120-16A"
