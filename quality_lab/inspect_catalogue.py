@@ -157,8 +157,12 @@ def main():
     changes = sum(bool(r.get("differences")) for r in results)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
         print(f"### Quality lab ({config['mode']})\nSelected {len(results)}. Parsed {ok}. "
-              f"Rows with differences {changes}. Check the artifact for skips and errors. "
+              f"Rows with differences {changes}. Check the report below for skips and errors. "
               "Differences require review. No catalogue updates.", file=f)
+        # Markdown indentation keeps all manufacturer text in a code block.
+        print("\n#### Report (JSON)\n", file=f)
+        for line in json.dumps(report, indent=2).splitlines():
+            print("    " + line, file=f)
 
 
 if __name__ == "__main__":
