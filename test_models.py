@@ -72,3 +72,15 @@ def test_a_zero_price_is_an_unknown_price():
                            "variants": [{"name": "Blue", "price": 0}, {"name": "Red", "price": 250}]}])
     assert out[0]["price"] != 0
     assert all(v.get("price") != 0 for w in out for v in w.get("variants") or [])
+
+
+def test_nove_lines_group_and_reference_codes_are_versions():
+    import models, variants, nonwatch
+    def w(name, **k): return {"brand": "Nove", "name": name, "url": "https://nove.com/products/" + name.replace(" ", "-").replace("/", "-"), "price": 780, **k}
+    ws = [w("NOVE Trident E001-02", size=46, mov="Quartz"), w("NOVE Trident E002-02", size=46, mov="Quartz"),
+          w("NOVE Trident Automatic G001-02", size=46, mov="Automatic"), w("NOVE Trident Automatic G002-02", size=46, mov="Automatic"),
+          w("NOVE Trident-42 - Arctic Blue", mov="Quartz"), w("NOVE Trident-42 - Ink Black", mov="Quartz"),
+          w("Atlantean II N001-07", mov="Automatic"), w("Atlantean II N002-07", mov="Automatic")]
+    out, _ = variants.group(models.prepare(ws))
+    assert sorted((x["name"], len(x["variants"])) for x in out) == [("Atlantean II", 2), ("Trident", 2), ("Trident 42", 2), ("Trident Automatic", 2)]
+    assert nonwatch.reason({"brand": "Nove", "name": "Item Customizations", "url": "https://nove.com/products/x", "price": 0.01})

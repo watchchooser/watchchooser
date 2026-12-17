@@ -99,8 +99,23 @@ def _camden(name):
     m = re.match(r"(Till Death)\s+(.+)$", name, re.I)
     return (m.group(1), m.group(2).strip()) if m else None
 
+# NOVE titles end in a reference code ('NOVE Trident E001-02'): the line is the watch, the code is the version
+NOVE_CODE = re.compile(r"^(.+?)\s+([A-Z]\d{3}-\d{2}(?:/[A-Z]\d{3}-\d{2})?)(?:\s*\([\d.]+\s*mm\))?$")
+def _nove(name):
+    n = re.sub(r"^nove\s+", "", name, flags=re.I).replace("Trident-42", "Trident 42")
+    m = NOVE_CODE.match(n)
+    if m: return m.group(1), m.group(2)
+    m = re.match(r"(Trident 42)\s+-\s+(.+)$", n)
+    return (m.group(1), m.group(2)) if m else None
+
+def _nove_sizes(w):
+    """Streamliner pages sell 40 and 46 mm together; the pages that sell only 46 mm are their own watch."""
+    sizes = {o for v in w.get("variants") or [] for o in re.findall(r"\b(4[06])\s?mm\b", str(v.get("name") or ""))}
+    if sizes == {"40", "46"}: w["size"] = 40.0
+    elif sizes == {"46"}: w["_model"] += " 46mm"
+
 NAME_RULES = {"RZE Watches": _rze, "Loresum": _loresum, "Henry Archer": _henry_archer, "Sugess": _sugess,
-              "Vancouver Watch Co": _dash, "The Camden Watch Company": _camden}
+              "Vancouver Watch Co": _dash, "Nove": _nove, "The Camden Watch Company": _camden}
 
 # shops whose feed labels prices with the wrong currency (no US storefront served to the scraper)
 CURRENCY_FIX = {"MONOGRIIS": "USD"}
@@ -175,6 +190,7 @@ def prepare(watches):
                 r = NAME_RULES[brand]((w.get("name") or "").strip())
                 if r:
                     w["_model"], w["_colour"] = r
+                    if brand == "Nove": _nove_sizes(w)
                     if brand in TIDY_NAMES: w["name"] = f"{r[0]} - {r[1]}"
             continue
         for i, model in _sku_models(group, brand in COLOUR_TITLED).items():
