@@ -41,7 +41,7 @@ jobs:
           c = collections.Counter(x["brand"] for x in w)
           print("=== watches per brand ===")
           for b, n in sorted(c.items()): print(f"{n:4d}  {b}")
-          for x in w[:8]: print("REC", {k: x.get(k) for k in ("model","reference","size","thick","water","movement","power_reserve","crystal","case_material","dial_color","price","url")})
+          for x in w[:3]: print("REC", {k: v for k, v in x.items() if v not in (None, "", [], "unknown")})
           print(f"TOTAL {len(w)} watches from {len(c)} brands")
           PY
       - uses: actions/upload-artifact@v4
