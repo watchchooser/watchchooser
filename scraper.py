@@ -1008,7 +1008,7 @@ def main():
         with lock: started[0] += 1; nth = started[0]
         log(f"[brand {nth}/{total}] {label}: starting")
         try:
-            if kind == "generic" and not any(h in (site or "") for h in ("squale.ch", "mdm-uhren.ch")):     # these have their own readers in scrape_site
+            if kind == "generic" and not any(h in (site or "") for h in ("squale.ch", "mdm-uhren.ch", "citizenwatch.com")):     # these have their own readers in scrape_site
                 import generic_adapter
                 recs = generic_adapter.scrape_generic(label, name, site, root / "images", sk, not a.no_images, a.max_pages, a.per_brand, known, country=country)
             elif kind == "auto":                                 # platform not detected yet: Shopify first, then the generic reader
