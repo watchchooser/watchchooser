@@ -21,4 +21,6 @@ The workflow reads a snapshot of the branch's raw watches*.json and compares sel
 
 ## Claude handoff
 
+Create quality-lab from the current main only if absent. Recheck current GitHub Actions triggers and ensure a push of the five lab files will not publish or start unrelated scrapes. Apply the five files at their exact relative paths in one commit on quality-lab only. Keep the first request in offline mode. Verify the hosted run summary and artifact. If the initial branch creation did not trigger the workflow, increment run in quality-request.json and commit on quality-lab. Do not use the existing production scrape or deploy actions.
+
 Keep a record of commit, run link, report, before/after fields and tests. Verify evidence before changing any rule. Test corrections on quality-lab, then propose only the reviewed code and tests for a separate production pull request. Exclude the lab, generated reports, raw snapshots and unrelated files. No production changes without separate approval.
