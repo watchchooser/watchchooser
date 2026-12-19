@@ -27,13 +27,19 @@ jobs:
           for i, u in enumerate(os.environ["URLS"].split()):
               try:
                   r = S.get(u)
-                  open(f"probe/{i}.txt", "w").write(f"URL {u}\nSTATUS {r.status_code}\n\n" + r.text)
+                  open(f"probe/{i}.txt", "w").write(r.text)
+                  import re
+                  print("=====", i, u, r.status_code, len(r.text))
+                  seen = 0
+                  for m in re.finditer(r'(?i)(price|"amount"|data-price|--\.-|CHF|€|\$)', r.text):
+                      seg = r.text[max(0, m.start()-120): m.end()+160].replace("\n", " ")
+                      if re.search(r'\d{3}', seg) or "--" in seg:
+                          print("  >>", seg); seen += 1
+                      if seen >= 14: break
+                  for m in re.finditer(r'(?i)<a[^>]+href="([^"]*(?:watches/tradition/[^"]+))"', r.text):
+                      print("  LINK", m.group(1)); seen += 1
+                      if seen >= 24: break
                   print(i, u, r.status_code, len(r.text))
               except Exception as e:
                   print(i, u, "ERR", e)
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: probe
-          path: probe/
-          retention-days: 1
