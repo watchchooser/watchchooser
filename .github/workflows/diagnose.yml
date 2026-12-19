@@ -31,12 +31,13 @@ jobs:
                   import re
                   print("=====", i, u, r.status_code, len(r.text))
                   for m in re.finditer(r'(?is)<script[^>]*ld\+json[^>]*>(.*?)</script>', r.text):
-                      print("  LDJSON", m.group(1)[:900].replace("\n", " "))
-                  n = 0
-                  for m in re.finditer(r'(?i)(\\?"(?:price|priceRange|minVariantPrice|compareAtPrice|amount|availableForSale|available|sku|handle)\\?":)', r.text):
-                      print("  KEY", r.text[max(0, m.start()-60): m.end()+140].replace("\n", " ")); n += 1
-                      if n >= 16: break
-                  print("  SHOWN-PRICE", re.findall(r'(?:From |)€\s?[\d.,]{3,9}|[\d.,]{3,9}\s?€|CHF\s?[\d\' .,]{3,10}|\$\s?[\d,]{4,9}', r.text)[:8])
+                      t = m.group(1)
+                      if '"Product"' in t:
+                          j = re.sub(r'"(?:image|description)"\s*:\s*(\[[^\]]*\]|"(?:[^"\\]|\\.)*")', '"X"', t)
+                          print("  PRODUCT", re.sub(r"\s+", " ", j)[:1500])
+                  for m in list(re.finditer(r'(?i)(on request|request a price|contact us for|price|prix|\bpreis)', r.text))[:12]:
+                      print("  RICE", re.sub(r"\s+", " ", r.text[max(0, m.start()-100): m.end()+120]))
+                  print("  MONEY", re.findall(r'(?:€|CHF|\$|USD|EUR|£)\s?[\d][\d,. \']{3,10}|[\d][\d,. \']{3,10}\s?(?:€|CHF|USD|EUR)', r.text)[:10])
               except Exception as e:
                   print(i, u, "ERR", e)
           PY
