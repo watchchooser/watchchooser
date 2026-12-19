@@ -54,7 +54,7 @@ def stored(w):
     return {k: w.get(k) for k in FIELDS if w.get(k) not in (None, "", [])}
 
 def ask(key, model, w, text):
-    body = {"model": model, "max_tokens": 700, "system": SYSTEM,
+    body = {"model": model, "max_tokens": 2000, "system": SYSTEM,
             "messages": [{"role": "user", "content":
                           f"Watch: {w.get('brand')} {w.get('name')}\nStored values: {json.dumps(stored(w))}\n"
                           f"Fields meaning: {json.dumps(FIELDS)}\n<page>\n{text}\n</page>"}]}
