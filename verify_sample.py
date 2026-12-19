@@ -74,6 +74,7 @@ def main(argv=None):
     ap.add_argument("--price-in", type=float, default=0.0, help="USD per million input tokens (from the Anthropic pricing page)")
     ap.add_argument("--price-out", type=float, default=0.0, help="USD per million output tokens")
     ap.add_argument("--out", default="verify_results.jsonl")
+    ap.add_argument("--summary", default="", help="append the aggregate summary (no per-watch evidence) to this file")
     a = ap.parse_args(argv)
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key: sys.exit("ANTHROPIC_API_KEY is not set")
@@ -102,6 +103,7 @@ def main(argv=None):
              + " / ".join(f"${cost / max(done, 1) * n * 30:.0f}" for n in (25, 50, 100)), "", "| kind | verdict | fields |", "|---|---|---|"]
     lines += [f"| {k} | {v} | {c} |" for (k, v), c in sorted(verdicts.items(), key=lambda t: str(t))]
     print("\n".join(lines))
+    if a.summary: open(a.summary, "a").write("\n".join(lines) + "\n\n")
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a").write("\n".join(lines) + "\n")
 
 if __name__ == "__main__":

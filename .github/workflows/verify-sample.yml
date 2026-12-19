@@ -1,13 +1,19 @@
 name: Verify sample (API trial)
-# Manual cost trial of LLM checking against maker pages. Reports only; never edits the catalogue.
-# Needs the repository secret ANTHROPIC_API_KEY. Results are a run artifact kept 1 day, never committed.
+# Cost trial of LLM checking against maker pages. Reports only; never edits the catalogue.
+# Needs the repository secret ANTHROPIC_API_KEY. Per-watch results are a run artifact kept 1 day; only an aggregate
+# summary (counts and cost, no page text) is committed to the dq-api-trial branch, never to main.
 on:
   workflow_dispatch:
     inputs:
-      n:        {description: "How many watches (half random, half targeted)", default: "40"}
+      n:        {description: "How many watches (half random, half targeted)", default: "30"}
       model:    {description: "Model API name", default: "claude-haiku-5-5"}
-      price_in: {description: "USD per million input tokens (see Anthropic pricing page)", default: "0"}
-      price_out: {description: "USD per million output tokens", default: "0"}
+      price_in: {description: "USD per million input tokens", default: "0.10"}
+      price_out: {description: "USD per million output tokens", default: "0.50"}
+  push:
+    branches: [dq-api-trial]
+    paths: [verify_sample.py, .github/workflows/verify-sample.yml]
+permissions:
+  contents: write
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -17,8 +23,30 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12', cache: pip}
       - run: pip install -q -r requirements.txt
-      - run: python3 verify_sample.py --n "${{ inputs.n }}" --model "${{ inputs.model }}" --price-in "${{ inputs.price_in }}" --price-out "${{ inputs.price_out }}"
+      - name: Run (manual inputs, or the default Haiku-vs-Sonnet trial on a push to the branch)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          rm -f dq_trial_summary.md
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python3 verify_sample.py --n "${{ inputs.n }}" --model "${{ inputs.model }}" --price-in "${{ inputs.price_in }}" --price-out "${{ inputs.price_out }}" --summary dq_trial_summary.md
+          else
+            python3 verify_sample.py --n 30 --model claude-haiku-5-5 --price-in 0.10 --price-out 0.50 --out verify_haiku.jsonl --summary dq_trial_summary.md || echo "haiku run failed"
+            python3 verify_sample.py --n 30 --model claude-sonnet-5-5 --price-in 2 --price-out 10 --out verify_sonnet.jsonl --summary dq_trial_summary.md || echo "sonnet run failed"
+          fi
+          touch dq_trial_summary.md verify_results.jsonl verify_haiku.jsonl verify_sonnet.jsonl
       - uses: actions/upload-artifact@v4
-        with: {name: verify-results, path: verify_results.jsonl, retention-days: 1}
+        with:
+          name: verify-results
+          path: |
+            verify_results.jsonl
+            verify_haiku.jsonl
+            verify_sonnet.jsonl
+          retention-days: 1
+      - name: Commit the aggregate summary to the branch (not main)
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "dq-trial-bot"; git config user.email "actions@users.noreply.github.com"
+          git add -f dq_trial_summary.md
+          git commit -m "API trial summary [skip ci]" || exit 0
+          git push origin HEAD:dq-api-trial
