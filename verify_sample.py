@@ -12,6 +12,7 @@ Needs ANTHROPIC_API_KEY (GitHub Actions secret). Stops at --max-input-tokens so 
 import argparse, collections, json, os, random, re, sys, time
 import requests
 from bs4 import BeautifulSoup
+import quality
 
 FIELDS = {"price": "price (shop currency)", "size": "case diameter mm", "thick": "case thickness mm", "lug": "lug width mm",
           "l2l": "lug-to-lug mm", "mat": "case material", "mov": "movement type", "mov_model": "movement calibre",
@@ -24,8 +25,17 @@ SYSTEM = ("You check a watch database against the text of the manufacturer's own
           '"is_this_watch": true|false}')
 UA = {"User-Agent": "WatchChooserDataCheck/1.0 (+https://watchchooser.com)"}
 
-def load(root="."):
+def load(root=".", base="https://watchchooser.com"):
+    """The PUBLISHED catalogue (what visitors see, after the build's corrections) from the live site; the repo's raw
+    scraped files only as a fallback. Checking raw files finds problems the build already fixes (19 Dec trial)."""
     out = []
+    if base:
+        try:
+            idx = requests.get(base + "/watches.json", headers=UA, timeout=30).json()
+            for p in idx["parts"]: out += requests.get(f"{base}/{p}", headers=UA, timeout=120).json()
+            print(f"loaded {len(out):,} published watches from {base}"); return out
+        except Exception as e:
+            print("live catalogue unavailable, using the repo's raw files:", str(e)[:100]); out = []
     for p in json.load(open(os.path.join(root, "watches.json")))["parts"]:
         out += json.load(open(os.path.join(root, p)))
     return out
@@ -33,14 +43,15 @@ def load(root="."):
 def pick(watches, n, seed=1):
     rnd = random.Random(seed)
     ok = [w for w in watches if w.get("url") and w.get("name") and not w.get("stale")]
-    half = n // 2
-    random_part = rnd.sample(ok, min(half, len(ok)))
+    random_part = rnd.sample(ok, min(n // 2, len(ok)))
     taken = {w["url"] for w in random_part}
     crit = ("price", "size", "mov", "wr")
-    targeted_pool = [w for w in ok if w["url"] not in taken and
-                     (sum(1 for k in crit if w.get(k) in (None, "", [])) >= 2 or "Chronograph" in (w.get("comps") or []))]
-    targeted = rnd.sample(targeted_pool, min(n - len(random_part), len(targeted_pool)))
-    return [(w, "random") for w in random_part] + [(w, "targeted") for w in targeted]
+    thin = [w for w in ok if w["url"] not in taken and sum(1 for k in crit if w.get(k) in (None, "", [])) >= 2]
+    targeted = rnd.sample(thin, min(n // 4, len(thin)))
+    taken |= {w["url"] for w in targeted}
+    resid = [w for w in ok if w["url"] not in taken and any(c in (w.get("comps") or []) and not quality.comp_supported(w, c) for c in ("Chronograph", "GMT"))]
+    residual = rnd.sample(resid, min(n - len(random_part) - len(targeted), len(resid)))
+    return [(w, "random") for w in random_part] + [(w, "targeted") for w in targeted] + [(w, "residual_comps") for w in residual]
 
 def page_text(url, limit=14000):
     r = requests.get(url, headers=UA, timeout=25)
@@ -53,6 +64,9 @@ def page_text(url, limit=14000):
 def stored(w):
     return {k: w.get(k) for k in FIELDS if w.get(k) not in (None, "", [])}
 
+class ParseFailed(Exception):
+    def __init__(self, msg, usage): super().__init__(msg); self.usage = usage
+
 def ask(key, model, w, text):
     body = {"model": model, "max_tokens": 2000, "system": SYSTEM,
             "messages": [{"role": "user", "content":
@@ -63,8 +77,12 @@ def ask(key, model, w, text):
     r.raise_for_status()
     d = r.json()
     out = "".join(b.get("text", "") for b in d.get("content", []))
-    m = re.search(r"\{.*\}", out, re.S)
-    return (json.loads(m.group(0)) if m else {"error": "no json", "raw": out[:200]}), d.get("usage", {})
+    usage = d.get("usage", {})
+    try:
+        m = re.search(r"\{.*\}", out, re.S)
+        return (json.loads(m.group(0)) if m else {"error": "no json", "raw": out[:200]}), usage
+    except ValueError as e:
+        raise ParseFailed(str(e), usage)
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
@@ -90,6 +108,8 @@ def main(argv=None):
                 if len(text) < 300: raise ValueError("page text too short (JS page or blocked)")
                 res, usage = ask(key, a.model, w, text)
             except Exception as e:                                   # a failed fetch is not a finding
+                u = getattr(e, "usage", None) or {}                  # a reply that did not parse was still billed
+                tin += u.get("input_tokens", 0); tout += u.get("output_tokens", 0)
                 failed += 1; errs[re.sub(r'\d+','N',type(e).__name__ + ': ' + str(e))[:110]] += 1; f.write(json.dumps({"url": w["url"], "kind": kind, "error": str(e)[:200]}) + "\n"); continue
             tin += usage.get("input_tokens", 0); tout += usage.get("output_tokens", 0); done += 1
             for k, v in (res.get("fields") or {}).items():
