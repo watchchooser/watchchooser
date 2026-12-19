@@ -1,9 +1,5 @@
 Baltic	https://baltic-watches.com/en/products/hms-003-salmon
 Baltic	https://baltic-watches.com/en/products/scalegraph-champagne
-Baltic	https://baltic-watches.com/en/products/hermetique-tourer-beige
 Baltic	https://baltic-watches.com/en/products/aquascaphe-gmt-orange
 Baltic	https://baltic-watches.com/en/products/aquascaphe-titanium-blue
 Frederique Constant	https://frederiqueconstant.com/ja/watches/collection/women/women_classics/fc-303hlbn3b6/
-Outline	https://outlinewatches.tokyo/collection/military-type1940
-Kudoke	https://www.kudoke.eu/en/skull-2
-Tourby Watches	https://www.tourbywatches.com/watches/premium/planetarium/
