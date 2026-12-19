@@ -1,90 +1,21 @@
-Breguet	https://www.breguet.com/en/watches/classique/classique-5157/5157br119v6
-Breguet	https://www.breguet.com/en/watches/reine-de-naples/reine-de-naples-8928/8928br51j20dd00
 KENTEX	https://www.kentex-jp.com/watch/102/
-KENTEX	https://www.kentex-jp.com/watch/1691/
 Nixon	https://www.nixon.com/products/51-30-case-gunmetal-brushed
-Nixon	https://www.nixon.com/products/sentry-seconds-hand-gold
-Chopard	https://www.chopard.com/en-us/watch/161992-0001.html
-Chopard	https://www.chopard.com/en-us/watch/162296-5001.html
 Atlantic Watches	https://atlanticwatches.ch/fr/shop/montres-pour-hommes/timeroy-fr/timeroy-chrono-ne-noir-cuir/
-Atlantic Watches	https://atlanticwatches.ch/fr/shop/montres-pour-hommes/seabase-fr/seabase-gents-cadran-noir-pvd-2/
 Svalbard	https://svalbard.watch/pages/Svalbard_Time_Travel_HX11.html
-Svalbard	https://svalbard.watch/pages/Svalbard_Evertime_AA54.html
-Vratislavia Conceptum	https://vratislavia-watches.com/produkt/zegarek-avantgarde-moderne-silver-center/
-Vratislavia Conceptum	https://vratislavia-watches.com/produkt/zegarek-vratislavia-conceptum-vis1935-p3-infrared-automatic/
 Dekla	https://deklawatches.com/tactical/turbulenz40_v4_bronze
-Dekla	https://deklawatches.com/tactical/turbulenz40_v3_bronze
-Unimatic	https://www.unimaticwatches.com/products/uwk-u4-gmt-mmc
-Unimatic	https://www.unimaticwatches.com/products/uwk-u3s-hsp
 Robot Watches	https://www.robot-watch.com/en/watches/aplos/blue/
-Robot Watches	https://www.robot-watch.com/en/watches/minor/le-mans-blue/
 Maurice Lacroix	https://www.mauricelacroix.com/us_en/watches/watches-aikon/watches-aikon-ic/aikonic-automatic-chronograph-skeleton
-Maurice Lacroix	https://www.mauricelacroix.com/us_en/watches/watches-1975/watches-1975-quartz/1975-quartz-duotone-39mm/751007-PVP12-130-1.html
-Baltic	https://baltic-watches.com/en/products/aquascaphe-titanium-blue
-Baltic	https://baltic-watches.com/en/products/aquascaphe-gmt-orange
 Worden Watch Studio	https://www.wordenwatch.com/product/018-bubble-gum
-Worden Watch Studio	https://www.wordenwatch.com/product/015-via-negativa
-Invicta	https://www.invictawatch.com/watches/detail/50674
-Invicta	https://www.invictawatch.com/watches/detail/51845-angel-lady
 Certina	https://www.certina.com/en/watch/c0344171104700
-Certina	https://www.certina.com/en/watch/c0016471105700
-No-Watch	https://www.no-watch.co.uk/pages/one-armed_ml1-11212.html
-No-Watch	https://www.no-watch.co.uk/pages/Reverso_CM1-3212.html
-Outline	https://outlinewatches.tokyo/collection/2registerchrono_br_leather_belt
-Outline	https://outlinewatches.tokyo/collection/type1940
 Towson Watch Co	https://www.towsonwatchcompany.com/product/mission-moon-4
-Towson Watch Co	https://www.towsonwatchcompany.com/product/towson-classic-3s
-F.P. Journe	https://www.fpjourne.com/fr/collections/series-anniversaire-boutique-tokyo
-F.P. Journe	https://www.fpjourne.com/collections/black-label-collection/quantieme-perpetuel-black-label
 Glashütte Original	https://www.glashuette-original.com/en/watches/serenade/serenade-1-39-22-02-02-04
-Glashütte Original	https://www.glashuette-original.com/en/watches/senator/senator-excellence-panorama-date-1-36-03-03-02-31
-Yema	https://yema.com/products/yema-parachute-strap-with-your-watch-synav25cdg-z-ss
-Yema	https://yema.com/products/yema-vintage-grained-leather-strap-with-your-watch-a
 Frederique Constant	https://frederiqueconstant.com/ja/watches/collection/men/men_manufacture/fc-716s3h6/
-Frederique Constant	https://frederiqueconstant.com/ja/watches/collection/women/women_manufacture/fc-box-the-element-set-2026/
 Horage	https://www.horage.com/superjust
-Horage	https://www.horage.com/autark-tourbillon-gmt
 Victorinox	https://www.victorinox.com/en/Products/Watches/Diving-Watches/Dive-Pro-Automatic/p/241996/
-Victorinox	https://www.victorinox.com/en/Products/Watches/Women%27s-Watches/Alliance-XS/p/241839/
 Zero West	https://zerowest.watch/product/h1-blackout/
-Zero West	https://zerowest.watch/product/db-2-lancaster/
 Fateh Watches	https://fatehwatches.com/product/discovery-black/
-Fateh Watches	https://fatehwatches.com/product/octagon-all-black/
 Piaget	https://www.piaget.com/us-en/watches/possession/rose-gold-diamond-watch-g0a45072
-Piaget	https://www.piaget.com/us-en/watches/altiplano/rose-gold-diamond-ultra-thin-automatic-watch-g0a45416
 Tourby Watches	https://www.tourbywatches.com/watches/art-deco-chrono/art-deco-chrono-sd/
-Tourby Watches	https://www.tourbywatches.com/watches/railroad/railroad-chronometer/
-Roger Dubuis	https://www.rogerdubuis.com/watches/excalibur/blacklight/monobalancier-white-gold-42mm-rddbex1014
-Roger Dubuis	https://www.rogerdubuis.com/watches/excalibur-spider/huracan/titanium-45mm-rddbex0748
-Shiro Kara	https://shirokarawatches.com/products/shiro-kara-vintage-skv-nori
-Shiro Kara	https://shirokarawatches.com/products/grand-line-vintage-navigator-limited-to-only-7-units
-Rolf Cremer	https://www.rolf-cremer.de/en/watches/flat-44
-Rolf Cremer	https://www.rolf-cremer.de/en/watches/mech-i
-Mido	https://www.midowatches.com/fr/watches/technical-features/chronograph-watches.html
-Mido	https://www.midowatches.com/kr/watches/selections/novelties.html
 STOWA	https://www.stowa.de/flieger-klassik-6498
-STOWA	https://www.stowa.de/flieger-classic-6498
-Pook Watches	https://official.pookwatches.com/en/product/rymy/
-Pook Watches	https://official.pookwatches.com/en/product/nitrogen-lll/
-Lang & Heyne	https://www.lang-und-heyne.de/en/modelle/friedrich-august-i/
-Lang & Heyne	https://www.lang-und-heyne.de/es/modelle/reloj-de-torre-homenaje-glashuette/
 Schofield	https://schofieldwatchcompany.com/shop/black-buffalo/
-Schofield	https://schofieldwatchcompany.com/shop/drivers/
-Ollech & Wajs Zurich	https://ow-watch.com/products/ow-silverknight
-Ollech & Wajs Zurich	https://ow-watch.com/products/ow-early-bird-1965
 Montjuïc Watches	https://montjuicwatches.com/producto/botella-800ml-original-montjuic-watches-botella-agua-black-tramac/
-Montjuïc Watches	https://montjuicwatches.com/producto/speed-elegance-verde-acero-mj10305s/
-Buser Freres	https://buserfreres.com/collection/gstp/gstp-38mm-grey-ss
-Buser Freres	https://buserfreres.com/collection/gstp/gstp-38mm-blue-ss
-Kudoke	https://www.kudoke.eu/en/skull-2
-Kudoke	https://www.kudoke.eu/en/hs-1-2
-Vannin Watches	https://vanninwatches.com/articles/watchmaking-on-the-isle-of-man
-Vannin Watches	https://vanninwatches.com/articles/watch-lugs-explained
-Von Doren	https://www.vondoren.com/products/uraed-gronn-40mm
-Von Doren	https://www.vondoren.com/products/jotunheim-lady-champagne-36mm
-De Guzman & Co.	https://www.deguzmanandco.com/dg005
-De Guzman & Co.	https://www.deguzmanandco.com/dg014se25
-Trenyo	https://trenyo.com/products/watches-example-product-2
-Trenyo	https://trenyo.com/products/trenyo-hydrangea
-Seiko	https://www.seikowatches.com/us-en/products/astron/hab009j1
-Seiko	https://www.seikowatches.com/us-en/products/seiko-power-design-project/sseh021j
