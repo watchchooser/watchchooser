@@ -30,16 +30,13 @@ jobs:
                   open(f"probe/{i}.txt", "w").write(r.text)
                   import re
                   print("=====", i, u, r.status_code, len(r.text))
-                  seen = 0
-                  for m in re.finditer(r'(?i)(price|"amount"|data-price|--\.-|CHF|€|\$)', r.text):
-                      seg = r.text[max(0, m.start()-120): m.end()+160].replace("\n", " ")
-                      if re.search(r'\d{3}', seg) or "--" in seg:
-                          print("  >>", seg); seen += 1
-                      if seen >= 14: break
-                  for m in re.finditer(r'(?i)<a[^>]+href="([^"]*(?:watches/tradition/[^"]+))"', r.text):
-                      print("  LINK", m.group(1)); seen += 1
-                      if seen >= 24: break
-                  print(i, u, r.status_code, len(r.text))
+                  for m in re.finditer(r'(?is)<script[^>]*ld\+json[^>]*>(.*?)</script>', r.text):
+                      print("  LDJSON", m.group(1)[:900].replace("\n", " "))
+                  n = 0
+                  for m in re.finditer(r'(?i)(\\?"(?:price|priceRange|minVariantPrice|compareAtPrice|amount|availableForSale|available|sku|handle)\\?":)', r.text):
+                      print("  KEY", r.text[max(0, m.start()-60): m.end()+140].replace("\n", " ")); n += 1
+                      if n >= 16: break
+                  print("  SHOWN-PRICE", re.findall(r'(?:From |)€\s?[\d.,]{3,9}|[\d.,]{3,9}\s?€|CHF\s?[\d\' .,]{3,10}|\$\s?[\d,]{4,9}', r.text)[:8])
               except Exception as e:
                   print(i, u, "ERR", e)
           PY
