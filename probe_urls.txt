@@ -1,27 +1,9 @@
-KENTEX	https://www.kentex-jp.com/watch/3752/
-Svalbard	https://svalbard.watch/pages/Svalbard_Einzeiger_FG11.html
-Vratislavia Conceptum	https://vratislavia-watches.com/produkt/royal-europe/
-Robot Watches	https://www.robot-watch.com/en/watches/spectra/blue/
 Baltic	https://baltic-watches.com/en/products/hms-003-salmon
-No-Watch	https://www.no-watch.co.uk/pages/24_hours_ml1-11321.html
-Outline	https://outlinewatches.tokyo/collection/military-type1940
-F.P. Journe	https://www.fpjourne.com/collections/black-label-collection/retrospective-chronometre-a-resonance-ref-rn-black-label
-Glashütte Original	https://www.glashuette-original.com/en/watches/spezialist/seaq-1-39-11-17-91-33
+Baltic	https://baltic-watches.com/en/products/scalegraph-champagne
+Baltic	https://baltic-watches.com/en/products/hermetique-tourer-beige
+Baltic	https://baltic-watches.com/en/products/aquascaphe-gmt-orange
+Baltic	https://baltic-watches.com/en/products/aquascaphe-titanium-blue
 Frederique Constant	https://frederiqueconstant.com/ja/watches/collection/women/women_classics/fc-303hlbn3b6/
-Horage	https://www.horage.com/supersede-g2
-Victorinox	https://www.victorinox.com/en/Products/Watches/Men%27s-Watches/Concept-One-Automatic/p/242056/
-Zero West	https://zerowest.watch/product/cr-2-cafe-racer-1950s/
-Tourby Watches	https://www.tourbywatches.com/watches/premium/planetarium/
-Rolf Cremer	https://www.rolf-cremer.de/en/watches/flat-44
-Mido	https://www.midowatches.com/kr/watches/selections/men-watches.html
-Montjuïc Watches	https://montjuicwatches.com/producto/speed-elegance-verde-acero-mj10305s/
+Outline	https://outlinewatches.tokyo/collection/military-type1940
 Kudoke	https://www.kudoke.eu/en/skull-2
-Von Doren	https://www.vondoren.com/products/watch-aksla-mark-2-antique-white-3
-De Guzman & Co.	https://www.deguzmanandco.com/dg010tropicalbrown
-Aragon	https://www.aragonwatch.com/product_p/aahdrb.htm
-MHD Watches	https://www.mhdwatches.com/products/mhd-type-2
-KLO & Co.	https://www.klo-co.com/products/classic-rose-gold
-Hamilton	https://www.hamiltonwatch.com/en-hk/murph-38
-Armin Strom	https://arminstrom.com/watch-collections/tribute-1-fume-sky/
-Beaubleu Watches	https://beaubleu-paris.com/products/union-olympe
-Naoya Hida & Co.	https://naoyahidawatch.com/product/nh-type-2c-1/
+Tourby Watches	https://www.tourbywatches.com/watches/premium/planetarium/
