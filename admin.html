@@ -168,8 +168,17 @@ function qualityDraw(){
  }
  const qc=document.getElementById("qc");qc.innerHTML=`<option value="">All checks</option>`+Object.keys(counts).map(k=>`<option value="${esc(k)}">${esc(QNAME[k]||k)} (${counts[k]})</option>`).join("");qc.value=cq;
  document.querySelector("#qv option[value=ignored]").textContent=`Ignored forever (${gone.length})`;
- document.getElementById("qrows").innerHTML=rows.length?`<table><thead><tr><th>Brand</th><th>Watch</th><th>Check</th><th>What is wrong</th><th></th></tr></thead><tbody>${rows.slice(0,500).map((i,n)=>`<tr><td>${esc(i.brand||"")}</td><td>${i.id?`<a href="/watch.html?id=${encodeURIComponent(i.id)}" target="_blank" rel="noopener">${esc(i.name||i.id)}</a>`:esc(i.name||"")}${i.url?` · <a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">maker</a>`:""}</td><td><span class="tag ${i.severity==="fix"?"rejected":"pending"}">${esc(QNAME[i.check]||i.check)}</span></td><td>${esc(i.detail)}</td><td><button type="button" class="btn${vq==="ignored"?"":" no"}" data-qi="${vq==="ignored"?"restore":"ignore"}" data-k="${esc(qkey(i))}">${vq==="ignored"?"Show again":"Ignore forever"}</button></td></tr>`).join("")}</tbody></table>${rows.length>500?`<div class="none">Showing 500 of ${rows.length}.</div>`:""}`:`<div class="none">Nothing to look at.</div>`;
+ qualityCompleteness();document.getElementById("qrows").innerHTML=rows.length?`<table><thead><tr><th>Brand</th><th>Watch</th><th>Check</th><th>What is wrong</th><th></th></tr></thead><tbody>${rows.slice(0,500).map((i,n)=>`<tr><td>${esc(i.brand||"")}</td><td>${i.id?`<a href="/watch.html?id=${encodeURIComponent(i.id)}" target="_blank" rel="noopener">${esc(i.name||i.id)}</a>`:esc(i.name||"")}${i.url?` · <a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">maker</a>`:""}</td><td><span class="tag ${i.severity==="fix"?"rejected":"pending"}">${esc(QNAME[i.check]||i.check)}</span></td><td>${esc(i.detail)}</td><td><button type="button" class="btn${vq==="ignored"?"":" no"}" data-qi="${vq==="ignored"?"restore":"ignore"}" data-k="${esc(qkey(i))}">${vq==="ignored"?"Show again":"Ignore forever"}</button></td></tr>`).join("")}</tbody></table>${rows.length>500?`<div class="none">Showing 500 of ${rows.length}.</div>`:""}`:`<div class="none">Nothing to look at.</div>`;
 }
+function qualityCompleteness(){
+ const c=QJ.completeness,el=document.getElementById("qrows");if(!c||!el||document.getElementById("qcomp"))return;
+ const L=c.fields,n=x=>x.toLocaleString(),pc=(a,f)=>a?Math.round(100*f/a)+"%":"–";
+ const ft=L.map(k=>{const t=c.totals[k];return `<tr><td>${esc(k)}</td><td>${n(t.applicable)}</td><td>${n(t.filled)}</td><td>${n(t.missing)}</td><td>${pc(t.applicable,t.filled)}</td></tr>`}).join("");
+ const bt=c.brands.filter(r=>r[2]!==null).slice(0,40).map(r=>`<tr><td>${esc(r[0]||"")}</td><td>${n(r[1])}</td><td>${r[2]}%</td>${r.slice(3).map(m=>`<td>${m||""}</td>`).join("")}</tr>`).join("");
+ el.insertAdjacentHTML("beforebegin",`<details id="qcomp" style="margin:0 0 12px"><summary><b>Field completeness</b> (counts of what is filled, not a problem list: some makers publish no value)</summary>
+  <table><thead><tr><th>Field</th><th>Applicable</th><th>Filled</th><th>Missing</th><th>Filled %</th></tr></thead><tbody>${ft}</tbody></table>
+  <p class="d" style="color:var(--mut)">Weakest 40 brands by the critical fields (${esc(c.critical.join(", "))}); missing counts per field. Small brands included.</p>
+  <table><thead><tr><th>Brand</th><th>Watches</th><th>Critical filled</th>${L.map(k=>`<th>${esc(k)}</th>`).join("")}</tr></thead><tbody>${bt}</tbody></table></details>`)}
 async function load(){
  const y=window.scrollY;await load1();requestAnimationFrame(()=>scrollTo(0,y))}
 async function load1(){

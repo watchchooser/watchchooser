@@ -134,6 +134,32 @@ def catalogue_checks(watches):
                     out.append(_issue("coverage", "check", ws[0], f"{miss} of {len(ws)} watches have no {label}"))
     return out
 
+COMPLETENESS_FIELDS = ("price", "size", "thick", "lug", "l2l", "mat", "mov", "mov_model", "wr", "image_url")
+CRITICAL = ("price", "size", "mov", "wr", "mat", "image_url")        # what the finder filters on, plus the picture
+
+def completeness(watches, fields=COMPLETENESS_FIELDS):
+    """How much of each field is filled, overall and for every brand (small brands included), as absolute counts.
+    A field a watch is marked not applicable for (w['na']) is left out of both numbers. Not a problem list: a low
+    number may be a maker that does not publish the value. Written to quality.json for the /admin Data quality tab."""
+    tot = {k: [0, 0] for k in fields}                                   # [applicable, filled]
+    brands = collections.defaultdict(lambda: {k: [0, 0] for k in fields} | {"_n": 0})
+    for w in watches:
+        b = brands[w.get("brand")]; b["_n"] += 1
+        for k in fields:
+            if k in (w.get("na") or []): continue
+            filled = w.get(k) not in (None, "", [], {})
+            tot[k][0] += 1; tot[k][1] += filled; b[k][0] += 1; b[k][1] += filled
+    rows = []
+    for name, b in brands.items():
+        miss = {k: b[k][0] - b[k][1] for k in fields}
+        crit = [k for k in CRITICAL if k in fields and b[k][0]]
+        pct = round(100 * sum(b[k][1] / b[k][0] for k in crit) / len(crit)) if crit else None
+        rows.append([name, b["_n"], pct] + [miss[k] for k in fields])
+    rows.sort(key=lambda r: (r[2] if r[2] is not None else 101, -r[1]))
+    return {"fields": list(fields), "critical": [k for k in CRITICAL if k in fields],
+            "totals": {k: {"applicable": a, "filled": f, "missing": a - f} for k, (a, f) in tot.items()},
+            "brands": rows}            # [brand, watches, critical-field % filled, missing count per field in 'fields' order]
+
 def registry_checks(brands_path="brands.json"):
     """Brand registry problems (see also build_brands.validate, which stops a bad rebuild)."""
     import registry_check
@@ -156,7 +182,7 @@ def report(watches, fixes=(), held=(), dist=None, brands_path="brands.json"):
     issues = verified_filter([i for w in watches for i in record_checks(w)] + catalogue_checks(watches) + registry_checks(brands_path))
     fix_counts = collections.Counter(f[2][0] for f in fixes)
     by_check = collections.Counter(i["check"] for i in issues)
-    data = {"issues": issues, "fixed": dict(fix_counts), "held": len(held),
+    data = {"issues": issues, "fixed": dict(fix_counts), "held": len(held), "completeness": completeness(watches),
             "fixed_examples": [{"brand": b, "name": n, "field": f, "from": a, "to": t, "why": why} for b, n, (f, a, t, why) in list(fixes)[:400]]}
     if dist:
         d = pathlib.Path(dist) / "admin"; d.mkdir(parents=True, exist_ok=True)

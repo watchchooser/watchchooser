@@ -762,3 +762,16 @@ def test_thickness_equal_to_the_lug_width_is_a_misread():
     w = Q.reconcile({"name": "Antero (40mm) - Deep Cobalt Blue Dial", "size": 40.0, "l2l": 46.0, "lug": 20.0, "thick": 20.0})
     assert w["thick"] is None and w["lug"] == 20.0
     assert Q.reconcile({"name": "Diver", "size": 40.0, "lug": 20.0, "thick": 12.5})["thick"] == 12.5
+
+def test_completeness_counts_every_brand_and_skips_not_applicable_fields():
+    """Per-brand, per-field filled/missing counts (small brands included); a field marked not applicable is not counted."""
+    ws = [{"brand": "Tiny", "price": 100, "size": 40, "mov": "Quartz", "wr": 50, "mat": "Steel", "image_url": "x"},
+          {"brand": "Big", "price": None, "size": 40, "mov": None, "wr": None, "mat": None, "image_url": "y", "na": ["wr"]},
+          {"brand": "Big", "price": 5, "size": None, "mov": "Automatic", "wr": 100, "mat": "Steel", "image_url": ""}]
+    c = audit.completeness(ws)
+    assert c["totals"]["wr"] == {"applicable": 2, "filled": 2, "missing": 0}      # the na watch is out of both numbers
+    assert c["totals"]["price"] == {"applicable": 3, "filled": 2, "missing": 1}
+    names = [r[0] for r in c["brands"]]
+    assert set(names) == {"Tiny", "Big"} and names[0] == "Big"                    # weakest first; a one-watch brand is listed
+    big = next(r for r in c["brands"] if r[0] == "Big"); i = c["fields"].index("price")
+    assert big[1] == 2 and big[3 + i] == 1
