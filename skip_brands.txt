@@ -72,3 +72,5 @@ KooKoo
 # ultra-luxury, excluded for now but tracked on the ultra-luxury list (owner, 2026-12-14)
 A. Lange & Söhne
 A. Lange & Sohne
+# removed by the owner (2026-12-19)
+Invicta
