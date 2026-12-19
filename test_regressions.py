@@ -762,3 +762,14 @@ def test_thickness_equal_to_the_lug_width_is_a_misread():
     w = Q.reconcile({"name": "Antero (40mm) - Deep Cobalt Blue Dial", "size": 40.0, "l2l": 46.0, "lug": 20.0, "thick": 20.0})
     assert w["thick"] is None and w["lug"] == 20.0
     assert Q.reconcile({"name": "Diver", "size": 40.0, "lug": 20.0, "thick": 12.5})["thick"] == 12.5
+
+def test_one_picture_on_many_differently_named_watches_is_flagged_once():
+    """Outline's logo was the picture of 33 watches, F.P. Journe's factory photo of 31, Tourby's logo of 22 (250 watches
+    in 31 groups): the image check only asked whether a URL existed. Colourways sharing a picture are not flagged."""
+    logo = "https://shop.example/uploads/logo.jpg?v=3"
+    ws = [{"brand": "Outline", "name": f"Model {i}", "image_url": logo} for i in range(5)]
+    got = audit.image_checks(ws)
+    assert len(got) == 1 and got[0]["check"] == "image" and "5 differently named" in got[0]["detail"]
+    colourways = [{"brand": "B", "name": "Diver", "image_url": "https://x/a.jpg"} for _ in range(6)]
+    assert audit.image_checks(colourways) == []
+    assert audit.image_checks([{"brand": "B", "name": f"W{i}", "image_url": f"https://x/{i}.jpg"} for i in range(6)]) == []
