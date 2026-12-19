@@ -367,8 +367,14 @@ def test_price_helpers_cover_suffix_meta_and_datalayer():
     assert G.datalayer_price('{"event":"view_item","ecommerce":{"items":[{"item_brand":"Certina","price":"520.00","quantity":1}]}}') == (520.0, None)
 
 
-def test_baltic_price_reads_the_pages_own_variants_not_related_ones():
-    page = ('x \\"handle\\":\\"scalegraph\\",\\"variants\\":[{\\"price\\":{\\"amount\\":\\"1700.0\\",\\"currencyCode\\":\\"EUR\\"},\\"availableForSale\\":true}]'
-            ' \\"handle\\":\\"other\\",\\"priceRange\\":{\\"min\\":{\\"amount\\":\\"630.0\\"}}')
-    assert G.baltic_price("https://baltic-watches.com/en/products/scalegraph", page) == (1700.0, True)
-    assert G.baltic_price("https://baltic-watches.com/en/products/missing", page) == (None, None)
+def test_baltic_price_reads_the_pages_own_variants_not_straps():
+    page = ('\\"variants\\":{\\"nodes\\":[{\\"id\\":\\"1\\",\\"title\\":\\"Beads of rice\\",\\"availableForSale\\":true,\\"currentlyNotInStock\\":false,'
+            '\\"selectedOptions\\":[{\\"name\\":\\"Strap\\",\\"value\\":\\"Beads of rice\\"}],\\"price\\":{\\"amount\\":\\"1700.0\\",\\"currencyCode\\":\\"EUR\\"}},'
+            '{\\"id\\":\\"2\\",\\"image\\":{},\\"price\\":{\\"amount\\":\\"45.0\\",\\"currencyCode\\":\\"EUR\\"},\\"selectedOptions\\":[{\\"name\\":\\"Buckle\\"}]}]}')
+    assert G.baltic_price("https://baltic-watches.com/en/products/x", page) == (1700.0, True)
+    assert G.baltic_price("https://baltic-watches.com/en/products/x", "nothing") == (None, None)
+
+
+def test_text_price_ignores_accessories_after_related_heading():
+    assert G.text_price_all(["Watch", "Compatible accessories", "Straps", "CHF", "175.00"]) == (None, None)
+    assert G.text_price_all(["Watch", "CHF", "895.00", "You may like", "CHF", "795.00"]) == (895.0, "CHF")

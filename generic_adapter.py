@@ -212,6 +212,9 @@ def _num(txt):
 def text_price_all(lines):
     """Price printed on the page, currency before ("$37,800", "CHF 520") or after ("6,550.00 USD", "6,900 CHF")
     the amount: the first plausible one on a line that is not about shipping, engraving or straps."""
+    for i, l in enumerate(lines):      # prices after "You may like" / "Compatible accessories" belong to other products
+        if re.fullmatch(r"(?i)(you may (also )?like|related (products|watches)|compatible accessories|similar (products|watches)|recommended.{0,20}|you might.{0,20})", l):
+            lines = lines[:i]; break
     lines = [f"{a} {b}" if re.fullmatch(_CUR_RE, a) and re.match(r"\d", b) else a for a, b in zip(lines, lines[1:] + [""])]   # "CHF" and "520" on two lines
     for l in lines:
         if len(l) > 160 or (_JUNK_LINE.search(l) and not re.match(r"base price", l, re.I)): continue
@@ -245,23 +248,14 @@ def datalayer_price(html):
     return (v, cm.group(1) if cm else None) if v >= 20 else (None, None)
 
 def baltic_price(url, html):
-    """Baltic (Next.js + Shopify): the shown price is client-side, but the page's own variants, with prices and
-    stock, sit in the flight data under the product's handle. (lowest price, in stock) or (None, None)."""
-    handle = urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
+    """Baltic (Next.js + Shopify): the shown price is client-side, but the page's own variants (title, stock,
+    selectedOptions, then price) sit in the flight data. Strap and accessory references have the price before
+    their options, so this pattern leaves them out. (lowest price, in stock) or (None, None)."""
     flat = (html or "").replace('\\"', '"')
-    key = '"handle":"%s"' % handle
-    i = flat.find(key)
-    while i != -1:
-        seg = flat[i + len(key): i + 20000]
-        nxt = re.search(r'"handle":"(?!%s")' % re.escape(handle), seg)     # stop where the next product's block starts
-        if nxt: seg = seg[:nxt.start()]
-        prices = [float(x) for x in re.findall(r'"price":\{"amount":"([\d.]+)","currencyCode":"EUR"', seg)]
-        prices = [p for p in prices if p >= 20]
-        if prices:
-            avail = re.findall(r'"availableForSale":(true|false)', seg)
-            return min(prices), (("true" in avail) if avail else None)
-        i = flat.find(key, i + 10)
-    return None, None
+    own = re.findall(r'"availableForSale":(true|false),"currentlyNotInStock":(true|false),"selectedOptions":\[[^\]]*\],"price":\{"amount":"([\d.]+)","currencyCode":"EUR"', flat)
+    own = [(float(p), a == "true" and n == "false") for a, n, p in own if float(p) >= 20]
+    if not own: return None, None
+    return min(p for p, _ in own), any(ok for _, ok in own)
 
 def breguet_price(url, html):
     """Breguet draws its price from /api/pim/variant/<id>/price. The page's own variant is the one marked
