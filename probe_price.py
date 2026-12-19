@@ -1,10 +1,18 @@
-import re, scraper as S
+import re, json, scraper as S
 def sq(t): return re.sub(r"\s+", " ", t)
-for p in ["/en/watches/tradition/tradition-gmt-7067/7067ptnm5w6", "/en/watches/tradition/tradition-7038/7038bbn97v6d0"]:
-    t = S.get("https://www.breguet.com" + p).text
-    print("=====", p)
-    for m in re.finditer(r'class="js-price variant-hero__price" data-nid="(\d+)"', t):
-        print("  NID", m.group(1), "CTX", sq(t[max(0, m.start()-700): m.start()])[-520:])
-    print("  ALLNID", [(m.group(1), m.start()) for m in re.finditer(r'data-nid="(\d+)"', t)])
-    print("  CURRENT", [sq(t[m.start()-200:m.end()+80]) for m in re.finditer(r'data-variant-is-current-param="true"', t)][:3])
-    print("  SKU", re.findall(r'"sku": "([^"]+)"', t)[:3], "CANON", re.findall(r'rel="canonical" href="([^"]+)"', t))
+money = re.compile(r'(?:€|CHF|\$|USD|EUR|£|GBP)\s?\d[\d,. \']{2,9}|\d[\d,. \']{2,9}\s?(?:€|CHF|USD|EUR|£|GBP)')
+for line in open("probe_urls.txt"):
+    b, u = line.rstrip("\n").split("\t")
+    try: r = S.get(u)
+    except Exception as e: print(f"## {b} | {u[:80]} | ERR {str(e)[:60]}"); continue
+    t = r.text; sig = []
+    ld = re.findall(r'(?is)<script[^>]*ld\+json[^>]*>(.*?)</script>', t)
+    if any('"offers"' in x for x in ld): sig.append("ldoffers")
+    if re.search(r'(?i)(product:price:amount|itemprop="price")', t): sig.append("metaprice")
+    if re.search(r'data-(?:product-)?price\s*=', t): sig.append("dataprice")
+    if re.search(r'\\?"price\\?":\s*\\?"?\{?\\?"?(?:amount|\d)', t): sig.append("jsonprice")
+    if re.search(r'__NEXT_DATA__|__next_f', t): sig.append("next")
+    if re.search(r'(?i)on request|auf anfrage|sur demande|price upon|contact us for|preis auf|request.{0,12}price', t): sig.append("onrequest")
+    if re.search(r'--[.,]-|\bXX[.,]XX\b|0[.,]00\s?(?:€|\$)', t): sig.append("placeholder")
+    m = money.findall(re.sub(r'(?is)<(script|style)[^>]*>.*?</\1>', ' ', t))[:3]
+    print(f"## {b} | {u[:90]} | {r.status_code} {len(t)//1000}k | {','.join(sig) or '-'} | static-money={m}")
