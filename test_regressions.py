@@ -762,3 +762,13 @@ def test_thickness_equal_to_the_lug_width_is_a_misread():
     w = Q.reconcile({"name": "Antero (40mm) - Deep Cobalt Blue Dial", "size": 40.0, "l2l": 46.0, "lug": 20.0, "thick": 20.0})
     assert w["thick"] is None and w["lug"] == 20.0
     assert Q.reconcile({"name": "Diver", "size": 40.0, "lug": 20.0, "thick": 12.5})["thick"] == 12.5
+
+def test_long_title_never_shrinks_to_the_brand_alone():
+    """283 published watches were named just their brand (Piaget Polo, Oceaneva, Oblvlo, Armitron...): shorten_stuffed
+    cut a 70+ character title at its first keyword ('Automatic'), which came right after the brand."""
+    n = "Piaget Automatic White Gold Perpetual Calendar Ultra-Thin Watch G0A49006"
+    assert Q.shorten_stuffed(n, "Piaget") == n
+    w = {"brand": "Oceaneva", "name": "Oceaneva NEW Mens Tenuis Ultra-Thin Swiss Movement Automatic Thin Watch Dark Gray"}
+    Q.shorten(w); assert Q._bare(w["name"]) != Q._bare("Oceaneva")
+    # the marketplace titles it was written for are still shortened
+    assert Q.shorten_stuffed("Proxima PX1747 39mm Men Mechanical Watches C3 BGW9 Sunburst Dial Waterproof 10Bar Business Wristwatch", "Proxima") == "PX1747 39mm"
