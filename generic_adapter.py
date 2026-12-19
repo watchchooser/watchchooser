@@ -194,10 +194,10 @@ def jsonld_variants(d, url):
                             "available": _avail(avail), "image_url": urljoin(url, img) if img else None})
     return out if len(out) > 1 and all(v["name"] for v in out) else []
 
-CUR = {"USD": "USD", "US$": "USD", "$": "USD", "EUR": "EUR", "€": "EUR", "GBP": "GBP", "£": "GBP", "CHF": "CHF"}
+CUR = {"USD": "USD", "US$": "USD", "$": "USD", "EUR": "EUR", "Euro": "EUR", "€": "EUR", "GBP": "GBP", "£": "GBP", "CHF": "CHF", "JPY": "JPY", "¥": "JPY", "円": "JPY"}
 
 _JUNK_LINE = re.compile(r"shipping|free\b|over \$|\boff\b|save\b|deposit|engrav|strap|bracelet|gift|insurance|warranty|subscribe|newsletter|\bfrom\b|\bab\b", re.I)
-_CUR_RE = r"(USD|US\$|EUR|GBP|CHF|€|£|\$)"
+_CUR_RE = r"(USD|US\$|EUR|Euro|GBP|CHF|JPY|€|£|¥|\$)"
 _AMT_RE = r"(\d{1,3}(?:[,.\s\u00a0\u202f']\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)"
 
 def _num(txt):
@@ -212,8 +212,9 @@ def _num(txt):
 def text_price_all(lines):
     """Price printed on the page, currency before ("$37,800", "CHF 520") or after ("6,550.00 USD", "6,900 CHF")
     the amount: the first plausible one on a line that is not about shipping, engraving or straps."""
+    lines = [f"{a} {b}" if re.fullmatch(_CUR_RE, a) and re.match(r"\d", b) else a for a, b in zip(lines, lines[1:] + [""])]   # "CHF" and "520" on two lines
     for l in lines:
-        if len(l) > 160 or _JUNK_LINE.search(l): continue
+        if len(l) > 160 or (_JUNK_LINE.search(l) and not re.match(r"base price", l, re.I)): continue
         for first in (True, False):
             m = re.search(_CUR_RE + r"\s*" + _AMT_RE if first else _AMT_RE + r"\s*" + _CUR_RE, l)
             if not m: continue
@@ -251,7 +252,9 @@ def baltic_price(url, html):
     key = '"handle":"%s"' % handle
     i = flat.find(key)
     while i != -1:
-        seg = flat[i: i + 20000]
+        seg = flat[i + len(key): i + 20000]
+        nxt = re.search(r'"handle":"(?!%s")' % re.escape(handle), seg)     # stop where the next product's block starts
+        if nxt: seg = seg[:nxt.start()]
         prices = [float(x) for x in re.findall(r'"price":\{"amount":"([\d.]+)","currencyCode":"EUR"', seg)]
         prices = [p for p in prices if p >= 20]
         if prices:
