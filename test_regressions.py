@@ -762,3 +762,13 @@ def test_thickness_equal_to_the_lug_width_is_a_misread():
     w = Q.reconcile({"name": "Antero (40mm) - Deep Cobalt Blue Dial", "size": 40.0, "l2l": 46.0, "lug": 20.0, "thick": 20.0})
     assert w["thick"] is None and w["lug"] == 20.0
     assert Q.reconcile({"name": "Diver", "size": 40.0, "lug": 20.0, "thick": 12.5})["thick"] == 12.5
+
+def test_water_resistance_zero_is_unknown_and_atmospheres_are_read():
+    """33 published listings (Kobold, MONTA, KENTEX...) carried water resistance 0; Kobold's page says '30 atmospheres
+    (300 meters)'. 0 is a missed number, and 'atmospheres' was not understood as a unit."""
+    import scraper
+    w = Q.clear_misreads({"name": "Phantom Chronograph", "wr": 0})
+    assert w["wr"] is None and w["_fixes"][0][0] == "wr"
+    assert Q.clear_misreads({"name": "Diver", "wr": 200})["wr"] == 200
+    assert scraper.parse_specs("Water resistance: 30 atmospheres (300 meters/1,000 feet)", "x")["wr"] == 300
+    assert scraper.parse_specs("Rated 0 ATM", "x")["wr"] in (None,)

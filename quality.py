@@ -352,12 +352,16 @@ def clear_misreads(w):
     """A value that is physically impossible is a misread, and unknown is more honest than wrong (the three-state rule).
     - case size equal to the lug width with a lug-to-lug far larger ("40 mm diameter. 20 mm lug width ..." read as 20): the
       lug width was taken for the diameter. Blank, so the next scrape (or the title) fills the real one.
-    - thickness above 28 mm or not below the case size (a page's other number read as thickness)."""
+    - thickness above 28 mm or not below the case size (a page's other number read as thickness).
+    - water resistance of 0 (Kobold, MONTA, KENTEX: 33 listings) is unknown, never a rating."""
     s, lug, l2l, th = (w.get(k) if isinstance(w.get(k), (int, float)) and not isinstance(w.get(k), bool) else None for k in ("size", "lug", "l2l", "thick"))
     if s and lug and s == lug and (l2l is None or l2l >= 1.5 * s) and not w.get("case_width"):
         w["size"] = None; w.setdefault("_fixes", []).append(("size", s, None, f"case size {s:g} mm is the lug width, not the diameter"))
     elif s and s < 26 and l2l and l2l >= 1.8 * s and not w.get("case_width"):
         w["size"] = None; w.setdefault("_fixes", []).append(("size", s, None, f"case size {s:g} mm against a {l2l:g} mm lug-to-lug is a misread"))
+    wr = w.get("wr")
+    if isinstance(wr, (int, float)) and not isinstance(wr, bool) and wr <= 0:       # no shop rates a watch at 0 m: a missed number, not a rating
+        w["wr"] = None; w.setdefault("_fixes", []).append(("wr", wr, None, "water resistance 0 is a misread, not a rating"))
     if th and (th > 28 or (s and th >= s) or (lug and th == lug and th >= 16)):      # thickness equal to the lug width (5280 Antero: 20.0 on 8 colourways)
         w["thick"] = None; w.setdefault("_fixes", []).append(("thick", th, None, f"thickness {th:g} mm is impossible"))
     return w
