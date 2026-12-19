@@ -6,6 +6,10 @@ for line in open("probe_urls.txt"):
     try: r = S.get(u)
     except Exception as e: print(f"## {b} | {u[:80]} | ERR {str(e)[:60]}"); continue
     t = r.text; sig = []
+    try:
+        import generic_adapter as G; p=G.product_from_page(u,t); pp=(p or {}).get('price'),(p or {}).get('currency')
+    except Exception as e: pp='EXC '+str(e)[:50]
+    sig.append('PFP='+str(pp))
     ld = re.findall(r'(?is)<script[^>]*ld\+json[^>]*>(.*?)</script>', t)
     if any('"offers"' in x for x in ld): sig.append("ldoffers")
     if re.search(r'(?i)(product:price:amount|itemprop="price")', t): sig.append("metaprice")
