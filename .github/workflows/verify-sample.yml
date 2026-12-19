@@ -1,0 +1,24 @@
+name: Verify sample (API trial)
+# Manual cost trial of LLM checking against maker pages. Reports only; never edits the catalogue.
+# Needs the repository secret ANTHROPIC_API_KEY. Results are a run artifact kept 1 day, never committed.
+on:
+  workflow_dispatch:
+    inputs:
+      n:        {description: "How many watches (half random, half targeted)", default: "40"}
+      model:    {description: "Model API name", default: "claude-haiku-5-5"}
+      price_in: {description: "USD per million input tokens (see Anthropic pricing page)", default: "0"}
+      price_out: {description: "USD per million output tokens", default: "0"}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip}
+      - run: pip install -q -r requirements.txt
+      - run: python3 verify_sample.py --n "${{ inputs.n }}" --model "${{ inputs.model }}" --price-in "${{ inputs.price_in }}" --price-out "${{ inputs.price_out }}"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with: {name: verify-results, path: verify_results.jsonl, retention-days: 1}
