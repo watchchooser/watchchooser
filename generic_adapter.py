@@ -196,6 +196,85 @@ def jsonld_variants(d, url):
 
 CUR = {"USD": "USD", "US$": "USD", "$": "USD", "EUR": "EUR", "€": "EUR", "GBP": "GBP", "£": "GBP", "CHF": "CHF"}
 
+_JUNK_LINE = re.compile(r"shipping|free\b|over \$|\boff\b|save\b|deposit|engrav|strap|bracelet|gift|insurance|warranty|subscribe|newsletter|\bfrom\b|\bab\b", re.I)
+_CUR_RE = r"(USD|US\$|EUR|GBP|CHF|€|£|\$)"
+_AMT_RE = r"(\d{1,3}(?:[,.\s\u00a0\u202f']\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)"
+
+def _num(txt):
+    """'6,550.00' / '6.550,00' / '1 890' / "37'800" -> float, or None."""
+    t = re.sub(r"[\s\u00a0\u202f']", "", txt)
+    m = re.search(r"[.,](\d{1,2})$", t)
+    if m: t = re.sub(r"[.,]", "", t[:m.start()]) + "." + m.group(1)
+    else: t = re.sub(r"[.,]", "", t)
+    try: return float(t)
+    except ValueError: return None
+
+def text_price_all(lines):
+    """Price printed on the page, currency before ("$37,800", "CHF 520") or after ("6,550.00 USD", "6,900 CHF")
+    the amount: the first plausible one on a line that is not about shipping, engraving or straps."""
+    for l in lines:
+        if len(l) > 160 or _JUNK_LINE.search(l): continue
+        for first in (True, False):
+            m = re.search(_CUR_RE + r"\s*" + _AMT_RE if first else _AMT_RE + r"\s*" + _CUR_RE, l)
+            if not m: continue
+            cur, amt = (m.group(1), m.group(2)) if first else (m.group(2), m.group(1))
+            v = _num(amt)
+            if v and v >= 20: return v, CUR[cur]
+    return None, None
+
+def meta_price(html):
+    """schema.org / Open Graph price tags (head or microdata): (amount, currency)."""
+    amt = None
+    for pat in (r'product:price:amount"[^>]*content="([\d.,]+)"', r'content="([\d.,]+)"[^>]*product:price:amount',
+                r'itemprop="price"[^>]*content="([\d.,]+)"', r'content="([\d.,]+)"[^>]*itemprop="price"'):
+        m = re.search(pat, html or "")
+        if m and (_num(m.group(1)) or 0) >= 20: amt = _num(m.group(1)); break
+    if not amt: return None, None
+    m = re.search(r'(?:product:price:currency|itemprop="priceCurrency")"?[^>]*content="([A-Z]{3})"', html) or re.search(r'content="([A-Z]{3})"[^>]*itemprop="priceCurrency"', html)
+    return amt, m.group(1) if m else None
+
+def datalayer_price(html):
+    """Google-analytics 'view_item' blocks, which carry the page's own product price."""
+    m = re.search(r'"event"\s*:\s*"view_item"|view_item["\']?\s*,', html or "")
+    if not m: return None, None
+    seg = html[max(0, m.start() - 1500): m.end() + 1500]
+    pm = re.search(r'"price"\s*:\s*"?([\d.]+)"?', seg)
+    cm = re.search(r'"currency(?:Code)?"\s*:\s*"([A-Z]{3})"', seg)
+    v = float(pm.group(1)) if pm else 0
+    return (v, cm.group(1) if cm else None) if v >= 20 else (None, None)
+
+def baltic_price(url, html):
+    """Baltic (Next.js + Shopify): the shown price is client-side, but the page's own variants, with prices and
+    stock, sit in the flight data under the product's handle. (lowest price, in stock) or (None, None)."""
+    handle = urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
+    flat = (html or "").replace('\\"', '"')
+    key = '"handle":"%s"' % handle
+    i = flat.find(key)
+    while i != -1:
+        seg = flat[i: i + 20000]
+        prices = [float(x) for x in re.findall(r'"price":\{"amount":"([\d.]+)","currencyCode":"EUR"', seg)]
+        prices = [p for p in prices if p >= 20]
+        if prices:
+            avail = re.findall(r'"availableForSale":(true|false)', seg)
+            return min(prices), (("true" in avail) if avail else None)
+        i = flat.find(key, i + 10)
+    return None, None
+
+def breguet_price(url, html):
+    """Breguet draws its price from /api/pim/variant/<id>/price. The page's own variant is the one marked
+    current. "Price on request" (no price in the reply) stays unknown."""
+    if "breguet.com" not in url: return None, None
+    m = re.search(r'data-variant-id="(\d+)"[^>]*data-variant-is-current-param="true"', html) or \
+        re.search(r'data-variant-is-current-param="true"[^>]*data-variant-id="(\d+)"', html)
+    if not m: return None, None
+    d = None
+    for _ in range(3):
+        try: d = S.get(f"https://www.breguet.com/api/pim/variant/{m.group(1)}/price").json(); break
+        except Exception: d = None
+    if not d or not d.get("visibility") or not d.get("price"): return None, None
+    try: return float(d["price"]), d.get("currency")
+    except (TypeError, ValueError): return None, None
+
 def _text_price(lines):
     """First price printed on the page ("USD 1,200.00", "$550", "€1.200,00"), as (amount, currency)."""
     for l in lines[:150]:
@@ -314,9 +393,21 @@ def product_from_page(url, html):
     if not image:                         # JSON-LD without a photo (Humbert-Droz), or no usable branch: og:image and friends
         image = _fallback_image(soup, name)
     image = _model_photo(url, soup, image)        # a banner in og:image, the watch's own photo named after its model code in the page
-    if price is None:                    # no structured price: read the one printed on the page
-        price, cur2 = _text_price(S.page_lines(html))
-        cur = cur or cur2
+    if price is not None and 0 < price < 20: price = None
+    if not price:                         # no structured price (or 0): look further, most reliable source first
+        if "baltic-watches.com" in url:
+            bp, bav = baltic_price(url, html)
+            if bp: price, cur = bp, "EUR"; avail = "InStock" if bav else "OutOfStock" if bav is False else avail
+        elif "breguet.com" in url:
+            price, cur = breguet_price(url, html)
+        if not price: price, cur2 = meta_price(html); cur = cur or cur2
+        if not price: price, cur2 = datalayer_price(html); cur = cur or cur2
+        if not price:
+            lines = S.page_lines(html)
+            price, cur2 = _text_price(lines[:150])
+            if not price: price, cur2 = text_price_all(lines)
+            cur = cur or cur2
+        price = price or None
     en = S.english_of(url, html) if robots_ok(url) else None        # a page in another language: read its English twin first
     text = "\n".join([htmlmod.unescape(name), desc, props, S.spec_text(en) if en else "", S.spec_text(html)])[:30000]
     text = htmlmod.unescape(re.sub(r"[ \t]+", " ", text))

@@ -357,3 +357,18 @@ def test_opencart_listing_ids(monkeypatch):
     monkeypatch.setattr(G.S, "get", lambda u, **k: R(pages.get(u, "")))
     got = G.opencart_urls("https://x.com")
     assert [u.rsplit("=", 1)[1] for u in got] == ["5", "7", "9"]
+
+
+def test_price_helpers_cover_suffix_meta_and_datalayer():
+    assert G.text_price_all(["Menu", "6,550.00 USD"]) == (6550.0, "USD")
+    assert G.text_price_all(["Price", "6,900 CHF"]) == (6900.0, "CHF")
+    assert G.text_price_all(["Free shipping over $100", "Engraving $79", "$37,800"]) == (37800.0, "USD")
+    assert G.meta_price('<meta property="product:price:amount" content="370.00" /><meta property="product:price:currency" content="CHF" />') == (370.0, "CHF")
+    assert G.datalayer_price('{"event":"view_item","ecommerce":{"items":[{"item_brand":"Certina","price":"520.00","quantity":1}]}}') == (520.0, None)
+
+
+def test_baltic_price_reads_the_pages_own_variants_not_related_ones():
+    page = ('x \\"handle\\":\\"scalegraph\\",\\"variants\\":[{\\"price\\":{\\"amount\\":\\"1700.0\\",\\"currencyCode\\":\\"EUR\\"},\\"availableForSale\\":true}]'
+            ' \\"handle\\":\\"other\\",\\"priceRange\\":{\\"min\\":{\\"amount\\":\\"630.0\\"}}')
+    assert G.baltic_price("https://baltic-watches.com/en/products/scalegraph", page) == (1700.0, True)
+    assert G.baltic_price("https://baltic-watches.com/en/products/missing", page) == (None, None)
