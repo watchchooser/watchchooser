@@ -30,14 +30,23 @@ jobs:
                   open(f"probe/{i}.txt", "w").write(r.text)
                   import re
                   print("=====", i, u, r.status_code, len(r.text))
-                  for m in re.finditer(r'(?is)<script[^>]*ld\+json[^>]*>(.*?)</script>', r.text):
-                      t = m.group(1)
-                      if '"Product"' in t:
-                          j = re.sub(r'"(?:image|description)"\s*:\s*(\[[^\]]*\]|"(?:[^"\\]|\\.)*")', '"X"', t)
-                          print("  PRODUCT", re.sub(r"\s+", " ", j)[:1500])
-                  for m in list(re.finditer(r'(?i)(on request|request a price|contact us for|price|prix|\bpreis)', r.text))[:12]:
-                      print("  RICE", re.sub(r"\s+", " ", r.text[max(0, m.start()-100): m.end()+120]))
-                  print("  MONEY", re.findall(r'(?:€|CHF|\$|USD|EUR|£)\s?[\d][\d,. \']{3,10}|[\d][\d,. \']{3,10}\s?(?:€|CHF|USD|EUR)', r.text)[:10])
+                  for m in list(re.finditer(r'text-large flex items-center', r.text))[:2]:
+                      print("  TITLEPRICE", re.sub(r"\s+", " ", r.text[m.start()-200: m.end()+200]))
+                  hd = u.rstrip("/").split("/")[-1]
+                  for m in list(re.finditer(r'\\?"handle\\?":\\?"' + re.escape(hd) + r'\\?"', r.text))[:3]:
+                      print("  OWN", re.sub(r"\s+", " ", r.text[m.start()-300: m.end()+900]))
+                  if "breguet" in u:
+                      print("  NID", re.findall(r'data-nid="(\d+)"', r.text)[:4], re.findall(r'drupalSettings[^;]{0,300}', r.text)[:1])
+                      srcs = re.findall(r'<script[^>]+src="([^"]+)"', r.text)
+                      print("  SCRIPTS", srcs[:40])
+                      for sc in srcs:
+                          if sc.startswith("/"):
+                              try:
+                                  js = S.get("https://www.breguet.com" + sc).text
+                              except Exception as e:
+                                  continue
+                              for m in list(re.finditer(r'(?i)(variant-price|newPriceText|price[_-]?api|/api/[a-z/_-]*price|fetch\([^)]{0,80}price)', js))[:4]:
+                                  print("  JS", sc, re.sub(r"\s+", " ", js[max(0, m.start()-250): m.end()+350]))
               except Exception as e:
                   print(i, u, "ERR", e)
           PY
