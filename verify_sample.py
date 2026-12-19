@@ -80,7 +80,7 @@ def main(argv=None):
     if not key: sys.exit("ANTHROPIC_API_KEY is not set")
     sample = pick(load(), a.n)
     tin = tout = done = failed = 0
-    verdicts = collections.Counter(); by_kind = collections.Counter()
+    verdicts = collections.Counter(); errs = collections.Counter(); mism = []
     with open(a.out, "w") as f:
         for w, kind in sample:
             if tin >= a.max_input_tokens:
@@ -90,9 +90,11 @@ def main(argv=None):
                 if len(text) < 300: raise ValueError("page text too short (JS page or blocked)")
                 res, usage = ask(key, a.model, w, text)
             except Exception as e:                                   # a failed fetch is not a finding
-                failed += 1; f.write(json.dumps({"url": w["url"], "kind": kind, "error": str(e)[:200]}) + "\n"); continue
+                failed += 1; errs[re.sub(r'\d+','N',type(e).__name__ + ': ' + str(e))[:110]] += 1; f.write(json.dumps({"url": w["url"], "kind": kind, "error": str(e)[:200]}) + "\n"); continue
             tin += usage.get("input_tokens", 0); tout += usage.get("output_tokens", 0); done += 1
-            for k, v in (res.get("fields") or {}).items(): verdicts[(kind, v.get("verdict"))] += 1
+            for k, v in (res.get("fields") or {}).items():
+                verdicts[(kind, v.get("verdict"))] += 1
+                if v.get("verdict") == "mismatch": mism.append(f"- [{kind}] {w.get('brand')} | {w.get('name')} | {k}: stored {w.get(k)!r} vs page {str(v.get('page_value'))[:40]!r} | {w['url']}")
             f.write(json.dumps({"brand": w.get("brand"), "name": w.get("name"), "url": w["url"], "kind": kind,
                                 "stored": stored(w), "result": res, "usage": usage}) + "\n")
             time.sleep(1.5)                                          # be gentle with maker sites
@@ -102,6 +104,7 @@ def main(argv=None):
              f"per check ${cost / max(done, 1):.4f}; projected per month at 25/50/100 a day: "
              + " / ".join(f"${cost / max(done, 1) * n * 30:.0f}" for n in (25, 50, 100)), "", "| kind | verdict | fields |", "|---|---|---|"]
     lines += [f"| {k} | {v} | {c} |" for (k, v), c in sorted(verdicts.items(), key=lambda t: str(t))]
+    lines += ["", "errors:"] + [f"- {c}x {m}" for m, c in errs.most_common(6)] + ["", "mismatches (to hand-check):"] + mism[:25]
     print("\n".join(lines))
     if a.summary: open(a.summary, "a").write("\n".join(lines) + "\n\n")
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a").write("\n".join(lines) + "\n")
