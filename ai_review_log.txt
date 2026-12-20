@@ -1,0 +1,79 @@
+build log (last 30 lines):
+left out 32 sold-out archive listings (see traits.py)
+4196 products that are not watches held for review (see nonwatch.py)
+removed 12,544 complication tags read from shop menus (202 brands, see quality.py)
+merged 233 duplicate listings into the product they copy (see quality.py)
+folded 15184 colourway listings into the watch they belong to (see variants.py)
+held 4510 suspect listings for review in /admin; 432 removed by the admin
+## Data quality
+
+Fixed automatically: 12,527 comps, 6,323 name, 1,499 mov, 744 size, 199 mov_model, 167 listing, 47 thick, 20 price
+
+Held for review in /admin: 4,510
+
+Still to look at: 127 price, 100 coverage, 63 split, 15 variants, 6 template, 4 movement, 3 size, 2 label
+
+| Brand | Check | Count |
+|---|---|---|
+| Lucky Harvey | movement | 3 |
+| Breda | size | 2 |
+| Proxima | movement | 1 |
+| Orient | variants | 1 |
+| Ocean Crawler Watch Co | label | 1 |
+| DriftElement | label | 1 |
+| VICENTERRA | size | 1 |
+| Hager Watches | template | 1 |
+| RPaige | template | 1 |
+
+SEO build: {"price_outliers": 325, "watch_pages": 27910, "static_watch_pages": 16911, "on_request_watch_pages": 10999, "data_shards": 399, "candidates": 28049, "duplicates_merged": 139, "brand_pages": 932, "indexable_brand_pages": 344, "indexable_watch_pages": 3521, "landings_published": 97, "landings_skipped": 0, "files": 19582}
+8346 listings without a picture (watches 371, colourways 7975)
+dist/: 19591 files, 35580 watches in 4 data file(s), largest 15.2 MiB
+
+AI step log (last 60 lines):
+## AI review
+
+Spent $0.06 (cap $3.00); stages: held, issues, scan, pages
+
+| stage | model | input tokens | output tokens | cost |
+|---|---|---|---|---|
+| held | claude-haiku-5-5 | 3,342 | 1,796 | $0.001 |
+| issues | claude-haiku-5-5 | 4,409 | 4,890 | $0.003 |
+| pages | claude-haiku-5-5 | 15,547 | 4,651 | $0.004 |
+| pages_strong | claude-sonnet-5-5 | 13,649 | 2,110 | $0.048 |
+| scan | claude-haiku-5-5 | 3,668 | 1,178 | $0.001 |
+
+### Held listings: 25 judged; 15 settled with high confidence (11 to publish, 4 to remove); the rest need you
+
+| held because | remove | publish | unsure |
+|---|---|---|---|
+| No specs and no price | 5 | 11 | 3 |
+| No specs and no photo | 1 | 2 | 1 |
+| Price 14 USD | 1 | 0 | 0 |
+| Price 12.66 USD | 1 | 0 | 0 |
+
+### Audit issues: 25 judged
+
+| check | false alarm | real | unsure | needs the page |
+|---|---|---|---|---|
+| label | 0 | 2 | 0 | 1 |
+| movement | 1 | 0 | 3 | 3 |
+| price | 1 | 1 | 2 | 3 |
+| size | 0 | 2 | 0 | 2 |
+| variants | 12 | 1 | 0 | 1 |
+
+### Whole-catalogue scan: 2 watches flagged (2 high confidence)
+
+| problem field | flagged |
+|---|---|
+| name | 2 |
+
+### Page checks: 5 watches; 4 with a mismatch; 3 confirmed by both models
+
+- DriftElement | Bestseller Bundle | price: stored 105.0 vs page '€95,00'
+- Piaget | Piaget | size: stored 29.9 vs page '42 mm'
+- Piaget | Piaget | size: stored 29.9 vs page '42 mm'
+
+31 proposals come with a one-click Accept in /admin/ai.
+
+Nothing was changed. Proposals are in the workflow artifact (14 days).
+
