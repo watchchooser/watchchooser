@@ -1,0 +1,53 @@
+name: AI review
+# Reads the built site and PROPOSES fixes and review decisions with Claude (Haiku first, Sonnet only to confirm). It never
+# changes the catalogue, the D1 decisions or any rule. Started by a push to ai_review_request.json on dq-api-trial, or by
+# hand once this file is on main. Needs the repository secret ANTHROPIC_API_KEY. No scraping: the only web access is a
+# capped number of single product-page reads (max_pages), one per watch.
+on:
+  workflow_dispatch:
+    inputs:
+      stages:   {description: "Stages: held,issues,scan,pages", default: "held,issues,scan,pages"}
+      cap_usd:  {description: "Stop when this much has been spent (USD)", default: "3"}
+      max_pages: {description: "Most product pages to read", default: "120"}
+      limit:    {description: "Only the first N items per stage (0 = all)", default: "0"}
+  push:
+    branches: [dq-api-trial]
+    paths: [ai_review_request.json]
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip}
+      - run: pip install -q -r requirements.txt
+      - name: Build dist/ from the repo data (no scrape, nothing deployed)
+        run: python3 build_site.py
+      - name: AI review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python3 ai_review.py --stages "${{ inputs.stages }}" --cap-usd "${{ inputs.cap_usd }}" --max-pages "${{ inputs.max_pages }}" --limit "${{ inputs.limit }}" --summary ai_review_summary.md
+          else
+            python3 ai_review.py $(python3 -c "import json;r=json.load(open('ai_review_request.json'));print(f\"--stages {r['stages']} --cap-usd {r['cap_usd']} --max-pages {r['max_pages']} --max-strong {r['max_strong']} --limit {r['limit']}\")") --summary ai_review_summary.md
+          fi
+          touch ai_review_summary.md ai_review_proposals.json ai_listing_decisions.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-review-proposals
+          path: |
+            ai_review_proposals.json
+            ai_listing_decisions.json
+            ai_review_summary.md
+          retention-days: 14
+      - name: Commit the counts-only summary to the branch (not main)
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "dq-trial-bot"; git config user.email "actions@users.noreply.github.com"
+          git add -f ai_review_summary.md
+          git commit -m "AI review summary [skip ci]" || exit 0
+          git pull -q --rebase origin dq-api-trial && git push origin HEAD:dq-api-trial

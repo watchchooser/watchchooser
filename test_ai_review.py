@@ -1,0 +1,53 @@
+import json
+import ai_review as r
+
+def fake(replies):
+    """call_fn that answers by stage from a function and records the stages used"""
+    seen = []
+    def f(*a):
+        model, system, user, stage = (r.CHEAP, *a) if len(a) == 3 else a
+        seen.append((stage, model)); return json.dumps(replies(stage, model, user))
+    f.seen = seen; return f
+
+def test_parse_json_takes_the_array_out_of_chatty_replies():
+    assert r.parse_json('Sure! [{"i": 1}] hope that helps') == [{"i": 1}]
+    assert r.parse_json("no json here") is None
+
+def test_budget_counts_every_call_and_stops():
+    b = r.Budget(0.001); b.add(r.STRONG, {"input_tokens": 1000, "output_tokens": 0}, "x")
+    assert b.over() and abs(b.spent - 0.002) < 1e-9
+
+def test_held_verdicts_are_matched_back_to_their_listing_and_only_high_confidence_becomes_a_decision():
+    held = [{"reason": "Not a watch: strap", "watch": {"id": "a", "brand": "B", "name": "Leather strap"}},
+            {"reason": "No specs and no price", "watch": {"id": "b", "brand": "B", "name": "Diver 40"}},
+            {"reason": "No specs and no price", "watch": {"id": "c", "brand": "B", "name": "Odd"}}]
+    out = {0: ("remove", "high"), 1: ("publish", "medium"), 2: ("unsure", "low")}
+    props = r.stage_held(held, fake(lambda st, m, u: [{"i": i, "verdict": v, "confidence": c, "why": "x"} for i, (v, c) in out.items()]))
+    assert [p["id"] for p in props] == ["a", "b", "c"]
+    assert r.decisions_file(props) == {"published": [], "removed": ["a"]}
+
+def test_a_reply_that_is_not_json_just_gives_no_verdicts():
+    props = r.stage_held([{"reason": "x", "watch": {"id": "a", "name": "n"}}], lambda s, u, st: "I cannot help")
+    assert props == []
+
+def test_scan_flags_come_back_with_the_watch_that_owns_them():
+    ws = [{"id": "1", "brand": "B", "name": "Ok", "size": 40}, {"id": "2", "brand": "B", "name": "Odd", "size": 25.6}]
+    props = r.stage_scan(ws, fake(lambda st, m, u: [{"i": 1, "problem": "size too small", "field": "size", "confidence": "high"}]))
+    assert [(p["id"], p["field"]) for p in props] == [("2", "size")]
+
+def test_page_check_asks_the_strong_model_only_when_the_cheap_one_finds_a_mismatch():
+    ws = [{"id": "1", "brand": "B", "name": "A", "url": "u1", "size": 25.6}, {"id": "2", "brand": "B", "name": "C", "url": "u2", "size": 40}]
+    def replies(st, m, u):
+        bad = "25.6" in u
+        return {"fields": {"size": {"verdict": "mismatch" if bad else "match", "page_value": "43.5 mm", "evidence": "43.5 mm"}}}
+    f = fake(replies)
+    props = r.stage_pages([(w, "scan") for w in ws], lambda m, s, u, st: f(m, s, u, st), lambda url: "x" * 400)
+    assert sum(1 for stg, m in f.seen if m == r.STRONG) == 1
+    bad = next(p for p in props if p["id"] == "1")
+    assert bad["mismatches"]["size"]["confirmed"] is True and not next(p for p in props if p["id"] == "2")["mismatches"]
+
+def test_summary_reports_cost_and_what_needs_the_user():
+    b = r.Budget(3); b.add(r.CHEAP, {"input_tokens": 1_000_000, "output_tokens": 0}, "held")
+    props = [{"kind": "held", "id": "a", "verdict": "remove", "confidence": "high", "held_because": "Not a watch: strap"}]
+    t = r.summarise(props, b, ["held"])
+    assert "$0.10" in t and "settled with high confidence" in t and "Not a watch" in t
