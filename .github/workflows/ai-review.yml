@@ -53,4 +53,4 @@ jobs:
           git add -f ai_review_log.txt
           [ -f ai_review_summary.md ] && git add -f ai_review_summary.md
           git commit -m "AI review summary [skip ci]" || exit 0
-          git pull -q --rebase origin dq-api-trial && git push origin HEAD:dq-api-trial
+          git pull -q --rebase --autostash origin dq-api-trial && git push origin HEAD:dq-api-trial
