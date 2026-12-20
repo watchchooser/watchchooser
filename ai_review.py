@@ -173,6 +173,33 @@ def stage_pages(cands, call_fn, fetch, max_pages=120, max_strong=40):
     props += [r for r in res if "error" in r]
     return props
 
+# ---------------------------------------------------------------- one-click suggestions for /admin/ai
+NUM_FIELDS = {"size", "thick", "lug", "l2l", "wr"}          # price is left out: shop currency conversions caused most false alarms
+EDITABLE = NUM_FIELDS | {"mat", "mov", "mov_model", "comps"}
+
+def first_number(text):
+    m = re.search(r"\d+(?:[.,]\d+)?", str(text or "")); return m.group(0).replace(",", ".") if m else None
+
+def add_suggestions(props):
+    """Give each proposal the one action the admin page offers behind its Accept button (the admin can edit a value first)."""
+    for p in props:
+        s = None
+        if p["kind"] == "held" and p.get("confidence") in ("high", "medium") and p.get("verdict") in ("publish", "remove"):
+            s = {"type": "listing", "decision": "published" if p["verdict"] == "publish" else "removed"}
+        elif p["kind"] == "page":
+            for k, m in (p.get("mismatches") or {}).items():
+                if k in EDITABLE and m.get("confirmed"):
+                    v = first_number(m["page"]) if k in NUM_FIELDS else m["page"]
+                    if v: s = {"type": "override", "field": k, "value": v, "state": "value", "source_url": p.get("url")}; break
+        elif p["kind"] == "issue":
+            f = p.get("fix") or {}
+            if p.get("verdict") == "real" and f.get("field") in EDITABLE and f.get("value") not in (None, ""):
+                s = {"type": "override", "field": f["field"], "value": str(f["value"]), "state": "value", "source_url": p.get("url")}
+            elif p.get("verdict") == "false_alarm" and p.get("confidence") == "high":
+                s = {"type": "ignore", "item": {"id": p.get("id"), "check": p.get("check"), "brand": p.get("brand"), "name": p.get("name"), "detail": p.get("detail")}}
+        if s: p["suggest"] = s
+    return props
+
 # ---------------------------------------------------------------- reporting
 def decisions_file(held_props, min_conf="high"):
     """ai_listing_decisions.json in the same shape as the admin's decisions: only high-confidence publish/remove."""
@@ -213,6 +240,8 @@ def summarise(props, budget, stages, notes=()):
         conf = [p for p in bad if any(m["confirmed"] for m in p["mismatches"].values())]
         L += ["", f"### Page checks: {len(pg)} watches; {len(bad)} with a mismatch; {len(conf)} confirmed by both models", ""]
         L += [f"- {p['brand']} | {p['name']} | " + ", ".join(f"{k}: stored {m['stored']!r} vs page {m['page']!r}" for k, m in p['mismatches'].items() if m["confirmed"]) for p in conf[:25]]
+    ready = sum(1 for p in props if p.get("suggest"))
+    if ready: L += ["", f"{ready:,} proposals come with a one-click Accept in /admin/ai."]
     errs = [p for p in props if "error" in p]
     if errs: L += ["", f"{len(errs)} page checks failed (blocked or script-only pages)."]
     L += [""] + list(notes)
@@ -256,6 +285,7 @@ def main(argv=None):
         for p in sorted([p for p in props if p["kind"] == "scan"], key=lambda p: p["confidence"] != "high"): add(p["id"], "scan: " + str(p.get("field")))
         props += stage_pages(cands, lambda m, s, u, st: call(key, m, s, u, budget, st), fetch_page, a.max_pages, a.max_strong)
     notes = ["Nothing was changed. Proposals are in the workflow artifact (14 days). Budget stop reached: some items were not judged." if budget.over() else "Nothing was changed. Proposals are in the workflow artifact (14 days)."]
+    add_suggestions(props)
     text = summarise(props, budget, stages, notes); print(text)
     pathlib.Path(a.out).write_text(json.dumps(props, ensure_ascii=False, indent=0))
     pathlib.Path(a.decisions).write_text(json.dumps(decisions_file([p for p in props if p["kind"] == "held"])))

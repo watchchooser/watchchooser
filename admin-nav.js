@@ -5,6 +5,7 @@
     ["Corrections", "/admin#pending", "/admin", ["pending", "approved", "rejected", "live"]],
     ["Listings", "/admin#listings", "/admin", ["listings", "decided"]],
     ["Data quality", "/admin#quality", "/admin", ["quality"]],
+    ["AI suggestions", "/admin/ai", "/admin/ai", null],
     ["News", "/admin/news#proposed", "/admin/news", null],
     ["Pages", "/admin/pages", "/admin/pages", null],
     ["Pictures", "/admin/pictures", "/admin/pictures", null],

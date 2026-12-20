@@ -51,3 +51,23 @@ def test_summary_reports_cost_and_what_needs_the_user():
     props = [{"kind": "held", "id": "a", "verdict": "remove", "confidence": "high", "held_because": "Not a watch: strap"}]
     t = r.summarise(props, b, ["held"])
     assert "$0.10" in t and "settled with high confidence" in t and "Not a watch" in t
+
+def test_each_proposal_gets_the_one_action_behind_its_accept_button():
+    props = [{"kind": "held", "id": "a", "verdict": "remove", "confidence": "high"},
+             {"kind": "held", "id": "b", "verdict": "publish", "confidence": "low"},
+             {"kind": "page", "id": "c", "url": "https://x/y", "mismatches": {"size": {"stored": 25.6, "page": "43.5 mm", "confirmed": True},
+                                                                              "price": {"stored": 1, "page": "$9", "confirmed": True}}},
+             {"kind": "page", "id": "d", "url": "u", "mismatches": {"size": {"stored": 30, "page": "40 mm", "confirmed": False}}},
+             {"kind": "issue", "id": "e", "check": "label", "verdict": "real", "fix": {"field": "mat", "value": "Steel"}},
+             {"kind": "issue", "id": "f", "check": "size", "verdict": "false_alarm", "confidence": "high", "brand": "B", "name": "N", "detail": "d"}]
+    s = {p["id"]: p.get("suggest") for p in r.add_suggestions(props)}
+    assert s["a"] == {"type": "listing", "decision": "removed"} and s["b"] is None
+    assert s["c"]["field"] == "size" and s["c"]["value"] == "43.5"          # price is never a one-click fix
+    assert s["d"] is None                                                   # not confirmed by both models
+    assert s["e"]["type"] == "override" and s["f"]["type"] == "ignore"
+
+def test_the_ai_page_is_wired_into_the_admin():
+    import pathlib
+    assert '<script src="/admin/nav.js"></script>' in pathlib.Path("admin-ai.html").read_text()
+    assert "/admin/ai" in pathlib.Path("admin-nav.js").read_text() and "admin-ai.html" in pathlib.Path("build_site.py").read_text()
+    assert "onRequestPost" in pathlib.Path("functions/api/admin/overrides.js").read_text()

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AI suggestions – Watch Chooser admin</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--chip:#f0ebe1;--bad:#a8402a;--ok:#3d6b3a}
+@media (prefers-color-scheme:dark){:root{--bg:#141311;--card:#1e1c19;--ink:#f1ede4;--mut:#a29c8f;--line:#322f2a;--acc:#d9a45b;--chip:#2a2723;--bad:#e2795a;--ok:#8fc48a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+header,main{max-width:960px;margin:auto;padding:0 16px}header{padding-top:20px}h1{font:600 24px Georgia,serif;margin:0 0 4px}header p{margin:0 0 10px;color:var(--mut)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+select,input,button{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}button{cursor:pointer}
+button.go{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;display:grid;gap:4px}
+.card.done{opacity:.55}.t{font-weight:600}.m{color:var(--mut)}.tag{display:inline-block;background:var(--chip);border-radius:10px;padding:1px 8px;font-size:12px;margin-right:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.err{color:var(--bad)}.ok{color:var(--ok)}a{color:var(--acc)}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="stylesheet" href="/theme.css"></head><body>
+<script src="/admin/nav.js"></script>
+<header><h1>AI suggestions</h1>
+<p>Fixes and decisions proposed by the AI review (nothing here has been applied). Choose the file <b>ai_review_proposals.json</b> from the workflow's download. <b>Accept</b> applies the suggestion to the live site straight away: a listing is published or removed, a corrected spec is laid over the scraped value (undo it under Corrections &rarr; Live), or an issue is ignored. You can edit a value before accepting.</p></header>
+<main>
+<div class="bar"><input type="file" id="file" accept=".json,application/json"><select id="show"><option value="todo">Needs a decision</option><option value="all">Everything</option></select>
+<select id="kind"><option value="">All kinds</option><option value="listing">Listings</option><option value="override">Spec fixes</option><option value="ignore">False alarms</option><option value="none">Look only (no suggestion)</option></select>
+<button type="button" id="bulk" class="go" hidden></button><span id="msg" class="m"></span></div>
+<div id="list"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY="wc_ai_done";let P=[],DONE={};
+try{DONE=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const pid=(p,n)=>[p.kind,p.id||p.brand+"|"+p.name,p.check||p.suggest&&p.suggest.field||""].join("|");
+const kindOf=p=>p.suggest?p.suggest.type:"none";
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DONE))}catch(e){}}
+async function post(url,body,method="POST"){const r=await fetch(url,{method,headers:{"content-type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"HTTP "+r.status);return j}
+async function apply(p,value){
+ const s=p.suggest;
+ if(s.type==="listing")return post("/api/admin/listings",{id:p.id,decision:s.decision});
+ if(s.type==="override")return post("/api/admin/overrides",{watch_id:p.id,field:s.field,value,source_url:s.source_url});
+ if(s.type==="ignore")return post("/api/admin/quality-ignores",{action:"ignore",items:[s.item]});
+}
+function why(p){
+ if(p.kind==="held")return `Held: ${esc(p.held_because)}. AI: <b>${esc(p.verdict)}</b> (${esc(p.confidence)}) &ndash; ${esc(p.why)}`;
+ if(p.kind==="issue")return `${esc(p.check)}: ${esc(p.detail)}. AI: <b>${esc(p.verdict)}</b> (${esc(p.confidence)}) &ndash; ${esc(p.why)}`;
+ if(p.kind==="scan")return `Scan: ${esc(p.problem)} (${esc(p.field)}, ${esc(p.confidence)})`;
+ if(p.kind==="page")return Object.entries(p.mismatches||{}).map(([k,m])=>`${esc(k)}: stored <b>${esc(m.stored)}</b>, page says <b>${esc(m.page)}</b> &ldquo;${esc(m.evidence)}&rdquo; (${esc(m.checked_by)}${m.confirmed?", both models agree":""})`).join("<br>");
+ return "";
+}
+function draw(){
+ const todo=$("show").value==="todo",k=$("kind").value;
+ const rows=P.map((p,n)=>[p,n]).filter(([p,n])=>(!todo||!DONE[pid(p)])&&(!k||kindOf(p)===k)&&!p.error).slice(0,300);
+ $("list").innerHTML=rows.map(([p,n])=>{
+  const s=p.suggest,done=DONE[pid(p)];
+  const act=!s?`<span class="m">no one-click fix: check the page</span>`:
+   s.type==="listing"?`<button class="go" data-a="${n}">${s.decision==="published"?"Add to site":"Remove forever"}</button>`:
+   s.type==="override"?`${esc(s.field)} = <input data-v="${n}" value="${esc(s.value)}" size="14"> <button class="go" data-a="${n}">Fix on site</button>`:
+   `<button class="go" data-a="${n}">Ignore this flag</button>`;
+  return `<div class="card${done?" done":""}"><div class="t"><span class="tag">${esc(p.kind)}</span>${esc(p.brand)} &ndash; ${esc(p.name)} ${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">page &#8599;</a>`:""}</div><div class="m">${why(p)}</div><div class="row">${done?`<span class="ok">${esc(done)}</span>`:act}<button data-s="${n}">${done?"Undo mark":"Skip"}</button></div></div>`}).join("")||`<p class="m">Nothing to show.</p>`;
+ const bulk=P.filter(p=>p.suggest&&p.suggest.type==="listing"&&p.confidence==="high"&&!DONE[pid(p)]);
+ $("bulk").hidden=!bulk.length;$("bulk").textContent=`Accept all ${bulk.length} high-confidence listing decisions`;
+}
+$("list").addEventListener("click",async e=>{
+ const a=e.target.closest("[data-a]"),s=e.target.closest("[data-s]");
+ if(s){const p=P[+s.dataset.s],id=pid(p);if(DONE[id])delete DONE[id];else DONE[id]="Skipped";save();draw();return}
+ if(!a)return;const p=P[+a.dataset.a],inp=document.querySelector(`[data-v="${a.dataset.a}"]`);a.disabled=true;
+ try{await apply(p,inp&&inp.value);DONE[pid(p)]="Applied "+new Date().toLocaleString();save();$("msg").textContent="";draw()}
+ catch(err){a.disabled=false;$("msg").innerHTML=`<span class="err">${esc(p.name)}: ${esc(err.message)}</span>`}
+});
+$("bulk").addEventListener("click",async()=>{
+ const items=P.filter(p=>p.suggest&&p.suggest.type==="listing"&&p.confidence==="high"&&!DONE[pid(p)]);
+ if(!confirm(`Apply ${items.length} listing decisions (publish or remove) now?`))return;
+ let n=0;for(const dec of ["published","removed"]){
+  const ids=items.filter(p=>p.suggest.decision===dec).map(p=>p.id);
+  for(let i=0;i<ids.length;i+=100){try{await post("/api/admin/listings",{ids:ids.slice(i,i+100),decision:dec});n+=ids.slice(i,i+100).length;
+   items.filter(p=>ids.slice(i,i+100).includes(p.id)).forEach(p=>DONE[pid(p)]="Applied "+new Date().toLocaleString())}catch(err){$("msg").innerHTML=`<span class="err">${esc(err.message)}</span>`}}}
+ save();$("msg").textContent=n+" decisions applied";draw();
+});
+$("file").addEventListener("change",async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{P=JSON.parse(await f.text());if(!Array.isArray(P))throw new Error("not a list")}catch(err){$("msg").innerHTML=`<span class="err">Could not read that file: ${esc(err.message)}</span>`;return}
+ $("msg").textContent=`${P.length.toLocaleString()} proposals, ${P.filter(p=>p.suggest).length.toLocaleString()} with a one-click fix`;draw();
+});
+$("show").onchange=$("kind").onchange=draw;
+</script></body></html>
