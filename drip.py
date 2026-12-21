@@ -104,7 +104,7 @@ def check_host(h, items, key, money, fetch=read_page, ask=vs.ask, robots=None, g
     return rows, None
 
 NUM_RANGE = {"size": (20, 65), "thick": (3, 25), "lug": (8, 32), "l2l": (30, 70), "wr": (10, 1000)}
-AUTO_TEXT = ("mat", "mov_model")
+AUTO_TEXT = ("mov_model",)   # mat stays a card: free text rarely matches the site vocabulary
 MOVEMENTS = ("Automatic", "Manual", "Quartz", "Solar", "Kinetic", "Spring Drive")
 def _nums(t): return re.findall(r"\d+(?:[.,]\d+)?", str(t or ""))
 

@@ -52,14 +52,14 @@ def test_auto_value_guards():
     assert ok("size", "40 mm", "something else") is None                    # evidence must contain the value
     assert ok("size", "40 mm", "40 mm", confirmed=False) is None
     assert ok("price", "500", "500") is None
-    assert ok("mat", "Bronze", "Material: Bronze with brushed finish") == "Bronze" and ok("mat", "Bronze", "Titanium") is None
+    assert ok("mat", "Bronze", "Material: Bronze") is None and ok("mov_model", "VH31A", "caliber VH31A") == "VH31A"
     assert ok("comps", "Date", "Date") is None
 
 def test_proposals_get_one_click_only_for_confirmed_non_price_fields():
     rows = [{"w": W(1, name="Plain"), "tier": "flagged", "checked": 1, "mismatches": {"mat": {"stored": "Steel", "page": "Bronze", "evidence": "Bronze", "confirmed": True}, "price": {"stored": 5, "page": "9", "evidence": "q", "confirmed": False}}},
             {"w": W(2), "tier": "random", "checked": 1, "mismatches": {}}]
     props = drip.proposals(rows, "2026-12-21")
-    assert len(props) == 1 and props[0]["suggest"]["field"] == "mat" and props[0]["auto"] == {"mat": "Bronze"}
+    assert len(props) == 1 and props[0]["suggest"]["field"] == "mat" and not props[0].get("auto")
 
 def test_auto_value_movement_vocabulary_and_jump_guard():
     w = W(1)
