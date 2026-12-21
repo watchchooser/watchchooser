@@ -211,7 +211,7 @@ def stage_pages(cands, call_fn, fetch, max_pages=120, max_strong=40, second=None
                          "checked_by": "haiku+sonnet" if s else "haiku", "confirmed": agreed if "strong" in r else None,
                          "second_opinion": (None if not r.get("other") else ("agree" if (r["other"].get(k) or {}).get("verdict") == "mismatch" else "disagree"))}
         props.append({"kind": "page", "id": w.get("id"), "brand": w.get("brand"), "name": w.get("name"), "url": w.get("url"), "found_by": r["why"], "mismatches": fields})
-    props += [r for r in res if "error" in r]
+    props += [dict(r, kind="error") for r in res if "error" in r]
     return props
 
 # ---------------------------------------------------------------- one-click suggestions for /admin/ai
@@ -225,14 +225,14 @@ def add_suggestions(props):
     """Give each proposal the one action the admin page offers behind its Accept button (the admin can edit a value first)."""
     for p in props:
         s = None
-        if p["kind"] == "held" and p.get("confidence") in ("high", "medium") and p.get("verdict") in ("publish", "remove"):
+        if p.get("kind") == "held" and p.get("confidence") in ("high", "medium") and p.get("verdict") in ("publish", "remove"):
             s = {"type": "listing", "decision": "published" if p["verdict"] == "publish" else "removed"}
-        elif p["kind"] == "page":
+        elif p.get("kind") == "page":
             for k, m in (p.get("mismatches") or {}).items():
                 if k in EDITABLE and m.get("confirmed") and m.get("second_opinion") != "disagree":
                     v = first_number(m["page"]) if k in NUM_FIELDS else m["page"]
                     if v: s = {"type": "override", "field": k, "value": v, "state": "value", "source_url": p.get("url"), "base": m.get("stored")}; break
-        elif p["kind"] == "issue":
+        elif p.get("kind") == "issue":
             f = p.get("fix") or {}
             if p.get("verdict") == "real" and f.get("field") in EDITABLE and f.get("value") not in (None, ""):
                 s = {"type": "override", "field": f["field"], "value": str(f["value"]), "state": "value", "source_url": p.get("url")}
@@ -269,10 +269,10 @@ def deliver_to_d1(props, run):
     if not d1_rest.enabled(): return "D1 token not set: proposals are only in the workflow artifact."
     rows = []
     for p in props:
-        if "error" in p or (p["kind"] == "held" and p.get("verdict") == "unsure" and not p.get("suggest")): continue
+        if "error" in p or (p.get("kind") == "held" and p.get("verdict") == "unsure" and not p.get("suggest")): continue
         pay = json.dumps(p, ensure_ascii=False)
         if len(pay) > 6000: pay = json.dumps({k: v for k, v in p.items() if k != "mismatches"}, ensure_ascii=False)[:6000]
-        rows.append((run, p["kind"], p.get("id"), p.get("brand"), p.get("name"), pay, 1 if p.get("suggest") else 0))
+        rows.append((run, p.get("kind"), p.get("id"), p.get("brand"), p.get("name"), pay, 1 if p.get("suggest") else 0))
     d1_rest.query("DELETE FROM ai_proposals WHERE status = 'new'")
     d1_rest.insert_rows("ai_proposals", ("run", "kind", "watch_id", "brand", "name", "payload", "has_fix"), rows[:8000], per_call=14)
     return f"{min(len(rows), 8000):,} proposals delivered to /admin/ai."
@@ -291,7 +291,7 @@ def summarise(props, budget, stages, notes=()):
     L = ["## AI review", "", f"Spent ${budget.spent:.2f} (cap ${budget.cap:.2f}); stages: {', '.join(stages)}", "",
          "| stage | model | input tokens | output tokens | cost |", "|---|---|---|---|---|"]
     L += [f"| {s} | {m} | {i:,} | {o:,} | ${c:.3f} |" for (s, m), (i, o, c) in sorted(budget.by.items())]
-    held = [p for p in props if p["kind"] == "held"]
+    held = [p for p in props if p.get("kind") == "held"]
     if held:
         c = collections.Counter((p["verdict"], p["confidence"]) for p in held)
         easy = sum(n for (v, cf_), n in c.items() if cf_ == "high" and v in ("publish", "remove"))
@@ -301,31 +301,31 @@ def summarise(props, budget, stages, notes=()):
         by = collections.defaultdict(collections.Counter)
         for p in held: by[re.sub(r"[:(].*", "", p["held_because"] or "")[:40].strip()][p["verdict"]] += 1
         L += [f"| {k} | {v['remove']} | {v['publish']} | {v['unsure']} |" for k, v in sorted(by.items(), key=lambda t: -sum(t[1].values()))[:12]]
-    iss = [p for p in props if p["kind"] == "issue"]
+    iss = [p for p in props if p.get("kind") == "issue"]
     if iss:
         L += ["", f"### Audit issues: {len(iss)} judged", "", "| check | false alarm | real | unsure | needs the page |", "|---|---|---|---|---|"]
         by = collections.defaultdict(collections.Counter)
         for p in iss: by[p["check"]][p["verdict"]] += 1; by[p["check"]]["page"] += p["need_page"]
         L += [f"| {k} | {v['false_alarm']} | {v['real']} | {v['unsure']} | {v['page']} |" for k, v in sorted(by.items())]
-    scan = [p for p in props if p["kind"] == "scan"]
+    scan = [p for p in props if p.get("kind") == "scan"]
     if scan:
         L += ["", f"### Whole-catalogue scan: {len(scan)} watches flagged ({sum(1 for p in scan if p['confidence'] == 'high')} high confidence)", "",
               "| problem field | flagged |", "|---|---|"] + [f"| {k} | {n} |" for k, n in collections.Counter(p.get("field") for p in scan).most_common(10)]
-    npz = [p for p in props if p["kind"] == "noprice"]
+    npz = [p for p in props if p.get("kind") == "noprice"]
     if npz:
         c = collections.Counter(p.get("price_shown") for p in npz)
         L += ["", f"### Brands with no price: {len(npz)} checked (one watch each)", "",
               f"- price IS shown on the maker's page (scraper fault, fix): {c['yes']}", f"- not shown (price on request or none): {c['no']}",
               f"- unclear or unreadable: {c['unclear'] + c['unreadable']}", ""]
         L += [f"- fault: {p['brand']} ({p['watches']} watches), page shows {p.get('price_text')!r}" for p in sorted(npz, key=lambda p: -p["watches"]) if p.get("price_shown") == "yes"][:30]
-    pg = [p for p in props if p["kind"] == "page"]
+    pg = [p for p in props if p.get("kind") == "page"]
     if pg:
         bad = [p for p in pg if p["mismatches"]]
         conf = [p for p in bad if any(m["confirmed"] for m in p["mismatches"].values())]
         asked = [m for p in bad for m in p["mismatches"].values() if m.get("second_opinion")]
         L += ["", f"### Page checks: {len(pg)} watches; {len(bad)} with a mismatch; {len(conf)} confirmed by both Claude models" + (f"; second opinion from {OPENAI} on {len(asked)} fields: {sum(1 for m in asked if m['second_opinion'] == 'agree')} agree, {sum(1 for m in asked if m['second_opinion'] == 'disagree')} disagree" if asked else ""), ""]
         L += [f"- {p['brand']} | {p['name']} | " + ", ".join(f"{k}: stored {m['stored']!r} vs page {m['page']!r}" for k, m in p['mismatches'].items() if m["confirmed"]) for p in conf[:25]]
-    ov = [p for p in props if p["kind"] == "override"]
+    ov = [p for p in props if p.get("kind") == "override"]
     if ov: L += ["", f"### Accepted fixes to look at again: {len(ov)}", ""] + [f"- {p['brand']} | {p['name']} | {p['field']}: {p['status']} ({p['why']})" for p in ov[:25]]
     ready = sum(1 for p in props if p.get("suggest"))
     if ready: L += ["", f"{ready:,} proposals come with a one-click Accept in /admin/ai."]
@@ -368,8 +368,8 @@ def main(argv=None):
             w = by_id.get(i)
             if w and w.get("url") and i not in seen: seen.add(i); cands.append((w, why))
         for p in props:                                                       # strongest leads first
-            if p["kind"] == "issue" and p["verdict"] == "real" and p["need_page"] and p["check"] in ("size", "movement", "template", "label"): add(p["id"], "audit issue: " + p["check"])
-        for p in sorted([p for p in props if p["kind"] == "scan"], key=lambda p: p["confidence"] != "high"): add(p["id"], "scan: " + str(p.get("field")))
+            if p.get("kind") == "issue" and p["verdict"] == "real" and p["need_page"] and p["check"] in ("size", "movement", "template", "label"): add(p["id"], "audit issue: " + p["check"])
+        for p in sorted([p for p in props if p.get("kind") == "scan"], key=lambda p: p["confidence"] != "high"): add(p["id"], "scan: " + str(p.get("field")))
         okey = os.environ.get("OPENAI_API_KEY")
         second = (lambda sy, us: call_openai(okey, OPENAI, sy, us, budget, "pages_openai")) if okey else None
         props += stage_pages(cands, lambda m, s, u, st: call(key, m, s, u, budget, st), fetch_page, a.max_pages, a.max_strong, second)
@@ -381,7 +381,7 @@ def main(argv=None):
     except Exception as e: notes.append("Delivery to D1 failed: " + str(e)[:150])
     text = summarise(props, budget, stages, notes); print(text)
     pathlib.Path(a.out).write_text(json.dumps(props, ensure_ascii=False, indent=0))
-    pathlib.Path(a.decisions).write_text(json.dumps(decisions_file([p for p in props if p["kind"] == "held"])))
+    pathlib.Path(a.decisions).write_text(json.dumps(decisions_file([p for p in props if p.get("kind") == "held"])))
     if a.summary: open(a.summary, "w").write(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(text)
 

@@ -105,3 +105,8 @@ def test_second_opinion_that_disagrees_removes_the_one_click_fix():
 
 def test_openai_cost_is_counted_with_its_own_prices():
     b = r.Budget(3); b.add("gpt-6.1-terra", {"input_tokens": 1_000_000, "output_tokens": 0}, "x"); assert abs(b.spent - 1.0) < 1e-9
+
+def test_error_entries_do_not_break_suggestions_or_summary():
+    props = [{"id": "1", "error": "page text too short"}, {"kind": "error", "id": "2", "error": "x"}]
+    assert r.add_suggestions(props) == props
+    assert "AI review" in r.summarise(props, r.Budget(3), ["pages"])

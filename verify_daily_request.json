@@ -1,1 +1,4 @@
-{"run": 1, "note": "push a change to this file on dq-api-trial to test the daily check once"}
+{
+ "run": 2,
+ "note": "push a change to this file on dq-api-trial to test the daily check once"
+}
