@@ -71,3 +71,12 @@ def test_the_ai_page_is_wired_into_the_admin():
     assert '<script src="/admin/nav.js"></script>' in pathlib.Path("admin-ai.html").read_text()
     assert "/admin/ai" in pathlib.Path("admin-nav.js").read_text() and "admin-ai.html" in pathlib.Path("build_site.py").read_text()
     assert "onRequestPost" in pathlib.Path("functions/api/admin/overrides.js").read_text()
+
+def test_noprice_stage_checks_one_watch_per_brand_that_has_no_price_at_all():
+    ws = [{"id": "1", "brand": "A", "name": "a1", "url": "u1"}, {"id": "2", "brand": "A", "name": "a2", "url": "u2", "price": None},
+          {"id": "3", "brand": "B", "name": "b1", "url": "u3", "price": 100}, {"id": "4", "brand": "C", "name": "c1", "url": "u4"}]
+    seen = []
+    def f(model, system, user, stage): seen.append(stage); return json.dumps({"price_shown": "yes", "price_text": "$5", "why": "x"})
+    props = r.stage_noprice(ws, f, lambda u: "x" * 400)
+    assert sorted(p["brand"] for p in props) == ["A", "C"] and len(seen) == 2          # B has a price somewhere, so it is not checked
+    assert "scraper fault" in r.summarise(props, r.Budget(3), ["noprice"])

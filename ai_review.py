@@ -9,6 +9,7 @@ Stages, cheapest first, each capped by --cap-usd (the whole run stops cleanly wh
   held   every listing held for review (dist/admin/review.json): publish / remove / unsure          (Haiku, batched)
   issues every open audit issue (dist/admin/quality.json): false alarm / real / unsure + a fix        (Haiku, batched)
   scan   every published watch, a brand at a time: implausible or contradictory values                (Haiku, batched)
+  noprice one watch from each brand with no published price: is the price missing on the maker's page too?  (Haiku)
   pages  a capped number of the flagged watches are checked against the maker's own page              (Haiku, then
          Sonnet only for the ones Haiku says are wrong, to throw out false alarms such as currency conversions)
 
@@ -141,6 +142,28 @@ def stage_scan(watches, call_fn, batch=40):
         if isinstance(d, list): props += d
     return props
 
+PRICE_SYS = ("You read the text of a watch maker's product page. Say whether the page shows a purchase price for this watch "
+             "(a number with a currency, or a stock/sale price). 'Price on request', 'contact us', 'inquire' or no price at all means not shown. " + UNTRUSTED +
+             'Reply with JSON only: {"price_shown": "yes|no|unclear", "price_text": "<the price as written, or empty>", "why": "<=12 words"}')
+
+def stage_noprice(watches, call_fn, fetch, max_brands=80):
+    """One watch from every brand where no published watch has a price: is the price missing on the maker's page too?"""
+    by = collections.defaultdict(list)
+    for w in watches: by[w.get("brand")].append(w)
+    cands = []
+    for brand, ws in by.items():
+        if all(w.get("price") in (None, "", 0) for w in ws):
+            w = next((w for w in ws if w.get("url")), None)
+            if w: cands.append((brand, len(ws), w))
+    def one(c):
+        brand, n, w = c
+        text = fetch(w["url"])
+        if len(text) < 300: return {"kind": "noprice", "brand": brand, "watches": n, "name": w.get("name"), "url": w.get("url"), "price_shown": "unreadable"}
+        v = parse_json(call_fn(CHEAP, PRICE_SYS, f"<page>\n{text}\n</page>", "noprice")) or {}
+        return {"kind": "noprice", "brand": brand, "watches": n, "name": w.get("name"), "url": w.get("url"),
+                "price_shown": v.get("price_shown", "unclear"), "price_text": str(v.get("price_text", ""))[:40], "why": v.get("why")}
+    return [r for r in parallel(one, cands[:max_brands], workers=4) if isinstance(r, dict)]
+
 def stored_fields(w):
     import verify_sample as vs
     return vs.stored(w)
@@ -234,6 +257,13 @@ def summarise(props, budget, stages, notes=()):
     if scan:
         L += ["", f"### Whole-catalogue scan: {len(scan)} watches flagged ({sum(1 for p in scan if p['confidence'] == 'high')} high confidence)", "",
               "| problem field | flagged |", "|---|---|"] + [f"| {k} | {n} |" for k, n in collections.Counter(p.get("field") for p in scan).most_common(10)]
+    npz = [p for p in props if p["kind"] == "noprice"]
+    if npz:
+        c = collections.Counter(p.get("price_shown") for p in npz)
+        L += ["", f"### Brands with no price: {len(npz)} checked (one watch each)", "",
+              f"- price IS shown on the maker's page (scraper fault, fix): {c['yes']}", f"- not shown (price on request or none): {c['no']}",
+              f"- unclear or unreadable: {c['unclear'] + c['unreadable']}", ""]
+        L += [f"- fault: {p['brand']} ({p['watches']} watches), page shows {p.get('price_text')!r}" for p in sorted(npz, key=lambda p: -p["watches"]) if p.get("price_shown") == "yes"][:30]
     pg = [p for p in props if p["kind"] == "page"]
     if pg:
         bad = [p for p in pg if p["mismatches"]]
@@ -259,7 +289,7 @@ def fetch_page(url):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dist", default="dist"); ap.add_argument("--stages", default="held,issues,scan,pages")
+    ap.add_argument("--dist", default="dist"); ap.add_argument("--stages", default="held,issues,scan,pages,noprice")
     ap.add_argument("--cap-usd", type=float, default=3.0); ap.add_argument("--max-pages", type=int, default=120); ap.add_argument("--max-strong", type=int, default=40)
     ap.add_argument("--limit", type=int, default=0, help="only the first N items per stage (smoke test)")
     ap.add_argument("--out", default="ai_review_proposals.json"); ap.add_argument("--decisions", default="ai_listing_decisions.json"); ap.add_argument("--summary", default="")
@@ -284,6 +314,7 @@ def main(argv=None):
             if p["kind"] == "issue" and p["verdict"] == "real" and p["need_page"] and p["check"] in ("size", "movement", "template", "label"): add(p["id"], "audit issue: " + p["check"])
         for p in sorted([p for p in props if p["kind"] == "scan"], key=lambda p: p["confidence"] != "high"): add(p["id"], "scan: " + str(p.get("field")))
         props += stage_pages(cands, lambda m, s, u, st: call(key, m, s, u, budget, st), fetch_page, a.max_pages, a.max_strong)
+    if "noprice" in stages: props += stage_noprice(watches, call_fn, fetch_page)
     notes = ["Nothing was changed. Proposals are in the workflow artifact (14 days). Budget stop reached: some items were not judged." if budget.over() else "Nothing was changed. Proposals are in the workflow artifact (14 days)."]
     add_suggestions(props)
     text = summarise(props, budget, stages, notes); print(text)
