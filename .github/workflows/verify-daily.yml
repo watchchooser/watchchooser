@@ -3,8 +3,7 @@ name: Daily verification
 # Scheduled runs happen only from the default branch, so this starts by itself once merged to main.
 # Test run before that: push a change to verify_daily_request.json on dq-api-trial.
 on:
-  schedule:
-    - cron: "17 14 * * *"          # 06:17 Los Angeles winter time
+  # (the daily schedule was retired 20 Dec 2026: drip.yml reads far more pages, gently)
   workflow_dispatch:
     inputs:
       n: {description: "How many watches", default: "35"}

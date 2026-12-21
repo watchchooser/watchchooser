@@ -1,0 +1,35 @@
+name: Drip page checks
+# Slow, spread-out maker-page checks (drip.py): up to 1500 watches a day, at most 3 pages from any one site, a few seconds between two
+# pages of one site, sites that block us are left alone for a week (a month on a repeat). Haiku reads; Sonnet re-checks about 1 in 20
+# flagged fields. Reports only: mismatches become cards in /admin/ai. Cost about $0.90 a day, capped at $2.
+# Scheduled runs happen only from the default branch. Test before that: push a change to drip_request.json on branch drip.
+on:
+  schedule:
+    - cron: "17 14 * * *"          # 06:17 Los Angeles winter time
+  workflow_dispatch:
+    inputs:
+      n: {description: "How many watches", default: "1500"}
+  push:
+    branches: [drip]
+    paths: [drip_request.json]
+permissions:
+  contents: read
+concurrency: drip
+jobs:
+  drip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip}
+      - run: pip install -q -r requirements.txt
+      - env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            python3 drip.py $(python3 -c "import json;r=json.load(open('drip_request.json'));print(f\"--n {r['n']} --cap-usd {r['cap_usd']}\")")
+          else
+            python3 drip.py --n "${{ inputs.n || '1500' }}"
+          fi

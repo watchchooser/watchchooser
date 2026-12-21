@@ -159,3 +159,12 @@ CREATE TABLE IF NOT EXISTS verify_results (
   cost_usd  REAL
 );
 CREATE INDEX IF NOT EXISTS verify_results_day ON verify_results (day);
+
+-- Sites that blocked a page read (drip.py): left alone until blocked_until (7 days after the first block, 30 after a repeat).
+CREATE TABLE IF NOT EXISTS drip_hosts (
+  host          TEXT PRIMARY KEY,
+  blocked_until TEXT NOT NULL,
+  strikes       INTEGER NOT NULL DEFAULT 1,
+  last_status   TEXT,
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
