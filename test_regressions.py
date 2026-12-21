@@ -789,3 +789,14 @@ def test_long_title_never_shrinks_to_the_brand_alone():
     Q.shorten(w); assert Q._bare(w["name"]) != Q._bare("Oceaneva")
     # the marketplace titles it was written for are still shortened
     assert Q.shorten_stuffed("Proxima PX1747 39mm Men Mechanical Watches C3 BGW9 Sunburst Dial Waterproof 10Bar Business Wristwatch", "Proxima") == "PX1747 39mm"
+
+def test_one_picture_on_many_differently_named_watches_is_flagged_once():
+    """Outline's logo was the picture of 33 watches, F.P. Journe's factory photo of 31, Tourby's logo of 22 (250 watches
+    in 31 groups): the image check only asked whether a URL existed. Colourways sharing a picture are not flagged."""
+    logo = "https://shop.example/uploads/logo.jpg?v=3"
+    ws = [{"brand": "Outline", "name": f"Model {i}", "image_url": logo} for i in range(5)]
+    got = audit.image_checks(ws)
+    assert len(got) == 1 and got[0]["check"] == "image" and "5 differently named" in got[0]["detail"]
+    colourways = [{"brand": "B", "name": "Diver", "image_url": "https://x/a.jpg"} for _ in range(6)]
+    assert audit.image_checks(colourways) == []
+    assert audit.image_checks([{"brand": "B", "name": f"W{i}", "image_url": f"https://x/{i}.jpg"} for i in range(6)]) == []

@@ -153,7 +153,7 @@ async function qualityIgnore(i,action){
  if(action==="ignore")QI.set(qkey(i),{key:qkey(i),ignored_at:new Date().toISOString()});else QI.delete(qkey(i));
 }
 const QNAME={movement:"Movement vs calibre",size:"Size or implausible spec",label:"Sale/stock wording left in name",split:"One model listed as several watches",
- variants:"Colourways that differ in size or movement",template:"Same value on every watch of a brand",coverage:"Brand mostly missing a spec",registry:"Brand registry",stale:"Not refreshed for 30+ days"};
+ variants:"Colourways that differ in size or movement",template:"Same value on every watch of a brand",coverage:"Brand mostly missing a spec",image:"One picture on many different watches",registry:"Brand registry",stale:"Not refreshed for 30+ days"};
 function qualityDraw(){
  const L=document.getElementById("list"),f=QJ.fixed||{},all=QJ.issues||[];
  const cq=(document.getElementById("qc")||{}).value||"",bq=((document.getElementById("qb")||{}).value||"").toLowerCase(),vq=(document.getElementById("qv")||{}).value||"open";

@@ -134,6 +134,20 @@ def catalogue_checks(watches):
                     out.append(_issue("coverage", "check", ws[0], f"{miss} of {len(ws)} watches have no {label}"))
     return out
 
+def image_checks(watches, min_names=4):
+    """One picture shared by several differently named watches of a brand is a logo, a banner or a placeholder, not
+    the watch (Outline's logo on 33 watches, F.P. Journe's factory photo on 31). Colourways of one model share
+    pictures legitimately, so only 'min_names' or more different names count. The query string is ignored."""
+    seen = collections.defaultdict(list)
+    for w in watches:
+        u = (w.get("image_url") or w.get("image") or "")
+        if isinstance(u, str) and u: seen[(w.get("brand"), u.split("?")[0])].append(w)
+    out = []
+    for (brand, u), g in seen.items():
+        if len({w.get("name") for w in g}) >= min_names:
+            out.append(_issue("image", "check", g[0], f"the same picture is on {len(g)} differently named watches of {brand} (logo or placeholder?): {u[-60:]}"))   # one item per picture, not per watch
+    return out
+
 def registry_checks(brands_path="brands.json"):
     """Brand registry problems (see also build_brands.validate, which stops a bad rebuild)."""
     import registry_check
@@ -153,7 +167,7 @@ def verified_filter(issues, path="quality_verified.json"):
 
 def report(watches, fixes=(), held=(), dist=None, brands_path="brands.json"):
     """Run every check; write dist/admin/quality.json and the Actions summary. Returns the issue list."""
-    issues = verified_filter([i for w in watches for i in record_checks(w)] + catalogue_checks(watches) + registry_checks(brands_path))
+    issues = verified_filter([i for w in watches for i in record_checks(w)] + catalogue_checks(watches) + image_checks(watches) + registry_checks(brands_path))
     fix_counts = collections.Counter(f[2][0] for f in fixes)
     by_check = collections.Counter(i["check"] for i in issues)
     data = {"issues": issues, "fixed": dict(fix_counts), "held": len(held),
