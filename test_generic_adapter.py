@@ -378,3 +378,15 @@ def test_baltic_price_reads_the_pages_own_variants_not_straps():
 def test_text_price_ignores_accessories_after_related_heading():
     assert G.text_price_all(["Watch", "Compatible accessories", "Straps", "CHF", "175.00"]) == (None, None)
     assert G.text_price_all(["Watch", "CHF", "895.00", "You may like", "CHF", "795.00"]) == (895.0, "CHF")
+
+
+def test_prices_in_other_currencies_and_from_prices_are_read():
+    """Haiku found these printed prices on 30 brands whose watches we publish without one (20 Dec 2026)."""
+    import generic_adapter as g
+    for line, want in [("630,00€ ohne MwSt. / 529,41€ zzgl. Versand", (630.0, "EUR")), ("179,- EUR", (179.0, "EUR")),
+                       ("PHP 15,888.00 (SRP: PHP 18,888.00)", (15888.0, "PHP")), ("Preis ab 1.150,00 €", (1150.0, "EUR")),
+                       ("9490 PLN", (9490.0, "PLN")), ("CHF. 790.–", (790.0, "CHF")), ("31,950 SEK", (31950.0, "SEK")),
+                       ("$ 1,200 CAD", (1200.0, "CAD")), ("Base price from 8,641 EUR excl. VAT", (8641.0, "EUR"))]:
+        assert g.text_price_all([line]) == want, line
+    assert g._text_price(["$ 1,200 CAD"]) == (1200.0, "CAD")
+    assert g.text_price_all(["Free shipping from $200", "Gift card from $50", "Audio 3000 mm"]) == (None, None)
