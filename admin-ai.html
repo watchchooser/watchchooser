@@ -24,6 +24,7 @@ button.go{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabl
 <div class="bar"><input type="file" id="file" accept=".json,application/json"><select id="show"><option value="todo">Needs a decision</option><option value="all">Everything</option></select>
 <select id="kind"><option value="">All kinds</option><option value="listing">Listings</option><option value="override">Spec fixes</option><option value="ignore">False alarms</option><option value="none">Look only (no suggestion)</option></select>
 <button type="button" id="bulk" class="go" hidden></button><span id="msg" class="m"></span></div>
+<details id="daily" style="margin:8px 0"><summary><b>Daily page checks</b> (35 a day, last 30 days)</summary><div id="dailybody" class="m">Loading…</div></details>
 <div id="list"></div>
 </main>
 <script>
@@ -88,6 +89,11 @@ $("file").addEventListener("change",async e=>{
  $("msg").textContent=`${P.length.toLocaleString()} proposals, ${P.filter(p=>p.suggest).length.toLocaleString()} with a one-click fix`;draw();
 });
 $("show").onchange=$("kind").onchange=draw;
+(async()=>{try{const r=await fetch("/api/admin/verify");if(!r.ok)return;const j=await r.json();
+ const tot=j.days.reduce((a,d)=>[a[0]+d.checked,a[1]+d.mismatched,a[2]+d.cost],[0,0,0]);
+ const rows=j.rows.filter(x=>Object.keys(x.mismatches).some(k=>k!=="price"));
+ $("dailybody").innerHTML=(j.days.length?`${tot[0]} pages read in ${j.days.length} days, ${tot[1]} with a mismatch, $${tot[2].toFixed(2)} spent. Price differences are hidden (shop currency conversions).`:"No checks yet.")+
+  rows.map(x=>`<div class="card"><div class="t">${esc(x.brand)} &ndash; ${esc(x.name)} <a href="${esc(x.url)}" target="_blank" rel="noopener">page &#8599;</a> <span class="m">${esc(x.day)} &middot; ${esc(x.pick)}</span></div><div class="m">${Object.entries(x.mismatches).filter(([k])=>k!=="price").map(([k,m])=>`${esc(k)}: stored <b>${esc(m.stored)}</b>, page says <b>${esc(m.page)}</b> &ldquo;${esc(m.evidence)}&rdquo;`).join("<br>")}</div></div>`).join("")}catch(e){}})();
 (async()=>{try{const r=await fetch("/api/admin/ai?status=all&limit=1000");if(!r.ok)return;const j=await r.json();
  if(j.proposals&&j.proposals.length){P=j.proposals;FROM_D1=true;const c=j.counts||{};$("msg").textContent=`${(c.new||0).toLocaleString()} waiting, ${(c.accepted||0)} accepted, ${(c.skipped||0)} skipped`;draw()}}catch(e){}})();
 </script></body></html>
