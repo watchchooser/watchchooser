@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/home/runner/work/watchchooser/watchchooser/price_diag.py", line 9, in <module>
+    import scraper as S, generic_adapter as G, verify_sample as vs, review
+ModuleNotFoundError: No module named 'verify_sample'
