@@ -1,0 +1,30 @@
+name: Price diagnosis
+# Reads 2 product pages for each brand whose pages show a price that we publish without (report only, nothing changed).
+# Started by a push to price_diag_request.json on branch dq-price-text, or by hand once on main.
+on:
+  workflow_dispatch:
+  push:
+    branches: [dq-price-text]
+    paths: [price_diag_request.json]
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip}
+      - run: pip install -q -r requirements.txt
+      - run: python3 price_diag.py 2>&1 | tee price_diag_log.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: price-diag, path: price_diag_report.md, retention-days: 7}
+      - name: Commit the report to the branch (not main)
+        if: always() && github.event_name == 'push'
+        run: |
+          git config user.name "dq-trial-bot"; git config user.email "actions@users.noreply.github.com"
+          [ -f price_diag_report.md ] && git add -f price_diag_report.md
+          tail -20 price_diag_log.txt > price_diag_log_tail.txt 2>/dev/null; git add -f price_diag_log_tail.txt
+          git commit -m "Price diagnosis report [skip ci]" || exit 0
+          git pull -q --rebase --autostash origin dq-price-text && git push origin HEAD:dq-price-text

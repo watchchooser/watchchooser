@@ -194,10 +194,14 @@ def jsonld_variants(d, url):
                             "available": _avail(avail), "image_url": urljoin(url, img) if img else None})
     return out if len(out) > 1 and all(v["name"] for v in out) else []
 
-CUR = {"USD": "USD", "US$": "USD", "$": "USD", "EUR": "EUR", "Euro": "EUR", "€": "EUR", "GBP": "GBP", "£": "GBP", "CHF": "CHF", "JPY": "JPY", "¥": "JPY", "円": "JPY"}
+_ISO = "PLN SEK NOK DKK CAD AUD NZD SGD PHP CZK HKD CNY THB INR KRW TWD AED ILS TRY BRL MXN ZAR HUF RON".split()
+CUR = {"USD": "USD", "US$": "USD", "$": "USD", "EUR": "EUR", "Euro": "EUR", "€": "EUR", "GBP": "GBP", "£": "GBP", "CHF": "CHF", "JPY": "JPY", "¥": "JPY", "円": "JPY",
+       "zł": "PLN", "CA$": "CAD", "AU$": "AUD", "NZ$": "NZD", "HK$": "HKD", "S$": "SGD", **{c: c for c in _ISO}}
+def _cur(sym): return CUR.get((sym or "").rstrip("."))
 
 _JUNK_LINE = re.compile(r"shipping|free\b|over \$|\boff\b|save\b|deposit|engrav|strap|bracelet|gift|insurance|warranty|subscribe|newsletter|\bfrom\b|\bab\b", re.I)
-_CUR_RE = r"(USD|US\$|EUR|Euro|GBP|CHF|JPY|€|£|¥|\$)"
+_FROM_PRICE = re.compile(r"^\W*(?:(?:preis|price|prix|precio)\s+(?:ab|from|à partir de|desde)|ab|from|à partir de|desde|base price|price(?:\s+(?:excl|incl)\w*(?:\s+\w+)?)?\s*:)(?=\W|$)", re.I)   # "Preis ab 1.150,00 €" is the price, not a promotion
+_CUR_RE = r"(\b(?:USD|EUR|Euro|GBP|CHF|JPY|" + "|".join(_ISO) + r")\b\.?|US\$|CA\$|AU\$|NZ\$|HK\$|S\$|€|£|¥|zł|円|\$)"
 _AMT_RE = r"(\d{1,3}(?:[,.\s\u00a0\u202f']\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)"
 
 def _num(txt):
@@ -216,14 +220,18 @@ def text_price_all(lines):
         if re.fullmatch(r"(?i)(you may (also )?like|related (products|watches)|compatible accessories|similar (products|watches)|recommended.{0,20}|you might.{0,20})", l):
             lines = lines[:i]; break
     lines = [f"{a} {b}" if re.fullmatch(_CUR_RE, a) and re.match(r"\d", b) else a for a, b in zip(lines, lines[1:] + [""])]   # "CHF" and "520" on two lines
+    lines = [f"{a} {b}" if re.fullmatch(r"(?i)(price|preis|prix|precio)\W*", a) and re.search(r"\d", b) and len(b) < 80 else a for a, b in zip(lines, lines[1:] + [""])]   # "Preis" and "1.150,00 €" on two lines
     for l in lines:
-        if len(l) > 160 or (_JUNK_LINE.search(l) and not re.match(r"base price", l, re.I)): continue
+        if len(l) > 160 or (_JUNK_LINE.search(l) and not _FROM_PRICE.match(l)): continue
         for first in (True, False):
-            m = re.search(_CUR_RE + r"\s*" + _AMT_RE if first else _AMT_RE + r"\s*" + _CUR_RE, l)
+            m = re.search(_CUR_RE + r"\s*" + _AMT_RE if first else _AMT_RE + r"(?:[.,]\s?[-–—]+)?\s*" + _CUR_RE, l)
             if not m: continue
             cur, amt = (m.group(1), m.group(2)) if first else (m.group(2), m.group(1))
+            if first and cur == "$":                                  # "$ 1,200 CAD": the code after the amount names the dollar
+                suf = re.match(r"\s*([A-Z]{3})\b", l[m.end():])
+                if suf and suf.group(1) in CUR: cur = suf.group(1)
             v = _num(amt)
-            if v and v >= 20: return v, CUR[cur]
+            if v and v >= 20 and _cur(cur): return v, _cur(cur)
     return None, None
 
 def meta_price(html):
@@ -279,7 +287,8 @@ def _text_price(lines):
         if not m: continue
         num = m.group(2)
         num = num.replace(",", "") if re.search(r",\d{3}|\.\d{2}$", num) else num.replace(".", "").replace(",", ".")
-        try: return float(num), CUR[m.group(1)]
+        suffix = re.match(r"\s*([A-Z]{3})\b", l[m.end():])
+        try: return float(num), (CUR[suffix.group(1)] if suffix and suffix.group(1) in CUR else CUR[m.group(1)])
         except ValueError: continue
     return None, None
 
