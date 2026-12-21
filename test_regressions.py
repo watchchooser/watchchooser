@@ -800,3 +800,16 @@ def test_one_picture_on_many_differently_named_watches_is_flagged_once():
     colourways = [{"brand": "B", "name": "Diver", "image_url": "https://x/a.jpg"} for _ in range(6)]
     assert audit.image_checks(colourways) == []
     assert audit.image_checks([{"brand": "B", "name": f"W{i}", "image_url": f"https://x/{i}.jpg"} for i in range(6)]) == []
+
+def test_completeness_counts_every_brand_and_skips_not_applicable_fields():
+    """Per-brand, per-field filled/missing counts (small brands included); a field marked not applicable is not counted."""
+    ws = [{"brand": "Tiny", "price": 100, "size": 40, "mov": "Quartz", "wr": 50, "mat": "Steel", "image_url": "x"},
+          {"brand": "Big", "price": None, "size": 40, "mov": None, "wr": None, "mat": None, "image_url": "y", "na": ["wr"]},
+          {"brand": "Big", "price": 5, "size": None, "mov": "Automatic", "wr": 100, "mat": "Steel", "image_url": ""}]
+    c = audit.completeness(ws)
+    assert c["totals"]["wr"] == {"applicable": 2, "filled": 2, "missing": 0}      # the na watch is out of both numbers
+    assert c["totals"]["price"] == {"applicable": 3, "filled": 2, "missing": 1}
+    names = [r[0] for r in c["brands"]]
+    assert set(names) == {"Tiny", "Big"} and names[0] == "Big"                    # weakest first; a one-watch brand is listed
+    big = next(r for r in c["brands"] if r[0] == "Big"); i = c["fields"].index("price")
+    assert big[1] == 2 and big[3 + i] == 1
