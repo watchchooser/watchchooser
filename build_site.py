@@ -158,6 +158,9 @@ def main(dist="dist"):
     if pathlib.Path("admin-ai.html").exists():                   # one-click accept of AI-suggested fixes: /admin/ai (admin login only)
         (dist / "admin").mkdir(exist_ok=True)
         shutil.copy("admin-ai.html", dist / "admin" / "ai.html")
+    if pathlib.Path("admin-m2.css").exists():                    # Material Design 2 look for every admin page (loaded by nav.js)
+        (dist / "admin").mkdir(exist_ok=True)
+        shutil.copy("admin-m2.css", dist / "admin" / "m2.css")
     if pathlib.Path("admin-nav.js").exists():                    # top navigation shared by the admin pages: /admin/nav.js
         (dist / "admin").mkdir(exist_ok=True)
         shutil.copy("admin-nav.js", dist / "admin" / "nav.js")
