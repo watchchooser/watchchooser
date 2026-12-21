@@ -294,8 +294,8 @@ def parse_specs(raw, title=""):
     s["mov"] = ("Quartz" if "quartz" in low else "Automatic" if re.search(r"automatic|self[- ]?winding", low)
                 else "Manual" if re.search(r"hand[- ]?wound|hand[- ]?winding|manual[- ]?wind", low) else None)
     s["wr"] = None
-    m = re.search(r"(\d{1,3})\s*(?:atm|bar)\b", t, re.I)                       # "10 ATM" = 100 m
-    if m: s["wr"] = int(m.group(1)) * 10
+    m = re.search(r"(\d{1,3})\s*(?:atm(?:ospheres?)?|bar)\b", t, re.I)       # "10 ATM" = 100 m ("30 atmospheres" too)
+    if m and int(m.group(1)) > 0: s["wr"] = int(m.group(1)) * 10
     else:
         m = re.search(r"(\d{2,4})\s*(?:m|meters|metres)\b\s*(?:water|wr|resist)|water[- ]?(?:resist\w*|proof)\W{0,4}(?:(?:up\s+|down\s+)?to|of|at|rated\s+(?:to|at))?\W{0,3}(\d{2,4})\s*(?:m\b|meters|metres)|(\d{2,4})[- ]?(?:m|meter|metre)s?\s+of\s+water", t, re.I)
         if m: s["wr"] = int(next(g for g in m.groups() if g))
