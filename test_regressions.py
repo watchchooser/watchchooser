@@ -762,3 +762,10 @@ def test_thickness_equal_to_the_lug_width_is_a_misread():
     w = Q.reconcile({"name": "Antero (40mm) - Deep Cobalt Blue Dial", "size": 40.0, "l2l": 46.0, "lug": 20.0, "thick": 20.0})
     assert w["thick"] is None and w["lug"] == 20.0
     assert Q.reconcile({"name": "Diver", "size": 40.0, "lug": 20.0, "thick": 12.5})["thick"] == 12.5
+
+def test_power_bank_written_as_one_word_is_not_a_watch():
+    """BOTTA 'Powerbank mit 8.000 mAh' (material read as Titanium from the page) was published as a watch because the
+    rule only knew 'power bank'. Real watch names containing 'charger' (Aquatico Super Charger GMT) stay."""
+    assert nonwatch.reason({"brand": "BOTTA Design", "name": "BOTTA Powerbank mit 8.000 mAh", "mov": "Automatic"})
+    assert nonwatch.reason({"brand": "x", "name": "Slim power bank 10000mAh"})
+    assert nonwatch.reason({"brand": "AQUATICO", "name": "Super Charger GMT Watch (Black Dial Batman Bezel)", "mov": "Automatic", "size": 43.0}) is None
