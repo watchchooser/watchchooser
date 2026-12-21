@@ -92,3 +92,16 @@ def test_overrides_are_flagged_when_the_scrape_catches_up_or_changes():
 def test_delivery_without_a_token_is_skipped_not_failed(monkeypatch):
     monkeypatch.delenv("CLOUDFLARE_D1_TOKEN", raising=False)
     assert "not set" in r.deliver_to_d1([{"kind": "held", "id": "a"}], "2026-12-21")
+
+def test_second_opinion_that_disagrees_removes_the_one_click_fix():
+    w = {"id": "1", "brand": "B", "name": "A", "url": "u1", "size": 25.6}
+    def f(m, s, u, st): return json.dumps({"fields": {"size": {"verdict": "mismatch", "page_value": "43.5 mm", "evidence": "43.5 mm"}}})
+    other = lambda s, u: json.dumps({"fields": {"size": {"verdict": "match", "page_value": "25.6", "evidence": "x"}}})
+    props = r.add_suggestions(r.stage_pages([(w, "scan")], f, lambda url: "x" * 400, second=other))
+    assert props[0]["mismatches"]["size"]["second_opinion"] == "disagree" and "suggest" not in props[0]
+    agree = lambda s, u: f(0, s, u, 0)
+    props = r.add_suggestions(r.stage_pages([(w, "scan")], f, lambda url: "x" * 400, second=agree))
+    assert props[0]["mismatches"]["size"]["second_opinion"] == "agree" and props[0]["suggest"]["value"] == "43.5"
+
+def test_openai_cost_is_counted_with_its_own_prices():
+    b = r.Budget(3); b.add("gpt-6.1-terra", {"input_tokens": 1_000_000, "output_tokens": 0}, "x"); assert abs(b.spent - 1.0) < 1e-9
