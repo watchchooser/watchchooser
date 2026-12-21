@@ -10,6 +10,7 @@ Stages, cheapest first, each capped by --cap-usd (the whole run stops cleanly wh
   issues every open audit issue (dist/admin/quality.json): false alarm / real / unsure + a fix        (Haiku, batched)
   scan   every published watch, a brand at a time: implausible or contradictory values                (Haiku, batched)
   noprice one watch from each brand with no published price: is the price missing on the maker's page too?  (Haiku)
+  overrides  earlier one-click fixes that a later scrape has made redundant or contradicted
   pages  a capped number of the flagged watches are checked against the maker's own page              (Haiku, then
          Sonnet only for the ones Haiku says are wrong, to throw out false alarms such as currency conversions)
 
@@ -213,7 +214,7 @@ def add_suggestions(props):
             for k, m in (p.get("mismatches") or {}).items():
                 if k in EDITABLE and m.get("confirmed"):
                     v = first_number(m["page"]) if k in NUM_FIELDS else m["page"]
-                    if v: s = {"type": "override", "field": k, "value": v, "state": "value", "source_url": p.get("url")}; break
+                    if v: s = {"type": "override", "field": k, "value": v, "state": "value", "source_url": p.get("url"), "base": m.get("stored")}; break
         elif p["kind"] == "issue":
             f = p.get("fix") or {}
             if p.get("verdict") == "real" and f.get("field") in EDITABLE and f.get("value") not in (None, ""):
@@ -222,6 +223,42 @@ def add_suggestions(props):
                 s = {"type": "ignore", "item": {"id": p.get("id"), "check": p.get("check"), "brand": p.get("brand"), "name": p.get("name"), "detail": p.get("detail")}}
         if s: p["suggest"] = s
     return props
+
+def stage_overrides(watches, overrides):
+    """Fixes accepted in /admin made earlier (GET /api/overrides): flag the ones a later scrape has made redundant or contradicted.
+    overrides: {watch_id: {field: {state, value, base}}}. redundant = the scrape now agrees; changed = the scrape differs from both."""
+    by_id = {w.get("id"): w for w in watches}; out = []
+    for wid, fields in (overrides or {}).items():
+        w = by_id.get(wid)
+        if not w: continue
+        for f, o in fields.items():
+            if o.get("state") != "value": continue
+            now, want, base = w.get(f), o.get("value"), o.get("base")
+            same = lambda a, b: a is not None and b is not None and str(a).lower() == str(b).lower() or (isinstance(a, (int, float)) and isinstance(b, (int, float, str)) and str(b).replace(".", "", 1).isdigit() and abs(float(a) - float(b)) < 1e-9)
+            if same(now, want): status = "redundant"
+            elif base is not None and not same(now, base): status = "changed"
+            else: continue
+            out.append({"kind": "override", "id": wid, "brand": w.get("brand"), "name": w.get("name"), "url": w.get("url"), "field": f, "built": now, "fix": want, "was": base,
+                        "status": status, "why": "the scrape now agrees: this fix can be retired" if status == "redundant" else "the scrape changed since the fix was made: check it"})
+    return out
+
+def fetch_overrides(base="https://watchchooser.com"):
+    try: return requests.get(base + "/api/overrides", timeout=30).json().get("overrides") or {}
+    except Exception as e: print("overrides not reachable:", str(e)[:80]); return {}
+
+def deliver_to_d1(props, run):
+    """Replace the unresolved proposals in D1 with this run's; decided ones stay. Only when CLOUDFLARE_D1_TOKEN is set."""
+    import d1_rest
+    if not d1_rest.enabled(): return "D1 token not set: proposals are only in the workflow artifact."
+    rows = []
+    for p in props:
+        if "error" in p or (p["kind"] == "held" and p.get("verdict") == "unsure" and not p.get("suggest")): continue
+        pay = json.dumps(p, ensure_ascii=False)
+        if len(pay) > 6000: pay = json.dumps({k: v for k, v in p.items() if k != "mismatches"}, ensure_ascii=False)[:6000]
+        rows.append((run, p["kind"], p.get("id"), p.get("brand"), p.get("name"), pay, 1 if p.get("suggest") else 0))
+    d1_rest.query("DELETE FROM ai_proposals WHERE status = 'new'")
+    d1_rest.insert_rows("ai_proposals", ("run", "kind", "watch_id", "brand", "name", "payload", "has_fix"), rows[:8000], per_call=14)
+    return f"{min(len(rows), 8000):,} proposals delivered to /admin/ai."
 
 # ---------------------------------------------------------------- reporting
 def decisions_file(held_props, min_conf="high"):
@@ -270,6 +307,8 @@ def summarise(props, budget, stages, notes=()):
         conf = [p for p in bad if any(m["confirmed"] for m in p["mismatches"].values())]
         L += ["", f"### Page checks: {len(pg)} watches; {len(bad)} with a mismatch; {len(conf)} confirmed by both models", ""]
         L += [f"- {p['brand']} | {p['name']} | " + ", ".join(f"{k}: stored {m['stored']!r} vs page {m['page']!r}" for k, m in p['mismatches'].items() if m["confirmed"]) for p in conf[:25]]
+    ov = [p for p in props if p["kind"] == "override"]
+    if ov: L += ["", f"### Accepted fixes to look at again: {len(ov)}", ""] + [f"- {p['brand']} | {p['name']} | {p['field']}: {p['status']} ({p['why']})" for p in ov[:25]]
     ready = sum(1 for p in props if p.get("suggest"))
     if ready: L += ["", f"{ready:,} proposals come with a one-click Accept in /admin/ai."]
     errs = [p for p in props if "error" in p]
@@ -289,7 +328,7 @@ def fetch_page(url):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dist", default="dist"); ap.add_argument("--stages", default="held,issues,scan,pages,noprice")
+    ap.add_argument("--dist", default="dist"); ap.add_argument("--stages", default="held,issues,scan,pages,noprice,overrides")
     ap.add_argument("--cap-usd", type=float, default=3.0); ap.add_argument("--max-pages", type=int, default=120); ap.add_argument("--max-strong", type=int, default=40)
     ap.add_argument("--limit", type=int, default=0, help="only the first N items per stage (smoke test)")
     ap.add_argument("--out", default="ai_review_proposals.json"); ap.add_argument("--decisions", default="ai_listing_decisions.json"); ap.add_argument("--summary", default="")
@@ -315,8 +354,11 @@ def main(argv=None):
         for p in sorted([p for p in props if p["kind"] == "scan"], key=lambda p: p["confidence"] != "high"): add(p["id"], "scan: " + str(p.get("field")))
         props += stage_pages(cands, lambda m, s, u, st: call(key, m, s, u, budget, st), fetch_page, a.max_pages, a.max_strong)
     if "noprice" in stages: props += stage_noprice(watches, call_fn, fetch_page)
+    if "overrides" in stages: props += stage_overrides(watches, fetch_overrides())
     notes = ["Nothing was changed. Proposals are in the workflow artifact (14 days). Budget stop reached: some items were not judged." if budget.over() else "Nothing was changed. Proposals are in the workflow artifact (14 days)."]
     add_suggestions(props)
+    try: notes.append(deliver_to_d1(props, time.strftime("%Y-%m-%d")))
+    except Exception as e: notes.append("Delivery to D1 failed: " + str(e)[:150])
     text = summarise(props, budget, stages, notes); print(text)
     pathlib.Path(a.out).write_text(json.dumps(props, ensure_ascii=False, indent=0))
     pathlib.Path(a.decisions).write_text(json.dumps(decisions_file([p for p in props if p["kind"] == "held"])))

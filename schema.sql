@@ -40,8 +40,10 @@ CREATE TABLE IF NOT EXISTS overrides (
   source_url    TEXT,
   submission_id INTEGER REFERENCES submissions (id),
   updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  base_value    TEXT,                         -- JSON: the scraped value when the fix was made (/admin/ai); a later scrape that differs flags the fix for review
   PRIMARY KEY (watch_id, field)
 );
+-- Existing database: ALTER TABLE overrides ADD COLUMN base_value TEXT;   (done on 20 Dec 2026)
 
 -- Admin decisions on suspect listings the build holds back (review.py; /admin -> "Listings to review").
 -- published: shown on the site (record = the listing as it was held); removed: never shown again.
@@ -124,3 +126,36 @@ CREATE TABLE IF NOT EXISTS quality_ignores (
   detail     TEXT,
   ignored_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- AI review proposals (ai_review.py writes them, /admin/ai shows them; functions/api/admin/ai.js).
+-- status: new (waiting), accepted, skipped. Unresolved ones are replaced by the next run; decided ones stay.
+CREATE TABLE IF NOT EXISTS ai_proposals (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  run        TEXT NOT NULL,
+  kind       TEXT NOT NULL,                   -- held | issue | scan | page | noprice | override
+  watch_id   TEXT,
+  brand      TEXT,
+  name       TEXT,
+  payload    TEXT NOT NULL,                   -- JSON: the whole proposal including its suggested action
+  has_fix    INTEGER NOT NULL DEFAULT 0,      -- 1 when payload.suggest exists (one-click Accept)
+  status     TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'accepted', 'skipped')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  decided_at TEXT
+);
+CREATE INDEX IF NOT EXISTS ai_proposals_status ON ai_proposals (status, has_fix);
+
+-- Daily Haiku page checks (verify_daily.py). Kept 30 days: the workflow deletes older rows.
+CREATE TABLE IF NOT EXISTS verify_results (
+  id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  day       TEXT NOT NULL,
+  pick      TEXT NOT NULL,                    -- random | targeted | residual_comps
+  watch_id  TEXT,
+  brand     TEXT,
+  name      TEXT,
+  url       TEXT,
+  model     TEXT,
+  mismatches TEXT,                            -- JSON {field: {stored, page, evidence}} (short quotes only)
+  checked   INTEGER NOT NULL DEFAULT 1,       -- 0 when the page could not be read
+  cost_usd  REAL
+);
+CREATE INDEX IF NOT EXISTS verify_results_day ON verify_results (day);

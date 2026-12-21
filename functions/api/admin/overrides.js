@@ -16,10 +16,11 @@ export async function onRequestPost({ request, env }) {
   if (!FIELD_TYPES[b.field]) return json({ error: "Unknown attribute" }, 400);
   let v; try { v = parseValue(b.field, Array.isArray(b.value) ? b.value.join(", ") : b.value) } catch (e) { return json({ error: e.message }, 400) }
   const src = /^https?:\/\//.test(b.source_url || "") ? String(b.source_url).slice(0, 500) : null;
-  await env.DB.prepare(`INSERT INTO overrides (watch_id, field, state, value, source_url, submission_id, updated_at)
-                        VALUES (?,?,?,?,?,NULL,datetime('now'))
+  const base = b.base === undefined || b.base === null ? null : JSON.stringify(b.base);   // the scraped value being corrected
+  await env.DB.prepare(`INSERT INTO overrides (watch_id, field, state, value, source_url, submission_id, updated_at, base_value)
+                        VALUES (?,?,?,?,?,NULL,datetime('now'),?)
                         ON CONFLICT (watch_id, field) DO UPDATE SET state=excluded.state, value=excluded.value,
-                          source_url=excluded.source_url, submission_id=NULL, updated_at=excluded.updated_at`)
-    .bind(b.watch_id, b.field, "value", JSON.stringify(v), src).run();
+                          source_url=excluded.source_url, submission_id=NULL, updated_at=excluded.updated_at, base_value=excluded.base_value`)
+    .bind(b.watch_id, b.field, "value", JSON.stringify(v), src, base).run();
   return json({ ok: true });
 }

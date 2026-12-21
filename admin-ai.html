@@ -19,7 +19,7 @@ button.go{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabl
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="stylesheet" href="/theme.css"></head><body>
 <script src="/admin/nav.js"></script>
 <header><h1>AI suggestions</h1>
-<p>Fixes and decisions proposed by the AI review (nothing here has been applied). Choose the file <b>ai_review_proposals.json</b> from the workflow's download. <b>Accept</b> applies the suggestion to the live site straight away: a listing is published or removed, a corrected spec is laid over the scraped value (undo it under Corrections &rarr; Live), or an issue is ignored. You can edit a value before accepting.</p></header>
+<p>Fixes and decisions proposed by the AI review (nothing here has been applied until you accept it). They load by themselves when the review has run; you can also choose a downloaded <b>ai_review_proposals.json</b>. <b>Accept</b> applies the suggestion to the live site straight away: a listing is published or removed, a corrected spec is laid over the scraped value (undo it under Corrections &rarr; Live), or an issue is ignored. You can edit a value before accepting.</p></header>
 <main>
 <div class="bar"><input type="file" id="file" accept=".json,application/json"><select id="show"><option value="todo">Needs a decision</option><option value="all">Everything</option></select>
 <select id="kind"><option value="">All kinds</option><option value="listing">Listings</option><option value="override">Spec fixes</option><option value="ignore">False alarms</option><option value="none">Look only (no suggestion)</option></select>
@@ -28,16 +28,19 @@ button.go{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabl
 </main>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const KEY="wc_ai_done";let P=[],DONE={};
+const KEY="wc_ai_done";let P=[],DONE={},FROM_D1=false;
 try{DONE=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
-const pid=(p,n)=>[p.kind,p.id||p.brand+"|"+p.name,p.check||p.suggest&&p.suggest.field||""].join("|");
+const pid=p=>p._id?"d1:"+p._id:[p.kind,p.id||p.brand+"|"+p.name,p.check||p.suggest&&p.suggest.field||""].join("|");
 const kindOf=p=>p.suggest?p.suggest.type:"none";
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DONE))}catch(e){}}
+async function mark(list,status){const ids=list.map(p=>p._id).filter(Boolean);if(!FROM_D1||!ids.length)return;
+ for(let i=0;i<ids.length;i+=200)await post("/api/admin/ai",{ids:ids.slice(i,i+200),status});}
+function setDone(p,text){if(p._id){p._status=text.startsWith("Skipped")?"skipped":"accepted"}DONE[pid(p)]=text}
 async function post(url,body,method="POST"){const r=await fetch(url,{method,headers:{"content-type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"HTTP "+r.status);return j}
 async function apply(p,value){
  const s=p.suggest;
  if(s.type==="listing")return post("/api/admin/listings",{id:p.id,decision:s.decision});
- if(s.type==="override")return post("/api/admin/overrides",{watch_id:p.id,field:s.field,value,source_url:s.source_url});
+ if(s.type==="override")return post("/api/admin/overrides",{watch_id:p.id,field:s.field,value,source_url:s.source_url,base:s.base});
  if(s.type==="ignore")return post("/api/admin/quality-ignores",{action:"ignore",items:[s.item]});
 }
 function why(p){
@@ -49,37 +52,42 @@ function why(p){
 }
 function draw(){
  const todo=$("show").value==="todo",k=$("kind").value;
- const rows=P.map((p,n)=>[p,n]).filter(([p,n])=>(!todo||!DONE[pid(p)])&&(!k||kindOf(p)===k)&&!p.error).slice(0,300);
+ const isDone=p=>DONE[pid(p)]||(p._status&&p._status!=="new");
+ const rows=P.map((p,n)=>[p,n]).filter(([p,n])=>(!todo||!isDone(p))&&(!k||kindOf(p)===k)&&!p.error).slice(0,300);
  $("list").innerHTML=rows.map(([p,n])=>{
-  const s=p.suggest,done=DONE[pid(p)];
+  const s=p.suggest,done=DONE[pid(p)]||(p._status&&p._status!=="new"?p._status:"");
   const act=!s?`<span class="m">no one-click fix: check the page</span>`:
    s.type==="listing"?`<button class="go" data-a="${n}">${s.decision==="published"?"Add to site":"Remove forever"}</button>`:
    s.type==="override"?`${esc(s.field)} = <input data-v="${n}" value="${esc(s.value)}" size="14"> <button class="go" data-a="${n}">Fix on site</button>`:
    `<button class="go" data-a="${n}">Ignore this flag</button>`;
   return `<div class="card${done?" done":""}"><div class="t"><span class="tag">${esc(p.kind)}</span>${esc(p.brand)} &ndash; ${esc(p.name)} ${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">page &#8599;</a>`:""}</div><div class="m">${why(p)}</div><div class="row">${done?`<span class="ok">${esc(done)}</span>`:act}<button data-s="${n}">${done?"Undo mark":"Skip"}</button></div></div>`}).join("")||`<p class="m">Nothing to show.</p>`;
- const bulk=P.filter(p=>p.suggest&&p.suggest.type==="listing"&&p.confidence==="high"&&!DONE[pid(p)]);
+ const bulk=P.filter(p=>p.suggest&&p.suggest.type==="listing"&&p.confidence==="high"&&!DONE[pid(p)]&&(!p._status||p._status==="new"));
  $("bulk").hidden=!bulk.length;$("bulk").textContent=`Accept all ${bulk.length} high-confidence listing decisions`;
 }
 $("list").addEventListener("click",async e=>{
  const a=e.target.closest("[data-a]"),s=e.target.closest("[data-s]");
- if(s){const p=P[+s.dataset.s],id=pid(p);if(DONE[id])delete DONE[id];else DONE[id]="Skipped";save();draw();return}
+ if(s){const p=P[+s.dataset.s],id=pid(p),was=DONE[id]||(p._status&&p._status!=="new");
+  try{if(was){delete DONE[id];p._status="new";await mark([p],"new")}else{setDone(p,"Skipped");await mark([p],"skipped")}}catch(err){$("msg").innerHTML=`<span class="err">${esc(err.message)}</span>`}
+  save();draw();return}
  if(!a)return;const p=P[+a.dataset.a],inp=document.querySelector(`[data-v="${a.dataset.a}"]`);a.disabled=true;
- try{await apply(p,inp&&inp.value);DONE[pid(p)]="Applied "+new Date().toLocaleString();save();$("msg").textContent="";draw()}
+ try{await apply(p,inp&&inp.value);setDone(p,"Applied "+new Date().toLocaleString());await mark([p],"accepted");save();$("msg").textContent="";draw()}
  catch(err){a.disabled=false;$("msg").innerHTML=`<span class="err">${esc(p.name)}: ${esc(err.message)}</span>`}
 });
 $("bulk").addEventListener("click",async()=>{
- const items=P.filter(p=>p.suggest&&p.suggest.type==="listing"&&p.confidence==="high"&&!DONE[pid(p)]);
+ const items=P.filter(p=>p.suggest&&p.suggest.type==="listing"&&p.confidence==="high"&&!DONE[pid(p)]&&(!p._status||p._status==="new"));
  if(!confirm(`Apply ${items.length} listing decisions (publish or remove) now?`))return;
  let n=0;for(const dec of ["published","removed"]){
   const ids=items.filter(p=>p.suggest.decision===dec).map(p=>p.id);
   for(let i=0;i<ids.length;i+=100){try{await post("/api/admin/listings",{ids:ids.slice(i,i+100),decision:dec});n+=ids.slice(i,i+100).length;
-   items.filter(p=>ids.slice(i,i+100).includes(p.id)).forEach(p=>DONE[pid(p)]="Applied "+new Date().toLocaleString())}catch(err){$("msg").innerHTML=`<span class="err">${esc(err.message)}</span>`}}}
+   const part=items.filter(p=>ids.slice(i,i+100).includes(p.id));part.forEach(p=>setDone(p,"Applied "+new Date().toLocaleString()));await mark(part,"accepted")}catch(err){$("msg").innerHTML=`<span class="err">${esc(err.message)}</span>`}}}
  save();$("msg").textContent=n+" decisions applied";draw();
 });
 $("file").addEventListener("change",async e=>{
  const f=e.target.files[0];if(!f)return;
- try{P=JSON.parse(await f.text());if(!Array.isArray(P))throw new Error("not a list")}catch(err){$("msg").innerHTML=`<span class="err">Could not read that file: ${esc(err.message)}</span>`;return}
+ try{P=JSON.parse(await f.text());FROM_D1=false;if(!Array.isArray(P))throw new Error("not a list")}catch(err){$("msg").innerHTML=`<span class="err">Could not read that file: ${esc(err.message)}</span>`;return}
  $("msg").textContent=`${P.length.toLocaleString()} proposals, ${P.filter(p=>p.suggest).length.toLocaleString()} with a one-click fix`;draw();
 });
 $("show").onchange=$("kind").onchange=draw;
+(async()=>{try{const r=await fetch("/api/admin/ai?status=all&limit=1000");if(!r.ok)return;const j=await r.json();
+ if(j.proposals&&j.proposals.length){P=j.proposals;FROM_D1=true;const c=j.counts||{};$("msg").textContent=`${(c.new||0).toLocaleString()} waiting, ${(c.accepted||0)} accepted, ${(c.skipped||0)} skipped`;draw()}}catch(e){}})();
 </script></body></html>

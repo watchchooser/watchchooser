@@ -80,3 +80,15 @@ def test_noprice_stage_checks_one_watch_per_brand_that_has_no_price_at_all():
     props = r.stage_noprice(ws, f, lambda u: "x" * 400)
     assert sorted(p["brand"] for p in props) == ["A", "C"] and len(seen) == 2          # B has a price somewhere, so it is not checked
     assert "scraper fault" in r.summarise(props, r.Budget(3), ["noprice"])
+
+def test_overrides_are_flagged_when_the_scrape_catches_up_or_changes():
+    ws = [{"id": "a", "brand": "B", "name": "A", "size": 43.5}, {"id": "b", "brand": "B", "name": "B", "size": 41.0}, {"id": "c", "brand": "B", "name": "C", "size": 25.6}]
+    ov = {"a": {"size": {"state": "value", "value": 43.5, "base": 25.6}},        # scrape now reads 43.5: redundant
+          "b": {"size": {"state": "value", "value": 43.5, "base": 25.6}},        # scrape reads 41.0, neither: changed
+          "c": {"size": {"state": "value", "value": 43.5, "base": 25.6}}}        # still the old value: fine
+    got = {p["id"]: p["status"] for p in r.stage_overrides(ws, ov)}
+    assert got == {"a": "redundant", "b": "changed"}
+
+def test_delivery_without_a_token_is_skipped_not_failed(monkeypatch):
+    monkeypatch.delenv("CLOUDFLARE_D1_TOKEN", raising=False)
+    assert "not set" in r.deliver_to_d1([{"kind": "held", "id": "a"}], "2026-12-21")
