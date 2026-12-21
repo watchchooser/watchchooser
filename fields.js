@@ -237,7 +237,7 @@ function cmpToggle(id, w) {
  if (ids.length >= CMP_MAX) { toast("You can compare up to 4 watches. Remove one first."); return false }
  cmpSet([...ids, id]); return true;
 }
-const compareURL = ids => "/compare.html?ids=" + ids.map(encodeURIComponent).join(",");
+const compareURL = ids => "/compare?ids=" + ids.map(encodeURIComponent).join(",");
 function mountTray(watches) {
  const byId = indexById(watches);
  let tray = document.getElementById("cmpTray");

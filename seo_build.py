@@ -315,7 +315,7 @@ def plan(watches, reserved_files, stay=()):
     return dict(pages=pages, dyn=dyn, bslug=bslug, dupes=len(dupes) + len(merged), candidates=len(cands))
 
 # ------------------------------------------------------------------------------------------------ page shell
-NAV = ('<header class="top"><a class="logo" href="/" aria-label="Watch Chooser home"><b>W</b>atch<b>C</b>hooser</a><nav aria-label="Site"><a href="/advanced.html">Advanced</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/guides/">Guides</a><a href="/blog/">News</a><a href="/compare.html">Compare</a></nav></header>'
+NAV = ('<header class="top"><a class="logo" href="/" aria-label="Watch Chooser home"><b>W</b>atch<b>C</b>hooser</a><nav aria-label="Site"><a href="/advanced">Advanced</a><a href="/browse/">Collections</a><a href="/brands/">Brands</a><a href="/guides/">Guides</a><a href="/blog/">News</a><a href="/compare">Compare</a></nav></header>'
        + '<form class="topsearch" action="/" method="get" role="search"><input type="search" name="q" placeholder="Search watches: brand, model, colour, dial…" aria-label="Search all watches" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></form>')
 FOOT = ('<footer class="site"><p>Specs come from each maker\'s own product pages, the movement makers\' published specifications and open reference data, '
         'with sources marked on every watch. <i>Unknown</i> means a spec hasn\'t been published or found yet. Always confirm details on the maker\'s site before buying.</p>'
