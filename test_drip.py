@@ -26,22 +26,37 @@ def fake_ask(mm):
 
 def test_check_host_flags_blocks_and_stops_on_block():
     m = drip.Money(1.0)
-    rows, st = drip.check_host("a.com", [(W(1), "random"), (W(2), "random")], "k", m, fetch=lambda u: (200, "x" * 400), ask=fake_ask({"mat": "Bronze", "price": "9"}), gap=0, qc_rate=0)
-    assert st is None and rows[0]["mismatches"]["mat"]["confirmed"] is True and rows[0]["mismatches"]["price"]["confirmed"] is False
+    rows, st = drip.check_host("a.com", [(W(1), "random"), (W(2), "random")], "k", m, fetch=lambda u: (200, "x" * 400), ask=fake_ask({"mat": "Bronze", "price": "9"}), gap=0)
+    assert st is None and rows[0]["mismatches"]["mat"]["confirmed"] is True and rows[0]["mismatches"]["price"]["checked_by"] == "haiku+sonnet"
     rows, st = drip.check_host("a.com", [(W(1), "random"), (W(2), "random")], "k", m, fetch=lambda u: (429, ""), ask=fake_ask({}), gap=0)
     assert st == 429 and len(rows) == 1                                  # one block ends the site's turn
 
-def test_quality_sample_overrules_and_cost_cap_stops():
-    m = drip.Money(1.0)
+def test_sonnet_is_asked_only_for_size_and_price_and_must_agree():
+    calls = []
     def ask(key, model, w, text):
-        return {"fields": ({"mat": {"verdict": "mismatch", "page_value": "Bronze", "evidence": "q"}} if model == drip.HAIKU else {})}, {"input_tokens": 1000, "output_tokens": 100}
-    rows, _ = drip.check_host("a.com", [(W(1), "random")], "k", m, fetch=lambda u: (200, "x" * 400), ask=ask, gap=0, qc_rate=1)
-    assert rows[0]["mismatches"]["mat"]["confirmed"] is False and rows[0]["qc"] == {"flagged": 1, "agreed": 0}
-    m2 = drip.Money(0.0); rows, _ = drip.check_host("a.com", [(W(1), "random")], "k", m2, fetch=lambda u: (200, "x" * 400), ask=fake_ask({}), gap=0)
-    assert rows == []
+        calls.append(model)
+        return {"fields": ({"mat": {"verdict": "mismatch", "page_value": "Bronze", "evidence": "Bronze"}, "size": {"verdict": "mismatch", "page_value": "42 mm", "evidence": "42 mm"}} if model == drip.HAIKU else {"size": {"verdict": "mismatch"}})}, {"input_tokens": 1000, "output_tokens": 100}
+    rows, _ = drip.check_host("a.com", [(W(1), "random")], "k", drip.Money(1.0), fetch=lambda u: (200, "x" * 400), ask=ask, gap=0)
+    mm = rows[0]["mismatches"]
+    assert calls == [drip.HAIKU, drip.SONNET] and mm["size"]["confirmed"] and mm["size"]["checked_by"] == "haiku+sonnet" and mm["mat"]["checked_by"] == "haiku"
+    calls.clear()
+    rows, _ = drip.check_host("a.com", [(W(1), "random")], "k", drip.Money(1.0), fetch=lambda u: (200, "x" * 400), ask=lambda *a: (ask(*a)[0] if a[1] == drip.HAIKU else {"fields": {}}, {}), gap=0)
+    assert rows[0]["mismatches"]["size"]["confirmed"] is False              # Sonnet disagreed: not published
+
+def test_auto_value_guards():
+    w = W(1, name="Diver 40mm Blue")
+    ok = lambda f, page, ev, **k: drip.auto_value(w, f, dict({"confirmed": True, "page": page, "evidence": ev, "stored": 38}, **k))
+    assert ok("size", "40 mm", "Case: 40 mm") == 40.0
+    assert ok("size", "42 mm", "Case: 42 mm") is None                       # title says 40mm: title size wins
+    assert ok("size", "38/41 mm", "38/41 mm") is None and ok("size", "90 mm", "90 mm") is None   # two sizes / out of range
+    assert ok("size", "40 mm", "something else") is None                    # evidence must contain the value
+    assert ok("size", "40 mm", "40 mm", confirmed=False) is None
+    assert ok("price", "500", "500") is None
+    assert ok("mat", "Bronze", "Material: Bronze with brushed finish") == "Bronze" and ok("mat", "Bronze", "Titanium") is None
+    assert ok("comps", "Date", "Date") is None
 
 def test_proposals_get_one_click_only_for_confirmed_non_price_fields():
-    rows = [{"w": W(1), "tier": "flagged", "checked": 1, "qc": None, "mismatches": {"mat": {"stored": "Steel", "page": "Bronze", "evidence": "q", "confirmed": True}, "price": {"stored": 5, "page": "9", "evidence": "q", "confirmed": False}}},
-            {"w": W(2), "tier": "random", "checked": 1, "qc": None, "mismatches": {}}]
+    rows = [{"w": W(1, name="Plain"), "tier": "flagged", "checked": 1, "mismatches": {"mat": {"stored": "Steel", "page": "Bronze", "evidence": "Bronze", "confirmed": True}, "price": {"stored": 5, "page": "9", "evidence": "q", "confirmed": False}}},
+            {"w": W(2), "tier": "random", "checked": 1, "mismatches": {}}]
     props = drip.proposals(rows, "2026-12-21")
-    assert len(props) == 1 and props[0]["suggest"]["field"] == "mat" and props[0]["suggest"]["value"] == "Bronze"
+    assert len(props) == 1 and props[0]["suggest"]["field"] == "mat" and props[0]["auto"] == {"mat": "Bronze"}
