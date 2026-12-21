@@ -198,6 +198,7 @@ def shorten_stuffed(name, brand=""):
     cut = _STUFF.sub("", n).strip(" -–:,")
     if len(cut) < 4: cut = n
     if len(cut) > 50: cut = cut[:50].rsplit(" ", 1)[0]
+    if brand and _bare(cut) == _bare(brand): return name      # 'Piaget Automatic White Gold ... G0A49006' must not shrink to 'Piaget'
     return cut
 
 def shorten(w):

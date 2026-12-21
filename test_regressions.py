@@ -779,3 +779,13 @@ def test_water_resistance_zero_is_unknown_and_atmospheres_are_read():
     assert Q.clear_misreads({"name": "Diver", "wr": 200})["wr"] == 200
     assert scraper.parse_specs("Water resistance: 30 atmospheres (300 meters/1,000 feet)", "x")["wr"] == 300
     assert scraper.parse_specs("Rated 0 ATM", "x")["wr"] in (None,)
+
+def test_long_title_never_shrinks_to_the_brand_alone():
+    """283 published watches were named just their brand (Piaget Polo, Oceaneva, Oblvlo, Armitron...): shorten_stuffed
+    cut a 70+ character title at its first keyword ('Automatic'), which came right after the brand."""
+    n = "Piaget Automatic White Gold Perpetual Calendar Ultra-Thin Watch G0A49006"
+    assert Q.shorten_stuffed(n, "Piaget") == n
+    w = {"brand": "Oceaneva", "name": "Oceaneva NEW Mens Tenuis Ultra-Thin Swiss Movement Automatic Thin Watch Dark Gray"}
+    Q.shorten(w); assert Q._bare(w["name"]) != Q._bare("Oceaneva")
+    # the marketplace titles it was written for are still shortened
+    assert Q.shorten_stuffed("Proxima PX1747 39mm Men Mechanical Watches C3 BGW9 Sunburst Dial Waterproof 10Bar Business Wristwatch", "Proxima") == "PX1747 39mm"
