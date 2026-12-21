@@ -1,0 +1,9 @@
+{
+ "_about": "Pushing a change to THIS file on branch dq-api-trial starts the 'AI review' workflow with these settings. Nothing else starts it. Costs are capped by cap_usd.",
+ "stages": "held,issues,scan,pages,noprice",
+ "cap_usd": 3.0,
+ "max_pages": 120,
+ "max_strong": 40,
+ "limit": 0,
+ "run": 4
+}

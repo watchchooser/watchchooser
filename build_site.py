@@ -155,6 +155,9 @@ def main(dist="dist"):
     if pathlib.Path("admin-stock.html").exists():                # when listings sold out / came back: /admin/stock (admin login only)
         (dist / "admin").mkdir(exist_ok=True)
         shutil.copy("admin-stock.html", dist / "admin" / "stock.html")
+    if pathlib.Path("admin-ai.html").exists():                   # one-click accept of AI-suggested fixes: /admin/ai (admin login only)
+        (dist / "admin").mkdir(exist_ok=True)
+        shutil.copy("admin-ai.html", dist / "admin" / "ai.html")
     if pathlib.Path("admin-nav.js").exists():                    # top navigation shared by the admin pages: /admin/nav.js
         (dist / "admin").mkdir(exist_ok=True)
         shutil.copy("admin-nav.js", dist / "admin" / "nav.js")
