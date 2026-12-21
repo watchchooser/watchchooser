@@ -1,4 +1,20 @@
-Traceback (most recent call last):
-  File "/home/runner/work/watchchooser/watchchooser/price_diag.py", line 9, in <module>
-    import scraper as S, generic_adapter as G, verify_sample as vs, review
-ModuleNotFoundError: No module named 'verify_sample'
+| Tsikolia | 3 | 200 | - | (670.0, 'USD') | - | - | (670.0, 'USD') | (670.0, 'USD') | 0 | no |
+| Tsikolia | 3 | 200 | - | (964.0, 'USD') | - | - | (964.0, 'USD') | (964.0, 'USD') | 0 | no |
+| Vultura | 2 | 200 | - | - | - | - | (249.9, 'EUR') | (249.9, 'EUR') | 0 | no |
+| Vultura | 2 | 200 | - | - | - | - | (249.9, 'EUR') | (249.9, 'EUR') | 0 | no |
+| Worden Watch Studio | 0 | not in published catalogue without a price |||||||||
+
+Price-looking lines per page (first 5):
+
+- **A-13A** 9-a-13a.html (61 kB, 140 lines): 0,00 € / 0,00 € / Prices are tax excluded / Prices / : 710€ + 22%VAT = 866,20€ net
+- **A-13A** 11-a-13a-automatic-flyback.html (63 kB, 147 lines): 0,00 € / 0,00 € / Prices are tax excluded / Prices / : 3200€ + 22%VAT = 3904€ net
+- **Autran & Viala**  (235 kB, 120 lines): €0.00 / Shopping cart contains 0 items. The cart total value is €0.00. / €680.00 incl. VAT / €571.43 excl. VAT / Prices incl. VAT plus shipping costs and Tarifs
+- **Barrelhand** project-one (84 kB, 171 lines): 30,000 USD / Price / 30,000 USD
+- **Buser Freres** gstp-38mm-green-ss (75 kB, 99 lines): Price: 950.00€ / Ex Tax: 798.32€
+- **Buser Freres** gstp-38mm-black-bs (48 kB, 95 lines): Price: 840.00€ / Ex Tax: 705.88€
+- **De Guzman & Co.** dg010tropicalbrown (1153 kB, 83 lines): PHP 15,888.00 / from SRP: PHP 18,888.00 / PHP 15,888.00 / from SRP: PHP 18,888.00
+- **De Guzman & Co.** dg018 (1207 kB, 188 lines): starts at PHP 13,888 / from SRP: PHP 15,888 / We have never thought of making watches of this caliber at this price-point. This along with our / starts at PHP 13,888 / from SRP: PHP 15,888
+- **Defakto** 711 (42 kB, 74 lines): 1.487,50 EUR (incl. VAT) // EU Citizens / 1.250,00 EUR (excl. VAT) // Non-EU Citizens
+- **Defakto** 722 (40 kB, 73 lines): 380,80 EUR (incl. VAT) // EU Citizens / 320,00 EUR (excl. VAT) // Non-EU Citizens
+- **Double-Ve**  (82 kB, 160 lines): Prix: CHF. 790.–
+- **Double-Ve**  (82 kB, 160 lines): Prix: CHF. 890.-
