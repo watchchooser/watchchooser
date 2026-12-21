@@ -104,7 +104,8 @@ def check_host(h, items, key, money, fetch=read_page, ask=vs.ask, robots=None, g
     return rows, None
 
 NUM_RANGE = {"size": (20, 65), "thick": (3, 25), "lug": (8, 32), "l2l": (30, 70), "wr": (10, 1000)}
-AUTO_TEXT = ("mat", "mov", "mov_model")
+AUTO_TEXT = ("mat", "mov_model")
+MOVEMENTS = ("Automatic", "Manual", "Quartz", "Solar", "Kinetic", "Spring Drive")
 def _nums(t): return re.findall(r"\d+(?:[.,]\d+)?", str(t or ""))
 
 def auto_value(w, field, m):
@@ -120,7 +121,14 @@ def auto_value(w, field, m):
         if field == "size":
             named = {float(x.replace(",", ".")) for x in re.findall(r"(\d{2}(?:[.,]\d)?)\s?mm", w.get("name") or "", re.I)}
             if named and v not in named: return None          # title size wins
+        try: st = float(m.get("stored"))
+        except (TypeError, ValueError): st = None
+        if field != "wr" and st and not 0.67 <= v / st <= 1.5: return None   # a jump this big is more likely a misread than a correction
         return v
+    if field == "mov":
+        canon = {x.lower(): x for x in MOVEMENTS}
+        v = canon.get(page.lower())
+        return v if v and v.lower() in ev.lower() and v.lower() != str(m.get("stored") or "").lower() else None
     if field in AUTO_TEXT:
         if not page or len(page) > 40 or page.lower() not in ev.lower(): return None
         return None if page.lower() == str(m.get("stored") or "").lower() else page

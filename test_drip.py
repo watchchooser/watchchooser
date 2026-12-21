@@ -60,3 +60,10 @@ def test_proposals_get_one_click_only_for_confirmed_non_price_fields():
             {"w": W(2), "tier": "random", "checked": 1, "mismatches": {}}]
     props = drip.proposals(rows, "2026-12-21")
     assert len(props) == 1 and props[0]["suggest"]["field"] == "mat" and props[0]["auto"] == {"mat": "Bronze"}
+
+def test_auto_value_movement_vocabulary_and_jump_guard():
+    w = W(1)
+    f = lambda field, page, ev, stored: drip.auto_value(w, field, {"confirmed": True, "page": page, "evidence": ev, "stored": stored})
+    assert f("mov", "remontage manuel", "remontage manuel", "Automatic") is None
+    assert f("mov", "Quartz", "Movement: quartz", "Automatic") == "Quartz"
+    assert f("thick", "13.8 mm", "13.8 mm", 7.9) is None and f("thick", "8 mm", "8 mm", 6.0) == 8.0
