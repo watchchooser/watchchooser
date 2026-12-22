@@ -19,6 +19,8 @@ jobs:
   drip:
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    env:
+      HAS_PLAN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}     # quality-push.yml takes over once the plan token exists
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,6 +30,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
         run: |
+          if [ "$HAS_PLAN" = "true" ]; then echo "quality-push.yml has taken over"; exit 0; fi
           if [ "${{ github.event_name }}" = "push" ]; then
             python3 drip.py $(python3 -c "import json;r=json.load(open('drip_request.json'));print(f\"--n {r['n']} --cap-usd {r['cap_usd']}\")")
           else

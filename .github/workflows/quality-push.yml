@@ -1,0 +1,41 @@
+name: Quality push (Claude plan)
+# quality_push.py: maker pages read by Claude on the owner's subscription (secret CLAUDE_CODE_OAUTH_TOKEN), about six
+# runs a day, at most 50 pages a site a day. Does nothing until the secret exists. Test: push to push_request.json on branch quality-push.
+on:
+  schedule:
+    - cron: "41 1,5,9,13,17,21 * * *"
+  workflow_dispatch:
+    inputs:
+      n: {description: "How many watches", default: "600"}
+  push:
+    branches: [quality-push]
+    paths: [push_request.json]
+permissions:
+  contents: read
+concurrency: drip
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    env:
+      HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    steps:
+      - if: env.HAS_TOKEN != 'true'
+        run: echo "CLAUDE_CODE_OAUTH_TOKEN is not set yet" >> "$GITHUB_STEP_SUMMARY"
+      - if: env.HAS_TOKEN == 'true'
+        uses: actions/checkout@v4
+      - if: env.HAS_TOKEN == 'true'
+        uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip}
+      - if: env.HAS_TOKEN == 'true'
+        run: pip install -q -r requirements.txt && npm install -g -q @anthropic-ai/claude-code
+      - if: env.HAS_TOKEN == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            python3 quality_push.py --n "$(python3 -c "import json;print(json.load(open('push_request.json'))['n'])")"
+          else
+            python3 quality_push.py --n "${{ inputs.n || '600' }}"
+          fi

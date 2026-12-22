@@ -104,7 +104,8 @@ def check_host(h, items, key, money, fetch=read_page, ask=vs.ask, robots=None, g
     return rows, None
 
 NUM_RANGE = {"size": (20, 65), "thick": (3, 25), "lug": (8, 32), "l2l": (30, 70), "wr": (10, 1000)}
-AUTO_TEXT = ("mov_model",)   # mat stays a card: free text rarely matches the site vocabulary
+AUTO_TEXT = ("mov_model",)
+MATERIALS = ("Stainless steel", "Titanium", "Ceramic", "Bronze", "Carbon", "Brass")   # the site's own material values
 MOVEMENTS = ("Automatic", "Manual", "Quartz", "Solar", "Kinetic", "Spring Drive")
 def _nums(t): return re.findall(r"\d+(?:[.,]\d+)?", str(t or ""))
 
@@ -125,6 +126,9 @@ def auto_value(w, field, m):
         except (TypeError, ValueError): st = None
         if field != "wr" and st and not 0.67 <= v / st <= 1.5: return None   # a jump this big is more likely a misread than a correction
         return v
+    if field == "mat":                                        # only the site's own words, and both readers must have given them
+        v = {x.lower(): x for x in MATERIALS}.get(page.lower())
+        return v if v and m.get("checked_by") == "haiku+sonnet" and v.split()[-1].lower() in ev.lower() and v.lower() != str(m.get("stored") or "").lower() else None
     if field == "mov":
         canon = {x.lower(): x for x in MOVEMENTS}
         v = canon.get(page.lower())
