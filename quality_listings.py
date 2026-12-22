@@ -50,6 +50,7 @@ def main(argv=None):
         except q.LimitReached as e: stop = str(e); break
         except Exception as e: print("batch failed:", str(e)[:150]); continue
         got = [(h, agree(one.get(h["watch"]["id"]), two.get(h["watch"]["id"]))) for h in batch if h["watch"]["id"] in two]
+        got = [(h, None if d == "published" and (h.get("reason") or "").startswith("Price ") else d) for h, d in got]   # a bad price would go live with it
         apply([(h, d) for h, d in got if d])
         for h, d in got: d1_rest.query("INSERT OR IGNORE INTO push_listing_seen (watch_id, outcome) VALUES (?,?)", [h["watch"]["id"], d or "admin"])
         n += len(got); done += sum(1 for _, d in got if d)
