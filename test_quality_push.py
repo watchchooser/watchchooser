@@ -41,3 +41,16 @@ def test_claude_call_uses_the_plan_not_an_api_key(monkeypatch):
 def test_trim_keeps_specs():
     t = "Intro " * 200 + "filler " * 2000 + "Water resistance 200 m" + " tail" * 500
     assert len(q.trim(t)) <= 3500 and "200 m" in q.trim(t)
+
+
+def test_listing_agreement():
+    import quality_listings as L
+    yes = {"verdict": "remove", "confidence": "high"}
+    assert L.agree(yes, {"verdict": "remove", "confidence": "medium"}) == "removed"
+    assert L.agree(yes, {"verdict": "publish", "confidence": "high"}) is None
+    assert L.agree(yes, {"verdict": "remove", "confidence": "low"}) is None
+    assert L.agree({"verdict": "unsure", "confidence": "high"}, {"verdict": "unsure", "confidence": "high"}) is None
+    assert L.agree(None, yes) is None
+    held = [{"reason": "r", "watch": {"id": "abc123", "name": "Strap", "brand": "B"}}]
+    got = L.judge("sonnet", held, ask=lambda *a, **k: [{"i": 0, "verdict": "remove", "confidence": "high"}, {"i": 9}])
+    assert list(got) == ["abc123"]

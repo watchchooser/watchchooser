@@ -26,6 +26,9 @@ SYSTEM = ("You read watch product pages and report specifications. Each page is 
 
 class LimitReached(Exception): pass
 
+USAGE = collections.Counter()      # tokens used on the plan this run, by model and kind
+_usage_lock = threading.Lock()
+
 def trim(text, limit=3500):
     """The parts of a page that talk about specs (plus its opening, which names the product and price)."""
     if len(text) <= limit: return text
@@ -39,7 +42,7 @@ def trim(text, limit=3500):
         if sum(y - x for x, y in keep) >= limit: break
     return " … ".join(text[a:b] for a, b in keep)[:limit]
 
-def claude(model, prompt, system=SYSTEM, run=subprocess.run):
+def claude(model, prompt, system=SYSTEM, run=subprocess.run, key="pages"):
     env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLOUDFLARE_D1_TOKEN")}   # an API key would be billed instead of the plan
     p = run(["claude", "-p", "--model", model, "--output-format", "json", "--system-prompt", system, "--tools", "",
              "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence"],
@@ -47,11 +50,15 @@ def claude(model, prompt, system=SYSTEM, run=subprocess.run):
     try: d = json.loads(p.stdout)
     except ValueError: d = {"is_error": True, "result": (p.stdout or p.stderr)[:300]}
     out = str(d.get("result") or "")
+    with _usage_lock:
+        u = d.get("usage") or {}
+        for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens"): USAGE[f"{model} {k}"] += u.get(k) or 0
+        USAGE[f"{model} calls"] += 1; USAGE["list_price_usd_cents"] += round(100 * (d.get("total_cost_usd") or 0), 2)
     if d.get("is_error") or p.returncode:
         if re.search(r"usage limit|rate.?limit|limit reached|hit your .*limit|quota|429|authenticat|401|OAuth", out + p.stderr, re.I): raise LimitReached(out[:200] or p.stderr[:200])
         raise RuntimeError(out[:200] or p.stderr[:200])
     m = re.search(r"\{.*\}", out, re.S)
-    return json.loads(m.group(0))["pages"] if m else {}
+    return (json.loads(m.group(0))[key] if key else json.loads(m.group(0))) if m else {}
 
 def prompt_for(batch):
     return "\n".join(f'<page id={i} watch="{(w.get("brand") or "")} {(w.get("name") or "")}">\n{text.replace("</page", "< /page")}\n</page>'
@@ -140,6 +147,11 @@ def read_all(fetched, ask=claude, size=8, workers=3):
         for r in ex.map(one, batches(good, size)): rows += r
     return rows, (stop[0] if stop else "")
 
+def log_usage(job, items):
+    d1_rest.query("CREATE TABLE IF NOT EXISTS push_usage (at TEXT NOT NULL DEFAULT (datetime('now')), job TEXT, items INTEGER, usage TEXT)")
+    d1_rest.query("INSERT INTO push_usage (job, items, usage) VALUES (?,?,?)", [job, items, json.dumps(dict(USAGE))])
+    print("usage:", dict(USAGE))
+
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=600); ap.add_argument("--per-run", type=int, default=10)
     ap.add_argument("--per-day", type=int, default=50); ap.add_argument("--gap", type=float, default=20.0); ap.add_argument("--fetch-minutes", type=int, default=60)
@@ -174,6 +186,8 @@ def main(argv=None):
     print(drip.deliver(props, rows, a.day, hit))
     d1_rest.query("CREATE TABLE IF NOT EXISTS push_runs (at TEXT NOT NULL DEFAULT (datetime('now')), picked INTEGER, checked INTEGER, stopped TEXT, skipped TEXT)")
     d1_rest.query("INSERT INTO push_runs (picked, checked, stopped, skipped) VALUES (?,?,?,?)", [len(picks), checked, stop[:200], json.dumps(dict(skipped.most_common(200)))[:20000]])
+    log_usage("pages", checked)
+    if os.environ.get("GITHUB_OUTPUT"): open(os.environ["GITHUB_OUTPUT"], "a").write(f"more={'yes' if checked >= 100 and not stop else 'no'}\n")
 
 if __name__ == "__main__":
     main()
