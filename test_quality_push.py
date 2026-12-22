@@ -54,3 +54,11 @@ def test_listing_agreement():
     held = [{"reason": "r", "watch": {"id": "abc123", "name": "Strap", "brand": "B"}}]
     got = L.judge("sonnet", held, ask=lambda *a, **k: [{"i": 0, "verdict": "remove", "confidence": "high"}, {"i": 9}])
     assert list(got) == ["abc123"]
+
+
+def test_window_spent():
+    a = "2026-12-22 15:20:00"
+    rows = [("2026-12-22 14:33:00", 900), ("2026-12-22 16:00:00", 500), ("2026-12-22 18:00:00", 400)]
+    assert q.window_spent(rows, "2026-12-22 19:00:00", a) == 900          # before the reset doesn't count
+    assert q.window_spent(rows, "2026-12-22 21:00:00", a) == 0            # window over
+    assert q.window_spent(rows + [("2026-12-22 21:30:00", 100)], "2026-12-22 22:00:00", a) == 100

@@ -42,6 +42,7 @@ def main(argv=None):
     first = {r["watch_id"]: json.loads(r["payload"]) for r in d1_rest.query("SELECT watch_id, payload FROM ai_proposals WHERE kind='held'")}
     todo = [h for h in held if h["watch"].get("id") and h["watch"]["id"] not in decided | seen][:a.n]
     n = done = 0; stop = ""
+    if q.room() < 30: todo = []
     for batch in q.batches(todo, a.size):
         try:
             missing = [h for h in batch if h["watch"]["id"] not in first]
