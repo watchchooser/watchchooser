@@ -44,6 +44,7 @@ def trim(text, limit=3500):
 
 def claude(model, prompt, system=SYSTEM, run=subprocess.run, key="pages"):
     env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLOUDFLARE_D1_TOKEN")}   # an API key would be billed instead of the plan
+    env.update(MAX_THINKING_TOKENS="0", DISABLE_PROMPT_CACHING="1")      # copying specs needs no thinking; no prompt is ever reused
     p = run(["claude", "-p", "--model", model, "--output-format", "json", "--system-prompt", system, "--tools", "",
              "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence"],
             input=prompt, capture_output=True, text=True, timeout=300, env=env, cwd=tempfile.gettempdir())
@@ -152,15 +153,38 @@ def log_usage(job, items):
     d1_rest.query("INSERT INTO push_usage (job, items, usage) VALUES (?,?,?)", [job, items, json.dumps(dict(USAGE))])
     print("usage:", dict(USAGE))
 
+# Plan usage is paced by the list price of our own tokens. One 5-hour window held about 1,400 cents when measured 22 Dec.
+WINDOW_CENTS, CENTS_PER_PAGE, ANCHOR = 1200, 0.6, "2026-12-22 15:20:00"     # ANCHOR: a known window reset (UTC)
+
+def window_spent(rows, now, anchor=ANCHOR):
+    """Cents used in the current 5-hour window. rows: [(logged_at, cents)] oldest first. A window opens at the first use after the last one closed."""
+    t = lambda s: datetime.datetime.strptime(s, "%Y-%m-%d %H:%M:%S")
+    start, spent, five = None, 0.0, datetime.timedelta(hours=5)
+    for at, cents in rows:
+        if at < anchor: continue
+        began = max(t(at) - datetime.timedelta(minutes=30), t(anchor))     # rows are logged when a run ends
+        if start is None or began >= start + five: start, spent = began, 0.0
+        spent += cents
+    return spent if start and t(now) < start + five else 0.0
+
+def room():
+    """Cents left for us in this window (the rest is kept free for the owner's chats)."""
+    d1_rest.query("CREATE TABLE IF NOT EXISTS push_usage (at TEXT NOT NULL DEFAULT (datetime('now')), job TEXT, items INTEGER, usage TEXT)")
+    rows = [(r["at"], json.loads(r["usage"]).get("list_price_usd_cents", 0)) for r in d1_rest.query("SELECT at, usage FROM push_usage ORDER BY at")]
+    return WINDOW_CENTS - window_spent(rows, datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S"))
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=600); ap.add_argument("--per-run", type=int, default=10)
-    ap.add_argument("--per-day", type=int, default=50); ap.add_argument("--gap", type=float, default=20.0); ap.add_argument("--fetch-minutes", type=int, default=60)
+    ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=1500); ap.add_argument("--per-run", type=int, default=15)
+    ap.add_argument("--per-day", type=int, default=75); ap.add_argument("--gap", type=float, default=20.0); ap.add_argument("--fetch-minutes", type=int, default=60)
     ap.add_argument("--day", default=datetime.date.today().isoformat())
     a = ap.parse_args(argv)
     if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"): sys.exit("CLAUDE_CODE_OAUTH_TOKEN is not set")
     if not d1_rest.enabled(): sys.exit("CLOUDFLARE_D1_TOKEN is not set")
-    ask_first = claude("haiku", '<page id=0 watch="Test">Case diameter 40 mm</page>')          # fail before touching any maker site
-    print("sign-in ok:", bool(ask_first))
+    left = room()
+    if left < 100: return print(f"this 5-hour window's share is used ({left:.0f} cents left); waiting for the next")
+    a.n = min(a.n, int(left / CENTS_PER_PAGE))
+    try: print("sign-in ok:", bool(claude("haiku", '<page id=0 watch="Test">Case diameter 40 mm</page>')))     # fail before touching any maker site
+    except LimitReached as e: return print("plan limit reached, waiting:", e)
     done = {r["watch_id"] for r in d1_rest.query("SELECT DISTINCT watch_id FROM verify_results WHERE checked=1 AND day >= date(?, ?)", [a.day, f"-{drip.SKIP_DAYS} day"])}
     done |= {r["watch_id"] for r in d1_rest.query("SELECT DISTINCT watch_id FROM ai_proposals WHERE kind='page'")}
     blocked = {r["host"] for r in d1_rest.query("SELECT host FROM drip_hosts WHERE blocked_until > ?", [a.day])}
