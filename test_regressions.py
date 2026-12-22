@@ -813,3 +813,11 @@ def test_completeness_counts_every_brand_and_skips_not_applicable_fields():
     assert set(names) == {"Tiny", "Big"} and names[0] == "Big"                    # weakest first; a one-watch brand is listed
     big = next(r for r in c["brands"] if r[0] == "Big"); i = c["fields"].index("price")
     assert big[1] == 2 and big[3 + i] == 1
+
+
+def test_german_clocks_are_not_watches():
+    """21 Dec: 17 wall and table clocks (Wanduhr, Tischuhr) were published as watches."""
+    import nonwatch
+    for n in ("UNO LUMEN Wanduhr", "Wanduhr Tempus Walnuss", "Junghans Max Bill Tischuhr Black, Wood or White", "Ausschneidemodell - BOTTA Wanduhren"):
+        assert nonwatch.reason({"name": n, "brand": "B"}), n
+    assert not nonwatch.reason({"name": "Armbanduhr UNO 24 Automatic", "brand": "BOTTA Design", "size": 44, "mov": "Automatic"})

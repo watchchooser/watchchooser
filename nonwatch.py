@@ -139,6 +139,7 @@ def _category_reason(w, n, pt, price_low):
 # Goods seen in the catalogue that the general rules missed. Each pattern is narrow on purpose: it must never
 # match a watch ('BR 01 Compass' and 'Frame Automatic' are watches).
 OTHER_GOODS = re.compile(r"("
+    r"\bwanduhr(?:en)?\b|\btischuhr(?:en)?\b|"                 # German wall / table clocks (BOTTA, Waidzeit, Santurce)
     r"\blantern light\b|motion sensor|\bbarometer\b|\bthermometer\b|wall ?clock|mantel clock|\bchimemantle clock\b|"
     r"\b(?:tisch|wand)kalender\b|\bwatch book\b|north adventure book|eyeglass(?:es)? frames?|^frame$|"
     r"hair pins|dress[- ]up set|desk pad|embroidered trucker|\bcrewneck\b|logo vest|ultra microfib(?:er|re)|sling pack|"
