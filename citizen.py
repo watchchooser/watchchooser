@@ -132,13 +132,13 @@ def scrape(label, name, site, outdir, skipped, images=True, limit=None, country=
         with (session or B.Session()) as sess:
             home = sess.render(US + "/", scrolls=1)
             cats = sorted({urljoin(US, a["href"]) for a in BeautifulSoup(home, "html.parser").find_all("a", href=True) if "/us/en/collection/" in a["href"]})
-            us = {}
+            us, cut = {}, False
             for c in cats:
                 try: h = sess.render(c, scrolls=8)
                 except B.Challenge: raise
                 except Exception: continue
                 for r in us_refs(h): us.setdefault(r, f"{US}/us/en/product/{r}")
-                if limit and len(us) >= limit * 2: break
+                if limit and len(us) >= limit * 2: cut = True; break
             S.log(f"{label}: {len(us)} US product references found in {len(cats)} collections")
             eu = {}
             for start in START:
@@ -167,7 +167,7 @@ def scrape(label, name, site, outdir, skipped, images=True, limit=None, country=
                 else: rec["image"] = None
                 out.append(rec)
                 if limit and len(out) >= limit: break
-            if not limit:
+            if not cut:
                 eu_only = [{"reference": r, "url": u} for r, u in sorted(eu.items()) if r not in us]
     except Exception as e:
         skipped.append(f"{label}: Citizen read failed ({type(e).__name__}: {str(e)[:120]})")
