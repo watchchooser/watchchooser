@@ -156,10 +156,10 @@ def log_usage(job, items):
 # Plan usage is paced by the list price of our own tokens. One 5-hour window held about 1,400 cents when measured 22 Dec.
 WINDOW_CENTS, CENTS_PER_PAGE, ANCHOR = 1200, 0.47, "2026-12-22 15:20:00"     # ANCHOR: a known window reset (UTC)
 
-# Eric's shares of his weekly limit (22 Dec), as (from, until, cents, cents per 5-hour window), UTC. 1% was about 140-250 cents.
+# Eric's shares of his weekly limit (22 Dec), as (from, until, cents, cents per 5-hour window), UTC. 1% was about 180-220 cents (72% used 23 Dec 6 am).
 #   to 24 Dec 11:30 pm PT: up to 45% more; then he uses his extra reset: 85% of it by Sunday 27 Dec 9:45 am PT.
-PHASES = (("2026-12-23 00:30:00", "2026-12-25 07:30:00", 7200, 1200),
-          ("2026-12-25 07:30:00", "2026-12-27 17:45:00", 14500, 1400))
+PHASES = (("2026-12-23 00:30:00", "2026-12-25 07:30:00", 7600, 1200),
+          ("2026-12-25 07:30:00", "2026-12-27 17:45:00", 15000, 1400))
 DAY_PAGES = 10000   # D1's free plan allows 100,000 row writes a day (UTC); a page costs about 7
 AFTER_N = 300      # watches per run once the pushes are over
 

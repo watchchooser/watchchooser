@@ -109,11 +109,19 @@ MATERIALS = ("Stainless steel", "Titanium", "Ceramic", "Bronze", "Carbon", "Bras
 MOVEMENTS = ("Automatic", "Manual", "Quartz", "Solar", "Kinetic", "Spring Drive")
 def _nums(t): return re.findall(r"\d+(?:[.,]\d+)?", str(t or ""))
 
+_NOT_TOTAL = re.compile(r"excl|without|w/o|no includ|not includ|\+ ?(?:sapphire |glass )?crystal", re.I)
+
+def part_thickness(ev):
+    """True when a quoted thickness leaves out the crystal, or gives two figures with and without it: the site shows the total."""
+    ev = str(ev or "")
+    return bool(_NOT_TOTAL.search(ev)) or (bool(re.search(r"crystal|glass|glas|verre", ev, re.I)) and len(set(re.findall(r"(\d+(?:[.,]\d+)?)\s?mm", ev))) > 1)
+
 def auto_value(w, field, m):
     """The value to publish by itself, or None: both models agreed (or Haiku alone for fields Sonnet is not asked about), the page value is
     a single sane value, the quoted evidence contains it, and a size never contradicts the size printed in the watch's own title."""
     if not m.get("confirmed") or field == "price": return None
     page, ev = str(m.get("page") or "").strip(), str(m.get("evidence") or "")
+    if field == "thick" and part_thickness(ev): return None
     if field in NUM_RANGE:
         ns = _nums(page)
         if len(ns) != 1: return None
