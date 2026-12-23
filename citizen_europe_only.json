@@ -1,0 +1,673 @@
+{
+ "europe_only": [
+  {
+   "reference": "AR3120-16A",
+   "url": "https://citizenwatch.eu/en/p/ar3120-16a/"
+  },
+  {
+   "reference": "AR3120-24L",
+   "url": "https://citizenwatch.eu/en/p/ar3120-24l/"
+  },
+  {
+   "reference": "AR3120-32X",
+   "url": "https://citizenwatch.eu/en/p/ar3120-32x/"
+  },
+  {
+   "reference": "AR3120-41X",
+   "url": "https://citizenwatch.eu/en/p/ar3120-41x/"
+  },
+  {
+   "reference": "AT2141-87E",
+   "url": "https://citizenwatch.eu/en/p/at2141-87e/"
+  },
+  {
+   "reference": "AT2480-81E",
+   "url": "https://citizenwatch.eu/en/p/at2480-81e/"
+  },
+  {
+   "reference": "AT2480-81L",
+   "url": "https://citizenwatch.eu/en/p/at2480-81l/"
+  },
+  {
+   "reference": "AT2480-81X",
+   "url": "https://citizenwatch.eu/en/p/at2480-81x/"
+  },
+  {
+   "reference": "AT2565-05E",
+   "url": "https://citizenwatch.eu/en/p/at2565-05e/"
+  },
+  {
+   "reference": "AT2566-88E",
+   "url": "https://citizenwatch.eu/en/p/at2566-88e/"
+  },
+  {
+   "reference": "AT2569-04L",
+   "url": "https://citizenwatch.eu/en/p/at2569-04l/"
+  },
+  {
+   "reference": "AT2590-59A",
+   "url": "https://citizenwatch.eu/en/p/at2590-59a/"
+  },
+  {
+   "reference": "AT2590-59E",
+   "url": "https://citizenwatch.eu/en/p/at2590-59e/"
+  },
+  {
+   "reference": "AT2590-59L",
+   "url": "https://citizenwatch.eu/en/p/at2590-59l/"
+  },
+  {
+   "reference": "AT2590-59X",
+   "url": "https://citizenwatch.eu/en/p/at2590-59x/"
+  },
+  {
+   "reference": "AT8260-18A",
+   "url": "https://citizenwatch.eu/en/p/at8260-18a/"
+  },
+  {
+   "reference": "AT8300-58E",
+   "url": "https://citizenwatch.eu/en/p/at8300-58e/"
+  },
+  {
+   "reference": "AT8304-57W",
+   "url": "https://citizenwatch.eu/en/p/at8304-57w/"
+  },
+  {
+   "reference": "AT8391-52H",
+   "url": "https://citizenwatch.eu/en/p/at8391-52h/"
+  },
+  {
+   "reference": "AT8396-59L",
+   "url": "https://citizenwatch.eu/en/p/at8396-59l/"
+  },
+  {
+   "reference": "AT8398-53X",
+   "url": "https://citizenwatch.eu/en/p/at8398-53x/"
+  },
+  {
+   "reference": "AT9030-55L",
+   "url": "https://citizenwatch.eu/en/p/at9030-55l/"
+  },
+  {
+   "reference": "AW0102-13AC",
+   "url": "https://citizenwatch.eu/en/p/aw0102-13ac/"
+  },
+  {
+   "reference": "AW0130-85LC",
+   "url": "https://citizenwatch.eu/en/p/aw0130-85lc/"
+  },
+  {
+   "reference": "AW0130-85XC",
+   "url": "https://citizenwatch.eu/en/p/aw0130-85xc/"
+  },
+  {
+   "reference": "AW0130-85ZE",
+   "url": "https://citizenwatch.eu/en/p/aw0130-85ze/"
+  },
+  {
+   "reference": "AW0151-00LC",
+   "url": "https://citizenwatch.eu/en/p/aw0151-00lc/"
+  },
+  {
+   "reference": "AW0151-85EC",
+   "url": "https://citizenwatch.eu/en/p/aw0151-85ec/"
+  },
+  {
+   "reference": "AW0151-85XC",
+   "url": "https://citizenwatch.eu/en/p/aw0151-85xc/"
+  },
+  {
+   "reference": "AW1231-07A",
+   "url": "https://citizenwatch.eu/en/p/aw1231-07a/"
+  },
+  {
+   "reference": "AW1240-57E",
+   "url": "https://citizenwatch.eu/en/p/aw1240-57e/"
+  },
+  {
+   "reference": "AW1240-57L",
+   "url": "https://citizenwatch.eu/en/p/aw1240-57l/"
+  },
+  {
+   "reference": "AW1571-76L",
+   "url": "https://citizenwatch.eu/en/p/aw1571-76l/"
+  },
+  {
+   "reference": "AW1641-81E",
+   "url": "https://citizenwatch.eu/en/p/aw1641-81e/"
+  },
+  {
+   "reference": "AW1641-81L",
+   "url": "https://citizenwatch.eu/en/p/aw1641-81l/"
+  },
+  {
+   "reference": "AW1641-81X",
+   "url": "https://citizenwatch.eu/en/p/aw1641-81x/"
+  },
+  {
+   "reference": "AW1782-11A",
+   "url": "https://citizenwatch.eu/en/p/aw1782-11a/"
+  },
+  {
+   "reference": "AW1811-82X",
+   "url": "https://citizenwatch.eu/en/p/aw1811-82x/"
+  },
+  {
+   "reference": "AW1816-89E",
+   "url": "https://citizenwatch.eu/en/p/aw1816-89e/"
+  },
+  {
+   "reference": "AW1880-55X",
+   "url": "https://citizenwatch.eu/en/p/aw1880-55x/"
+  },
+  {
+   "reference": "AW1900-50A",
+   "url": "https://citizenwatch.eu/en/p/aw1900-50a/"
+  },
+  {
+   "reference": "AW1900-50E",
+   "url": "https://citizenwatch.eu/en/p/aw1900-50e/"
+  },
+  {
+   "reference": "AW1900-50L",
+   "url": "https://citizenwatch.eu/en/p/aw1900-50l/"
+  },
+  {
+   "reference": "AW1900-50X",
+   "url": "https://citizenwatch.eu/en/p/aw1900-50x/"
+  },
+  {
+   "reference": "BM8560-11XC",
+   "url": "https://citizenwatch.eu/en/p/bm8560-11xc/"
+  },
+  {
+   "reference": "BM8560-29EC",
+   "url": "https://citizenwatch.eu/en/p/bm8560-29ec/"
+  },
+  {
+   "reference": "BM8560-45LC",
+   "url": "https://citizenwatch.eu/en/p/bm8560-45lc/"
+  },
+  {
+   "reference": "BM8560-88EC",
+   "url": "https://citizenwatch.eu/en/p/bm8560-88ec/"
+  },
+  {
+   "reference": "BM8560-88LC",
+   "url": "https://citizenwatch.eu/en/p/bm8560-88lc/"
+  },
+  {
+   "reference": "BN0150-10E",
+   "url": "https://citizenwatch.eu/en/p/bn0150-10e/"
+  },
+  {
+   "reference": "BN0151-17L",
+   "url": "https://citizenwatch.eu/en/p/bn0151-17l/"
+  },
+  {
+   "reference": "BN0200-81E",
+   "url": "https://citizenwatch.eu/en/p/bn0200-81e/"
+  },
+  {
+   "reference": "BN0201-88L",
+   "url": "https://citizenwatch.eu/en/p/bn0201-88l/"
+  },
+  {
+   "reference": "BN0227-09L",
+   "url": "https://citizenwatch.eu/en/p/bn0227-09l/"
+  },
+  {
+   "reference": "BN0235-01E",
+   "url": "https://citizenwatch.eu/en/p/bn0235-01e/"
+  },
+  {
+   "reference": "BN0268-01E",
+   "url": "https://citizenwatch.eu/en/p/bn0268-01e/"
+  },
+  {
+   "reference": "BN0269-50W",
+   "url": "https://citizenwatch.eu/en/p/bn0269-50w/"
+  },
+  {
+   "reference": "BN1025-08L",
+   "url": "https://citizenwatch.eu/en/p/bn1025-08l/"
+  },
+  {
+   "reference": "BN2036-14E",
+   "url": "https://citizenwatch.eu/en/p/bn2036-14e/"
+  },
+  {
+   "reference": "BN2038-01L",
+   "url": "https://citizenwatch.eu/en/p/bn2038-01l/"
+  },
+  {
+   "reference": "BN4044-15E",
+   "url": "https://citizenwatch.eu/en/p/bn4044-15e/"
+  },
+  {
+   "reference": "BN7020-09E",
+   "url": "https://citizenwatch.eu/en/p/bn7020-09e/"
+  },
+  {
+   "reference": "BY3006-53E",
+   "url": "https://citizenwatch.eu/en/p/by3006-53e/"
+  },
+  {
+   "reference": "CA0700-86L",
+   "url": "https://citizenwatch.eu/en/p/ca0700-86l/"
+  },
+  {
+   "reference": "CA4610-85L",
+   "url": "https://citizenwatch.eu/en/p/ca4610-85l/"
+  },
+  {
+   "reference": "CA4610-85M",
+   "url": "https://citizenwatch.eu/en/p/ca4610-85m/"
+  },
+  {
+   "reference": "CA4750-51A",
+   "url": "https://citizenwatch.eu/en/p/ca4750-51a/"
+  },
+  {
+   "reference": "CA4750-51E",
+   "url": "https://citizenwatch.eu/en/p/ca4750-51e/"
+  },
+  {
+   "reference": "CA4750-51L",
+   "url": "https://citizenwatch.eu/en/p/ca4750-51l/"
+  },
+  {
+   "reference": "CA4750-51X",
+   "url": "https://citizenwatch.eu/en/p/ca4750-51x/"
+  },
+  {
+   "reference": "CA7090-87E",
+   "url": "https://citizenwatch.eu/en/p/ca7090-87e/"
+  },
+  {
+   "reference": "CA7090-87L",
+   "url": "https://citizenwatch.eu/en/p/ca7090-87l/"
+  },
+  {
+   "reference": "CA7090-87X",
+   "url": "https://citizenwatch.eu/en/p/ca7090-87x/"
+  },
+  {
+   "reference": "CB1160-55A",
+   "url": "https://citizenwatch.eu/en/p/cb1160-55a/"
+  },
+  {
+   "reference": "CB1160-55W",
+   "url": "https://citizenwatch.eu/en/p/cb1160-55w/"
+  },
+  {
+   "reference": "CB5001-57E",
+   "url": "https://citizenwatch.eu/en/p/cb5001-57e/"
+  },
+  {
+   "reference": "CB5004-59W",
+   "url": "https://citizenwatch.eu/en/p/cb5004-59w/"
+  },
+  {
+   "reference": "CB5006-02L",
+   "url": "https://citizenwatch.eu/en/p/cb5006-02l/"
+  },
+  {
+   "reference": "CB5860-86E",
+   "url": "https://citizenwatch.eu/en/p/cb5860-86e/"
+  },
+  {
+   "reference": "CC4055-14H",
+   "url": "https://citizenwatch.eu/en/p/cc4055-14h/"
+  },
+  {
+   "reference": "EC1180-14A",
+   "url": "https://citizenwatch.eu/en/p/ec1180-14a/"
+  },
+  {
+   "reference": "EC1180-81L",
+   "url": "https://citizenwatch.eu/en/p/ec1180-81l/"
+  },
+  {
+   "reference": "EL3100-55X",
+   "url": "https://citizenwatch.eu/en/p/el3100-55x/"
+  },
+  {
+   "reference": "EL3102-50D",
+   "url": "https://citizenwatch.eu/en/p/el3102-50d/"
+  },
+  {
+   "reference": "EM0411-71A",
+   "url": "https://citizenwatch.eu/en/p/em0411-71a/"
+  },
+  {
+   "reference": "EM0411-71X",
+   "url": "https://citizenwatch.eu/en/p/em0411-71x/"
+  },
+  {
+   "reference": "EM0416-78A",
+   "url": "https://citizenwatch.eu/en/p/em0416-78a/"
+  },
+  {
+   "reference": "EM0500-73A",
+   "url": "https://citizenwatch.eu/en/p/em0500-73a/"
+  },
+  {
+   "reference": "EM0500-73L",
+   "url": "https://citizenwatch.eu/en/p/em0500-73l/"
+  },
+  {
+   "reference": "EM0503-75X",
+   "url": "https://citizenwatch.eu/en/p/em0503-75x/"
+  },
+  {
+   "reference": "EM0506-77A",
+   "url": "https://citizenwatch.eu/en/p/em0506-77a/"
+  },
+  {
+   "reference": "EM0990-81A",
+   "url": "https://citizenwatch.eu/en/p/em0990-81a/"
+  },
+  {
+   "reference": "EM0993-82X",
+   "url": "https://citizenwatch.eu/en/p/em0993-82x/"
+  },
+  {
+   "reference": "EM1060-87Y",
+   "url": "https://citizenwatch.eu/en/p/em1060-87y/"
+  },
+  {
+   "reference": "EM1063-89D",
+   "url": "https://citizenwatch.eu/en/p/em1063-89d/"
+  },
+  {
+   "reference": "EM1070-83A",
+   "url": "https://citizenwatch.eu/en/p/em1070-83a/"
+  },
+  {
+   "reference": "EM1070-83L",
+   "url": "https://citizenwatch.eu/en/p/em1070-83l/"
+  },
+  {
+   "reference": "EM1073-18D",
+   "url": "https://citizenwatch.eu/en/p/em1073-18d/"
+  },
+  {
+   "reference": "EM1074-15D",
+   "url": "https://citizenwatch.eu/en/p/em1074-15d/"
+  },
+  {
+   "reference": "EM1136-87D",
+   "url": "https://citizenwatch.eu/en/p/em1136-87d/"
+  },
+  {
+   "reference": "EM1150-86D",
+   "url": "https://citizenwatch.eu/en/p/em1150-86d/"
+  },
+  {
+   "reference": "EM1201-52L",
+   "url": "https://citizenwatch.eu/en/p/em1201-52l/"
+  },
+  {
+   "reference": "EM1208-53A",
+   "url": "https://citizenwatch.eu/en/p/em1208-53a/"
+  },
+  {
+   "reference": "EM1222-87A",
+   "url": "https://citizenwatch.eu/en/p/em1222-87a/"
+  },
+  {
+   "reference": "EO1210-83A",
+   "url": "https://citizenwatch.eu/en/p/eo1210-83a/"
+  },
+  {
+   "reference": "EO1210-83L",
+   "url": "https://citizenwatch.eu/en/p/eo1210-83l/"
+  },
+  {
+   "reference": "EO1213-85E",
+   "url": "https://citizenwatch.eu/en/p/eo1213-85e/"
+  },
+  {
+   "reference": "EU6074-51D",
+   "url": "https://citizenwatch.eu/en/p/eu6074-51d/"
+  },
+  {
+   "reference": "EU6090-54L",
+   "url": "https://citizenwatch.eu/en/p/eu6090-54l/"
+  },
+  {
+   "reference": "EW1262-55P",
+   "url": "https://citizenwatch.eu/en/p/ew1262-55p/"
+  },
+  {
+   "reference": "EW2210-53E",
+   "url": "https://citizenwatch.eu/en/p/ew2210-53e/"
+  },
+  {
+   "reference": "EW2621-75A",
+   "url": "https://citizenwatch.eu/en/p/ew2621-75a/"
+  },
+  {
+   "reference": "EW2720-57A",
+   "url": "https://citizenwatch.eu/en/p/ew2720-57a/"
+  },
+  {
+   "reference": "EW5590-62A",
+   "url": "https://citizenwatch.eu/en/p/ew5590-62a/"
+  },
+  {
+   "reference": "EW5600-87D",
+   "url": "https://citizenwatch.eu/en/p/ew5600-87d/"
+  },
+  {
+   "reference": "EW5602-81D",
+   "url": "https://citizenwatch.eu/en/p/ew5602-81d/"
+  },
+  {
+   "reference": "FE1081-08A",
+   "url": "https://citizenwatch.eu/en/p/fe1081-08a/"
+  },
+  {
+   "reference": "FE1081-08E",
+   "url": "https://citizenwatch.eu/en/p/fe1081-08e/"
+  },
+  {
+   "reference": "FE1081-59B",
+   "url": "https://citizenwatch.eu/en/p/fe1081-59b/"
+  },
+  {
+   "reference": "FE1081-59E",
+   "url": "https://citizenwatch.eu/en/p/fe1081-59e/"
+  },
+  {
+   "reference": "FE1241-71L",
+   "url": "https://citizenwatch.eu/en/p/fe1241-71l/"
+  },
+  {
+   "reference": "FE1241-71X",
+   "url": "https://citizenwatch.eu/en/p/fe1241-71x/"
+  },
+  {
+   "reference": "FE1241-71Z",
+   "url": "https://citizenwatch.eu/en/p/fe1241-71z/"
+  },
+  {
+   "reference": "FE1242-78D",
+   "url": "https://citizenwatch.eu/en/p/fe1242-78d/"
+  },
+  {
+   "reference": "FE6151-82A",
+   "url": "https://citizenwatch.eu/en/p/fe6151-82a/"
+  },
+  {
+   "reference": "FE6151-82L",
+   "url": "https://citizenwatch.eu/en/p/fe6151-82l/"
+  },
+  {
+   "reference": "FE6151-82X",
+   "url": "https://citizenwatch.eu/en/p/fe6151-82x/"
+  },
+  {
+   "reference": "JP2000-08E",
+   "url": "https://citizenwatch.eu/en/p/jp2000-08e/"
+  },
+  {
+   "reference": "JV1005-02W",
+   "url": "https://citizenwatch.eu/en/p/jv1005-02w/"
+  },
+  {
+   "reference": "JV1006-51L",
+   "url": "https://citizenwatch.eu/en/p/jv1006-51l/"
+  },
+  {
+   "reference": "JV2006-55H",
+   "url": "https://citizenwatch.eu/en/p/jv2006-55h/"
+  },
+  {
+   "reference": "JV3001-53E",
+   "url": "https://citizenwatch.eu/en/p/jv3001-53e/"
+  },
+  {
+   "reference": "JY8100-80L",
+   "url": "https://citizenwatch.eu/en/p/jy8100-80l/"
+  },
+  {
+   "reference": "NA1015-81Z",
+   "url": "https://citizenwatch.eu/en/p/na1015-81z/"
+  },
+  {
+   "reference": "NB6026-56L",
+   "url": "https://citizenwatch.eu/en/p/nb6026-56l/"
+  },
+  {
+   "reference": "NB6045-51H",
+   "url": "https://citizenwatch.eu/en/p/nb6045-51h/"
+  },
+  {
+   "reference": "NH8390-20LC",
+   "url": "https://citizenwatch.eu/en/p/nh8390-20lc/"
+  },
+  {
+   "reference": "NH8391-51LC",
+   "url": "https://citizenwatch.eu/en/p/nh8391-51lc/"
+  },
+  {
+   "reference": "NH8391-51XC",
+   "url": "https://citizenwatch.eu/en/p/nh8391-51xc/"
+  },
+  {
+   "reference": "NH9131-14E",
+   "url": "https://citizenwatch.eu/en/p/nh9131-14e/"
+  },
+  {
+   "reference": "NH9131-73A",
+   "url": "https://citizenwatch.eu/en/p/nh9131-73a/"
+  },
+  {
+   "reference": "NH9131-73L",
+   "url": "https://citizenwatch.eu/en/p/nh9131-73l/"
+  },
+  {
+   "reference": "NJ0150-81E",
+   "url": "https://citizenwatch.eu/en/p/nj0150-81e/"
+  },
+  {
+   "reference": "NJ0150-81L",
+   "url": "https://citizenwatch.eu/en/p/nj0150-81l/"
+  },
+  {
+   "reference": "NJ0150-81X",
+   "url": "https://citizenwatch.eu/en/p/nj0150-81x/"
+  },
+  {
+   "reference": "NJ0150-81Z",
+   "url": "https://citizenwatch.eu/en/p/nj0150-81z/"
+  },
+  {
+   "reference": "NJ0151-88M",
+   "url": "https://citizenwatch.eu/en/p/nj0151-88m/"
+  },
+  {
+   "reference": "NJ0151-88W",
+   "url": "https://citizenwatch.eu/en/p/nj0151-88w/"
+  },
+  {
+   "reference": "NJ0151-88X",
+   "url": "https://citizenwatch.eu/en/p/nj0151-88x/"
+  },
+  {
+   "reference": "NJ0151-88Z",
+   "url": "https://citizenwatch.eu/en/p/nj0151-88z/"
+  },
+  {
+   "reference": "NJ0153-82X",
+   "url": "https://citizenwatch.eu/en/p/nj0153-82x/"
+  },
+  {
+   "reference": "NJ0159-86X",
+   "url": "https://citizenwatch.eu/en/p/nj0159-86x/"
+  },
+  {
+   "reference": "NJ0159-86Z",
+   "url": "https://citizenwatch.eu/en/p/nj0159-86z/"
+  },
+  {
+   "reference": "NJ0180-80X",
+   "url": "https://citizenwatch.eu/en/p/nj0180-80x/"
+  },
+  {
+   "reference": "NK0030-51X",
+   "url": "https://citizenwatch.eu/en/p/nk0030-51x/"
+  },
+  {
+   "reference": "NK0044-57E",
+   "url": "https://citizenwatch.eu/en/p/nk0044-57e/"
+  },
+  {
+   "reference": "NK5010-01H",
+   "url": "https://citizenwatch.eu/en/p/nk5010-01h/"
+  },
+  {
+   "reference": "NK5010-51L",
+   "url": "https://citizenwatch.eu/en/p/nk5010-51l/"
+  },
+  {
+   "reference": "NK5010-51X",
+   "url": "https://citizenwatch.eu/en/p/nk5010-51x/"
+  },
+  {
+   "reference": "NY0040-09EC",
+   "url": "https://citizenwatch.eu/en/p/ny0040-09ec/"
+  },
+  {
+   "reference": "NY0040-17LC",
+   "url": "https://citizenwatch.eu/en/p/ny0040-17lc/"
+  },
+  {
+   "reference": "NY0084-89EC",
+   "url": "https://citizenwatch.eu/en/p/ny0084-89ec/"
+  },
+  {
+   "reference": "NY0085-86EC",
+   "url": "https://citizenwatch.eu/en/p/ny0085-86ec/"
+  },
+  {
+   "reference": "NY0086-16LC",
+   "url": "https://citizenwatch.eu/en/p/ny0086-16lc/"
+  },
+  {
+   "reference": "NY0121-09XC",
+   "url": "https://citizenwatch.eu/en/p/ny0121-09xc/"
+  },
+  {
+   "reference": "NY0129-07LC",
+   "url": "https://citizenwatch.eu/en/p/ny0129-07lc/"
+  },
+  {
+   "reference": "NY0129-58LC",
+   "url": "https://citizenwatch.eu/en/p/ny0129-58lc/"
+  }
+ ],
+ "us_pages_unreadable": []
+}
