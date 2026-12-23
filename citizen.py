@@ -100,6 +100,7 @@ def scrape(label, name, site, outdir, skipped, images=True, limit=None, country=
                 except Exception: continue
                 for u in product_links(h, start): eu.setdefault(u.rstrip("/").rsplit("/", 1)[1].upper(), u)
             S.log(f"{label}: {len(eu)} European product references found")
+            S.log(f"{label}: US sample {sorted(us)[:12]}; in EU list: {[r for r in sorted(us) if r in eu][:12]}; EU sample {sorted(eu)[:12]}")
             for ref, uus in sorted(us.items()):
                 if S.out_of_time(): skipped.append(f"{label}: NOTE stopped on the time budget"); break
                 ueu = eu.get(ref) or f"{SHOP}/en/p/{ref.lower()}/"
