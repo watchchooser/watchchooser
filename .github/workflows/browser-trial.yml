@@ -29,7 +29,7 @@ jobs:
       - name: Scrape the trial brands (sample of 8 watches each, no photos)
         env:
           WC_BROWSER_SLOTS: '5'
-        run: python3 scraper.py --registry browser_trial.json --browser --workers 4 --only Citizen --per-brand 8 --no-images --max-minutes 25 --out trial/watches.json
+        run: python3 citizen_overlap.py
       - name: Summary
         if: always()
         run: |
