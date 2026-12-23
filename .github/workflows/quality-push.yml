@@ -3,7 +3,7 @@ name: Quality push (Claude plan)
 # runs a day, at most 50 pages a site a day. Does nothing until the secret exists. Test: push to push_request.json on branch quality-push.
 on:
   schedule:
-    - cron: "11 * * * *"     # hourly so work resumes soon after a limit resets; every 4 hours after 25 Dec (see below)
+    - cron: "11 * * * *"     # hourly so work resumes soon after a limit resets; every 4 hours after 27 Dec (see below)
   workflow_dispatch:
     inputs:
       n: {description: "How many watches", default: "1500"}
@@ -36,7 +36,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%Y%m%d%H)" -ge 2026122507 ] && [ $((10#$(date -u +%H) % 4)) != 1 ]; then echo "idle hour"; exit 0; fi
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%Y%m%d%H)" -ge 2026122718 ] && [ $((10#$(date -u +%H) % 4)) != 1 ]; then echo "idle hour"; exit 0; fi
           if [ "${{ github.event_name }}" = "push" ]; then
             python3 quality_push.py --n "$(python3 -c "import json;print(json.load(open('push_request.json'))['n'])")"
           else
@@ -55,4 +55,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$(date -u +%Y%m%d%H)" -lt 2026122507 ]; then gh workflow run quality-push.yml --ref main; fi
+          if [ "$(date -u +%Y%m%d%H)" -lt 2026122718 ]; then gh workflow run quality-push.yml --ref main; fi
