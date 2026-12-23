@@ -29,7 +29,7 @@ jobs:
       - name: Scrape the trial brands (sample of 8 watches each, no photos)
         env:
           WC_BROWSER_SLOTS: '5'
-        run: python3 scraper.py --registry browser_trial.json --browser --workers 4 --only Citizen --per-brand 12 --no-images --max-minutes 25 --out trial/watches.json
+        run: python3 scraper.py --registry browser_trial.json --browser --workers 4 --only Citizen --per-brand 600 --no-images --max-minutes 75 --out trial/watches.json
       - name: Summary
         if: always()
         run: |
@@ -41,8 +41,9 @@ jobs:
           c = collections.Counter(x["brand"] for x in w)
           print("=== watches per brand ===")
           for b, n in sorted(c.items()): print(f"{n:4d}  {b}")
-          for x in w[:8]: print("REC", x.get("name"), x.get("price"), x.get("currency"), x.get("url"), x.get("size"), x.get("mov"), x.get("wr"))
-          print("EUONLY", open("trial/citizen_europe_only.json").read()[:6000] if pathlib.Path("trial/citizen_europe_only.json").exists() else "none")
+          import json as _j
+          print("FILL", len(w), {k: sum(1 for x in w if x.get(k) not in (None, "", [])) for k in ("price", "size", "thick", "lug", "mat", "mov", "mov_model", "wr", "crystal", "dial_color", "strap", "pr")})
+          print("EUONLY", open("trial/citizen_europe_only.json").read()[:30000] if pathlib.Path("trial/citizen_europe_only.json").exists() else "none")
           print(f"TOTAL {len(w)} watches from {len(c)} brands")
           PY
       - uses: actions/upload-artifact@v4
