@@ -62,3 +62,9 @@ def test_window_spent():
     assert q.window_spent(rows, "2026-12-22 19:00:00", a) == 900          # before the reset doesn't count
     assert q.window_spent(rows, "2026-12-22 21:00:00", a) == 0            # window over
     assert q.window_spent(rows + [("2026-12-22 21:30:00", 100)], "2026-12-22 22:00:00", a) == 100
+
+
+def test_weekly_budget_caps_the_push():
+    spent = [("2026-12-23 %02d:00:00" % h, 1200) for h in (1, 7, 13, 19)] + [("2026-12-24 02:00:00", 1200), ("2026-12-24 08:00:00", 1200)]
+    assert q.room_at(spent, "2026-12-24 14:00:00") == 0                     # 7,200 cents used: stop even in a fresh window
+    assert q.room_at(spent, "2026-12-26 14:00:00") == q.WINDOW_CENTS        # after the deadline only the window applies

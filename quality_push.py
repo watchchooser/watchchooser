@@ -156,6 +156,10 @@ def log_usage(job, items):
 # Plan usage is paced by the list price of our own tokens. One 5-hour window held about 1,400 cents when measured 22 Dec.
 WINDOW_CENTS, CENTS_PER_PAGE, ANCHOR = 1200, 0.6, "2026-12-22 15:20:00"     # ANCHOR: a known window reset (UTC)
 
+# Eric, 22 Dec 4:31 pm PT (weekly use 53%): up to 45% more by 24 Dec 11:30 pm PT, chats included. 1% was about 140-250 cents.
+BUDGET_CENTS, BUDGET_FROM, BUDGET_UNTIL = 7200, "2026-12-23 00:30:00", "2026-12-25 07:30:00"
+AFTER_N = 300      # watches per run once that push is over
+
 def window_spent(rows, now, anchor=ANCHOR):
     """Cents used in the current 5-hour window. rows: [(logged_at, cents)] oldest first. A window opens at the first use after the last one closed."""
     t = lambda s: datetime.datetime.strptime(s, "%Y-%m-%d %H:%M:%S")
@@ -171,17 +175,23 @@ def room():
     """Cents left for us in this window (the rest is kept free for the owner's chats)."""
     d1_rest.query("CREATE TABLE IF NOT EXISTS push_usage (at TEXT NOT NULL DEFAULT (datetime('now')), job TEXT, items INTEGER, usage TEXT)")
     rows = [(r["at"], json.loads(r["usage"]).get("list_price_usd_cents", 0)) for r in d1_rest.query("SELECT at, usage FROM push_usage ORDER BY at")]
-    return WINDOW_CENTS - window_spent(rows, datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S"))
+    return room_at(rows, datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S"))
+
+def room_at(rows, now):
+    left = WINDOW_CENTS - window_spent(rows, now)
+    if now < BUDGET_UNTIL: left = min(left, BUDGET_CENTS - sum(c for at, c in rows if at >= BUDGET_FROM))
+    return left
 
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=1500); ap.add_argument("--per-run", type=int, default=15)
     ap.add_argument("--per-day", type=int, default=75); ap.add_argument("--gap", type=float, default=20.0); ap.add_argument("--fetch-minutes", type=int, default=60)
     ap.add_argument("--day", default=datetime.date.today().isoformat())
     a = ap.parse_args(argv)
+    if datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S") >= BUDGET_UNTIL: a.n = min(a.n, AFTER_N)
     if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"): sys.exit("CLAUDE_CODE_OAUTH_TOKEN is not set")
     if not d1_rest.enabled(): sys.exit("CLOUDFLARE_D1_TOKEN is not set")
     left = room()
-    if left < 100: return print(f"this 5-hour window's share is used ({left:.0f} cents left); waiting for the next")
+    if left < 100: return print(f"this window's or the weekly share is used ({left:.0f} cents left); waiting for the next")
     a.n = min(a.n, int(left / CENTS_PER_PAGE))
     try: print("sign-in ok:", bool(claude("haiku", '<page id=0 watch="Test">Case diameter 40 mm</page>')))     # fail before touching any maker site
     except LimitReached as e: return print("plan limit reached, waiting:", e)
