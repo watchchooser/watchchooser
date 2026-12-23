@@ -58,34 +58,72 @@ def product(url, html, lines):
 def product_links(html, base):
     return {u.split("#")[0].rstrip("/") + "/" for u in (urljoin(base, a["href"]) for a in BeautifulSoup(html, "html.parser").find_all("a", href=True)) if PRODUCT.match(u.split("#")[0])}
 
+US = "https://www.citizenwatch.com"
+US_PRODUCT = re.compile(r"/us/en/product/([A-Za-z0-9]+-[A-Za-z0-9]+)(?:[/?#]|$)")
+AMT = re.compile(r"\$\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d\d)?")
+
+def us_refs(html):
+    """Reference numbers of the US store's product links on a page."""
+    return {m[1].upper() for a in BeautifulSoup(html, "html.parser").find_all("a", href=True) if (m := US_PRODUCT.search(a["href"]))}
+
+def us_price(html):
+    """The watch's own price on a US product page: the banner amounts ($30 off, $850 offers) appear once, the price repeats."""
+    text = BeautifulSoup(html, "html.parser").get_text("\n", strip=True)
+    n = {}
+    for m in AMT.finditer(text):
+        v = int(m[1].replace(",", ""))
+        if v >= 40: n[v] = n.get(v, 0) + 1
+    best = sorted(n.items(), key=lambda kv: (-kv[1], -kv[0]))
+    return float(best[0][0]) if best and best[0][1] >= 2 else None
+
 def scrape(label, name, site, outdir, skipped, images=True, limit=None, country=None, session=None):
-    import scraper as S, browser_adapter as B
-    out, seen = [], set()
+    """US store first: its references are the catalogue, its price and link are the buy side. Specs come from the same reference on
+    the European shop. European references with no US page are kept in citizen_europe_only.json for a later 'Europe only' listing."""
+    import json, pathlib, scraper as S, browser_adapter as B
+    out, eu_only, no_eu = [], [], []
     try:
         with (session or B.Session()) as sess:
-            urls = []
+            home = sess.render(US + "/", scrolls=1)
+            cats = sorted({urljoin(US, a["href"]) for a in BeautifulSoup(home, "html.parser").find_all("a", href=True) if "/us/en/collection/" in a["href"]})
+            us = {}
+            for c in cats:
+                try: h = sess.render(c, scrolls=8)
+                except B.Challenge: raise
+                except Exception: continue
+                for r in us_refs(h): us.setdefault(r, f"{US}/us/en/product/{r}")
+                if limit and len(us) >= limit * 2: break
+            S.log(f"{label}: {len(us)} US product references found in {len(cats)} collections")
+            eu = {}
             for start in START:
-                try: html = sess.render(start, scrolls=8)
+                try: h = sess.render(start, scrolls=8)
                 except B.Challenge: raise
                 except Exception: continue
-                for u in sorted(product_links(html, start)):
-                    if u not in seen: seen.add(u); urls.append(u)
-                if limit and len(urls) >= limit * 2: break
-            S.log(f"{label}: {len(urls)} Citizen product pages found")
-            for u in urls:
+                for u in product_links(h, start): eu.setdefault(u.rstrip("/").rsplit("/", 1)[1].upper(), u)
+            S.log(f"{label}: {len(eu)} European product references found")
+            for ref, uus in sorted(us.items()):
                 if S.out_of_time(): skipped.append(f"{label}: NOTE stopped on the time budget"); break
-                try: html = sess.render(u, scrolls=1)
+                ueu = eu.get(ref) or f"{SHOP}/en/p/{ref.lower()}/"
+                try: heu = sess.render(ueu, scrolls=1)
                 except B.Challenge: raise
-                except Exception: continue
-                p = product(u, html, S.page_lines(html))
-                if not p: continue
-                rec = S.to_record(name, SHOP, p, "EUR", None, country)
-                rec["url"] = u; rec["price"] = None
+                except Exception: no_eu.append(ref); continue
+                p = product(ueu, heu, S.page_lines(heu))
+                if not p: no_eu.append(ref); continue
+                try: price = us_price(sess.render(uus, scrolls=1))
+                except B.Challenge: raise
+                except Exception: price = None
+                p["variants"][0]["price"] = price
+                rec = S.to_record(name, US, p, "USD", None, country)
+                rec["url"] = uus
                 if images: S.download_images(rec, outdir)
                 else: rec["image"] = None
                 out.append(rec)
                 if limit and len(out) >= limit: break
+            if not limit:
+                eu_only = [{"reference": r, "url": u} for r, u in sorted(eu.items()) if r not in us]
     except Exception as e:
-        skipped.append(f"{label}: Citizen shop read failed ({type(e).__name__}: {str(e)[:120]})")
-    if not out: skipped.append(f"{label}: no products read from {SHOP}")
+        skipped.append(f"{label}: Citizen read failed ({type(e).__name__}: {str(e)[:120]})")
+    d = pathlib.Path(outdir); d.mkdir(parents=True, exist_ok=True)
+    (d / "citizen_europe_only.json").write_text(json.dumps({"europe_only": eu_only, "us_without_european_specs": no_eu}, indent=1))
+    S.log(f"{label}: {len(out)} read, {sum(1 for r in out if r.get('price'))} with a US price, {len(eu_only)} Europe-only, {len(no_eu)} US watches without European specs")
+    if not out: skipped.append(f"{label}: no products read")
     return out

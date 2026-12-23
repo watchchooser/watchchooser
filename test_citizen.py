@@ -29,3 +29,10 @@ def test_name_drops_gender_strap_and_colour():
     L = ["AR3120-16A", "AR3120-16A", "AR3120-16A Eco-Drive Suratto Male Leather | silver", "Diameter (X-axis):", "38.4 mm"]
     p = citizen.product("u", "<h1>AR3120-16A</h1>", L)
     assert p["title"] == "Eco-Drive Suratto AR3120-16A"
+
+def test_us_refs_and_price():
+    h = '<a href="/us/en/product/AT8294-59E">a</a><a href="/us/en/collection/attesa">b</a><a href="/us/en/product/AT8295-56E?x=1">c</a>'
+    assert citizen.us_refs(h) == {"AT8294-59E", "AT8295-56E"}
+    page = "<p>$30 off</p><p>Offers from $850</p><span>$1,225.00</span><div>$1,225.00</div><i>$1,225.00</i>"
+    assert citizen.us_price(page) == 1225.0
+    assert citizen.us_price("<p>$30</p><p>$850</p>") is None

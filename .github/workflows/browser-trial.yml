@@ -41,7 +41,8 @@ jobs:
           c = collections.Counter(x["brand"] for x in w)
           print("=== watches per brand ===")
           for b, n in sorted(c.items()): print(f"{n:4d}  {b}")
-          for x in w[:3]: print("REC", {k: v for k, v in x.items() if v not in (None, "", [], "unknown")})
+          for x in w[:8]: print("REC", x.get("name"), x.get("price"), x.get("currency"), x.get("url"), x.get("size"), x.get("mov"), x.get("wr"))
+          print("EUONLY", open("trial/citizen_europe_only.json").read()[:6000] if pathlib.Path("trial/citizen_europe_only.json").exists() else "none")
           print(f"TOTAL {len(w)} watches from {len(c)} brands")
           PY
       - uses: actions/upload-artifact@v4
