@@ -76,6 +76,53 @@ def us_price(html):
     best = sorted(n.items(), key=lambda kv: (-kv[1], -kv[0]))
     return float(best[0][0]) if best and best[0][1] >= 2 else None
 
+US_LABELS = {"Case Width": "Case diameter", "Lug Width": "Lug width", "Case Material": "Case material", "Water Resistance": "Water resistance",
+             "Band Type": "Strap", "Dial": "Dial color", "Movement": "Movement"}
+
+def us_table(lines):
+    """{label: value} from the US page's 'Additional Details' block, where a label, ':' and the value are separate lines."""
+    out, start = {}, (lines.index("Additional Details") if "Additional Details" in lines else 0)
+    mat_next = False
+    for k in range(start, len(lines) - 2):
+        l = lines[k]
+        if lines[k + 1] == ":" and l and l not in out: out[l] = lines[k + 2]
+        if l == "Crystal" and lines[k + 1] == "Material" and lines[k + 2] == ":" and k + 3 < len(lines): out.setdefault("Crystal", lines[k + 3])
+    return out
+
+def us_price_from(lines, html=None):
+    for l in lines:
+        m = re.match(r"current price\s*\$\s?([\d,]+(?:\.\d\d)?)", l, re.I)
+        if m: return float(m[1].replace(",", ""))
+    return us_price(html) if html else None
+
+def us_product(url, html, lines, eu=None):
+    """Shopify-shaped dict from a US product page; `eu` is the European spec table (when the reference exists there) for thickness, calibre, power reserve."""
+    t = us_table(lines)
+    if "Case Width" not in t: return None
+    title = next((l.split(" | ")[0].strip() for l in lines[:6] if " | CITIZEN" in l.upper()), "")
+    ref = t.get("Model", "").strip()
+    if not title or not ref: return None
+    rows = []
+    for k, label in US_LABELS.items():
+        v = t.get(k)
+        if not v: continue
+        if k == "Water Resistance":
+            m = re.search(r"WR\s?(\d+)", v) or re.search(r"(\d+)\s*bar", v, re.I)
+            if m: v = f"{int(m[1])} m" if "WR" in m[0].upper() else f"{int(m[1]) * 10} m"
+        if k == "Movement":
+            cal = v.split()[0] if re.match(r"[A-Z]\d{3,4}", v) else ""
+            kind = "Solar" if re.search(r"eco-?drive", v, re.I) else ("Automatic" if re.search(r"automatic|mechanical", v, re.I) else v)
+            v = kind + (f", Caliber {cal}" if cal else "")
+        rows.append(f"{label}: {v}")
+    if t.get("Crystal"): rows.append(f"Crystal: {t['Crystal']}")
+    for k, label in (("Height", "Thickness"), ("Power Reserve", "Power reserve")):
+        if eu and eu.get(k): rows.append(f"{label}: {eu[k]}")
+    soup = BeautifulSoup(html, "html.parser")
+    imgs = [urljoin(url, i["src"]) for i in soup.find_all("img", src=True) if ref.lower().replace("-", "") in i["src"].lower().replace("-", "")]
+    return {"title": title, "handle": ref.lower(), "tags": [], "product_type": "", "body_html": "".join(f"<p>{r}</p>" for r in rows),
+            "variants": [{"title": "Default Title", "price": us_price_from(lines, html), "available": True}],
+            "images": [{"src": i} for i in dict.fromkeys(imgs)][:4], "options": []}
+
 def scrape(label, name, site, outdir, skipped, images=True, limit=None, country=None, session=None):
     """US store first: its references are the catalogue, its price and link are the buy side. Specs come from the same reference on
     the European shop. European references with no US page are kept in citizen_europe_only.json for a later 'Europe only' listing."""
@@ -103,16 +150,17 @@ def scrape(label, name, site, outdir, skipped, images=True, limit=None, country=
             S.log(f"{label}: US sample {sorted(us)[:12]}; in EU list: {[r for r in sorted(us) if r in eu][:12]}; EU sample {sorted(eu)[:12]}")
             for ref, uus in sorted(us.items()):
                 if S.out_of_time(): skipped.append(f"{label}: NOTE stopped on the time budget"); break
-                ueu = eu.get(ref) or f"{SHOP}/en/p/{ref.lower()}/"
-                try: heu = sess.render(ueu, scrolls=1)
+                try: hus = sess.render(uus, scrolls=2)
                 except B.Challenge: raise
                 except Exception: no_eu.append(ref); continue
-                p = product(ueu, heu, S.page_lines(heu))
+                lines = S.page_lines(hus)
+                extra = None
+                if ref in eu:
+                    try: extra = table(S.page_lines(sess.render(eu[ref], scrolls=1)))
+                    except B.Challenge: raise
+                    except Exception: extra = None
+                p = us_product(uus, hus, lines, extra)
                 if not p: no_eu.append(ref); continue
-                try: price = us_price(sess.render(uus, scrolls=1))
-                except B.Challenge: raise
-                except Exception: price = None
-                p["variants"][0]["price"] = price
                 rec = S.to_record(name, US, p, "USD", None, country)
                 rec["url"] = uus
                 if images: S.download_images(rec, outdir)
@@ -124,7 +172,7 @@ def scrape(label, name, site, outdir, skipped, images=True, limit=None, country=
     except Exception as e:
         skipped.append(f"{label}: Citizen read failed ({type(e).__name__}: {str(e)[:120]})")
     d = pathlib.Path(outdir); d.mkdir(parents=True, exist_ok=True)
-    (d / "citizen_europe_only.json").write_text(json.dumps({"europe_only": eu_only, "us_without_european_specs": no_eu}, indent=1))
-    S.log(f"{label}: {len(out)} read, {sum(1 for r in out if r.get('price'))} with a US price, {len(eu_only)} Europe-only, {len(no_eu)} US watches without European specs")
+    (d / "citizen_europe_only.json").write_text(json.dumps({"europe_only": eu_only, "us_pages_unreadable": no_eu}, indent=1))
+    S.log(f"{label}: {len(out)} read, {sum(1 for r in out if r.get('price'))} with a US price, {len(eu_only)} Europe-only, {len(no_eu)} US pages unreadable")
     if not out: skipped.append(f"{label}: no products read")
     return out

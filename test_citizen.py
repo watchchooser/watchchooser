@@ -36,3 +36,18 @@ def test_us_refs_and_price():
     page = "<p>$30 off</p><p>Offers from $850</p><span>$1,225.00</span><div>$1,225.00</div><i>$1,225.00</i>"
     assert citizen.us_price(page) == 1225.0
     assert citizen.us_price("<p>$30</p><p>$850</p>") is None
+
+US_LINES = ["AT8294-59E ATTESA | CITIZEN" if False else "ATTESA Black Dial Super Titanium Bracelet AT8294-59E | CITIZEN", "Additional Details", "Model & Movement", "Model", ":", "AT8294-59E",
+            "Movement", ":", "H800 Eco-Drive", "Case Width", ":", "42mm", "Lug Width", ":", "21mm", "Case Material", ":", "Black Super Titanium",
+            "Water Resistance", ":", "WR100/10Bar/333ft [Swimming]", "Crystal", "Material", ":", "Anti-Reflective Sapphire Crystal", "Dial", ":", "Black",
+            "$1,225.00", "Add to Cart", "current price $1,225.00", "original price $1,400.00"]
+
+def test_us_product_specs_price_and_eu_extras():
+    p = citizen.us_product("https://www.citizenwatch.com/us/en/product/AT8294-59E", "<html></html>", US_LINES, {"Height": "13 mm", "Power Reserve": "50 hours"})
+    assert p["title"].endswith("AT8294-59E") and p["variants"][0]["price"] == 1225.0
+    b = p["body_html"]
+    for need in ("Case diameter: 42mm", "Lug width: 21mm", "Water resistance: 100 m", "Movement: Solar, Caliber H800", "Crystal: Anti-Reflective Sapphire Crystal", "Thickness: 13 mm", "Power reserve: 50 hours"):
+        assert need in b, need
+
+def test_us_product_without_case_width_is_skipped():
+    assert citizen.us_product("u", "<html></html>", ["x | CITIZEN", "Additional Details", "Model", ":", "A-1"]) is None
