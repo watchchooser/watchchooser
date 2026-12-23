@@ -44,7 +44,7 @@ def trim(text, limit=3500):
 
 def claude(model, prompt, system=SYSTEM, run=subprocess.run, key="pages"):
     env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLOUDFLARE_D1_TOKEN")}   # an API key would be billed instead of the plan
-    env.update(MAX_THINKING_TOKENS="0", DISABLE_PROMPT_CACHING="1")      # copying specs needs no thinking; no prompt is ever reused
+    env.update(MAX_THINKING_TOKENS="0", CLAUDE_CODE_DISABLE_THINKING="1", DISABLE_PROMPT_CACHING="1")      # copying specs needs no thinking; no prompt is ever reused
     p = run(["claude", "-p", "--model", model, "--output-format", "json", "--system-prompt", system, "--tools", "",
              "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence"],
             input=prompt, capture_output=True, text=True, timeout=300, env=env, cwd=tempfile.gettempdir())

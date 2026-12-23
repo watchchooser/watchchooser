@@ -29,11 +29,14 @@ def apply(pairs):
         w = h["watch"]
         d1_rest.query("INSERT OR IGNORE INTO listing_reviews (watch_id, decision, record, brand, name, reason, decided_at) VALUES (?,?,?,?,?,?,datetime('now'))",
                       [w["id"], d, json.dumps(w) if d == "published" else None, w.get("brand"), w.get("name"), "[auto] " + (h.get("reason") or "")])
-        d1_rest.query("UPDATE ai_proposals SET status='accepted' WHERE kind='held' AND watch_id=?", [w["id"]])
+    ids = [h["watch"]["id"] for h, _ in pairs]
+    if ids:      # one statement per batch: one per listing scanned the whole table each time and used up D1's daily reads (22 Dec)
+        d1_rest.query(f"UPDATE ai_proposals SET status='accepted' WHERE watch_id IN ({','.join('?' * len(ids))}) AND kind='held'", ids)
 
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=1000); ap.add_argument("--size", type=int, default=40)
     ap.add_argument("--dist", default="dist"); a = ap.parse_args(argv)
+    d1_rest.query("CREATE INDEX IF NOT EXISTS ai_proposals_watch ON ai_proposals (watch_id)")
     held = json.loads((pathlib.Path(a.dist) / "admin" / "review.json").read_text())
     decided = {r["watch_id"] for r in d1_rest.query("SELECT watch_id FROM listing_reviews")}
     seen = {r["watch_id"] for r in d1_rest.query("SELECT DISTINCT watch_id FROM push_listing_seen")} if d1_rest.query(

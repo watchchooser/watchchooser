@@ -2,7 +2,11 @@ import { json } from "../../lib/server.js";
 // Approved corrections, grouped by watch: { overrides: { <watch_id>: { <field>: {state, value} } } }
 // plus the admin's decisions on held listings: listings: { published: [records], removed: [ids] }
 // (published records show on the site straight away; the next build reads both lists and bakes them in).
-export async function onRequestGet({ env }) {
+// Cached at the edge: every page view asks for this, and reading every row each time would use up D1's daily free reads.
+export async function onRequestGet({ request, env, waitUntil }) {
+  const cache = globalThis.caches && caches.default, key = request && new Request(new URL("/api/overrides", request.url));
+  const hit = cache && key && await cache.match(key);
+  if (hit) return hit;
   if (!env.DB) return json({ overrides: {}, listings: { published: [], removed: [] }, images: [] });
   const [{ results }, l, im, pub] = await Promise.all([
     env.DB.prepare("SELECT watch_id, field, state, value, base_value FROM overrides").all(),
@@ -16,5 +20,7 @@ export async function onRequestGet({ env }) {
     if (r.decision === "removed") listings.removed.push(r.watch_id);
     else if (r.record) { try { listings.published.push(JSON.parse(r.record)) } catch (e) {} }
   }
-  return json({ overrides: out, count: results.length, listings, images: im.results.map(r => ({ id: r.watch_id, v: r.variant, url: r.url })), pictures_publish: pub ? pub.requested_at : "" }, 200, { "cache-control": "public, max-age=60" });
+  const res = json({ overrides: out, count: results.length, listings, images: im.results.map(r => ({ id: r.watch_id, v: r.variant, url: r.url })), pictures_publish: pub ? pub.requested_at : "" }, 200, { "cache-control": "public, max-age=600" });
+  if (cache && key && waitUntil) waitUntil(cache.put(key, res.clone()));
+  return res;
 }
