@@ -154,12 +154,13 @@ def log_usage(job, items):
     print("usage:", dict(USAGE))
 
 # Plan usage is paced by the list price of our own tokens. One 5-hour window held about 1,400 cents when measured 22 Dec.
-WINDOW_CENTS, CENTS_PER_PAGE, ANCHOR = 1200, 0.6, "2026-12-22 15:20:00"     # ANCHOR: a known window reset (UTC)
+WINDOW_CENTS, CENTS_PER_PAGE, ANCHOR = 1200, 0.47, "2026-12-22 15:20:00"     # ANCHOR: a known window reset (UTC)
 
 # Eric's shares of his weekly limit (22 Dec), as (from, until, cents, cents per 5-hour window), UTC. 1% was about 140-250 cents.
 #   to 24 Dec 11:30 pm PT: up to 45% more; then he uses his extra reset: 85% of it by Sunday 27 Dec 9:45 am PT.
 PHASES = (("2026-12-23 00:30:00", "2026-12-25 07:30:00", 7200, 1200),
           ("2026-12-25 07:30:00", "2026-12-27 17:45:00", 14500, 1400))
+DAY_PAGES = 10000   # D1's free plan allows 100,000 row writes a day (UTC); a page costs about 7
 AFTER_N = 300      # watches per run once the pushes are over
 
 def window_spent(rows, now, anchor=ANCHOR):
@@ -195,7 +196,9 @@ def main(argv=None):
     if not d1_rest.enabled(): sys.exit("CLOUDFLARE_D1_TOKEN is not set")
     left = room()
     if left < 100: return print(f"this window's or the weekly share is used ({left:.0f} cents left); waiting for the next")
-    a.n = min(a.n, int(left / CENTS_PER_PAGE))
+    today_n = d1_rest.query("SELECT COALESCE(SUM(picked),0) n FROM push_runs WHERE date(at)=date('now')")[0]["n"]
+    a.n = min(a.n, int(left / CENTS_PER_PAGE), DAY_PAGES - today_n)
+    if a.n < 100: return print(f"today's database write allowance is nearly used ({today_n} pages); waiting for tomorrow (UTC)")
     try: print("sign-in ok:", bool(claude("haiku", '<page id=0 watch="Test">Case diameter 40 mm</page>')))     # fail before touching any maker site
     except LimitReached as e: return print("plan limit reached, waiting:", e)
     done = {r["watch_id"] for r in d1_rest.query("SELECT DISTINCT watch_id FROM verify_results WHERE checked=1 AND day >= date(?, ?)", [a.day, f"-{drip.SKIP_DAYS} day"])}

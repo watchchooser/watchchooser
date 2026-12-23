@@ -36,7 +36,6 @@ def apply(pairs):
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=1000); ap.add_argument("--size", type=int, default=40)
     ap.add_argument("--dist", default="dist"); a = ap.parse_args(argv)
-    d1_rest.query("CREATE INDEX IF NOT EXISTS ai_proposals_watch ON ai_proposals (watch_id)")
     held = json.loads((pathlib.Path(a.dist) / "admin" / "review.json").read_text())
     decided = {r["watch_id"] for r in d1_rest.query("SELECT watch_id FROM listing_reviews")}
     seen = {r["watch_id"] for r in d1_rest.query("SELECT DISTINCT watch_id FROM push_listing_seen")} if d1_rest.query(
