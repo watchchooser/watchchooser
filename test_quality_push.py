@@ -69,3 +69,37 @@ def test_weekly_budget_caps_the_push():
     assert q.room_at(spent, "2026-12-24 14:00:00") == 0                     # the 7,600-cent share is used: stop even in a fresh window
     assert q.room_at(spent, "2026-12-25 14:00:00") == 1400                  # after the reset: a new share
     assert q.room_at(spent, "2026-12-28 14:00:00") == q.WINDOW_CENTS        # afterwards only the window applies
+
+
+def test_wording_the_publish_rules_accept():
+    import drip, settle_cards
+    assert drip.material_of("316L stainless steel", "Case: 316L stainless steel") == "Stainless steel"
+    assert drip.material_of("CUSN8 Solid Bronze", "Case Material: CUSN8 Solid Bronze") == "Bronze"
+    for page, ev in (("316L stainless steel (Cerakote ceramic coating)", "stainless steel case"), ("18K Gold-Plated Case", "stainless steel is only the band"),
+                     ("Stainless steel", "Caseback: stainless steel"), ("Titanium and carbon", "titanium")):
+        assert drip.material_of(page, ev) is None, page
+    assert drip.movement_of("automatic, hand-winding", "automatic, hand-winding, hacking") == "Automatic"
+    assert drip.movement_of("manual winding", "à remontage manuel") == "Manual"
+    assert drip.movement_of("mecha-quartz automatic", "quartz") is None
+    assert drip.metres_of("200 meters (20 atmospheres)") == 200 and drip.metres_of("10 Bar=100 Meters") == 100
+    assert drip.metres_of("3000 M / 9900 FT") == 3000 and drip.metres_of("100m or 200m") is None
+    m = {"confirmed": True, "checked_by": "haiku+sonnet", "stored": None, "page": "200m", "evidence": "Water Resistance : 200m"}
+    fixes, close = settle_cards.settle([("a1", {"name": "X", "mismatches": {"wr": m, "price": {"page": "1"}}})], set())
+    assert fixes == [("a1", "wr", 200.0, None)] and close == ["a1"]
+    assert settle_cards.settle([("a1", {"mismatches": {"wr": m}})], {("a1", "wr")})[0] == []
+
+
+def test_third_reading_publishes_only_on_agreement():
+    import quality_cards as c
+    m = lambda stored, page, other=None, f="": dict({"stored": stored, "page": page, "evidence": f"Water resistance {page}", "confirmed": False, "checked_by": "haiku+sonnet"}, **({"other_reading": other} if other else {}))
+    p = {"name": "X", "mismatches": {"wr": m(50, "100", "200")}}
+    third = lambda v: {"wr": {"value": v, "evidence": f"Water resistance {v} m"}}
+    fixes, new, close = c.judge("a", p, third("100"), set())
+    assert fixes == [("a", "wr", 100.0, 50)] and close and new["third_read"]
+    fixes, new, close = c.judge("a", p, third("200"), set())                 # agrees with the second reader
+    assert fixes == [("a", "wr", 200.0, 50)] and close
+    fixes, new, close = c.judge("a", p, third("50"), set())                  # agrees with what we store
+    assert fixes == [] and new["mismatches"] == {} and close
+    fixes, new, close = c.judge("a", p, third("300"), set())                 # a third answer: stays for the admin
+    assert fixes == [] and not close and not new["mismatches"]["wr"]["confirmed"]
+    assert c.judge("a", p, third("100"), {("a", "wr")})[0] == []             # never over an existing fix

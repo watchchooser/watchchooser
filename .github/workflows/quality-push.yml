@@ -42,6 +42,14 @@ jobs:
           else
             python3 quality_push.py --n "${{ inputs.n || '1500' }}"
           fi
+      - name: Settle open page cards (no new reading, then a third reading)
+        if: env.HAS_TOKEN == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
+        run: |
+          python3 settle_cards.py
+          python3 quality_cards.py --n 600
       - name: Judge held listings (two readings must agree)
         if: env.HAS_TOKEN == 'true'
         env:
