@@ -158,8 +158,9 @@ WINDOW_CENTS, CENTS_PER_PAGE, ANCHOR = 1200, 0.47, "2026-12-22 15:20:00"     # A
 
 # Eric's shares of his weekly limit (22 Dec), as (from, until, cents, cents per 5-hour window), UTC. 1% was about 180-220 cents (72% used 23 Dec 6 am).
 # 24 Dec 2:21 am PT he was at 92% with 6,542 cents spent since the first phase began: at most $1.68 of list price per 1%, so both caps came down.
+# 24 Dec 3 am PT: "don't slow down, I will reset early if I have to" -> no weekly cap before that reset; only the 5-hour window paces it.
 #   to 24 Dec 11:30 pm PT: up to 45% more; then he uses his extra reset: 85% of it by Sunday 27 Dec 9:45 am PT.
-PHASES = (("2026-12-23 00:30:00", "2026-12-25 07:30:00", 6900, 1200),
+PHASES = (("2026-12-23 00:30:00", "2026-12-25 07:30:00", 20000, 1200),
           ("2026-12-25 07:30:00", "2026-12-27 17:45:00", 13500, 1400))
 DAY_PAGES = 9000    # D1's free plan allows 100,000 row writes a day (UTC); a page costs about 9, card fixes need room too
 AFTER_N = 300      # watches per run once the pushes are over
