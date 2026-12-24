@@ -66,7 +66,7 @@ def test_window_spent():
 
 def test_weekly_budget_caps_the_push():
     spent = [("2026-12-23 %02d:00:00" % h, 1200) for h in (1, 7, 13, 19)] + [("2026-12-24 02:00:00", 1200), ("2026-12-24 08:00:00", 1600)]
-    assert q.room_at(spent, "2026-12-24 14:00:00") == 0                     # the 7,600-cent share is used: stop even in a fresh window
+    assert q.room_at(spent, "2026-12-24 14:00:00") == -700                  # past the 6,900-cent share: stop even in a fresh window
     assert q.room_at(spent, "2026-12-25 14:00:00") == 1400                  # after the reset: a new share
     assert q.room_at(spent, "2026-12-28 14:00:00") == q.WINDOW_CENTS        # afterwards only the window applies
 
