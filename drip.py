@@ -112,9 +112,10 @@ def _nums(t): return re.findall(r"\d+(?:[.,]\d+)?", str(t or ""))
 _NOT_TOTAL = re.compile(r"excl|without|w/o|no includ|not includ|\+ ?(?:sapphire |glass )?crystal", re.I)
 
 def buckle_only(ev):
-    """True when a quote gives the buckle's or clasp's width and nothing about the lugs or the strap's width there."""
+    """True when a quote's only width is the buckle's or clasp's ('signature buckle, 24mm'), not the lugs' or the strap's."""
     ev = str(ev or "").lower()
-    return bool(re.search(r"buckle|clasp|boucle", ev)) and not re.search(r"lug|entrecorne|anstoss|between|tapering from|(?:band|strap) ?:? ?\d{2}(?:[.,]\d)? ?mm", ev)
+    return bool(re.search(r"(?:buckle|clasp|boucle)[^\d]{0,40}\d{2}(?:[.,]\d+)? ?mm", ev)) and not re.search(
+        r"lug|entrecorne|anstoss|between|tapering|width|(?:band|strap|bracelet) ?:? ?\d{2}(?:[.,]\d+)? ?mm", ev)
 
 def part_thickness(ev):
     """True when a quoted thickness leaves out the crystal, or gives two figures with and without it: the site shows the total."""

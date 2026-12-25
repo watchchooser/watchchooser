@@ -73,5 +73,6 @@ def test_auto_value_movement_vocabulary_and_jump_guard():
 def test_a_buckle_width_is_not_the_lug_width():
     import drip
     assert drip.buckle_only("Luminox signature buckle, 24mm") and drip.buckle_only("polished steel 316L clasp 20.00mm")
-    for ok in ("Lug: 20 Buckle: 16", "Band 24mm Stainless Steel With Fold Over Buckle", "Entrecorne 22 mm Boucle Ardillon, 20 mm"):
+    for ok in ("Lug: 20 Buckle: 16", "Band 24mm Stainless Steel With Fold Over Buckle", "Entrecorne 22 mm Boucle Ardillon, 20 mm",
+               "Bracelet: 20mm Clasp: 16mm", "WIDTH: 20 mm BUCKLE: Pin buckle", "22mm Cowhide leather Pin buckle"):
         assert not drip.buckle_only(ok), ok
