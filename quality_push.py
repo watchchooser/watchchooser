@@ -169,9 +169,10 @@ WINDOW_CENTS, CENTS_PER_PAGE, ANCHOR = 1200, 0.47, "2026-12-22 15:20:00"     # A
 # 24 Dec 7:51 pm: up to 90% of each week until 3 Jan, everything finished by then (weeks reset Sunday 18:00 UTC).
 # He reset on 24 Dec 11:15 am PT (19:15 UTC); 9% used at 7:13 pm with 1,850 cents logged: second phase starts at the reset, 85% target.
 #   to 24 Dec 11:30 pm PT: up to 45% more; then he uses his extra reset: 85% of it by Sunday 27 Dec 9:45 am PT.
+# 25 Dec 8:29 am PT: 27% used (about 3 points elsewhere) with 5,394 cents spent since the reset, about 225 cents per 1% -> 17,500 a week stays under 90%.
 PHASES = (("2026-12-23 00:30:00", "2026-12-24 19:15:00", 20000, 1200),
-          ("2026-12-24 19:15:00", "2026-12-27 18:00:00", 16000, 1400),
-          ("2026-12-27 18:00:00", "2027-01-03 18:00:00", 16000, 1400))
+          ("2026-12-24 19:15:00", "2026-12-27 18:00:00", 17500, 1400),
+          ("2026-12-27 18:00:00", "2027-01-03 18:00:00", 17500, 1400))
 DAY_PAGES = 14000   # D1's free plan allows 100,000 row writes a day (UTC); measured 24 Dec: about 5 a page, card fixes included
 AFTER_N = 300      # watches per run once the pushes are over
 
