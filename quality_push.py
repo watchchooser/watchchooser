@@ -206,6 +206,7 @@ def main(argv=None):
     except LimitReached as e: return print("plan limit reached, waiting:", e)
     done = {r["watch_id"] for r in d1_rest.query("SELECT DISTINCT watch_id FROM verify_results WHERE checked=1 AND day >= date(?, ?)", [a.day, f"-{drip.SKIP_DAYS} day"])}
     done |= {r["watch_id"] for r in d1_rest.query("SELECT DISTINCT watch_id FROM ai_proposals WHERE kind='page'")}
+    done |= {r["watch_id"] for r in d1_rest.query("SELECT watch_id FROM verify_results WHERE checked=0 GROUP BY watch_id HAVING COUNT(*) >= 2")}   # unreadable twice: stop revisiting
     blocked = {r["host"] for r in d1_rest.query("SELECT host FROM drip_hosts WHERE blocked_until > ?", [a.day])}
     today = collections.Counter(drip.host(r["url"] or "") for r in d1_rest.query("SELECT url FROM verify_results WHERE day = ?", [a.day]))
     prio = drip.priority_ids(d1_rest.query("SELECT watch_id, kind, payload FROM ai_proposals WHERE kind IN ('scan','issue','held')"))
