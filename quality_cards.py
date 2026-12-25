@@ -41,9 +41,10 @@ def main(argv=None, fetch=drip.read_page, ask=q.claude):
     if now.strftime("%Y-%m-%d %H:%M:%S") < q.PHASES[1][0]: return print("third readings start with the second budget phase")
     if not d1_rest.enabled(): sys.exit("CLOUDFLARE_D1_TOKEN is not set")
     if q.room() < 100: return print("this window's share is used; waiting")
-    held = {(x["watch_id"], x["field"]) for x in d1_rest.query("SELECT watch_id, field FROM overrides")}
+    cards = settle_cards.open_cards()
+    held = d1_rest.held([c[0] for c in cards])
     todo, per_host = [], collections.Counter()
-    for wid, p, rid in settle_cards.open_cards():
+    for wid, p, rid in cards:
         url = p.get("url")
         if len(todo) >= a.n or not url or p.get("third_read") or not unsettled(p, wid, held): continue
         h = drip.host(url)

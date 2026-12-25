@@ -200,7 +200,7 @@ def deliver(props, rows, day, hosts_blocked):
                           json.dumps(r["mismatches"], ensure_ascii=False), r["checked"], r["cost"]) for r in rows], per_call=9)
     have = {x["watch_id"] for x in d1_rest.query("SELECT watch_id FROM ai_proposals WHERE kind='page' AND status='new'")}
     new = [p for p in props if p["id"] not in have]
-    held = {(x["watch_id"], x["field"]) for x in d1_rest.query("SELECT watch_id, field FROM overrides")}   # a person's earlier fix is never overwritten
+    held = d1_rest.held([p["id"] for p in new])   # a person's earlier fix is never overwritten
     applied = []
     for p in new:
         for k, v in (p.get("auto") or {}).items():

@@ -34,7 +34,7 @@ def open_cards():
 
 def main():
     cards = open_cards()
-    held = {(x["watch_id"], x["field"]) for x in d1_rest.query("SELECT watch_id, field FROM overrides")}
+    held = d1_rest.held([c[0] for c in cards])
     fixes, close = settle(cards, held)
     if len(fixes) > LIMIT:
         fixes = fixes[:LIMIT]; kept = {x[0] for x in fixes}; close = [i for i in close if i in kept]

@@ -14,6 +14,14 @@ def query(sql, params=()):
     if not d.get("success"): raise RuntimeError(str(d.get("errors"))[:200])
     return d["result"][0].get("results", [])
 
+def held(ids):
+    """{(watch_id, field)} already fixed, for these watches only (reading the whole table each time used up the free reads)."""
+    ids, out = sorted({i for i in ids if i}), set()
+    for i in range(0, len(ids), 90):
+        part = ids[i:i + 90]
+        out |= {(x["watch_id"], x["field"]) for x in query(f"SELECT watch_id, field FROM overrides WHERE watch_id IN ({','.join('?' * len(part))})", part)}
+    return out
+
 def insert_rows(table, cols, rows, per_call=10):
     """Multi-row INSERT in chunks that stay under D1's 100 bound parameters per statement."""
     per_call = max(1, min(per_call, 100 // len(cols)))

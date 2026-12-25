@@ -103,3 +103,17 @@ def test_third_reading_publishes_only_on_agreement():
     fixes, new, close = c.judge("a", p, third("300"), set())                 # a third answer: stays for the admin
     assert fixes == [] and not close and not new["mismatches"]["wr"]["confirmed"]
     assert c.judge("a", p, third("100"), {("a", "wr")})[0] == []             # never over an existing fix
+
+
+def test_second_reads_fill_only_agreed_blanks():
+    import quality_gaps as g, quality_issues as qi
+    w = {"id": "a", "url": "https://x.example/1", "name": "Diver", "brand": "X", "wr": None, "size": 40, "thick": None}
+    r = lambda v: {"wr": {"value": v, "evidence": f"Water resistance {v} m"}, "size": {"value": "44", "evidence": "44 mm"}}
+    assert g.filled(w, r("200"), r("200"), set()) == [("a", "wr", 200.0)]         # size is not blank: left alone
+    assert g.filled(w, r("200"), r("100"), set()) == []
+    assert "wr" not in g.blanks(w, {("a", "wr")})
+    picks = g.choose([w, dict(w, id="b")], {"a"}, set(), set(), {}, 10)
+    assert [x[0]["id"] for x in picks] == ["a"]                                   # only pages already read
+    assert g.choose([w], {"a"}, set(), set(), {"x.example": 75}, 10) == []        # the site's daily visits are used
+    ask = lambda *a, **k: [{"i": 0, "verdict": "false_alarm", "confidence": "high"}, {"i": 1, "verdict": "real", "confidence": "high"}]
+    assert qi.agreed([(5, {}), (6, {})], ask=ask) == [5]
