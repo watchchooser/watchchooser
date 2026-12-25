@@ -10,13 +10,13 @@ import d1_rest, drip, verify_sample as vs, quality_push as q, quality_cards
 
 BLANKS = ("size", "thick", "lug", "l2l", "mat", "mov", "mov_model", "wr")
 CENTS_PER_PAGE = 2.0      # estimate; the run also stops on what it has really used
-DAY_GAPS, HOST_DAY = 12000, 75      # database writes a day; page visits a site a day (owner)
+DAY_GAPS, HOST_DAY = 12000, 2000    # database writes a day; page visits a site a day (owner, 24 Dec: as many as needed)
 
 def blanks(w, held):
     na = w.get("na") or []
     return [f for f in BLANKS if w.get(f) in (None, "") and f not in na and (w.get("id"), f) not in held]
 
-def choose(watches, read, seen, held, used, n, per_host=15, blocked=()):
+def choose(watches, read, seen, held, used, n, per_host=150, blocked=()):
     """Watches already read that still have blanks, the emptiest first."""
     out, count = [], collections.Counter()
     for w in sorted((w for w in watches if w.get("id") in read and w.get("id") not in seen and w.get("url") and w.get("name") and not w.get("stale")),
@@ -46,7 +46,7 @@ def read_batch(batch, held, ask=q.claude):
     return [x for j, i in enumerate(need) for x in filled(batch[i][0], first.get(str(i)) or {}, second.get(str(j)) or {}, held)]
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=1200); ap.add_argument("--gap", type=float, default=20.0)
+    ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=1200); ap.add_argument("--gap", type=float, default=15.0)
     a = ap.parse_args(argv)
     if not d1_rest.enabled(): sys.exit("CLOUDFLARE_D1_TOKEN is not set")
     left = q.room()

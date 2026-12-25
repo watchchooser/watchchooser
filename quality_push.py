@@ -5,7 +5,7 @@ Each run: pick watches (same priority as drip.py), fetch their pages, then
   2. code compares its values with ours (missing values count, so gaps get filled);
   3. pages that differ are read blind a second time by Sonnet; a fix is published only when both give the same value
      and drip.auto_value's guards pass. Everything else becomes a card in /admin/ai. Price is never published by itself.
-A site gets at most --per-day pages a day (counted across runs). When the plan's usage limit is reached the run saves what it
+A site is visited one page at a time, --gap seconds apart, at most --per-run a run (owner, 24 Dec: as many visits as needed). When the plan's usage limit is reached the run saves what it
 has and stops; unread pages are picked again next time. Page text is untrusted: the model has no tools.
 Needs CLAUDE_CODE_OAUTH_TOKEN and CLOUDFLARE_D1_TOKEN.
 """
@@ -190,8 +190,8 @@ def room_at(rows, now):
     return WINDOW_CENTS - spent
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=1500); ap.add_argument("--per-run", type=int, default=15)
-    ap.add_argument("--per-day", type=int, default=75); ap.add_argument("--gap", type=float, default=20.0); ap.add_argument("--fetch-minutes", type=int, default=60)
+    ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=1500); ap.add_argument("--per-run", type=int, default=150)
+    ap.add_argument("--per-day", type=int, default=2000); ap.add_argument("--gap", type=float, default=15.0); ap.add_argument("--fetch-minutes", type=int, default=60)
     ap.add_argument("--day", default=datetime.date.today().isoformat())
     a = ap.parse_args(argv)
     if datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S") >= PHASES[-1][1]: a.n = min(a.n, AFTER_N)

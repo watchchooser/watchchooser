@@ -114,6 +114,6 @@ def test_second_reads_fill_only_agreed_blanks():
     assert "wr" not in g.blanks(w, {("a", "wr")})
     picks = g.choose([w, dict(w, id="b")], {"a"}, set(), set(), {}, 10)
     assert [x[0]["id"] for x in picks] == ["a"]                                   # only pages already read
-    assert g.choose([w], {"a"}, set(), set(), {"x.example": 75}, 10) == []        # the site's daily visits are used
+    assert g.choose([w], {"a"}, set(), set(), {"x.example": g.HOST_DAY}, 10) == []   # the site's daily visits are used
     ask = lambda *a, **k: [{"i": 0, "verdict": "false_alarm", "confidence": "high"}, {"i": 1, "verdict": "real", "confidence": "high"}]
     assert qi.agreed([(5, {}), (6, {})], ask=ask) == [5]

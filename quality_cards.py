@@ -34,8 +34,8 @@ def judge(wid, p, third, held):
     return fixes, dict(p, mismatches=mm, third_read=True), close
 
 def main(argv=None, fetch=drip.read_page, ask=q.claude):
-    ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=600); ap.add_argument("--gap", type=float, default=20.0)
-    ap.add_argument("--per-run", type=int, default=15)
+    ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=600); ap.add_argument("--gap", type=float, default=15.0)
+    ap.add_argument("--per-run", type=int, default=150)
     a = ap.parse_args(argv)
     now = datetime.datetime.now(datetime.timezone.utc)
     if now.strftime("%Y-%m-%d %H:%M:%S") < q.PHASES[1][0]: return print("third readings start with the second budget phase")
