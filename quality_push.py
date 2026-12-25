@@ -69,12 +69,19 @@ def num(v):
     n = re.findall(r"\d+(?:\.\d+)?", str(v or "").replace(",", ""))
     return float(n[0]) if len(n) == 1 else None
 
+def model_code(v):
+    """One spelling for a movement's name: 'Sellita 200-1' is 'SW200-1', 'Miyota Citizen 2115' is 'Miyota 2115' (Citizen owns Miyota)."""
+    v = str(v).lower()
+    v = re.sub(r"\bsellita\s*(?:sw)?[ -]?(?=\d{3})", "sw", v)
+    return re.sub(r"\bcitizen\b", "", v) if "miyota" in v else v
+
 def same(field, a, b, w=None):
     """Do two values of one field agree?"""
     if a in (None, "") or b in (None, ""): return False
     if field in NUMERIC or field == "price":
         x, y = num(a), num(b)
         return x is not None and y is not None and abs(x - y) <= (0.05 if field != "price" else 0.5)
+    if field == "mov_model": a, b = model_code(a), model_code(b)
     x, y = (re.sub(r"[^a-z0-9]", "", str(v).lower()) for v in (a, b))
     return bool(x and y) and (x in y or y in x)
 

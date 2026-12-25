@@ -12,7 +12,7 @@ import argparse, collections, datetime, json, os, re, sys, time
 from concurrent.futures import ThreadPoolExecutor
 import d1_rest, drip, verify_sample as vs, quality_push as q, quality_cards
 
-CENTS_PER_PAGE, DAY_WATCHES, ALERT = 2.0, 9000, 0.05
+CENTS_PER_PAGE, DAY_WATCHES, ALERT = 1.0, 9000, 0.05
 
 def flags(w):
     """Contradictions visible without reading anything. w: the watch with its corrections applied -> [field]."""

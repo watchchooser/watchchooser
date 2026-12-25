@@ -135,3 +135,10 @@ def test_audit_of_published_corrections():
     w = {"id": "a", "name": "x", "brand": "y"}
     ask = lambda model, *a, **k: {"0": {"wr": {"value": "100"}}} if model == "sonnet" else {"0": {"wr": {"value": "200"}}}
     assert au.audit_batch([(w, "t", {"wr": (200, None)})], ask=ask)[0][2] == "right"
+
+
+def test_movement_spellings_are_one_movement():
+    import quality_push as q
+    assert q.same("mov_model", "SW200-1", "Sellita 200-1") and q.same("mov_model", "Sellita SW 200-1", "SW200-1")
+    assert q.same("mov_model", "Miyota 2115", "Miyota Citizen 2115")
+    assert not q.same("mov_model", "SW200-1", "SW300-1")
