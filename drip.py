@@ -111,6 +111,11 @@ def _nums(t): return re.findall(r"\d+(?:[.,]\d+)?", str(t or ""))
 
 _NOT_TOTAL = re.compile(r"excl|without|w/o|no includ|not includ|\+ ?(?:sapphire |glass )?crystal", re.I)
 
+def buckle_only(ev):
+    """True when a quote gives the buckle's or clasp's width and nothing about the lugs or the strap's width there."""
+    ev = str(ev or "").lower()
+    return bool(re.search(r"buckle|clasp|boucle", ev)) and not re.search(r"lug|entrecorne|anstoss|between|tapering from|(?:band|strap) ?:? ?\d{2}(?:[.,]\d)? ?mm", ev)
+
 def part_thickness(ev):
     """True when a quoted thickness leaves out the crystal, or gives two figures with and without it: the site shows the total."""
     ev = str(ev or "")
@@ -152,6 +157,7 @@ def auto_value(w, field, m):
     if not m.get("confirmed") or field == "price": return None
     page, ev = str(m.get("page") or "").strip(), str(m.get("evidence") or "")
     if field == "thick" and part_thickness(ev): return None
+    if field == "lug" and buckle_only(ev): return None
     if field == "wr":
         v = metres_of(page)
         if v is None or not NUM_RANGE["wr"][0] <= v <= NUM_RANGE["wr"][1]: return None

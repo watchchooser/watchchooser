@@ -68,3 +68,10 @@ def test_auto_value_movement_vocabulary_and_jump_guard():
     assert f("mov", "mecha-quartz automatic", "mecha-quartz automatic", "Automatic") is None
     assert f("mov", "Quartz", "Movement: quartz", "Automatic") == "Quartz"
     assert f("thick", "13.8 mm", "13.8 mm", 7.9) is None and f("thick", "8 mm", "8 mm", 6.0) == 8.0
+
+
+def test_a_buckle_width_is_not_the_lug_width():
+    import drip
+    assert drip.buckle_only("Luminox signature buckle, 24mm") and drip.buckle_only("polished steel 316L clasp 20.00mm")
+    for ok in ("Lug: 20 Buckle: 16", "Band 24mm Stainless Steel With Fold Over Buckle", "Entrecorne 22 mm Boucle Ardillon, 20 mm"):
+        assert not drip.buckle_only(ok), ok

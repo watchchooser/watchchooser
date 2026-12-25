@@ -20,7 +20,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
     if (r.decision === "removed") listings.removed.push(r.watch_id);
     else if (r.record) { try { listings.published.push(JSON.parse(r.record)) } catch (e) {} }
   }
-  const res = json({ overrides: out, count: results.length, listings, images: im.results.map(r => ({ id: r.watch_id, v: r.variant, url: r.url })), pictures_publish: pub ? pub.requested_at : "" }, 200, { "cache-control": "public, max-age=600" });
+  const res = json({ overrides: out, count: results.length, listings, images: im.results.map(r => ({ id: r.watch_id, v: r.variant, url: r.url })), pictures_publish: pub ? pub.requested_at : "" }, 200, { "cache-control": "public, max-age=600, s-maxage=3600" });
   if (cache && key && waitUntil) waitUntil(cache.put(key, res.clone()));
   return res;
 }
