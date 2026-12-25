@@ -36,7 +36,6 @@ def apply(pairs):
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=1000); ap.add_argument("--size", type=int, default=40)
     ap.add_argument("--dist", default="dist"); a = ap.parse_args(argv)
-    d1_rest.query("CREATE INDEX IF NOT EXISTS ai_proposals_watch ON ai_proposals (watch_id)")
     held = json.loads((pathlib.Path(a.dist) / "admin" / "review.json").read_text())
     decided = {r["watch_id"] for r in d1_rest.query("SELECT watch_id FROM listing_reviews")}
     seen = {r["watch_id"] for r in d1_rest.query("SELECT DISTINCT watch_id FROM push_listing_seen")} if d1_rest.query(
@@ -54,7 +53,7 @@ def main(argv=None):
         except q.LimitReached as e: stop = str(e); break
         except Exception as e: print("batch failed:", str(e)[:150]); continue
         got = [(h, agree(one.get(h["watch"]["id"]), two.get(h["watch"]["id"]))) for h in batch if h["watch"]["id"] in two]
-        got = [(h, None if d == "published" and (h.get("reason") or "").startswith("Price ") else d) for h, d in got]   # a bad price would go live with it
+        got = [(h, None if d == "published" and (h.get("reason") or "").startswith(("Price ", "Not a watch")) else d) for h, d in got]   # a bad price, or something the site rules call a non-watch
         apply([(h, d) for h, d in got if d])
         for h, d in got: d1_rest.query("INSERT OR IGNORE INTO push_listing_seen (watch_id, outcome) VALUES (?,?)", [h["watch"]["id"], d or "admin"])
         n += len(got); done += sum(1 for _, d in got if d)

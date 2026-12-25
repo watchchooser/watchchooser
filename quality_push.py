@@ -154,7 +154,17 @@ def log_usage(job, items):
     print("usage:", dict(USAGE))
 
 # Plan usage is paced by the list price of our own tokens. One 5-hour window held about 1,400 cents when measured 22 Dec.
-WINDOW_CENTS, CENTS_PER_PAGE, ANCHOR = 1200, 0.6, "2026-12-22 15:20:00"     # ANCHOR: a known window reset (UTC)
+WINDOW_CENTS, CENTS_PER_PAGE, ANCHOR = 1200, 0.47, "2026-12-22 15:20:00"     # ANCHOR: a known window reset (UTC)
+
+# Eric's shares of his weekly limit (22 Dec), as (from, until, cents, cents per 5-hour window), UTC. 1% was about 180-220 cents (72% used 23 Dec 6 am).
+# 24 Dec 2:21 am PT he was at 92% with 6,542 cents spent since the first phase began: at most $1.68 of list price per 1%, so both caps came down.
+# 24 Dec 3 am PT: "don't slow down, I will reset early if I have to" -> no weekly cap before that reset; only the 5-hour window paces it.
+# He reset on 24 Dec 11:15 am PT (19:15 UTC); 9% used at 7:13 pm with 1,850 cents logged: second phase starts at the reset, 85% target.
+#   to 24 Dec 11:30 pm PT: up to 45% more; then he uses his extra reset: 85% of it by Sunday 27 Dec 9:45 am PT.
+PHASES = (("2026-12-23 00:30:00", "2026-12-24 19:15:00", 20000, 1200),
+          ("2026-12-24 19:15:00", "2026-12-27 17:45:00", 15000, 1400))
+DAY_PAGES = 14000   # D1's free plan allows 100,000 row writes a day (UTC); measured 24 Dec: about 5 a page, card fixes included
+AFTER_N = 300      # watches per run once the pushes are over
 
 def window_spent(rows, now, anchor=ANCHOR):
     """Cents used in the current 5-hour window. rows: [(logged_at, cents)] oldest first. A window opens at the first use after the last one closed."""
@@ -171,18 +181,27 @@ def room():
     """Cents left for us in this window (the rest is kept free for the owner's chats)."""
     d1_rest.query("CREATE TABLE IF NOT EXISTS push_usage (at TEXT NOT NULL DEFAULT (datetime('now')), job TEXT, items INTEGER, usage TEXT)")
     rows = [(r["at"], json.loads(r["usage"]).get("list_price_usd_cents", 0)) for r in d1_rest.query("SELECT at, usage FROM push_usage ORDER BY at")]
-    return WINDOW_CENTS - window_spent(rows, datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S"))
+    return room_at(rows, datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S"))
+
+def room_at(rows, now):
+    spent = window_spent(rows, now)
+    for start, until, budget, per_window in PHASES:
+        if start <= now < until: return min(per_window - spent, budget - sum(c for at, c in rows if at >= start))
+    return WINDOW_CENTS - spent
 
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=1500); ap.add_argument("--per-run", type=int, default=15)
     ap.add_argument("--per-day", type=int, default=75); ap.add_argument("--gap", type=float, default=20.0); ap.add_argument("--fetch-minutes", type=int, default=60)
     ap.add_argument("--day", default=datetime.date.today().isoformat())
     a = ap.parse_args(argv)
+    if datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S") >= PHASES[-1][1]: a.n = min(a.n, AFTER_N)
     if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"): sys.exit("CLAUDE_CODE_OAUTH_TOKEN is not set")
     if not d1_rest.enabled(): sys.exit("CLOUDFLARE_D1_TOKEN is not set")
     left = room()
-    if left < 100: return print(f"this 5-hour window's share is used ({left:.0f} cents left); waiting for the next")
-    a.n = min(a.n, int(left / CENTS_PER_PAGE))
+    if left < 100: return print(f"this window's or the weekly share is used ({left:.0f} cents left); waiting for the next")
+    today_n = d1_rest.query("SELECT COALESCE(SUM(picked),0) n FROM push_runs WHERE date(at)=date('now')")[0]["n"]
+    a.n = min(a.n, int(left / CENTS_PER_PAGE), DAY_PAGES - today_n)
+    if a.n < 100: return print(f"today's database write allowance is nearly used ({today_n} pages); waiting for tomorrow (UTC)")
     try: print("sign-in ok:", bool(claude("haiku", '<page id=0 watch="Test">Case diameter 40 mm</page>')))     # fail before touching any maker site
     except LimitReached as e: return print("plan limit reached, waiting:", e)
     done = {r["watch_id"] for r in d1_rest.query("SELECT DISTINCT watch_id FROM verify_results WHERE checked=1 AND day >= date(?, ?)", [a.day, f"-{drip.SKIP_DAYS} day"])}

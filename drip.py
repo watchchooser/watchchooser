@@ -109,11 +109,54 @@ MATERIALS = ("Stainless steel", "Titanium", "Ceramic", "Bronze", "Carbon", "Bras
 MOVEMENTS = ("Automatic", "Manual", "Quartz", "Solar", "Kinetic", "Spring Drive")
 def _nums(t): return re.findall(r"\d+(?:[.,]\d+)?", str(t or ""))
 
+_NOT_TOTAL = re.compile(r"excl|without|w/o|no includ|not includ|\+ ?(?:sapphire |glass )?crystal", re.I)
+
+def part_thickness(ev):
+    """True when a quoted thickness leaves out the crystal, or gives two figures with and without it: the site shows the total."""
+    ev = str(ev or "")
+    return bool(_NOT_TOTAL.search(ev)) or (bool(re.search(r"crystal|glass|glas|verre", ev, re.I)) and len(set(re.findall(r"(\d+(?:[.,]\d+)?)\s?mm", ev))) > 1)
+
+_MAT = {"Stainless steel": r"stainless|316\s?l|904\s?l|\bsteel\b|\bacier\b|edelstahl|acciaio|\bacero\b|ステンレス",
+        "Titanium": r"titanium|\btitane\b|\btitan\b|titanio|チタン", "Ceramic": r"ceramic|c[ée]ramique|keramik|cerakote",
+        "Bronze": r"bronze|bronzo|cusn", "Carbon": r"carbon|carbone", "Brass": r"\bbrass\b|messing|laiton"}
+_OTHER_MAT = r"gold|silver|platinum|alumin|plastic|resin|polymer|tungsten|damas|sapphire|wood|alloy|zinc"
+_NOT_CASE = r"case ?back|caseback|bezel|strap|bracelet|\bband\b|buckle|clasp|crown|lunette|fond"
+_MOV = {"Automatic": r"automati[ck]|automatique|self[- ]?wind|自動巻", "Manual": r"manual|hand[- ]?w(?:ou)?nd|handaufzug|remontage manuel|手巻",
+        "Quartz": r"quartz|quarz|クオーツ|クォーツ", "Solar": r"solar|solaire|eco-?drive", "Kinetic": r"kinetic", "Spring Drive": r"spring ?drive"}
+
+def material_of(page, ev):
+    """The one site material a case description names, or None when it names two, another material, or some other part."""
+    t = f"{page} {ev}".lower()
+    found = [k for k, p in _MAT.items() if re.search(p, str(page).lower())]
+    if len(found) != 1 or re.search(_NOT_CASE + "|plat(?:ed|ing)", t) or re.search(_OTHER_MAT, str(page).lower()): return None
+    return found[0] if re.search(_MAT[found[0]], str(ev).lower()) else None
+
+def movement_of(page, ev):
+    found = {k for k, p in _MOV.items() if re.search(p, str(page).lower())}
+    if "Automatic" in found: found.discard("Manual")          # "automatic, hand-winding"
+    if len(found) != 1: return None
+    v = found.pop()
+    return v if re.search(_MOV[v], str(ev).lower()) else None
+
+def metres_of(page):
+    """Water resistance in metres from text such as '200 meters (20ATM)'; None unless every figure says the same."""
+    t = str(page).lower().replace(",", "")
+    got = {float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s?(?:m\b|meters?|metres?)", t)}
+    got |= {float(x) * 10 for x in re.findall(r"(\d+(?:\.\d+)?)\s?(?:bar|atm)", t)}
+    if not got and re.fullmatch(r"\s*\d+(?:\.\d+)?\s*", t): got = {float(t)}
+    return got.pop() if len(got) == 1 else None
+
 def auto_value(w, field, m):
     """The value to publish by itself, or None: both models agreed (or Haiku alone for fields Sonnet is not asked about), the page value is
     a single sane value, the quoted evidence contains it, and a size never contradicts the size printed in the watch's own title."""
     if not m.get("confirmed") or field == "price": return None
     page, ev = str(m.get("page") or "").strip(), str(m.get("evidence") or "")
+    if field == "thick" and part_thickness(ev): return None
+    if field == "wr":
+        v = metres_of(page)
+        if v is None or not NUM_RANGE["wr"][0] <= v <= NUM_RANGE["wr"][1]: return None
+        said = {float(x.replace(",", "")) for x in re.findall(r"\d[\d,]*", ev) if x.replace(",", "")}
+        return v if v in said or v / 10 in said else None
     if field in NUM_RANGE:
         ns = _nums(page)
         if len(ns) != 1: return None
@@ -126,13 +169,10 @@ def auto_value(w, field, m):
         except (TypeError, ValueError): st = None
         if field != "wr" and st and not 0.67 <= v / st <= 1.5: return None   # a jump this big is more likely a misread than a correction
         return v
-    if field == "mat":                                        # only the site's own words, and both readers must have given them
-        v = {x.lower(): x for x in MATERIALS}.get(page.lower())
-        return v if v and m.get("checked_by") == "haiku+sonnet" and v.split()[-1].lower() in ev.lower() and v.lower() != str(m.get("stored") or "").lower() else None
-    if field == "mov":
-        canon = {x.lower(): x for x in MOVEMENTS}
-        v = canon.get(page.lower())
-        return v if v and v.lower() in ev.lower() and v.lower() != str(m.get("stored") or "").lower() else None
+    if field in ("mat", "mov"):                               # only the site's own words; material needs both readers
+        v = material_of(page, ev) if field == "mat" else movement_of(page, ev)
+        if field == "mat" and m.get("checked_by") != "haiku+sonnet": return None
+        return v if v and v.lower() != str(m.get("stored") or "").lower() else None
     if field in AUTO_TEXT:
         if not page or len(page) > 40 or page.lower() not in ev.lower(): return None
         return None if page.lower() == str(m.get("stored") or "").lower() else page
@@ -160,7 +200,7 @@ def deliver(props, rows, day, hosts_blocked):
                           json.dumps(r["mismatches"], ensure_ascii=False), r["checked"], r["cost"]) for r in rows], per_call=9)
     have = {x["watch_id"] for x in d1_rest.query("SELECT watch_id FROM ai_proposals WHERE kind='page' AND status='new'")}
     new = [p for p in props if p["id"] not in have]
-    held = {(x["watch_id"], x["field"]) for x in d1_rest.query("SELECT watch_id, field FROM overrides")}   # a person's earlier fix is never overwritten
+    held = d1_rest.held([p["id"] for p in new])   # a person's earlier fix is never overwritten
     applied = []
     for p in new:
         for k, v in (p.get("auto") or {}).items():

@@ -821,3 +821,14 @@ def test_german_clocks_are_not_watches():
     for n in ("UNO LUMEN Wanduhr", "Wanduhr Tempus Walnuss", "Junghans Max Bill Tischuhr Black, Wood or White", "Ausschneidemodell - BOTTA Wanduhren"):
         assert nonwatch.reason({"name": n, "brand": "B"}), n
     assert not nonwatch.reason({"name": "Armbanduhr UNO 24 Automatic", "brand": "BOTTA Design", "size": 44, "mov": "Automatic"})
+
+
+def test_corrigia_straps_and_part_thickness():
+    """23 Dec: a strap maker's straps were listed as watches, and 'excluding crystal' thickness was published."""
+    import nonwatch, drip
+    assert nonwatch.reason({"name": "Winkel12 Dark Blue ohne Kronenschutz", "brand": "Corrigia", "size": 28})
+    assert not nonwatch.reason({"name": "Corrigia05 Fatboy Steel", "brand": "Corrigia", "size": 44, "mov": "Automatic"})
+    for ev in ("10.3mm Thickness (12.1mm including crystal)", "Case thickness (excl. glass) 8.25 mm", "13.7mm case thickness + crystal"):
+        assert drip.part_thickness(ev), ev
+    for ev in ("Case Thickness - 15mm incl. crystal", "Case thickness: 14 millimeters Crystal: acrylic"):
+        assert not drip.part_thickness(ev), ev
