@@ -117,3 +117,21 @@ def test_second_reads_fill_only_agreed_blanks():
     assert g.choose([w], {"a"}, set(), set(), {"x.example": g.HOST_DAY}, 10) == []   # the site's daily visits are used
     ask = lambda *a, **k: [{"i": 0, "verdict": "false_alarm", "confidence": "high"}, {"i": 1, "verdict": "real", "confidence": "high"}]
     assert qi.agreed([(5, {}), (6, {})], ask=ask) == [5]
+
+
+def test_audit_of_published_corrections():
+    import quality_audit as au
+    assert au.flags({"name": "SkyMan Black S683M-04", "wr": 100}) == set()                     # a model number is not a depth rating
+    assert au.flags({"name": "Diver 200m 40mm", "wr": 100, "size": 44}) == {"wr", "size"}
+    assert au.flags({"name": "Agumbe", "size": 44, "l2l": 31}) == {"l2l", "size"}
+    assert au.verdict("wr", 200, {"wr": {"value": "200"}}, {}) == ("right", "200")
+    assert au.verdict("wr", 200, {"wr": {"value": "100"}}, {"wr": {"value": "100 m"}}) == ("wrong", "100")
+    assert au.verdict("wr", 200, {"wr": {"value": "100"}}, {"wr": {"value": "50"}})[0] == "unclear"
+    assert au.verdict("wr", 200, {}, {})[0] == "not_found"
+    ws = [{"id": "a", "url": "u", "name": "x"}, {"id": "b", "url": "u", "name": "y"}, {"id": "c", "url": "u", "name": "Diver 200m"}]
+    fx = [("a", "wr", 100, None), ("b", "wr", 100, 50), ("c", "wr", 100, None)]
+    assert [w["id"] for w, _ in au.queue(ws, fx, set())] == ["c", "b", "a"]                     # flagged, changed, filled
+    assert au.queue(ws, fx, {("c", "wr"), ("b", "wr"), ("a", "wr")}) == []
+    w = {"id": "a", "name": "x", "brand": "y"}
+    ask = lambda model, *a, **k: {"0": {"wr": {"value": "100"}}} if model == "sonnet" else {"0": {"wr": {"value": "200"}}}
+    assert au.audit_batch([(w, "t", {"wr": (200, None)})], ask=ask)[0][2] == "right"
