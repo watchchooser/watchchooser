@@ -832,3 +832,12 @@ def test_corrigia_straps_and_part_thickness():
         assert drip.part_thickness(ev), ev
     for ev in ("Case Thickness - 15mm incl. crystal", "Case thickness: 14 millimeters Crystal: acrylic"):
         assert not drip.part_thickness(ev), ev
+
+
+def test_straps_under_plain_names():
+    import nonwatch
+    for w in ({"brand": "Vulcain", "name": "Brown Calf Skin Leather Alligator-Printed 36MM"}, {"brand": "Auricoste", "name": "SuperNATO Bleu – Boucle acier – 20mm"},
+              {"brand": "Schofield", "name": "Pink Perf", "price": 155}):
+        assert nonwatch.reason(w), w
+    for w in ({"brand": "Schofield", "name": "Daruma San", "price": 635}, {"brand": "Vulcain", "name": "Cricket Classic", "size": 39}):
+        assert not nonwatch.reason(w), w

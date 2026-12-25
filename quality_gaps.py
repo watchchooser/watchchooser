@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 import d1_rest, drip, verify_sample as vs, quality_push as q, quality_cards
 
 BLANKS = ("size", "thick", "lug", "l2l", "mat", "mov", "mov_model", "wr")
-CENTS_PER_PAGE = 2.0      # estimate; the run also stops on what it has really used
+CENTS_PER_PAGE = 0.6      # estimate; the run also stops on what it has really used
 DAY_GAPS, HOST_DAY = 12000, 2000    # database writes a day; page visits a site a day (owner, 24 Dec: as many as needed)
 
 def blanks(w, held):
