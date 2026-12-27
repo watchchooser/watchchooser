@@ -4,7 +4,7 @@
 Barrelhand: https://www.barrelhand.com is not Shopify (needs custom adapter, try --generic)
 Åkerfalk: https://akerfalk.se is not Shopify (needs custom adapter, try --generic)
 
-57 note(s) — these brands WERE scraped
+58 note(s) — these brands WERE scraped
 ==============================================
 A. Lange & Söhne: NOTE skipped on purpose (skip list)
 Aegaon: NOTE kept, but prices are in EUR, not USD (no US storefront served)
@@ -28,7 +28,7 @@ ERROYL: NOTE kept, but prices are in AUD, not USD (no US storefront served)
 Elliot Brown: NOTE kept, but prices are in GBP, not USD (no US storefront served)
 Evolvens: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Fossil: NOTE skipped on purpose (skip list)
-Hegid: NOTE stopped at 404/469 watches (time budget reached)
+Hegid: NOTE stopped at 360/482 watches (time budget reached)
 Invicta: NOTE skipped on purpose (skip list)
 Islander Dive Watches: NOTE skipped on purpose (skip list)
 KOOKOO: NOTE skipped on purpose (skip list)
@@ -38,6 +38,7 @@ Kuruvakka: NOTE kept, but prices are in AUD, not USD (no US storefront served)
 LAPS: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Louis Erard: NOTE kept, but prices are in CHF, not USD (no US storefront served)
 MARC & SONS: NOTE kept, but prices are in EUR, not USD (no US storefront served)
+MAT Watches: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Maven Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Micserah: NOTE kept, but prices are in NGN, not USD (no US storefront served)
 Newmark Watch Co: NOTE kept, but prices are in GBP, not USD (no US storefront served)
@@ -54,9 +55,9 @@ Skagen: NOTE skipped on purpose (skip list)
 Studio Sarpaneva: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Sugess Watches: NOTE skipped on purpose (skip list)
 Ten Eleven Nine: NOTE kept, but prices are in EUR, not USD (no US storefront served)
+Tesse Watches: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Timefactors: NOTE kept, but prices are in GBP, not USD (no US storefront served)
 Treehut: NOTE skipped on purpose (skip list)
-Tsar Bomba: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Venezianico: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Vittorino: NOTE kept, but prices are in BRL, not USD (no US storefront served)
 Yelang Watches: NOTE skipped on purpose (skip list)
@@ -74,9 +75,10 @@ Heimdallr: no products with vendor/title matching {'vendor': 'Heimdallr', 'title
 Rotoris: https://www.rotoris.com is not Shopify (needs custom adapter, try --generic)
 Tactical Frog: no products with vendor/title matching {'vendor': 'Tactical Frog', 'title_has': ['Tactical Frog']} on https://wrwatches.com (check vendor / title_has in brands_extra.json)
 
-45 note(s) — these brands WERE scraped
+49 note(s) — these brands WERE scraped
 ==============================================
 A. Lange & Söhne: NOTE skipped on purpose (skip list)
+Agelocer: NOTE 2 product(s) look like straps, parts or accessories (held for admin review)
 Akrone: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Apple Watch (smartwatch): NOTE skipped on purpose (skip list)
 Arcanaut: NOTE kept, but prices are in EUR, not USD (no US storefront served)
@@ -85,6 +87,7 @@ Atelier Holgur: NOTE kept, but prices are in CHF, not USD (no US storefront serv
 Audemars Piguet: NOTE skipped on purpose (skip list)
 BegHof: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Bermuda Watch Company: NOTE skipped on purpose (skip list)
+Breda: NOTE 2 product(s) look like straps, parts or accessories (held for admin review)
 Coromandel: NOTE kept, but prices are in INR, not USD (no US storefront served)
 DONE: NOTE kept, but prices are in CHF, not USD (no US storefront served)
 Davosa: NOTE kept, but prices are in EUR, not USD (no US storefront served)
@@ -98,18 +101,20 @@ Invicta: NOTE skipped on purpose (skip list)
 Islander Dive Watches: NOTE skipped on purpose (skip list)
 KOOKOO: NOTE skipped on purpose (skip list)
 Knot Watches: NOTE kept, but prices are in JPY, not USD (no US storefront served)
+La Touraine: NOTE 619 product(s) look like straps, parts or accessories (held for admin review)
+La Touraine: NOTE stopped at 630/1348 watches (time budget reached)
 MAEN Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Manime Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Millechron: NOTE kept, but prices are in SGD, not USD (no US storefront served)
 Mondia Swiss: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Mr Jones Watches: NOTE kept, but prices are in GBP, not USD (no US storefront served)
 Méraud Watch Co.: NOTE kept, but prices are in EUR, not USD (no US storefront served)
-Oceaneva: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Olivier Meylan: NOTE kept, but prices are in GBP, not USD (no US storefront served)
 Patek Philippe: NOTE skipped on purpose (skip list)
 Ponctuel: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Revolution Watch Company: NOTE skipped on purpose (skip list)
 Richard Mille: NOTE skipped on purpose (skip list)
+Rogue Watches: NOTE 2 product(s) look like straps, parts or accessories (held for admin review)
 Rogue Watches: NOTE kept, but prices are in AUD, not USD (no US storefront served)
 Rolex: NOTE skipped on purpose (skip list)
 Shaw: NOTE kept, but prices are in INR, not USD (no US storefront served)
@@ -133,7 +138,7 @@ Mr. Eatwell: https://mreatwell.com is not Shopify (needs custom adapter, try --g
 Pierre Paulin: reseller/aggregator, skipped on purpose (sells 2+ other brands: merkur, merkur)
 Solios: https://www.solioswatches.com is not Shopify (needs custom adapter, try --generic)
 
-57 note(s) — these brands WERE scraped
+58 note(s) — these brands WERE scraped
 ==============================================
 3O1 Watches: NOTE kept, but prices are in GBP, not USD (no US storefront served)
 A. Lange & Söhne: NOTE skipped on purpose (skip list)
@@ -149,7 +154,9 @@ BeikandMoll: NOTE kept, but prices are in EGP, not USD (no US storefront served)
 Bermuda Watch Company: NOTE skipped on purpose (skip list)
 Bramier: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Cedric Bellon: NOTE kept, but prices are in CHF, not USD (no US storefront served)
+Corrigia: NOTE 356 product(s) look like straps, parts or accessories (held for admin review)
 Corrigia: NOTE kept, but prices are in EUR, not USD (no US storefront served)
+Corrigia: NOTE stopped at 690/707 watches (time budget reached)
 Doussot Watches: NOTE kept, but prices are in CAD, not USD (no US storefront served)
 Exaequo: NOTE kept, but prices are in CHF, not USD (no US storefront served)
 FUTURE FUNK: NOTE kept, but prices are in JPY, not USD (no US storefront served)
@@ -180,7 +187,6 @@ Raja Watch Co.: NOTE kept, but prices are in PHP, not USD (no US storefront serv
 Revolution Watch Company: NOTE skipped on purpose (skip list)
 Richard Mille: NOTE skipped on purpose (skip list)
 Rolex: NOTE skipped on purpose (skip list)
-Sartory Billard: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Skagen: NOTE skipped on purpose (skip list)
 Solios: NOTE kept, but prices are in CAD, not USD (no US storefront served)
 Statera: NOTE kept, but prices are in BRL, not USD (no US storefront served)
@@ -206,7 +212,7 @@ Eza: https://ezawatches.com is not Shopify (needs custom adapter, try --generic)
 Lobinni: no products with vendor/title matching {'vendor': 'LOBINNI', 'title_has': ['LOBINNI']} on https://chinawatchshop.com (check vendor / title_has in brands_extra.json)
 Terranova Watches: https://www.terranovawatches.com is not Shopify (needs custom adapter, try --generic)
 
-43 note(s) — these brands WERE scraped
+44 note(s) — these brands WERE scraped
 ==============================================
 A. Lange & Söhne: NOTE skipped on purpose (skip list)
 AMIDA: NOTE kept, but prices are in CHF, not USD (no US storefront served)
@@ -232,6 +238,8 @@ Invicta: NOTE skipped on purpose (skip list)
 Islander Dive Watches: NOTE skipped on purpose (skip list)
 Jacob Jensen: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 KOOKOO: NOTE skipped on purpose (skip list)
+Kennett: NOTE 2 product(s) look like straps, parts or accessories (held for admin review)
+Knis: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 M2Z Watches: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Maison Boanton: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Patek Philippe: NOTE skipped on purpose (skip list)
@@ -248,14 +256,13 @@ Skagen: NOTE skipped on purpose (skip list)
 SpaceOne: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 Sugess Watches: NOTE skipped on purpose (skip list)
 Treehut: NOTE skipped on purpose (skip list)
-Vaer Watches: NOTE 1 product(s) look like straps, parts or accessories (held for admin review)
 Velini: NOTE kept, but prices are in AED, not USD (no US storefront served)
 Yelang Watches: NOTE skipped on purpose (skip list)
 
 
 === not watches ===
-3656 products held for admin review (nonwatch.py)
+4826 products held for admin review (nonwatch.py)
 
 === compared with the last scrape ===
-55,877 watches from 1042 brands (last time 55,958 from 1042)
-Hegid: 18 watches, down from 70
+56,895 watches from 1042 brands (last time 55,877 from 1042)
+Ontic Watches: 4 watches, down from 18
