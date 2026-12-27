@@ -162,6 +162,13 @@ def reason(w, price_low=False):
     # Corrigia is a strap maker that also builds its own watches, named Corrigia01, 02 ... (353 listings, mostly straps, 23 Dec)
     if (w.get("brand") or "").lower() == "corrigia" and not re.search(r"corrigia ?\d|u-special", n, re.I):
         return "strap or accessory maker"
+    # straps sold under plain names, seen in the 25 Dec second-read sample
+    brand = (w.get("brand") or "").lower()
+    if (brand == "vulcain" and re.search(r"calf skin leather|calf leather imitation", n, re.I)) or (brand == "auricoste" and re.match(r"super ?nato\b", n, re.I)) \
+            or (brand == "agelocer" and re.match(r"agelocer original .*(watch straps?|leather box)\b", n, re.I)):
+        return "strap or bracelet"
+    if brand == "schofield" and not w.get("size") and (w.get("price") in (89, 155, 168) or re.search(r"saffiano|\bperf$|buffalo|^cashmere$", n, re.I)):
+        return "strap or accessory"
     if re.search(r"/(?:articles?|blogs?|news|journal|guides?)/[^/?#]+", w.get("url") or "", re.I) and not re.search(r"/products?/", w.get("url") or "", re.I):
         return "article or guide page, not a product"      # vanninwatches.com/articles/womens-watch-sizes
     r = _category_reason(w, n, pt, price_low)

@@ -68,7 +68,7 @@ def test_weekly_budget_caps_the_push():
     spent = [("2026-12-23 %02d:00:00" % h, 1200) for h in (1, 7, 13, 19)] + [("2026-12-24 02:00:00", 1200), ("2026-12-24 08:00:00", 1600)]
     assert q.room_at(spent, "2026-12-24 14:00:00") == 1200                  # no weekly cap before the extra reset (owner, 24 Dec): the window still paces
     assert q.room_at(spent, "2026-12-25 14:00:00") == 1400                  # after the reset: a new share
-    assert q.room_at(spent, "2026-12-28 14:00:00") == q.WINDOW_CENTS        # afterwards only the window applies
+    assert q.room_at(spent, "2026-12-28 14:00:00") == 1400 and q.room_at(spent, "2027-01-04 14:00:00") == q.WINDOW_CENTS        # afterwards only the window applies
 
 
 def test_wording_the_publish_rules_accept():
@@ -114,6 +114,31 @@ def test_second_reads_fill_only_agreed_blanks():
     assert "wr" not in g.blanks(w, {("a", "wr")})
     picks = g.choose([w, dict(w, id="b")], {"a"}, set(), set(), {}, 10)
     assert [x[0]["id"] for x in picks] == ["a"]                                   # only pages already read
-    assert g.choose([w], {"a"}, set(), set(), {"x.example": 75}, 10) == []        # the site's daily visits are used
+    assert g.choose([w], {"a"}, set(), set(), {"x.example": g.HOST_DAY}, 10) == []   # the site's daily visits are used
     ask = lambda *a, **k: [{"i": 0, "verdict": "false_alarm", "confidence": "high"}, {"i": 1, "verdict": "real", "confidence": "high"}]
     assert qi.agreed([(5, {}), (6, {})], ask=ask) == [5]
+
+
+def test_audit_of_published_corrections():
+    import quality_audit as au
+    assert au.flags({"name": "SkyMan Black S683M-04", "wr": 100}) == set()                     # a model number is not a depth rating
+    assert au.flags({"name": "Diver 200m 40mm", "wr": 100, "size": 44}) == {"wr", "size"}
+    assert au.flags({"name": "Agumbe", "size": 44, "l2l": 31}) == {"l2l", "size"}
+    assert au.verdict("wr", 200, {"wr": {"value": "200"}}, {}) == ("right", "200")
+    assert au.verdict("wr", 200, {"wr": {"value": "100"}}, {"wr": {"value": "100 m"}}) == ("wrong", "100")
+    assert au.verdict("wr", 200, {"wr": {"value": "100"}}, {"wr": {"value": "50"}})[0] == "unclear"
+    assert au.verdict("wr", 200, {}, {})[0] == "not_found"
+    ws = [{"id": "a", "url": "u", "name": "x"}, {"id": "b", "url": "u", "name": "y"}, {"id": "c", "url": "u", "name": "Diver 200m"}]
+    fx = [("a", "wr", 100, None), ("b", "wr", 100, 50), ("c", "wr", 100, None)]
+    assert [w["id"] for w, _ in au.queue(ws, fx, set())] == ["c", "b", "a"]                     # flagged, changed, filled
+    assert au.queue(ws, fx, {("c", "wr"), ("b", "wr"), ("a", "wr")}) == []
+    w = {"id": "a", "name": "x", "brand": "y"}
+    ask = lambda model, *a, **k: {"0": {"wr": {"value": "100"}}} if model == "sonnet" else {"0": {"wr": {"value": "200"}}}
+    assert au.audit_batch([(w, "t", {"wr": (200, None)})], ask=ask)[0][2] == "right"
+
+
+def test_movement_spellings_are_one_movement():
+    import quality_push as q
+    assert q.same("mov_model", "SW200-1", "Sellita 200-1") and q.same("mov_model", "Sellita SW 200-1", "SW200-1")
+    assert q.same("mov_model", "Miyota 2115", "Miyota Citizen 2115")
+    assert not q.same("mov_model", "SW200-1", "SW300-1")

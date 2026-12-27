@@ -5,7 +5,7 @@ Each run: pick watches (same priority as drip.py), fetch their pages, then
   2. code compares its values with ours (missing values count, so gaps get filled);
   3. pages that differ are read blind a second time by Sonnet; a fix is published only when both give the same value
      and drip.auto_value's guards pass. Everything else becomes a card in /admin/ai. Price is never published by itself.
-A site gets at most --per-day pages a day (counted across runs). When the plan's usage limit is reached the run saves what it
+A site is visited one page at a time, --gap seconds apart, at most --per-run a run (owner, 24 Dec: as many visits as needed). When the plan's usage limit is reached the run saves what it
 has and stops; unread pages are picked again next time. Page text is untrusted: the model has no tools.
 Needs CLAUDE_CODE_OAUTH_TOKEN and CLOUDFLARE_D1_TOKEN.
 """
@@ -69,12 +69,19 @@ def num(v):
     n = re.findall(r"\d+(?:\.\d+)?", str(v or "").replace(",", ""))
     return float(n[0]) if len(n) == 1 else None
 
+def model_code(v):
+    """One spelling for a movement's name: 'Sellita 200-1' is 'SW200-1', 'Miyota Citizen 2115' is 'Miyota 2115' (Citizen owns Miyota)."""
+    v = str(v).lower()
+    v = re.sub(r"\bsellita\s*(?:sw)?[ -]?(?=\d{3})", "sw", v)
+    return re.sub(r"\bcitizen\b", "", v) if "miyota" in v else v
+
 def same(field, a, b, w=None):
     """Do two values of one field agree?"""
     if a in (None, "") or b in (None, ""): return False
     if field in NUMERIC or field == "price":
         x, y = num(a), num(b)
         return x is not None and y is not None and abs(x - y) <= (0.05 if field != "price" else 0.5)
+    if field == "mov_model": a, b = model_code(a), model_code(b)
     x, y = (re.sub(r"[^a-z0-9]", "", str(v).lower()) for v in (a, b))
     return bool(x and y) and (x in y or y in x)
 
@@ -159,10 +166,15 @@ WINDOW_CENTS, CENTS_PER_PAGE, ANCHOR = 1200, 0.47, "2026-12-22 15:20:00"     # A
 # Eric's shares of his weekly limit (22 Dec), as (from, until, cents, cents per 5-hour window), UTC. 1% was about 180-220 cents (72% used 23 Dec 6 am).
 # 24 Dec 2:21 am PT he was at 92% with 6,542 cents spent since the first phase began: at most $1.68 of list price per 1%, so both caps came down.
 # 24 Dec 3 am PT: "don't slow down, I will reset early if I have to" -> no weekly cap before that reset; only the 5-hour window paces it.
+# 24 Dec 7:51 pm: up to 90% of each week until 3 Jan, everything finished by then (weeks reset Sunday 18:00 UTC).
 # He reset on 24 Dec 11:15 am PT (19:15 UTC); 9% used at 7:13 pm with 1,850 cents logged: second phase starts at the reset, 85% target.
 #   to 24 Dec 11:30 pm PT: up to 45% more; then he uses his extra reset: 85% of it by Sunday 27 Dec 9:45 am PT.
+# 25 Dec 8:29 am PT: 27% used (about 3 points elsewhere) with 5,394 cents spent since the reset, about 225 cents per 1% -> 17,500 a week stays under 90%.
+# 26 Dec 5:38 pm PT: 68% used with 13,573 cents spent since the reset, about 210 a percent -> 16,800 this week, 16,500 next.
+# 26 Dec 5:39 pm PT: "you can use another 25% by Sunday at 10am" (from 68%) -> 18,300 this week, 2,000 per 5-hour window.
 PHASES = (("2026-12-23 00:30:00", "2026-12-24 19:15:00", 20000, 1200),
-          ("2026-12-24 19:15:00", "2026-12-27 17:45:00", 15000, 1400))
+          ("2026-12-24 19:15:00", "2026-12-27 18:00:00", 18300, 2000),
+          ("2026-12-27 18:00:00", "2027-01-03 18:00:00", 16500, 1400))
 DAY_PAGES = 14000   # D1's free plan allows 100,000 row writes a day (UTC); measured 24 Dec: about 5 a page, card fixes included
 AFTER_N = 300      # watches per run once the pushes are over
 
@@ -190,8 +202,8 @@ def room_at(rows, now):
     return WINDOW_CENTS - spent
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=1500); ap.add_argument("--per-run", type=int, default=15)
-    ap.add_argument("--per-day", type=int, default=75); ap.add_argument("--gap", type=float, default=20.0); ap.add_argument("--fetch-minutes", type=int, default=60)
+    ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=1500); ap.add_argument("--per-run", type=int, default=150)
+    ap.add_argument("--per-day", type=int, default=2000); ap.add_argument("--gap", type=float, default=15.0); ap.add_argument("--fetch-minutes", type=int, default=60)
     ap.add_argument("--day", default=datetime.date.today().isoformat())
     a = ap.parse_args(argv)
     if datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S") >= PHASES[-1][1]: a.n = min(a.n, AFTER_N)
@@ -206,6 +218,7 @@ def main(argv=None):
     except LimitReached as e: return print("plan limit reached, waiting:", e)
     done = {r["watch_id"] for r in d1_rest.query("SELECT DISTINCT watch_id FROM verify_results WHERE checked=1 AND day >= date(?, ?)", [a.day, f"-{drip.SKIP_DAYS} day"])}
     done |= {r["watch_id"] for r in d1_rest.query("SELECT DISTINCT watch_id FROM ai_proposals WHERE kind='page'")}
+    done |= {r["watch_id"] for r in d1_rest.query("SELECT watch_id FROM verify_results WHERE checked=0 GROUP BY watch_id HAVING COUNT(*) >= 2")}   # unreadable twice: stop revisiting
     blocked = {r["host"] for r in d1_rest.query("SELECT host FROM drip_hosts WHERE blocked_until > ?", [a.day])}
     today = collections.Counter(drip.host(r["url"] or "") for r in d1_rest.query("SELECT url FROM verify_results WHERE day = ?", [a.day]))
     prio = drip.priority_ids(d1_rest.query("SELECT watch_id, kind, payload FROM ai_proposals WHERE kind IN ('scan','issue','held')"))
