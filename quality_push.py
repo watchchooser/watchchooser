@@ -196,10 +196,14 @@ def room():
     rows = [(r["at"], json.loads(r["usage"]).get("list_price_usd_cents", 0)) for r in d1_rest.query("SELECT at, usage FROM push_usage ORDER BY at")]
     return room_at(rows, datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S"))
 
+RESERVE = ("2026-12-28 05:00:00", "2026-12-28 08:00:00", 700)   # kept free so the Opus reading can start at midnight PT (owner, 27 Dec)
+
 def room_at(rows, now):
     spent = window_spent(rows, now)
     for start, until, budget, per_window in PHASES:
-        if start <= now < until: return min(per_window - spent, budget - sum(c for at, c in rows if at >= start))
+        if start <= now < until:
+            held_back = RESERVE[2] if RESERVE[0] <= now < RESERVE[1] else 0
+            return min(per_window - spent - held_back, budget - sum(c for at, c in rows if at >= start))
     return WINDOW_CENTS - spent
 
 def main(argv=None):
