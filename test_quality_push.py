@@ -150,3 +150,40 @@ def test_opus_picks_only_unsettled_unread_cards():
     agreed = {"url": "https://a.example/2", "mismatches": {"wr": {"stored": "50", "page": "100", "confirmed": True}}}
     cards = [("a", open_, 1), ("b", agreed, 2), ("c", dict(open_, opus_read=True), 3), ("d", dict(open_, third_read=True), 4)]
     assert [w["id"] for w, _ in o.pick(cards, set(), 10, 100)] == ["a", "d"]
+
+
+def test_new_case_materials_need_their_strict_wording():
+    import drip
+    ok = {("Sterling Silver", "Case: Sterling Silver"): "Silver", ("18K ethical rose gold", "Metal 18K ethical rose gold"): "Gold",
+          ("Aluminium", "Case material: aluminium"): "Aluminium", ("Bamboo wood", "Case: bamboo wood"): "Wood",
+          ("Bio-based resin", "Case: bio-based resin"): "Resin"}
+    for (page, ev), want in ok.items(): assert drip.material_of(page, ev) == want, page
+    for page, ev in (("Rose Gold", "Case: Rose Gold"), ("Silver", "Case colour: silver"), ("Stainless steel, rose gold tone", "steel rose gold tone case"),
+                     ("Acrylic", "Acrylic crystal"), ("Wood", "Wood dial"), ("18K gold plated", "18K gold plated case"), ("Aluminium", "Aluminium bezel")):
+        assert drip.material_of(page, ev) is None, page
+
+
+def test_looser_movement_thickness_and_unit_rules():
+    import drip
+    f = lambda field, page, ev, stored=None, **k: drip.auto_value({"name": "X"}, field, dict({"confirmed": True, "page": page, "evidence": ev, "stored": stored}, **k))
+    assert f("mov_model", "Miyota 9132", "Calibre name: Miyota cal. 9132") == "Miyota 9132"
+    assert f("mov_model", "Miyota 9132", "Calibre 9132") is None and f("mov_model", "ARF22", "18th in-house movement") is None
+    assert f("thick", "11.3", "11.3mm thickness (9.05mm excluding crystals)", 9.05) == 11.3
+    assert f("thick", "12.3", "Height: 12.3mm excl. crystal (16mm incl crystal)") is None
+    assert f("thick", "11", "Approximately 28x28x11mm (excluding lugs and crown)") == 11.0
+    assert f("thick", "10.7", "10.7mm case thickness + 1.45mm dome crystal") is None
+    assert f("thick", "12", "Watchcase Thickness: 1.2cm approx.") == 12.0
+    assert f("wr", "201", "WATER RESISTANCE 660 ft") == 200.0 and f("wr", "201", "WATER RESISTANCE 660 ft", 200) is None
+    assert f("wr", "15", "Water resistance 1.5 BAR", 50) == 15.0
+    assert f("l2l", "48.00", "lug to lug 48 .00 mm") == 48.0
+
+
+def test_big_change_needs_opus_to_agree():
+    import quality_opus as o
+    m = {"confirmed": True, "page": "46.00", "evidence": "Size 46.00 mm", "stored": 25.6}
+    p = {"name": "Carlos", "url": "https://a.example/1", "mismatches": {"size": m}, "opus_read": True}
+    assert [w["id"] for w, _ in o.pick([("a", p, 1)], set(), 10, 100)] == ["a"]
+    fixes, out = o.check_jumps("a", p, {"size": {"value": "46"}}, set())
+    assert fixes == [("a", "size", 46.0, 25.6)]
+    fixes, out = o.check_jumps("a", p, {"size": {"value": "25.6"}}, set())
+    assert not fixes and not o.pick([("a", out, 1)], set(), 10, 100)
