@@ -142,3 +142,11 @@ def test_movement_spellings_are_one_movement():
     assert q.same("mov_model", "SW200-1", "Sellita 200-1") and q.same("mov_model", "Sellita SW 200-1", "SW200-1")
     assert q.same("mov_model", "Miyota 2115", "Miyota Citizen 2115")
     assert not q.same("mov_model", "SW200-1", "SW300-1")
+
+
+def test_opus_picks_only_unsettled_unread_cards():
+    import quality_opus as o
+    open_ = {"url": "https://a.example/1", "mismatches": {"wr": {"stored": "50", "page": "100", "confirmed": False}}}
+    agreed = {"url": "https://a.example/2", "mismatches": {"wr": {"stored": "50", "page": "100", "confirmed": True}}}
+    cards = [("a", open_, 1), ("b", agreed, 2), ("c", dict(open_, opus_read=True), 3), ("d", dict(open_, third_read=True), 4)]
+    assert [w["id"] for w, _ in o.pick(cards, set(), 10, 100)] == ["a", "d"]
