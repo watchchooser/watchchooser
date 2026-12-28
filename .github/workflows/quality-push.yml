@@ -50,7 +50,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
         run: |
-          if [ $((10#$(date -u +%H) % 6)) != 1 ]; then echo "cards are settled every sixth hour"; exit 0; fi
+          if [ "${{ github.event_name }}" != "push" ] && [ $((10#$(date -u +%H) % 6)) != 1 ]; then echo "cards are settled every sixth hour"; exit 0; fi
           python3 settle_cards.py
           python3 quality_cards.py --n 600
       - name: Opus reading of cards the other readings did not settle

@@ -105,7 +105,7 @@ def check_host(h, items, key, money, fetch=read_page, ask=vs.ask, robots=None, g
 
 NUM_RANGE = {"size": (20, 65), "thick": (3, 25), "lug": (8, 32), "l2l": (30, 70), "wr": (10, 1000)}
 AUTO_TEXT = ("mov_model",)
-MATERIALS = ("Stainless steel", "Titanium", "Ceramic", "Bronze", "Carbon", "Brass")   # the site's own material values
+MATERIALS = ("Stainless steel", "Titanium", "Ceramic", "Bronze", "Carbon", "Brass", "Gold", "Silver", "Aluminium", "Wood", "Resin")   # the site's own material values
 MOVEMENTS = ("Automatic", "Manual", "Quartz", "Solar", "Kinetic", "Spring Drive")
 def _nums(t): return re.findall(r"\d+(?:[.,]\d+)?", str(t or ""))
 
@@ -117,25 +117,59 @@ def buckle_only(ev):
     return bool(re.search(r"(?:buckle|clasp|boucle)[^\d]{0,40}\d{2}(?:[.,]\d+)? ?mm", ev)) and not re.search(
         r"lug|entrecorne|anstoss|between|tapering|width|(?:band|strap|bracelet) ?:? ?\d{2}(?:[.,]\d+)? ?mm", ev)
 
-def part_thickness(ev):
-    """True when a quoted thickness leaves out the crystal, or gives two figures with and without it: the site shows the total."""
+def part_thickness(ev, value=None):
+    """True when a quoted thickness leaves out the crystal, or gives two figures with and without it: the site shows the total.
+    With the value being published: the largest of two or more thickness figures is the total, and leaving out only lugs or crown is fine."""
     ev = str(ev or "")
-    return bool(_NOT_TOTAL.search(ev)) or (bool(re.search(r"crystal|glass|glas|verre", ev, re.I)) and len(set(re.findall(r"(\d+(?:[.,]\d+)?)\s?mm", ev))) > 1)
+    figs = {float(x.replace(",", ".")) for x in re.findall(r"(\d+(?:[.,]\d+)?)\s?mm", ev)}
+    figs = {x for x in figs if x <= 25}
+    if re.search(r"\+\s*\d+(?:[.,]\d+)?\s?mm[^.;]{0,20}(?:crystal|glass)", ev, re.I): return True   # "10.7mm case + 1.45mm crystal"
+    if value is not None and len(figs) > 1 and value == max(figs): return False
+    glass = bool(re.search(r"crystal|glass|glas|verre", ev, re.I))
+    if value is not None and not glass and re.search(r"(?:excl\w*|without|w/o|not includ\w*)\s+(?:the\s+)?(?:lugs?|crown)\b", ev, re.I): return False
+    return bool(_NOT_TOTAL.search(ev)) or (glass and len(figs) > 1)
 
 _MAT = {"Stainless steel": r"stainless|316\s?l|904\s?l|\bsteel\b|\bacier\b|edelstahl|acciaio|\bacero\b|ステンレス",
         "Titanium": r"titanium|\btitane\b|\btitan\b|titanio|チタン", "Ceramic": r"ceramic|c[ée]ramique|keramik|cerakote",
         "Bronze": r"bronze|bronzo|cusn", "Carbon": r"carbon|carbone", "Brass": r"\bbrass\b|messing|laiton"}
-_OTHER_MAT = r"gold|silver|platinum|alumin|plastic|resin|polymer|tungsten|damas|sapphire|wood|alloy|zinc"
+# The five materials added 28 Dec (owner). The loose word says a material is being talked about; only the strict form names the case.
+_STRICT = {"Gold": r"(?<![\w.])(?:9|10|14|18|22|24)\s?(?:k|kt|ct|carats?|karat)\b[^.;,]{0,25}\b(?:gold|or|oro)\b|\bsolid\s+(?:(?:yellow|rose|white|red|pink)\s+)?gold\b|\bgold\s+(?:9|10|14|18|22)\s?(?:k|kt|ct)\b|\b(?:750|585)\s+(?:yellow|rose|white|red)\s+gold\b|\bor (?:rose|jaune|gris|blanc) (?:18|14) ?(?:k|carats)\b",
+           "Silver": r"sterling|\b925\b|solid silver|silver\s?9\d\d|argent massif|\bargent 9\d\d",
+           "Aluminium": r"alumin", "Wood": r"\bwood(?:en)?\b|bamboo|sandalwood|\bbois\b|\bholz\b",
+           "Resin": r"\bresin\b|\br[ée]sine\b|\bplastic\b|polymer|polycarbonate|\btr-?90\b"}
+_LOOSE = {"Gold": r"gold|\bor (?:rose|jaune)\b", "Silver": r"silver|\bargent\b"}
+_MAT.update(_STRICT)
+_OTHER_MAT = r"platinum|tungsten|damas|sapphire|alloy|zinc"
+_NOT_NEW = r"dial|crystal|glass|hands?\b|ind(?:ex|ices)|rotor|insert|tone|colou?r|pvd|finish|coat|\bip\b"   # words that make a new material something other than the case
 _NOT_CASE = r"case ?back|caseback|bezel|strap|bracelet|\bband\b|buckle|clasp|crown|lunette|fond"
 _MOV = {"Automatic": r"automati[ck]|automatique|self[- ]?wind|自動巻", "Manual": r"manual|hand[- ]?w(?:ou)?nd|handaufzug|remontage manuel|手巻",
         "Quartz": r"quartz|quarz|クオーツ|クォーツ", "Solar": r"solar|solaire|eco-?drive", "Kinetic": r"kinetic", "Spring Drive": r"spring ?drive"}
 
 def material_of(page, ev):
     """The one site material a case description names, or None when it names two, another material, or some other part."""
-    t = f"{page} {ev}".lower()
-    found = [k for k, p in _MAT.items() if re.search(p, str(page).lower())]
-    if len(found) != 1 or re.search(_NOT_CASE + "|plat(?:ed|ing)", t) or re.search(_OTHER_MAT, str(page).lower()): return None
-    return found[0] if re.search(_MAT[found[0]], str(ev).lower()) else None
+    t, p = f"{page} {ev}".lower(), str(page).lower()
+    found = [k for k, rx in _MAT.items() if re.search(rx, p)]
+    if len(found) != 1 or re.search(_NOT_CASE + "|plat(?:ed|ing)", t) or re.search(_OTHER_MAT, p): return None
+    v = found[0]
+    if any(k != v and re.search(rx, p) for k, rx in _LOOSE.items()): return None          # "steel, rose gold tone"
+    if v in _STRICT and re.search(_NOT_NEW, t): return None
+    return v if re.search(_MAT[v], str(ev).lower()) else None
+
+def model_in_quote(page, ev):
+    """A movement's name whose every word is in the quote, in any order ("Miyota 9132" in "Miyota cal. 9132")."""
+    words = lambda t: re.findall(r"[a-z0-9]+", str(t).lower())
+    want = [x for x in words(page) if x not in ("cal", "calibre", "caliber", "movement")]
+    have = set(words(ev))
+    return any(re.search(r"\d", x) for x in want) and all(x in have for x in want)
+
+def feet_to_metres(page, ev):
+    """A depth the reader converted from feet: the round figure in metres, or None."""
+    v = metres_of(page)
+    if v is None: return None
+    for x in re.findall(r"(\d[\d,]*)\s?(?:ft|feet)\b", str(ev).lower()):
+        m = float(x.replace(",", "")) * 0.3048
+        if abs(m - v) <= max(2, v * 0.02): return float(round(m / 10) * 10)
+    return None
 
 def movement_of(page, ev):
     found = {k for k, p in _MOV.items() if re.search(p, str(page).lower())}
@@ -152,36 +186,49 @@ def metres_of(page):
     if not got and re.fullmatch(r"\s*\d+(?:\.\d+)?\s*", t): got = {float(t)}
     return got.pop() if len(got) == 1 else None
 
+def jump_held(w, field, m):
+    """True when only the size-of-change rule holds back an agreed value: Opus can then be asked."""
+    return (field in NUM_RANGE and field != "wr" and not m.get("opus_ok") and not m.get("jump_checked")
+            and auto_value(w, field, m) is None and auto_value(w, field, dict(m, opus_ok=True)) is not None)
+
 def auto_value(w, field, m):
     """The value to publish by itself, or None: both models agreed (or Haiku alone for fields Sonnet is not asked about), the page value is
     a single sane value, the quoted evidence contains it, and a size never contradicts the size printed in the watch's own title."""
     if not m.get("confirmed") or field == "price": return None
     page, ev = str(m.get("page") or "").strip(), str(m.get("evidence") or "")
-    if field == "thick" and part_thickness(ev): return None
+    if field == "thick":
+        ns = _nums(page)
+        if part_thickness(ev, float(ns[0].replace(",", ".")) if len(ns) == 1 else None): return None
     if field == "lug" and buckle_only(ev): return None
     if field == "wr":
         v = metres_of(page)
         if v is None or not NUM_RANGE["wr"][0] <= v <= NUM_RANGE["wr"][1]: return None
-        said = {float(x.replace(",", "")) for x in re.findall(r"\d[\d,]*", ev) if x.replace(",", "")}
-        return v if v in said or v / 10 in said else None
+        said = {float(x.replace(",", "")) for x in re.findall(r"\d[\d,]*(?:\.\d+)?", ev) if x.replace(",", "")}
+        if v in said or round(v / 10, 2) in said: return v
+        ft = feet_to_metres(page, ev)
+        try: same_as_ours = ft is not None and float(m.get("stored")) == ft
+        except (TypeError, ValueError): same_as_ours = False
+        return None if same_as_ours else ft
     if field in NUM_RANGE:
         ns = _nums(page)
         if len(ns) != 1: return None
         v = float(ns[0].replace(",", ".")); lo, hi = NUM_RANGE[field]
-        if not lo <= v <= hi or ns[0] not in ev.replace(",", "."): return None
+        said = re.sub(r"(\d) \.(\d)", r"\1.\2", ev.replace(",", "."))                    # "48 .00 mm"
+        in_cm = field == "thick" and re.search(rf"(?<![\d.]){v / 10:g}\s?cm\b", said)
+        if not lo <= v <= hi or not (ns[0].replace(",", ".") in said or in_cm): return None
         if field == "size":
             named = {float(x.replace(",", ".")) for x in re.findall(r"(\d{2}(?:[.,]\d)?)\s?mm", w.get("name") or "", re.I)}
             if named and v not in named: return None          # title size wins
         try: st = float(m.get("stored"))
         except (TypeError, ValueError): st = None
-        if field != "wr" and st and not 0.67 <= v / st <= 1.5: return None   # a jump this big is more likely a misread than a correction
+        if field != "wr" and st and not 0.67 <= v / st <= 1.5 and not m.get("opus_ok"): return None   # a jump this big needs an Opus reading that agrees
         return v
     if field in ("mat", "mov"):                               # only the site's own words; material needs both readers
         v = material_of(page, ev) if field == "mat" else movement_of(page, ev)
         if field == "mat" and m.get("checked_by") != "haiku+sonnet": return None
         return v if v and v.lower() != str(m.get("stored") or "").lower() else None
     if field in AUTO_TEXT:
-        if not page or len(page) > 40 or page.lower() not in ev.lower(): return None
+        if not page or len(page) > 40 or not (page.lower() in ev.lower() or field == "mov_model" and model_in_quote(page, ev)): return None
         return None if page.lower() == str(m.get("stored") or "").lower() else page
     return None
 
