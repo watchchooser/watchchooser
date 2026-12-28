@@ -60,6 +60,7 @@ jobs:
           CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
         run: |
           if [ "$(date -u +%Y%m%d%H)" -ge 2027010318 ]; then echo "push over"; exit 0; fi
+          if [ "$(date -u +%Y%m%d%H)" -lt 2026122808 ]; then echo "Opus reading starts at midnight Pacific, 28 Dec (owner)"; exit 0; fi
           python3 quality_opus.py --n 400
       - name: Test published corrections (second and third reading; wrong ones are removed)
         id: audit
