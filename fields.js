@@ -214,7 +214,7 @@ async function applyOverrides(watches) {
    else delete w[k];
    if (ov.state === "na") w.na.push(k);
    w.src = w.src || {};
-   if (ov.state === "value") w.src[k] = "community"; else delete w.src[k];
+   if (ov.state === "value" && ov.c) w.src[k] = "community"; else delete w.src[k];   // c: a visitor sent it; our own checks leave no mark
   }
  }
 }

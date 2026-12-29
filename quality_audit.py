@@ -100,7 +100,8 @@ def main(argv=None):
     if left < 100: return print(f"this window's share is used ({left:.0f} cents left); waiting")
     d1_rest.query("CREATE TABLE IF NOT EXISTS audit_results (watch_id TEXT NOT NULL, field TEXT NOT NULL, verdict TEXT NOT NULL, value TEXT, found TEXT, "
                   "at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (watch_id, field)) WITHOUT ROWID")
-    today = d1_rest.query("SELECT COUNT(DISTINCT watch_id) n FROM audit_results WHERE date(at)=date('now')")[0]["n"]
+    d1_rest.query("CREATE INDEX IF NOT EXISTS audit_at ON audit_results (at, watch_id)")    # without it, counting today read the whole table
+    today = d1_rest.query("SELECT COUNT(DISTINCT watch_id) n FROM audit_results WHERE at>=date('now')")[0]["n"]
     a.n = min(a.n, int(left / CENTS_PER_PAGE), DAY_WATCHES - today)
     if a.n < 50: return print("today's testing allowance is used; waiting")
     fixes = [(r["watch_id"], r["field"], json.loads(r["value"]), None if r["base_value"] is None else json.loads(r["base_value"]))

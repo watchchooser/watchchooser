@@ -656,6 +656,8 @@ def to_record(brand, base, p, currency=None, page_html=None, country=None, page_
 SITE_ORIGIN = "https://watchchooser.com/"   # what a visitor's browser sends as Referer when it loads a photo
 THUMB_PX = 400                               # thumbnails fit inside a 400x400 box
 _HOTLINK, _HOTLINK_LOCK = {}, threading.Lock()
+# these answer a hotlinked photo with a normal-looking "no hotlinking" picture, so the check below can't tell
+HOTLINK_BLOCKED = {"alexander-shorokhoff.com"}
 
 def hotlinkable(url):
     """Can a visitor's browser on our site show this photo straight from the brand's server?
@@ -663,6 +665,7 @@ def hotlinkable(url):
     same-origin policy) get a thumbnail saved in the repo instead."""
     u = urlparse(url)
     if u.scheme != "https": return False                      # an https page won't show http photos
+    if u.netloc.lower().removeprefix("www.") in HOTLINK_BLOCKED: return False
     host = u.netloc.lower()
     with _HOTLINK_LOCK:
         if host in _HOTLINK: return _HOTLINK[host]
@@ -686,7 +689,9 @@ def save_thumb(url, outdir):
     fn = hashlib.sha1(url.encode()).hexdigest()[:12] + ".webp"
     path = pathlib.Path(outdir) / fn
     if not path.exists():
-        im = Image.open(BytesIO(get(url, delay=IMG_DELAY).content)); im.load()
+        u = urlparse(url)
+        own = {"headers": {"Referer": f"{u.scheme}://{u.netloc}/"}} if u.netloc.lower().removeprefix("www.") in HOTLINK_BLOCKED else {}
+        im = Image.open(BytesIO(get(url, delay=IMG_DELAY, **own).content)); im.load()
         im.thumbnail((THUMB_PX, THUMB_PX))
         im.convert("RGBA" if "A" in im.getbands() else "RGB").save(path, "WEBP", quality=70, method=6)
     return f"images/{fn}"

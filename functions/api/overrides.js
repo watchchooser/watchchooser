@@ -9,12 +9,12 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (hit) return hit;
   if (!env.DB) return json({ overrides: {}, listings: { published: [], removed: [] }, images: [] });
   const [{ results }, l, im, pub] = await Promise.all([
-    env.DB.prepare("SELECT watch_id, field, state, value, base_value FROM overrides").all(),
+    env.DB.prepare("SELECT watch_id, field, state, value, base_value, submission_id FROM overrides").all(),
     env.DB.prepare("SELECT watch_id, decision, record FROM listing_reviews").all().catch(() => ({ results: [] })),
     env.DB.prepare("SELECT watch_id, variant, url FROM image_links").all().catch(() => ({ results: [] })),
     env.DB.prepare("SELECT requested_at FROM pictures_publish WHERE id = 1").first().catch(() => null)]);   // pictures the admin added (/admin/pictures)
   const out = {};
-  for (const r of results) (out[r.watch_id] ||= {})[r.field] = { state: r.state, value: r.value == null ? null : JSON.parse(r.value), ...(r.base_value == null ? {} : { base: JSON.parse(r.base_value) }) };
+  for (const r of results) (out[r.watch_id] ||= {})[r.field] = { state: r.state, value: r.value == null ? null : JSON.parse(r.value), ...(r.base_value == null ? {} : { base: JSON.parse(r.base_value) }), ...(r.submission_id == null ? {} : { c: 1 }) };
   const listings = { published: [], removed: [] };
   for (const r of l.results) {
     if (r.decision === "removed") listings.removed.push(r.watch_id);
