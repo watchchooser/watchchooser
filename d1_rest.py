@@ -19,7 +19,10 @@ def held(ids):
     ids, out = sorted({i for i in ids if i}), set()
     for i in range(0, len(ids), 90):
         part = ids[i:i + 90]
-        out |= {(x["watch_id"], x["field"]) for x in query(f"SELECT watch_id, field FROM overrides WHERE watch_id IN ({','.join('?' * len(part))})", part)}
+        marks = ",".join("?" * len(part))
+        out |= {(x["watch_id"], x["field"]) for x in query(f"SELECT watch_id, field FROM overrides WHERE watch_id IN ({marks})", part)}
+        # a value testing removed as wrong stays out, or a later step publishes it again
+        out |= {(x["watch_id"], x["field"]) for x in query(f"SELECT watch_id, field FROM audit_results WHERE verdict='wrong' AND watch_id IN ({marks})", part)}
     return out
 
 def insert_rows(table, cols, rows, per_call=10):

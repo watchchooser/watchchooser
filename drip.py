@@ -136,7 +136,7 @@ _MAT = {"Stainless steel": r"stainless|316\s?l|904\s?l|\bsteel\b|\bacier\b|edels
 _STRICT = {"Gold": r"(?<![\w.])(?:9|10|14|18|22|24)\s?(?:k|kt|ct|carats?|karat)\b[^.;,]{0,25}\b(?:gold|or|oro)\b|\bsolid\s+(?:(?:yellow|rose|white|red|pink)\s+)?gold\b|\bgold\s+(?:9|10|14|18|22)\s?(?:k|kt|ct)\b|\b(?:750|585)\s+(?:yellow|rose|white|red)\s+gold\b|\bor (?:rose|jaune|gris|blanc) (?:18|14) ?(?:k|carats)\b",
            "Silver": r"sterling|\b925\b|solid silver|silver\s?9\d\d|argent massif|\bargent 9\d\d",
            "Aluminium": r"alumin", "Wood": r"\bwood(?:en)?\b|bamboo|sandalwood|\bbois\b|\bholz\b",
-           "Resin": r"\bresin\b|\br[ée]sine\b|\bplastic\b|polymer|polycarbonate|\btr-?90\b"}
+           "Resin": r"\bresin\b|\br[ée]sine\b|\bplastic\b|polymer|polycarbonate|\btr-?90\b|tide ocean material"}
 _LOOSE = {"Gold": r"gold|\bor (?:rose|jaune)\b", "Silver": r"silver|\bargent\b"}
 _MAT.update(_STRICT)
 _OTHER_MAT = r"platinum|tungsten|damas|sapphire|alloy|zinc"
