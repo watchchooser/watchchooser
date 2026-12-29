@@ -1073,7 +1073,7 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
     (dist / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)           # IndexNow: proves we own the site (OpenSEO submits changed URLs)
     (dist / "ads.txt").write_text(ADS_TXT)                            # AdSense: authorises Google to sell ads on the site (publisher id from the AdSense account)
     blog_templates(dist)
-    (dist / "_headers").write_text("/admin*\n  X-Robots-Tag: noindex\n/_wdata/*\n  X-Robots-Tag: noindex\n/_tpl/*\n  X-Robots-Tag: noindex\n/api/*\n  X-Robots-Tag: noindex\n/watch*\n  X-Robots-Tag: noindex\n/compare*\n  X-Robots-Tag: noindex\n"
+    (dist / "_headers").write_text("/admin*\n  X-Robots-Tag: noindex\n/_wdata/*\n  X-Robots-Tag: noindex\n/_tpl/*\n  X-Robots-Tag: noindex\n/api/*\n  X-Robots-Tag: noindex\n/watch*\n  X-Robots-Tag: noindex\n/overrides-base.json\n  X-Robots-Tag: noindex\n/compare*\n  X-Robots-Tag: noindex\n"
                                    "/site.css\n  Cache-Control: public, max-age=86400\n/theme.css\n  Cache-Control: public, max-age=300\n/fields.js\n  Cache-Control: public, max-age=300\n/watch-page.js\n  Cache-Control: public, max-age=300\n/analytics.js\n  Cache-Control: public, max-age=300\n")
     if os.environ.get("SITE_PUBLIC") == "1" and not SITE_LOCKED:
         # once the preview login is gone, only admin + API (and on-request watch pages) need the Functions middleware; static pages are served

@@ -114,7 +114,11 @@ jobs:
         run: |
           python3 -c "import json; assert 'at' in json.load(open('/tmp/o.json'))" 2>/dev/null \
             || curl -fsS --max-time 30 https://watchchooser.com/overrides-base.json -o /tmp/o.json   # database not answering: keep the last copy
-          python3 -c "import json; assert 'at' in json.load(open('/tmp/o.json'))" && cp /tmp/o.json dist/overrides-base.json
+          python3 -c "import json; assert 'at' in json.load(open('/tmp/o.json'))" && python3 -c "
+          import json; o = json.load(open('/tmp/o.json'))
+          for f in o['overrides'].values():
+              for v in f.values(): v.pop('base', None)     # the earlier scraped value: pages don't use it
+          json.dump(o, open('dist/overrides-base.json', 'w'), separators=(',', ':'))"
       - name: Publish to Cloudflare Pages
         if: env.CF_TOKEN != ''
         uses: cloudflare/wrangler-action@v3
