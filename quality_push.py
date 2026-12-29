@@ -81,7 +81,15 @@ def same(field, a, b, w=None):
     if field in NUMERIC or field == "price":
         x, y = num(a), num(b)
         return x is not None and y is not None and abs(x - y) <= (0.05 if field != "price" else 0.5)
-    if field == "mov_model": a, b = model_code(a), model_code(b)
+    if field == "mov_model":
+        a, b = model_code(a), model_code(b)
+        # "Miyota Cal.9039" is "Miyota 9039": the same words, with or without "cal." and in any order
+        p, r = ({t for t in re.findall(r"[a-z0-9]+", v) if t not in ("cal", "calibre", "caliber", "movement")} for v in (a, b))
+        small = p if len(p) <= len(r) else r
+        if small and small <= (p | r) and small <= p and small <= r and any(re.search(r"\d", t) for t in small): return True
+    if field == "mat":          # our category against the page's wording: "Resin" is "Recycled Plastic"
+        for name, text in ((a, b), (b, a)):
+            if name in drip._STRICT and re.search(drip._STRICT[name], str(text).lower()): return True
     x, y = (re.sub(r"[^a-z0-9]", "", str(v).lower()) for v in (a, b))
     return bool(x and y) and (x in y or y in x)
 
