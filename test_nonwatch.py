@@ -158,3 +158,10 @@ def test_popular_search_links_are_not_specs():
             '<li><a>Taschenuhr</a></li></ul></div><p>Japanisches Miyota Uhrwerk, <a>Batterie</a> inklusive</p>')
     text = scraper.spec_text(page)
     assert "Automatik" not in text and "Miyota" in text
+
+
+def test_a_battery_in_the_description_beats_automatic_found_elsewhere():
+    import scraper
+    product = {"title": "Chronograph Barista", "body_html": "<li>Uhr wird inklusive Batterie geliefert</li>", "variants": []}
+    page = "<div><p>Gamskar Automatic watch you may like</p></div>"
+    assert scraper.to_record("Waidzeit", "https://x.example", dict(product, handle="a"), page_html=page)["mov"] is None

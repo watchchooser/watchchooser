@@ -645,6 +645,11 @@ def to_record(brand, base, p, currency=None, page_html=None, country=None, page_
         specs, source = merge_specs(parse_specs(spec_text(page_html), title), body), "page"
         if page_html_en:                                # the same page in English: its values win, the native page fills gaps
             specs = merge_specs(parse_specs(spec_text(page_html_en), title), specs)
+    # a description that says the watch comes with a battery, and never "automat...", outweighs "Automatic" found
+    # elsewhere on the page (recommended products, filter labels)
+    own = title + " " + text_of(p.get("body_html") or "")
+    if specs.get("mov") == "Automatic" and re.search(r"\bbatter(?:y|ie)\b", own, re.I) and not re.search(r"automat|self[- ]?winding", own, re.I):
+        specs["mov"] = None
     if specs.get("size") is None:                       # nothing labelled: one size stated in the description or the page summary
         meta = re.search(r'<meta[^>]+(?:name|property)="(?:og:)?description"[^>]+content="([^"]{10,600})"', page_html or "", re.I)
         specs["size"] = free_size(title) or free_size((p.get("body_html") or "") + "\n" + (html.unescape(meta.group(1)) if meta else ""))
