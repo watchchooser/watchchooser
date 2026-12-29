@@ -3,13 +3,15 @@
 ==============================================
 
 
-0 note(s) — these brands WERE scraped
+3 note(s) — these brands WERE scraped
 ==============================================
-
+Waidzeit: NOTE 8 product(s) look like straps, parts or accessories (held for admin review)
+Waidzeit: NOTE kept, but prices are in EUR, not USD (no US storefront served)
+Égard: NOTE 84 product(s) look like straps, parts or accessories (held for admin review)
 
 
 === not watches ===
-7 products held for admin review (nonwatch.py)
+92 products held for admin review (nonwatch.py)
 
 === compared with the last scrape ===
-56,893 watches from 1042 brands (last time 56,895 from 1042)
+56,808 watches from 1042 brands (last time 56,893 from 1042)
