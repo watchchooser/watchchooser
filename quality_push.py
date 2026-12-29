@@ -183,7 +183,7 @@ WINDOW_CENTS, CENTS_PER_PAGE, ANCHOR = 1200, 0.47, "2026-12-22 15:20:00"     # A
 # 27 Dec 4 pm PT: "start the remaining testing right away" -> 1,800 per 5-hour window; the weekly cap is unchanged.
 PHASES = (("2026-12-23 00:30:00", "2026-12-24 19:15:00", 20000, 1200),
           ("2026-12-24 19:15:00", "2026-12-27 18:00:00", 18300, 2000),
-          ("2026-12-27 18:00:00", "2027-01-03 18:00:00", 16500, 1800))
+          ("2026-12-27 18:00:00", "2027-01-03 18:00:00", 13800, 1800))   # 28 Dec (owner): jobs stop near 75% of the week in all
 DAY_PAGES = 14000   # D1's free plan allows 100,000 row writes a day (UTC); measured 24 Dec: about 5 a page, card fixes included
 AFTER_N = 300      # watches per run once the pushes are over
 

@@ -187,3 +187,15 @@ def test_big_change_needs_opus_to_agree():
     assert fixes == [("a", "size", 46.0, 25.6)]
     fixes, out = o.check_jumps("a", p, {"size": {"value": "25.6"}}, set())
     assert not fixes and not o.pick([("a", out, 1)], set(), 10, 100)
+
+
+def test_number_conflicts_publish_only_sane_agreed_values():
+    import quality_conflicts as k
+    card = lambda f, stored, page: {"url": "https://a.example/1", "mismatches": {f: {"stored": stored, "page": page, "confirmed": True}}}
+    run = lambda f, stored, page, read, **w: k.decide("a", card(f, stored, page), {f: {"value": read}}, set(), dict({"name": "X"}, **w))
+    assert run("size", 30, "38mm x 38mm", "38")[0] == [("a", "size", 38.0, 30)]
+    assert run("size", 38, "36x42mm", "36")[0] == []                       # rectangular case: stays on the card
+    assert run("thick", 13, "40", "40", size=40)[0] == []                  # a typo on the page
+    fixes, out, close = run("wr", 2010, "2000", "2010")
+    assert not fixes and close and not out["mismatches"]                   # ours confirmed
+    assert k.pick([("a", card("wr", 50, "100"), 1), ("b", card("wr", None, "100"), 2)], set(), 10, 100)[0][0]["id"] == "a"
