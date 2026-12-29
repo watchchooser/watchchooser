@@ -10,7 +10,7 @@ time), merge_shards.py (clean a merged run), build_site.py (never publish one) a
 Rules are deliberately name-based and conservative: a watch whose name mentions its strap
 ("Field Watch MkII - Nylon Strap", "Dress Watch on Harris Tweed Watch Strap") is kept.
 """
-import re, statistics, collections
+import hashlib, re, statistics, collections
 
 # Anywhere in the name: these products are never watches.
 NEVER = re.compile(r"\b("
@@ -153,10 +153,53 @@ OTHER_GOODS = re.compile(r"("
     r"^[\w' -]*\bpatch(?:es)?$|haftnotiz|\bsticky notes?\b|geschenk(?:gutschein|karte)|\bgift (?:card|voucher|certificate)s?\b|\b(?:saffiano|calf) leather\b.*\(\d{2} ?mm\)$"
     r")", re.I)
 
+# Goods found on the live site on 29 Dec (wallets, sunglasses, jewellery, clothing, pens, dials, clocks) that had slipped
+# past because they carried a case size or the word "watch", or were named in German or French. These win over both.
+SURE_GOODS = re.compile(
+    r"geldb\u00f6rse|portemonnaie|geldklammer|sonnenbrille|\bbrille\b|schmuckset|ringschatulle|\bschatulle\b|kugelschreiber|schreibtafel|"
+    r"lederunterlage|taschenlampe|stiftentferner|garantieverl\u00e4ngerung|\bkatalog\b|trade-?in programm|^(?:individuelle |motiv)?gravur\b|"
+    r"^pers\u00f6nliche botschaft|silberkette|m\u00e4nnerkette|\bkette (?:barrique|walnuss|zirbe|goldfarben|silberfarben)|elementarmband|"
+    r"silberarmband|^armband\s*$|(?:lederband|cordband|lodenband) f\u00fcr|tweedb\u00e4nder|ersatzb\u00fcgel|^bohème set|^duft\b|parfum|"
+    r"^(?:ajouter |)(?:votre )?gravure|^ajouter pi\u00e8ces|pochette de transport|lunettes (?:de soleil|brentwood)|^lunettes\b|^chemise\b|\u00e9crin de|"
+    r"^prendre rdv|^nantes - |^personal consultation|convert your heirloom|"
+    r"v-neck|windbreaker|sweatpants|\bhoody\b|goggles?\b|wrist wraps|\bbcaa\b|\bsnapback\b|\btee$|racerback|muscle tank|tank top|\bog tank\b|"
+    r"rockwell (?:poly|tri)-blend|^strap segment set|wind vest|carbon fiber shades|wave wash short|cali crop\b|camo crew\b|poem .*on canvas|maintenance plan|"
+    r"\bsilver round\b|kunststoff-clip|snake chain|\bbezel inlay\b|replacement watch battery|\b(?:travel|globe|table|alarm|wall|desk) clock\b|"
+    r"luxury pen$|^concrete alphabet|cardholder|\bvase\b|deployant clasp|^pin \"|\bpin set\b|temp dali product|^(?:seleccione|selezionare|s\u00e9lectionner|select)$", re.I)
+SURE_URL = re.compile(r"/products/[^?#]*(?:goggle|sunglass|wall-clock|mens-rtf-|[a-z-]*slugger)", re.I)
+# makers whose own watches all cost far more than the other things their shop sells
+BRAND_FLOOR = {"\u00e9gard": 200}                 # crosses, pendants and shirts at $35-95; the cheapest watch is $250
+EXCLUDE_IDS = {"cdf737c4fc0b"}                  # Normalzeit "WALL": a wall clock that reads like a watch in every way
+
+# spare parts and engraving orders, whose names do say "Uhr" (watch)
+SERVICE = re.compile(r"^ersatz(?:glas|krone|band|teile)\b|^individuelle gravur|^pers\u00f6nliche botschaft|^men's (?:rtf|shield) slugger", re.I)
+
+def sure_goods(w, n):
+    brand = (w.get("brand") or "").lower()
+    price = w.get("price")
+    if SERVICE.search(n):
+        return "not a watch: spare part, engraving or shirt"
+    m = SURE_GOODS.search(n)
+    if m and not re.search(r"uhr\b|\buhr|holzuhr|taschenuhr", n, re.I):      # "Geschenkset aus Holzuhr & Elementarmband" is a watch
+        return "not a watch: " + m.group(0).strip().lower()
+    if SURE_URL.search(w.get("url") or ""):
+        return "not a watch: its shop address says so"
+    if brand in BRAND_FLOOR and isinstance(price, (int, float)) and 0 < price < BRAND_FLOOR[brand]:
+        return "not a watch: far cheaper than any watch this maker sells"
+    if brand == "andoandoando" and isinstance(price, (int, float)) and 0 < price <= 120 \
+            and not re.search(r"watch|auto|quartz|vinyl|cassette", n, re.I):
+        return "watch part: dial or strap"
+    if EXCLUDE_IDS and w.get("url") and hashlib.sha1(w["url"].encode()).hexdigest()[:12] in EXCLUDE_IDS:
+        return "not a watch: checked by hand"
+    return None
+
 def reason(w, price_low=False):
     """price_low: the record's US price is far below its brand's typical price (filter_watches works it out)."""
     n = re.sub(r"\s+", " ", re.sub("[­®™]", "", w.get("name") or "")).strip()
     pt = (w.get("product_type") or "").strip()
+    r = sure_goods(w, n)
+    if r:
+        return r
     if (w.get("brand") or "").lower() in ACCESSORY_BRANDS and not w.get("size"):
         return "strap or accessory maker"
     # Corrigia is a strap maker that also builds its own watches, named Corrigia01, 02 ... (353 listings, mostly straps, 23 Dec)

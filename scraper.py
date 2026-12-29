@@ -289,7 +289,9 @@ def parse_specs(raw, title=""):
     if not s["mov_model"]:                # "the dependable Swiss SW200-1 automatic movement": one distinctive calibre named in the prose
         hits = {m.group(0).upper().replace(" ", "") for m in re.finditer(NAME_CALIBRE, t, re.I)}
         if len(hits) == 1: s["mov_model"] = hits.pop()
-    low = t.lower()
+    # "Automatic watches" / "Quartz watches" in the plural is a link to the shop's collection, not this watch's movement:
+    # a German shop's menu gave 270 of its 274 listings (wallets and sunglasses too) an automatic movement (29 Dec)
+    low = re.sub(r"\b(?:automatic|quartz)[- ]?(?:watches|uhren)\b|\bautomatikuhren\b", " ", t.lower())
     # "Automatic with manual winding" (Seiko 6R35, Miyota 9015...) is an automatic that can also be hand-wound, so test automatic first
     s["mov"] = ("Quartz" if "quartz" in low else "Automatic" if re.search(r"automatic|self[- ]?winding", low)
                 else "Manual" if re.search(r"hand[- ]?wound|hand[- ]?winding|manual[- ]?wind", low) else None)
@@ -391,9 +393,19 @@ def other_brands_in(names, label, min_names=2):
             if f" {b} " in low and b not in own: hits[b] = hits.get(b, 0) + 1
     return [b for b, c in hits.items() if c >= min_names]
 
+# a shop's own category tags that say outright the product is something else
+_GOODS_TAGS = {"geldb\u00f6rsen", "geldb\u00f6rse", "sonnenbrillen", "sonnenbrille", "brillen", "sunglasses", "wallets", "apparel"}
+
+def _goods_by_tag(p):
+    tags = p.get("tags") or []
+    tags = tags if isinstance(tags, list) else str(tags).split(",")
+    cats = {str(x).strip().lower() for x in tags} | {(p.get("product_type") or "").strip().lower()}
+    return bool(cats & _GOODS_TAGS) and not re.search(r"watch|uhr", p.get("title") or "", re.I)
+
 def is_watch(p):
     name = p.get("title") or ""
     tags = p.get("tags") or ""
+    if _goods_by_tag(p): return False
     tags = " ".join(tags) if isinstance(tags, list) else str(tags)
     if SKIP_WORDS.search(name) and not re.search(r"watch", name, re.I): return False
     return bool(WATCH_WORDS.search(name + " " + tags + " " + (p.get("product_type") or "")) or parse_specs(p.get("body_html"))["size"])
@@ -406,7 +418,7 @@ def is_watch_candidate(p):
     'Caribe - Sunrise Orange', 'Digitrend OSII'). Accessories, parts and merchandise are ruled out by name and type;
     the caller must still see watch evidence (case size, thickness, movement, water resistance) before keeping it."""
     name = (p.get("title") or "").strip()
-    if not name: return False
+    if not name or _goods_by_tag(p): return False
     if _SKIP_B.search(name) and not re.search(r"watch", name, re.I): return False
     ptype = p.get("product_type") or ""
     if _TYPE_NOT_WATCH.search(ptype) and not WATCH_WORDS.search(ptype): return False
@@ -474,12 +486,20 @@ def spec_pairs(page):
             else: out.append(w)
     return "\n".join(out)
 
+def _without_navigation(page):
+    """The page without its menus and footer, whose collection links ("Automatik", "Chronograph") read as specs."""
+    soup = BeautifulSoup(page or "", "html.parser")
+    for tag in soup(["nav", "footer"]): tag.decompose()
+    for tag in soup(["header"]):
+        if not tag.decomposed and len(tag.find_all("a")) >= 5: tag.decompose()
+    return str(soup)
+
 def spec_text(html):
     """The specs block of a rendered product page ("THE DETAILS", "Specifications", ...).
     Shopify's products.json only carries the marketing description; many themes render the
     real specs in a separate section, so they have to come from the page itself."""
     pairs = spec_pairs(html)
-    body = _spec_block(html)
+    body = _spec_block(_without_navigation(html))
     return (pairs + "\n" + body) if pairs else body
 
 def _spec_block(html):

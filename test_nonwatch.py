@@ -119,3 +119,34 @@ def test_french_jewellery_and_spare_straps():
         assert N.reason({"name": n, "brand": "Herbelin", "size": 40}), n
     for n in ("PERLES - QUARTZ - NACRE & DIAMANTS", "COFFRET ANTARES", "NEWPORT - AUTOMATIQUE - BLEU", "Diver with Spare Strap", "Moorea Vintage watch: Quartz Baguette"):
         assert not N.reason({"name": n, "brand": "Herbelin", "size": 36}), n
+
+
+import nonwatch
+
+
+def test_goods_found_live_on_29_dec():
+    goods = [("Waidzeit", "GIANNA - Damengeldbörse grau & beige", 69, 40), ("Waidzeit", "Elementarmband Unisex Walnuss", 59, None),
+             ("Waidzeit", "Individuelle Gravur auf Taschenuhr", 25, None), ("Égard", "Mama - Silver", 70, 50),
+             ("Rockwell Time", "Women's Watch Co V-Neck", 30, None), ("Bravur Watches", "Wind vest", 95, None),
+             ("AndoAndoAndo", "Lucifer 28.5mm", 90, 28.5), ("Resco", "Carbon Fiber Shades", 100, 45),
+             ("BOTTA Design", "BOTTA Kugelschreiber", 35, None), ("Abingdon Co.", "Racerback Motorcycle Tank", 50, 33)]
+    for brand, name, price, size in goods:
+        assert nonwatch.reason({"brand": brand, "name": name, "price": price, "size": size}), name
+
+
+def test_watches_that_resemble_those_goods_stay():
+    watches = [("Waidzeit", "Geschenksset aus Holzuhr & Elementarmband", 239, None), ("BOMBFROG", "PROFESSIONAL 500 | NATO-ARMBAND", 192, 53),
+               ("Herbelin", "CAP CAMARAT", 850, 42), ("Nivrel", "Répétition POLO", 15900, 40), ("Égard", "Remember The Fallen", 375, 44),
+               ("Dennison", "Shades Of", 850, 36), ("Mondia Swiss", "ICON HISTORY bracciale 3-link", 740, 40),
+               ("Exaequo", "Melting Clock - Gold Case - White Dial", 89, None), ("AndoAndoAndo", "The Vinyl Record", 425, None)]
+    for brand, name, price, size in watches:
+        assert nonwatch.reason({"brand": brand, "name": name, "price": price, "size": size}) is None, name
+
+
+def test_menu_links_are_not_a_movement():
+    import scraper
+    page = "<nav><a>Automatik</a><a>Uhren</a></nav><div><p>Geldbeutel aus Holz</p></div>"
+    assert "Automatik" not in scraper.spec_text(page)
+    assert scraper.parse_specs("Shop our automatic watches and quartz watches")["mov"] is None
+    assert scraper.parse_specs("Movement: automatic")["mov"] == "Automatic"
+    assert not scraper.is_watch({"title": "GIANNA", "tags": ["Geldbörsen"], "body_html": "size 40 mm quartz"})
