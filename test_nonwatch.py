@@ -150,3 +150,11 @@ def test_menu_links_are_not_a_movement():
     assert scraper.parse_specs("Shop our automatic watches and quartz watches")["mov"] is None
     assert scraper.parse_specs("Movement: automatic")["mov"] == "Automatic"
     assert not scraper.is_watch({"title": "GIANNA", "tags": ["Geldbörsen"], "body_html": "size 40 mm quartz"})
+
+
+def test_popular_search_links_are_not_specs():
+    import scraper
+    page = ('<div><h3>Oft gesucht</h3><ul><li><a>Automatik Uhren</a></li><li><a>Chronograph</a></li><li><a>Holzuhr</a></li>'
+            '<li><a>Taschenuhr</a></li></ul></div><p>Japanisches Miyota Uhrwerk, <a>Batterie</a> inklusive</p>')
+    text = scraper.spec_text(page)
+    assert "Automatik" not in text and "Miyota" in text

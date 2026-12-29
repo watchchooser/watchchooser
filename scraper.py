@@ -492,6 +492,13 @@ def _without_navigation(page):
     for tag in soup(["nav", "footer"]): tag.decompose()
     for tag in soup(["header"]):
         if not tag.decomposed and len(tag.find_all("a")) >= 5: tag.decompose()
+    # a block that is nearly all links is a menu or a "popular searches" list wherever it sits
+    for tag in soup(["ul", "ol", "div", "section", "p"]):
+        if tag.decomposed: continue
+        links = tag.find_all("a")
+        if len(links) < 4: continue
+        text = len(tag.get_text(" ", strip=True))
+        if text and sum(len(a.get_text(" ", strip=True)) for a in links) >= 0.7 * text: tag.decompose()
     return str(soup)
 
 def spec_text(html):
