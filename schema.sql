@@ -168,3 +168,8 @@ CREATE TABLE IF NOT EXISTS drip_hosts (
   last_status   TEXT,
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- the site asks only for corrections newer than its saved copy (functions/api/overrides.js)
+CREATE INDEX IF NOT EXISTS overrides_updated ON overrides (updated_at);
+CREATE INDEX IF NOT EXISTS listing_reviews_decided ON listing_reviews (decided_at);
+CREATE INDEX IF NOT EXISTS image_links_saved ON image_links (saved_at);

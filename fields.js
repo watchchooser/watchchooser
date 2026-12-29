@@ -187,10 +187,29 @@ function indexById(watches) {
  for (const w of watches) { m.set(w.id, w); for (const a of w.aka || []) if (!m.has(a)) m.set(a, w) }
  return m;
 }
+/** Corrections saved with the site (overrides-base.json) plus what changed since, so the database is asked for little.
+ *  If the database cannot answer, the saved copy still applies. */
+async function fetchOverrides() {
+ const get = async u => { try { const r = await fetch(u); return r.ok ? await r.json() : null } catch (e) { return null } };
+ const base = await get("/overrides-base.json");
+ if (!base || !base.at) return get("/api/overrides");
+ const now = await get("/api/overrides?since=" + encodeURIComponent(base.at));
+ return now ? mergeOverrides(base, now) : base;
+}
+function mergeOverrides(base, now) {
+ const overrides = Object.assign({}, base.overrides);
+ for (const [id, f] of Object.entries(now.overrides || {})) overrides[id] = Object.assign({}, overrides[id], f);
+ const a = base.listings || {}, b = now.listings || {}, pub = b.published || [];
+ const back = new Set(pub.map(w => w.id)), gone = new Set(b.removed || []);
+ const images = new Map([...(base.images || []), ...(now.images || [])].map(i => [i.id + "|" + (i.v || ""), i]));
+ return {overrides, images: [...images.values()], pictures_publish: now.pictures_publish,
+  listings: {published: [...(a.published || []).filter(w => !gone.has(w.id) && !back.has(w.id)), ...pub],
+             removed: [...(a.removed || []).filter(id => !back.has(id)), ...gone]}};
+}
 /** Approved community corrections are served from /api/overrides and laid over the scraped data. */
 async function applyOverrides(watches) {
- let o;
- try { const r = await fetch("/api/overrides"); if (!r.ok) return; o = await r.json() } catch (e) { return }
+ const o = await fetchOverrides();
+ if (!o) return;
  const L = o.listings || {};                         // held listings the admin published / removed since the last build
  if (L.removed && L.removed.length) { const gone = new Set(L.removed); for (let i = watches.length - 1; i >= 0; i--) if (gone.has(watches[i].id)) watches.splice(i, 1) }
  const have = new Set(watches.map(w => w.id));

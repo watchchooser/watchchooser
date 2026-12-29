@@ -108,6 +108,13 @@ jobs:
         run: python3 build_site.py
         env:
           SITE_PUBLIC: ${{ vars.SITE_PUBLIC }}   # set the repo variable SITE_PUBLIC=1 on launch day (see SEO launch checklist)
+      - name: Save the corrections with the site (pages then ask the database only for newer ones)
+        if: env.CF_TOKEN != ''
+        continue-on-error: true
+        run: |
+          python3 -c "import json; assert 'at' in json.load(open('/tmp/o.json'))" 2>/dev/null \
+            || curl -fsS --max-time 30 https://watchchooser.com/overrides-base.json -o /tmp/o.json   # database not answering: keep the last copy
+          python3 -c "import json; assert 'at' in json.load(open('/tmp/o.json'))" && cp /tmp/o.json dist/overrides-base.json
       - name: Publish to Cloudflare Pages
         if: env.CF_TOKEN != ''
         uses: cloudflare/wrangler-action@v3
