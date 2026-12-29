@@ -13,4 +13,4 @@ Waidzeit: NOTE kept, but prices are in EUR, not USD (no US storefront served)
 8 products held for admin review (nonwatch.py)
 
 === compared with the last scrape ===
-56,808 watches from 1042 brands (last time 56,808 from 1042)
+56,807 watches from 1042 brands (last time 56,808 from 1042)
