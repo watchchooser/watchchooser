@@ -103,3 +103,26 @@ def test_averitas_aurora_copy_is_a_version():
     out, _ = V.group(M.prepare([W("AVeritas", "The Aurora", "a1", size=44, mov="Manual"), W("AVeritas", "The Aurora (Copy)", "a2", size=44), W("AVeritas", "The Primus", "a3", size=44, mov="Manual")]))
     a = next(w for w in out if w["name"] == "The Aurora")
     assert len(out) == 2 and sorted(v["name"] for v in a["variants"]) == ["Caribbean", "Standard"]
+
+
+def test_undone_lines_join():
+    n = {"Daruma | Bichi Mao - Monday Blues": 40, "Daruma | Udon - We Will Rob You": 40, "Urban 34 Killy Beige For Her": 34, "Urban 34 Valentine's special edition": 34,
+         "Urban 37 Dorian": 37, "Urban 37 Ellis": 37, "Enamel Ambra Automatic": 40, "Enamel Azura Automatic": 40, "Basecamp Cali Black Automatic": 40,
+         "Basecamp Classic Blue Automatic Date": 40, "Basecamp Quest": 40, "Basecamp Titanium GIFC Limited Edition": None, "Aquadeep - Signal Orange Automatic": 43,
+         "Aquadeep Signal Black Automatic": 43, "Aquadeep Submerge Automatic": None, "Aquadeep Submerge Carbon - Black Edition": 43, "Aquadeep Trigalight": 43.5,
+         "Disney Donald Terra GMT Automatic": 37, "Disney Pinocchio Terra GMT Automatic": 37, "Urban Stellar Tiff Blue": 40, "BLOCKBUSTER: E.T.": 40, "BLOCKBUSTER: CASPER THE FRIENDLY GHOST": 40}
+    out, _ = V.group(M.prepare([W("Undone", k, f"https://u/{i}", size=s) for i, (k, s) in enumerate(n.items())]))
+    got = {w["name"]: {v["name"] for v in w.get("variants") or []} for w in out}
+    assert got["Daruma"] == {"Bichi Mao - Monday Blues", "Udon - We Will Rob You"} and got["Urban 34"] == {"Killy Beige", "Valentine's special edition"}
+    assert got["Urban 37"] == {"Dorian", "Ellis"} and got["Enamel Automatic"] == {"Ambra", "Azura"}
+    assert got["Basecamp Automatic"] == {"Cali Black", "Classic Blue"} and got["Basecamp GMT"] == {"Quest", "Titanium GIFC Limited Edition"}
+    assert got["Aquadeep Signal"] == {"Orange", "Black"} and got["Aquadeep Submerge"] == {"Standard", "Carbon - Black Edition"}
+    assert got["Disney Terra GMT"] == {"Donald", "Pinocchio"} and got["BLOCKBUSTER"] == {"E.T.", "CASPER THE FRIENDLY GHOST"} and len(out) == 12
+
+
+def test_slim_keeps_its_blue_and_price_codes_go():
+    c = [{"name": x, "price": 295} for x in ("Silver", "Black", "Blue")]
+    out, _ = V.group(M.prepare([W("Undone", "The Undone Slim Black - 4.9mm", "s1", size=37, variants=[dict(x) for x in c]), W("Undone", "The Undone Slim Silver - 4.9mm", "s2", size=37, variants=[dict(x) for x in c]),
+                                W("Undone", "Sport Newman", "s3", size=41.8, variants=[{"name": "mczr_price_285"}, {"name": "mczr_price_305"}], option_names=["Title"])]))
+    got = {w["name"]: sorted(v["name"] for v in w.get("variants") or []) for w in out}
+    assert got == {"The UNDONE Slim": ["Black", "Blue", "Silver"], "Sport Newman": []}

@@ -212,24 +212,44 @@ def collapse_engravings(w):
 KEEP_SEPARATE = {"glatt watches"}
 
 # Listings the owner says are one watch, whatever their names and sizes say (Eric, 30 Dec 2026). First match wins:
-# (name pattern, model name shown, fixed colourway name or None = what the name says beyond the model)
+# (name pattern, model name shown[, colourway name]). Without a third part the colourway is what the name says beyond the pattern.
+# Undone sells one case with many dials, each under its own name. A GMT, another size and automatic / quartz stay apart
+# (except Popeye, where Eric wants just these two).
 SAME_WATCH = {
-    "undone": [(r"popeye\W+(?:&|and)\W*friends", "POPEYE & FRIENDS", None), (r"popeye", "UNDONE X POPEYE™", None)],
+    "undone": [(r"^popeye\W+(?:&|and)\W*friends", "POPEYE & FRIENDS"), (r"^(?:undone\s*x\s*)?popeye™?", "UNDONE X POPEYE™"),
+               (r"^daruma\b", "Daruma"), (r"^urban 34\b", "Urban 34"), (r"^urban 37\b", "Urban 37"), (r"^enamel\b", "Enamel Automatic"),
+               (r"^basecamp (?=collector|quest|stealth|titanium)", "Basecamp GMT"), (r"^basecamp (?=cali|classic)", "Basecamp Automatic"),
+               (r"^aquadeep\s*(?:-\s*)?signal\b", "Aquadeep Signal"), (r"^aquadeep submerge\b", "Aquadeep Submerge"), (r"^aqualume\b", "AquaLume"),
+               (r"^aero worldtimer\b", "Aero Worldtimer"), (r"^party2gether\b", "PARTY2GETHER"), (r"^blockbuster\b", "BLOCKBUSTER"),
+               (r"^\W*shibuya hachi pawfect\b", "× SHIBUYA HACHI Pawfect"), (r"^the undone shunga\b", "The UNDONE Shunga"),
+               (r"^the (?:undone )?slim\b| - 4\.9mm$", "The UNDONE Slim"), (r"^terra (?=daybreak|red)", "Terra"),
+               (r"^disney (?=.*terra gmt)|\bterra gmt\b", "Disney Terra GMT"), (r"^urban automatic\b", "Urban Automatic"),
+               (r"^vintage killy\b", "Vintage Killy"), (r"^(?:vintage )?mystique\b", "Mystique"),
+               (r"^vintage (?=arctic blue|pistachio|salmon)", "Vintage"), (r"^undone x kevin lyons\b|\bmonsters\b", "UNDONE x Kevin Lyons Monsters")],
     "averitas": [(r"^the aurora$", "The Aurora", "Standard"), (r"^the aurora \(copy\)$", "The Aurora", "Caribbean")],
 }
 
 def _owner_group(w):
     """(model, colourway) for a listing in SAME_WATCH, else None."""
     name = _norm(w.get("name"))
-    for pat, model, label in SAME_WATCH.get(w["brand"].strip().lower(), []):
+    for pat, model, *label in SAME_WATCH.get(w["brand"].strip().lower(), []):
         if re.search(pat, name, re.I):
-            rest = label or re.sub(r"^\W*(?:undone\s*x\s*)?popeye™?(?:\W+(?:&|and)\W*friends)?|\s+automatic$|[\"“”]", "", name, flags=re.I)
-            return model, _norm(rest).strip(" -–|") or "Standard"
+            rest = label[0] if label else re.sub(r"[\"“”]|\s+for her$|(?:^|\s+)automatic(?: date)?$", "", _norm(re.sub(pat, " ", name, flags=re.I)), flags=re.I)
+            return model, re.sub(r"\s+", " ", rest).strip(" -–|:") or "Standard"
     return None
+
+def drop_price_codes(w):
+    """A shop's product designer adds hidden options named after their price ('mczr_price_320'): not versions."""
+    vs = w.get("variants") or []
+    keep = [x for x in vs if not re.match(r"mczr_price", str(x.get("name") or ""), re.I)]
+    if len(keep) < len(vs):
+        w["variants"] = keep
+        if len(keep) < 2: w["variants"] = []; w.pop("option_names", None)
+    return w
 
 def group(watches):
     """Returns (watches with colourways folded into one record each, number of products folded away)."""
-    for w in watches: collapse_editions(w); collapse_engravings(w)
+    for w in watches: drop_price_codes(w); collapse_editions(w); collapse_engravings(w)
     for w in watches:                                    # one spelling per dial material, so the filter lists it once
         if isinstance(w.get("dial_mat"), str) and re.fullmatch(r"mother[- ]of[- ]pearl|mop", w["dial_mat"].strip(), re.I):
             w["dial_mat"] = "Mother-of-pearl"
@@ -449,6 +469,15 @@ def _merge(g):
              "available": w.get("available") if w.get("available") is not None else (any(o.get("available") for o in own) if own else None)}
         if x: v["x"] = x
         variants.append({k: val for k, val in v.items() if val is not None})
+    if all(m[0].get("_same_watch") for m in g):          # dial colours sold only as options of one listing (The Slim in blue)
+        have = {v["name"].lower() for v in variants}
+        for w, _, _ in g:
+            for o in w.get("variants") or []:
+                n = _norm(o.get("name"))
+                if n.lower() in have or not from_name(n).get("dial_color") or re.search(r"strap|leather|bracelet|rubber|nato", n, re.I): continue
+                have.add(n.lower())
+                variants.append({k: val for k, val in {"name": n, "s": slug(n), "url": w.get("url"), "image": o.get("image"), "image_url": o.get("image_url"),
+                                 "price": o.get("price"), "available": o.get("available"), "x": from_name(n)}.items() if val is not None})
     names = collections.Counter(v["name"] for v in variants)
     for v in variants:                                   # same colourway name twice: tell them apart by what differs
         if names[v["name"]] > 1:
