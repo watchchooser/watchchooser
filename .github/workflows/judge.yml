@@ -1,0 +1,17 @@
+name: Page questions (publishes nothing)
+on: {push: {branches: [page-judge]}}
+permissions: {contents: read}
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: {KEY: "${{ secrets.PAGE_JUDGE_KEY }}", CLAUDE_CODE_OAUTH_TOKEN: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install -g -q @anthropic-ai/claude-code
+      - run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KEY -in q.enc -out /tmp/q.json
+          MODEL="$(cat model.txt)" python3 judge.py /tmp/q.json /tmp/a.json
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KEY -in /tmp/a.json -out a.enc
+      - uses: actions/upload-artifact@v4
+        with: {name: answers, path: a.enc, retention-days: 1}
