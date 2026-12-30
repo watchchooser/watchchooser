@@ -196,6 +196,23 @@ def test_blog_page_shells_and_crawler_files(tmp_path):
             assert tok in t, (name, tok)
         assert '<link rel="canonical" href="https://watchchooser.com/blog/__WC_SUB__">' in t and 'href="/blog/">News</a>' in t
     assert '"@type":"BreadcrumbList"' in (tmp_path / "_tpl" / "blog-post.html").read_text()
+    assert '<ol><li><a href="/blog/">Watch News</a></li></ol>' in (tmp_path / "_tpl" / "blog-post.html").read_text()
+    assert 'class="crumbs"' not in (tmp_path / "_tpl" / "blog-index.html").read_text()
+
+
+def test_no_breadcrumb_names_home_or_the_page_itself(tmp_path):
+    (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
+    S.build(tmp_path, [W(i, brand=b) for i, b in enumerate(["Acme", "Borealis", "Cobalt", "Delta"] * 4, 1)], brands_json="/nonexistent")
+    seen = 0
+    for f in tmp_path.rglob("index.html"):
+        path = "/" + f.parent.relative_to(tmp_path).as_posix().strip(".") + "/"
+        m = re.search(r'<nav class="crumbs".*?</nav>', f.read_text(encoding="utf-8"), re.S)
+        if not m: continue
+        links = re.findall(r'href="([^"]*)"', m.group(0)); seen += 1
+        assert links and "/" not in links and path not in links and "aria-current" not in m.group(0), (path, links)
+    assert seen >= 16
+    for top in ("brands", "browse", "guides", "stats", "about", "feedback"):
+        assert 'class="crumbs"' not in (tmp_path / top / "index.html").read_text(encoding="utf-8"), top
     assert "Disallow: /_tpl/" in (tmp_path / "robots.txt").read_text()
     assert "/_tpl/*\n  X-Robots-Tag: noindex" in (tmp_path / "_headers").read_text()
     assert "<loc>https://watchchooser.com/blog/sitemap.xml</loc>" in (tmp_path / "sitemap.xml").read_text()

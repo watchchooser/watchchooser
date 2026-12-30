@@ -357,7 +357,7 @@ def feedback_page():
               'const t=document.getElementById("fb-topic").value;const b=m.value.trim()+(pg.value.trim()?"\\n\\nPage: "+pg.value.trim():"");'
               'location.href="mailto:"+a+"?subject="+encodeURIComponent("Watch Chooser: "+t)+"&body="+encodeURIComponent(b)})})()</script>')
     return page("/feedback/", "Feedback and Contact", "Send feedback, questions, missing brands or ideas to the Watch Chooser team.",
-                body + script, [("Home", "/"), ("Feedback", "/feedback/")])
+                body + script)
 
 TITLE_MAX = 60
 TITLES = {}   # shortened watch titles already used (path by title), so shortening never makes two pages share one
@@ -392,10 +392,12 @@ def title_tag(t):
 def ld(obj):
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
 
-def crumbs_html(crumbs, all_links=False):
-    """The last step is the page itself, so it is not a link. A watch page leaves itself out (its name is the heading right below): all_links."""
-    items = "".join(f'<li><a href="{esc(u)}">{esc(n)}</a></li>' if all_links or i < len(crumbs) - 1 else f'<li aria-current="page">{esc(n)}</li>' for i, (n, u) in enumerate(crumbs))
-    return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{items}</ol></nav>'
+def trail(crumbs, path):
+    """The steps above this page. Never Home (the logo links there) and never the page itself (its heading says it), on any page."""
+    return [(n, u) for n, u in crumbs or [] if u not in ("/", path)]
+
+def crumbs_html(crumbs):
+    return '<nav class="crumbs" aria-label="Breadcrumb"><ol>' + "".join(f'<li><a href="{esc(u)}">{esc(n)}</a></li>' for n, u in crumbs) + "</ol></nav>"
 
 def crumbs_ld(crumbs):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -403,6 +405,7 @@ def crumbs_ld(crumbs):
 
 def page(path, title, desc, body, crumbs=None, jsonld=(), noindex=False, og_image=None, og_type="website", scripts="", ads=False):
     canon = SITE + path
+    crumbs = trail(crumbs, path)
     head = [f"<title>{esc(title_tag(title))}</title>", f'<meta name="description" content="{esc(desc)}">', f'<link rel="canonical" href="{esc(canon)}">']
     if noindex:
         head.append('<meta name="robots" content="noindex,follow">')
@@ -417,7 +420,7 @@ def page(path, title, desc, body, crumbs=None, jsonld=(), noindex=False, og_imag
     lds = list(jsonld) + ([crumbs_ld(crumbs)] if crumbs else [])
     return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             + "\n".join(head) + '\n<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="stylesheet" href="/site.css">\n<link rel="stylesheet" href="/theme.css">\n' + "".join(ld(x) for x in lds) + scripts + '<script src="/analytics.js" defer></script>' + "</head><body>\n" + NAV
-            + (crumbs_html(crumbs, all_links=og_type == "product") if crumbs else "") + "\n" + body + "\n" + FOOT + "\n</body></html>\n")
+            + (crumbs_html(crumbs) if crumbs else "") + "\n" + body + "\n" + FOOT + "\n</body></html>\n")
 
 def blog_templates(dist):
     """Page shells for the watch news section. functions/blog/[[path]].js fills the __WC_*__ tokens from the database
@@ -426,9 +429,9 @@ def blog_templates(dist):
     d.mkdir(exist_ok=True)
     news = ("Watch News", "/blog/")
     (d / "blog-index.html").write_text(page("/blog/__WC_SUB__", "__WC_TITLE__", "__WC_DESC__", "__WC_BODY_HTML__",
-                                            [("Home", "/"), news], scripts="__WC_HEAD_HTML__", ads=True))
+                                            scripts="__WC_HEAD_HTML__", ads=True))
     (d / "blog-post.html").write_text(page("/blog/__WC_SUB__", "__WC_TITLE__", "__WC_DESC__", "__WC_BODY_HTML__",
-                                           [("Home", "/"), news, ("__WC_TITLE__", "/blog/__WC_SUB__")], og_type="article", scripts="__WC_HEAD_HTML__", ads=True))
+                                           [news], og_type="article", scripts="__WC_HEAD_HTML__", ads=True))
 
 def write(dist, path, text):
     out = dist / path.strip("/") / "index.html" if path.endswith("/") else dist / path.lstrip("/")
@@ -775,7 +778,7 @@ def brand_page(b, path, ws_pages, ws_all, site, related=(), norms=None):
             + "</main>")
     title = f"{bs} Watches: Specs, Sizes & Prices"
     desc = f"Compare {len(ws_all):,} {bs} watches by case size, thickness, lug-to-lug, movement and price." + (f" {b} is based in {country}." if country else "")
-    crumbs = [("Home", "/"), ("Brands", "/brands/"), (b, path)]
+    crumbs = [("All Brands", "/brands/")]
     coll = {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{bs} watches", "url": SITE + path, "about": {"@type": "Brand", "name": b},
             "mainEntity": {"@type": "ItemList", "numberOfItems": len(ws_pages), "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": SITE + w["p"]} for i, w in enumerate(top)]}}
     return page(path, title, desc[:160], body, crumbs, [coll], noindex=len(ws_pages) < INDEX_BRAND_WATCHES, ads=True, og_image=img_of(top[0]) if top else None)
@@ -809,7 +812,7 @@ def landing_page(l, matched_all, matched_pages, published, by_path):
     n = len(matched_all)
     show = diverse(matched_pages, 12)
     # Collection pages are linked only from /browse/: no intro text, no links to other collections
-    crumbs = [("Home", "/"), ("Collections", "/browse/"), (l["h1"], l["path"])]
+    crumbs = [("Collections", "/browse/")]
     body = (f'<main class="list-page"><h1>{esc(l["h1"])}</h1>'
             + f'<h2>At a Glance</h2>{glance(s)}'
             + f'<h2>{esc(l["h1"])} to Compare</h2><p class="note">All {len(matched_pages):,} of {n:,} matches with their own page, from {len({w["brand"] for w in matched_pages})} brands. '
@@ -959,7 +962,7 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
             + "".join(f'<h2 id="l-{esc(k)}">{esc(k)}</h2>' + a_list([(b, f"/brands/{bslug[b]}/", f"{len(brand_all[b])} watch{'es' if len(brand_all[b]) != 1 else ''}") for b in bs]) for k, bs in letters.items())
             + "</main>")
     write(dist, "/brands/", page("/brands/", "Watch Brands A–Z: Microbrands & Major Makers", f"Browse {len(brand_pages):,} watch brands and compare their watches by size, thickness, movement and price.",
-                                 body, [("Home", "/"), ("Brands", "/brands/")], ads=True))
+                                 body, ads=True))
     for l in published:
         write(dist, l["path"], landing_page(l, *matches[l["path"]], published, by_path))
     # browse hub
@@ -979,7 +982,7 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
             'To combine filters freely, use the <a href="/">watch finder</a>.</p>'
             + "".join(f"<h2>{esc(g)}</h2>" + a_list([(l["h1"], l["path"], f"{len(matches[l['path']][0]):,}") for l in ordered(ls)]) for g, ls in groups.items()) + "</main>")
     write(dist, "/browse/", page("/browse/", "Browse Watches by Material, Movement, Size & Price", "Curated watch collections by case material, movement, complication, case size, thickness, water resistance, price and brand origin.",
-                                 body, [("Home", "/"), ("Collections", "/browse/")], ads=True))
+                                 body, ads=True))
     # homepage: static browse links so crawlers can reach everything without running the app
     top = sorted(brand_pages, key=lambda b: -len(brand_pages[b]))[:30]
     idx = dist / "index.html"
@@ -989,13 +992,13 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
         idx.write_text(t)
     write(dist, "/feedback/", feedback_page())
     write(dist, "/stats/", page("/stats/", "Watch Statistics: Prices, Materials, Sizes and Movements", "The most and least expensive watches, case materials, movements, sizes, countries and more across every watch on Watch Chooser.",
-                                stats.body(real), [("Home", "/"), ("Statistics", "/stats/")], ads=True))
+                                stats.body(real), ads=True))
     for path, title, desc, body in guides.build(real):
-        crumbs = [("Home", "/"), ("Guides", "/guides/")] + ([(title, path)] if path != "/guides/" else [])
+        crumbs = [("Guides", "/guides/")]
         write(dist, path, page(path, title, desc, body, crumbs, og_type="article" if path != "/guides/" else "website", ads=True))
     for make in site_pages.ALL:                       # about, contact, for brands, terms, privacy, disclosure
         path, title, desc, body = make()
-        write(dist, path, page(path, title, desc, body, [("Home", "/"), (title, path)]))
+        write(dist, path, page(path, title, desc, body))
     # 404
     (dist / "404.html").write_text(page("/404.html", "Page Not Found", "That page doesn't exist.", '<main class="list-page"><h1>Page Not Found</h1><p class="lede">That page doesn\'t exist, or the watch is no longer listed.</p>'
                                         '<p><a href="/">Open the watch finder</a> · <a href="/browse/">Collections</a> · <a href="/brands/">All brands</a></p></main>', noindex=True))
