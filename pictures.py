@@ -7,7 +7,8 @@ the sync workflow sees it and starts a deploy, and the deploy copies the saved l
 lays them over the watches. The watches stay on the public site meanwhile.
 
 A link is keyed by (watch id, variant): variant "" is the watch's own picture, otherwise the colourway's slug `s`
-(or its name when it has none).
+(or its name when it has none). The url "none" means: the picture found was not of the watch (a shop logo, a dead link), show
+our own logo instead. Such a watch counts as having no picture, so it is listed in /admin/pictures until a real one is added.
 """
 import json, pathlib
 
@@ -21,6 +22,9 @@ def vkey(v):
 
 def has_pic(x):
     return bool(x.get("image") or x.get("image_url"))
+
+
+NO_PICTURE = "none"
 
 
 def load_links(path=LINKS_FILE):
@@ -55,8 +59,10 @@ def apply(watches, links):
             if target is None:
                 stale.append(l)
                 continue
-        target["image_url"] = l["url"]
-        target["image"] = None
+        old, new = target.get("image") or target.get("image_url"), None if l["url"] == NO_PICTURE else l["url"]
+        same = [] if l.get("v") or not old else [v for v in w.get("variants") or [] if (v.get("image") or v.get("image_url")) == old]
+        for t in [target] + same:             # colourways showing the same wrong picture change with it
+            t["image_url"], t["image"] = new, None
         applied += 1
     return applied, stale
 

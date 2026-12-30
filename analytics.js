@@ -26,6 +26,9 @@
   try {                                                    // the admin's Flag buttons: only in a browser where /admin/flags switched them on
     if (localStorage.getItem("wc-admin") === "1" && !/^\/admin/.test(location.pathname)) { var f = document.createElement("script"); f.src = "/flag.js"; document.head.appendChild(f) }
   } catch (e) {}
+  function dead(i) { if (i.closest && i.closest(".pic,.bigpic,.tpic") && i.getAttribute("src") !== "/favicon.svg") { i.removeAttribute("srcset"); i.src = "/favicon.svg"; i.className += " nopic" } }
+  document.addEventListener("error", function (e) { if (e.target && e.target.tagName === "IMG") dead(e.target) }, true);     // a picture that doesn't load: our logo
+  document.addEventListener("DOMContentLoaded", function () { document.querySelectorAll("img").forEach(function (i) { if (i.complete && i.src && !i.naturalWidth && i.loading !== "lazy") dead(i) }) });
   var c = get();
   if (c === "yes") load();
   else if (!c && !navigator.globalPrivacyControl && navigator.doNotTrack !== "1") {

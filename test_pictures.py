@@ -49,3 +49,12 @@ def test_load_links_and_marker(tmp_path):
     m.write_text("2026-12-13 18:50:00\n")
     assert pictures.load_marker(str(m)) == "2026-12-13 18:50:00"
     assert pictures.load_marker(str(tmp_path / "none.txt")) == ""
+
+
+def test_a_wrong_picture_is_cleared_or_replaced_with_the_colourways_that_share_it():
+    ws = [watch("aaaaaa", image_url="https://x/logo.png", variants=[{"name": "Blue", "s": "blue", "image_url": "https://x/logo.png"}, {"name": "Red", "s": "red", "image_url": "https://x/red.jpg"}]),
+          watch("bbbbbb", image_url="https://x/dead.jpg", variants=[{"name": "Blue", "s": "blue", "image_url": "https://x/dead.jpg"}])]
+    pictures.apply(ws, [{"id": "aaaaaa", "v": "", "url": "none"}, {"id": "bbbbbb", "v": "", "url": "https://x/good.jpg"}])
+    assert not pictures.has_pic(ws[0]) and not pictures.has_pic(ws[0]["variants"][0]) and pictures.has_pic(ws[0]["variants"][1])
+    assert ws[1]["image_url"] == ws[1]["variants"][0]["image_url"] == "https://x/good.jpg"
+    assert {(x["id"], x["v"]) for x in pictures.missing(ws)} == {("aaaaaa", ""), ("aaaaaa", "blue")}      # still offered for review

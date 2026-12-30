@@ -435,10 +435,11 @@ def write(dist, path, text):
     out.write_text(text)
 
 # ------------------------------------------------------------------------------------------------ shared bits
+NO_PIC = '<img class="nopic" src="/favicon.svg" alt="No picture yet" width="110" height="110">'      # our logo, where a watch has no picture
 def card(w, eager=False, short=False):
     specs = [(BY_KEY[k]["label"], fmt(w, k)) for k in ("size", "thick", "l2l", "mov") if has(w, k)]
     pic = img_of(w)
-    img = (f'<img src="{esc(pic)}" alt="{esc(display_name(w))}" width="220" height="160" decoding="async"{" fetchpriority=\"high\"" if eager else " loading=\"lazy\""}>' if pic else "")
+    img = (f'<img src="{esc(pic)}" alt="{esc(display_name(w))}" width="220" height="160" decoding="async"{" fetchpriority=\"high\"" if eager else " loading=\"lazy\""}>' if pic else NO_PIC)
     return (f'<article class="card"><a class="pic" href="{esc(w["p"])}" tabindex="-1" aria-hidden="true">{img}</a><div class="bd"><div class="br"><a href="/brands/{slug(w["brand"])}/">{esc(w["brand"])}</a></div>'
             f'<a class="nm" href="{esc(w["p"])}" title="{esc(w["name"])}">{esc(card_name(w) if short else w["name"])}</a>'
             + (f'<div class="price">{esc(price_str(w))}{sold_badge(w)}</div>' if has(w, "price") or w.get("sold_out") else "") + '<dl class="sp">' + "".join(f"<dt>{esc(a)}</dt><dd>{esc(b)}</dd>" for a, b in specs)
@@ -706,7 +707,7 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
     same, other = similar(w, brand_pages, bucket)
     ins = insights.lines(w)
     # The picture is a link to the maker's site; on a watch with variants it is also a carousel (buttons are revealed by watch-page.js)
-    pic = (f'<img id="mainImg" src="{esc(main_img)}" alt="{esc(core)}" width="420" height="320" fetchpriority="high">' if main_img else "")
+    pic = (f'<img id="mainImg" src="{esc(main_img)}" alt="{esc(core)}" width="420" height="320" fetchpriority="high">' if main_img else NO_PIC.replace("<img ", '<img id="mainImg" ', 1))
     car_html = (f'<div class="bigpic car" id="car"><a class="carlink" id="carLink" href="{esc(vlist[0].get("url") or w["url"])}" target="_blank" rel="noopener" aria-label="View {esc(core)} on {esc(w["brand"])}\'s site">{pic}</a>'
                 + ('<button type="button" class="carbtn prev" aria-label="Previous variant" hidden>‹</button><button type="button" class="carbtn next" aria-label="Next variant" hidden>›</button><div class="cardots" hidden></div>' if len(variants) > 1 else "")
                 + "</div>")

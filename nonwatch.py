@@ -93,7 +93,8 @@ STRAP_CATEGORY_WATCH = re.compile(r"leather band|steel band|melting|\+ \d strap|
 GOODS_CATEGORY = re.compile(r"(.*sunglass(es)?|shirt|mug|coffee cup|(digital )?print|books|handbag|writing tools|(col-)?merch|access - .*|gear|"
                             r"(watch )?parts?|tools|wall clock|dual time clocks|\d+\W* clocks|magnifying glass|buckle|shipping|watch(making)? services?|"
                             r"case backs|watch accessor(y|ies)|lifestyle|gift item|watch (- )?cases?|watch box|watch roll|(watch )?travel (pouch|cases)|"
-                            r"pouch|watch pad|lasers|flashlight|lighter|bougie|sav)", re.I)
+                            r"pouch|watch pad|lasers|flashlight|lighter|bougie|sav|"
+                            r"(golf |foot|basket)?balls?|skateboards?( decks?)?|aroma|candles?|puzzles?|clothing|clothes|bags?|socks|toys?)", re.I)   # Anicorn's NASA goods, 29 Dec 2026
 GOODS_CATEGORY_WATCH = re.compile(r"\bwatch head\b|\bautomatic watch\b|: .*\bautomatic$|\bpocket watch\b(?!.*chain)", re.I)
 # Never a watch, whatever specs were scraped with it.
 ALWAYS = re.compile(r"\b(long sleeve|sweatshirts?|coffee cup|insulated cup|whiske?y glass|travel holder|watch holder|mouse ?pad|pin buttons|"
@@ -166,6 +167,12 @@ SURE_GOODS = re.compile(
     r"rockwell (?:poly|tri)-blend|^strap segment set|wind vest|carbon fiber shades|wave wash short|cali crop\b|camo crew\b|poem .*on canvas|maintenance plan|"
     r"\bsilver round\b|kunststoff-clip|snake chain|\bbezel inlay\b|replacement watch battery|\b(?:travel|globe|table|alarm|wall|desk) clock\b|"
     r"luxury pen$|^concrete alphabet|cardholder|\bvase\b|deployant clasp|^pin \"|\bpin set\b|temp dali product|^(?:seleccione|selezionare|s\u00e9lectionner|select)$", re.I)
+# Spare casebacks sold beside the watches (Vario, $20-48). Shops file them under the watch's own category and the page repeats its specs.
+CASEBACK = re.compile(r"\bcase ?back$|\bcase ?back (?:cover|personali[sz]ation|with custom engraving)\b", re.I)
+# Fitness programmes, and mission merchandise with a mission name (Rockwell, Anicorn)
+OTHER_SURE = re.compile(r"\b(?:training|online) (?:online )?program(?:me)?\b|\bgym membership\b|\bexploration (?:wear|container|tray)\b", re.I)
+# Magazine and company pages that quote a watch's specs: seikowatches.com/.../story_evolution2023, aristo-uhren.de/specials
+STORY_URL = re.compile(r"/story[_-][^/?#]*/?(?:[?#]|$)|/specials/?(?:[?#]|$)", re.I)
 SURE_URL = re.compile(r"/products/[^?#]*(?:goggle|sunglass|wall-clock|mens-rtf-|[a-z-]*slugger)", re.I)
 # makers whose own watches all cost far more than the other things their shop sells
 BRAND_FLOOR = {"\u00e9gard": 200}                 # crosses, pendants and shirts at $35-95; the cheapest watch is $250
@@ -182,6 +189,12 @@ def sure_goods(w, n):
     m = SURE_GOODS.search(n)
     if m and not re.search(r"uhr\b|\buhr|holzuhr|taschenuhr", n, re.I):      # "Geschenkset aus Holzuhr & Elementarmband" is a watch
         return "not a watch: " + m.group(0).strip().lower()
+    if CASEBACK.search(n) and isinstance(price, (int, float)) and 0 < price <= 100:
+        return "watch part: caseback"
+    if OTHER_SURE.search(n):
+        return "not a watch: " + OTHER_SURE.search(n).group(0).lower()
+    if STORY_URL.search(w.get("url") or "") or (re.search(r"\bGmbH\b", n) and not price):
+        return "article or company page, not a product"
     if SURE_URL.search(w.get("url") or ""):
         return "not a watch: its shop address says so"
     if brand in BRAND_FLOOR and isinstance(price, (int, float)) and 0 < price < BRAND_FLOOR[brand]:

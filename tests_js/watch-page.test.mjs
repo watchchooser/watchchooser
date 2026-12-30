@@ -37,3 +37,15 @@ test("a watch's own page shows our corrections, with the badge only for visitors
   assert.match(theirs.cell, /Mineral/); assert.equal(theirs.badges.length, 1);
   assert.equal((await runWatchPage({})).cell, "Unknown");
 });
+
+test("a wrong picture is replaced, or taken off, with the colourways that share it", async () => {
+  const window = {}, document = { addEventListener() {}, dispatchEvent() {}, createElement: () => ({ style: {} }), head: { appendChild() {} }, body: { classList: { toggle() {} } } };
+  const images = [{ id: "aaaaaa", v: "", url: "https://x.test/good.jpg" }, { id: "bbbbbb", v: "", url: "none" }, { id: "cccccc", v: "", url: "javascript:alert(1)" }];
+  const fetch = async u => ({ ok: true, json: async () => (String(u).startsWith("/overrides-base") ? { at: "2026-12-30 00:00:00", overrides: {}, listings: {}, images } : { overrides: {}, listings: {} }) });
+  new Function("window", "document", "location", "fetch", "localStorage", fs.readFileSync(new URL("../fields.js", import.meta.url), "utf8"))(window, document, { search: "" }, fetch, { getItem: () => null, setItem() {} });
+  const w = id => ({ id, image_url: "logo.png", variants: [{ s: "a", image_url: "logo.png" }, { s: "b", image_url: "b.jpg" }] });
+  const ws = [w("aaaaaa"), w("bbbbbb"), w("cccccc")];
+  await window.WC.applyOverrides(ws);
+  assert.deepEqual(ws.map(x => [x.image_url, x.variants[0].image_url, x.variants[1].image_url]),
+    [["https://x.test/good.jpg", "https://x.test/good.jpg", "b.jpg"], [null, null, "b.jpg"], ["logo.png", "logo.png", "b.jpg"]]);
+});

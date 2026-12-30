@@ -165,3 +165,24 @@ def test_a_battery_in_the_description_beats_automatic_found_elsewhere():
     product = {"title": "Chronograph Barista", "body_html": "<li>Uhr wird inklusive Batterie geliefert</li>", "variants": []}
     page = "<div><p>Gamskar Automatic watch you may like</p></div>"
     assert scraper.to_record("Waidzeit", "https://x.example", dict(product, handle="a"), page_html=page)["mov"] is None
+
+
+def test_goods_and_articles_eric_found_on_29_dec():
+    bad = [dict(brand="Anicorn", name='NASA themed - ANICORN - "Mars Mission" The Mars ' + n, price=p, product_type=t)
+           for n, p, t in (("Edge", 112, "skateboard deck"), ("Swing", 45, "ball"), ("Scent", 90, "aroma"), ("Puzzle", 65, "puzzle"), ("Wear", 68, "clothing"), ("Messenger", 58, "bag"))]
+    bad += [dict(brand="Anicorn", name="Europa Clipper Mission - The Exploration Container", price=48),
+            dict(brand="Rockwell Time", name="Rockwell Training Online Program", price=1000, product_type="Digital", mov="Automatic"),
+            dict(brand="Vario Watches", name="Vario 1945 D12 Field Watch Sapphire Exhibition Caseback", price=30, size=37, product_type="1945"),
+            dict(brand="Vario Watches", name="Vario 1945 D12 Field Watch Empty Caseback", price=20, size=37, product_type="1945"),
+            dict(brand="Seiko", name="Reasons for choosing Seiko Astron", size=45.2, url="https://www.seikowatches.com/us-en/products/astron/story_gpssolarwatch"),
+            dict(brand="ARISTO", name="ARISTO VOLLMER GmbH in Pforzheim", size=42, url="https://www.aristo-uhren.de/specials")]
+    for w in bad:
+        assert nonwatch.reason(w), w["name"]
+    good = [dict(brand="Anicorn", name='NASA themed - ANICORN - "Mars Mission" The Mars Time Limited Edition (200pcs worldwide)', price=895, size=42, product_type="watches"),
+            dict(brand="Anicorn", name="Europa Clipper Mission - The Exploration Watch", price=840, size=42),
+            dict(brand="Rockwell Time", name="The 50mm", price=200, size=50, product_type="Digital"),
+            dict(brand="Oblvlo", name="Skeleton Dial Automatic Watch Transparent Caseback", price=308),
+            dict(brand="Eska Watches", name="Heritage Noir", price=2373, size=38, url="https://www.eskawatches.com/products/heritage-noir"),
+            dict(brand="Impossible Watch Company", name="SPECIAL PROJECT 2026", price=1675, url="https://impossiblewatchco.com/products/special-project-2026")]
+    for w in good:
+        assert nonwatch.reason(w) is None, w["name"]

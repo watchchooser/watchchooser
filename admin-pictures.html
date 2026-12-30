@@ -58,7 +58,7 @@ const key=(id,v)=>id+"|"+(v||"");
 async function load(){
   const [g,s]=await Promise.all([fetch("/admin/missing-pictures.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).catch(()=>[]),
     fetch("/api/admin/pictures",{cache:"no-store"}).then(r=>r.json()).catch(()=>({links:[]}))]);
-  GAPS=g; SAVED=s.links||[]; ASIS=s.asis||[]; PUBLISHED=s.publish||null;
+  GAPS=g; SAVED=(s.links||[]).filter(l=>l.url!=="none");   /* "none": wrong picture taken off, still needs one */ ASIS=s.asis||[]; PUBLISHED=s.publish||null;
   const brands=[...new Set(GAPS.map(x=>x.brand))].sort();
   $("#brand").innerHTML='<option value="">All brands</option>'+brands.map(b=>`<option>${esc(b)}</option>`).join("");
   render();

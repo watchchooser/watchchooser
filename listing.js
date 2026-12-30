@@ -30,7 +30,7 @@ var cnt=document.createElement("span");cnt.className="listcount";
 bar.appendChild(cnt);bar.appendChild(sel);g.parentNode.insertBefore(bar,g);
 var more=document.createElement("button");more.type="button";more.className="fbtn listmore";g.parentNode.insertBefore(more,g.nextSibling);
 function card(r,i){var specs=[["Diameter",r[10]],["Thickness",r[11]],["Lug to lug",r[12]],["Movement",r[13]]].filter(function(s){return s[1]});
- return '<article class="card"><a class="pic" href="'+esc(r[0])+'" tabindex="-1" aria-hidden="true">'+(r[4]?'<img src="'+esc(r[4])+'" alt="'+esc(r[2]+" "+r[1])+'" width="220" height="160" decoding="async"'+(i<4?'':' loading="lazy"')+'>':"")+'</a><div class="bd"><div class="br"><a href="/brands/'+esc(r[3])+'/">'+esc(r[2])+'</a></div>'
+ return '<article class="card"><a class="pic" href="'+esc(r[0])+'" tabindex="-1" aria-hidden="true">'+(r[4]?'<img src="'+esc(r[4])+'" alt="'+esc(r[2]+" "+r[1])+'" width="220" height="160" decoding="async"'+(i<4?'':' loading="lazy"')+'>':'<img class="nopic" src="/favicon.svg" alt="No picture yet" width="110" height="110">')+'</a><div class="bd"><div class="br"><a href="/brands/'+esc(r[3])+'/">'+esc(r[2])+'</a></div>'
  +'<a class="nm" href="'+esc(r[0])+'" title="'+esc(r[1])+'">'+esc(short&&r[15]?r[15]:r[1])+'</a>'
  +(r[5]||r[7]?'<div class="price">'+esc(r[5])+(r[7]?' <span class="soldout">Sold out</span>':"")+'</div>':"")
  +'<dl class="sp">'+specs.map(function(s){return"<dt>"+s[0]+"</dt><dd>"+esc(s[1])+"</dd>"}).join("")+"</dl></div></article>"}

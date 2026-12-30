@@ -300,7 +300,7 @@ function okv(w,txt){const un=S.unk;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const row=(k,v,cls,extra)=>`<span>${k}</span><b${cls?` class="${cls}"`:""}>${v==null||v===""?"—":esc(v)}${extra||""}</b>`;
 const srow=(w,k,label)=>WC.state(w,k)==="unknown"?"":`<span>${label}</span><b>${WC.cell(w,k)}</b>`;   // unknown attributes are left off the cards
-function art(){return `<svg viewBox="0 0 120 150" width="110" height="136" aria-hidden="true"><rect x="40" y="0" width="40" height="150" rx="8" fill="var(--line)"/><circle cx="60" cy="75" r="38" fill="var(--card)" stroke="var(--acc)" stroke-width="5"/><circle cx="60" cy="75" r="28" fill="var(--chip)"/><path d="M60 75V55M60 75l12 8" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>`}
+function art(){return '<img class="nopic" src="/favicon.svg" width="110" height="110" alt="No picture yet">'}
 const ART=art().replace(/'/g,"&#39;");
 const priceStr=(w,p)=>p==null?null:(w.currency&&w.currency!=="USD"?w.currency+" ":"$")+Number(p).toLocaleString()+(w.currency&&w.currency!=="USD"&&w.fx?" ($"+Math.round(p*w.fx).toLocaleString()+")":"");
 const picHTML=(w,src)=>src?`<img src="${esc(src)}" alt="${esc(w.brand+" "+w.name)}" loading="lazy" onerror="this.outerHTML=this.dataset.f" data-f='${ART}'>`:art();

@@ -216,9 +216,11 @@ async function applyOverrides(watches) {
  for (const w of L.published || []) if (w && w.id && !have.has(w.id)) { watches.push(w); have.add(w.id) }
  const byId = indexById(watches);
  for (const im of o.images || []) {                  // pictures the admin added for listings that had none
-  const w = byId.get(im.id); if (!w || !/^https:\/\//.test(im.url || "")) continue;
+  const w = byId.get(im.id); if (!w || !(im.url === "none" || /^https:\/\//.test(im.url || ""))) continue;   // "none": the picture was wrong, show our logo
   const t = im.v ? (w.variants || []).find(v => v.s === im.v || v.name === im.v) : w;
-  if (t) { t.image_url = im.url; t.image = null }
+  if (!t) continue;
+  const old = t.image || t.image_url, same = im.v || !old ? [] : (w.variants || []).filter(v => (v.image || v.image_url) === old);
+  for (const x of [t, ...same]) { x.image_url = im.url === "none" ? null : im.url; x.image = null }
  }
  for (const [id, fields] of Object.entries(o.overrides || {})) {
   let w = byId.get(id); if (!w) continue;
@@ -265,7 +267,7 @@ function mountTray(watches) {
   const meta = cmpMeta();
   const ws = cmpGet().map(id => byId.get(id) || meta[id]).filter(Boolean);
   tray.hidden = !ws.length;
-  tray.innerHTML = `<div class="tin">${ws.map(w => `<div class="tw"><div class="tpic">${w.image || w.image_url ? `<img src="${esc(w.image ? "/" + w.image.replace(/^\//, "") : w.image_url)}" alt="">` : ""}</div><span>${esc(w.brand)}<br><b>${esc(w.name)}</b></span><button type="button" class="tx" data-id="${esc(w.id)}" aria-label="Remove ${esc(w.name)} from compare">×</button></div>`).join("")}
+  tray.innerHTML = `<div class="tin">${ws.map(w => `<div class="tw"><div class="tpic">${w.image || w.image_url ? `<img src="${esc(w.image ? "/" + w.image.replace(/^\//, "") : w.image_url)}" alt="">` : `<img src="/favicon.svg" alt="">`}</div><span>${esc(w.brand)}<br><b>${esc(w.name)}</b></span><button type="button" class="tx" data-id="${esc(w.id)}" aria-label="Remove ${esc(w.name)} from compare">×</button></div>`).join("")}
    ${Array.from({length: CMP_MAX - ws.length}, () => `<div class="tw empty">Add a watch</div>`).join("")}
    <div class="tact"><a class="tgo${ws.length < 2 ? " dis" : ""}" href="${compareURL(ws.map(w => w.id))}">Compare ${ws.length}</a><button type="button" class="tclr">Clear</button></div></div>`;
  };

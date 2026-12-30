@@ -26,7 +26,7 @@
   const v = vs[i]; if (!v) return;
   cur = i;
   document.querySelectorAll(".vs .sw").forEach(x => { const on = +x.dataset.v === i; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false") });
-  const m = $("mainImg"); if (m && img(v)) { m.src = img(v); m.alt = w.brand + " " + v.name }
+  const m = $("mainImg"); if (m) { m.src = img(v) || "/favicon.svg"; m.classList.toggle("nopic", !img(v)); m.alt = w.brand + " " + v.name }
   const cl = $("carLink"); if (cl) cl.href = link(v);
   car.sync(i); preload((i + 1) % vs.length); preload((i - 1 + vs.length) % vs.length);
   if ($("vn")) $("vn").innerHTML = WC.esc(v.name + (ranged && v.price ? " · " + WC.money(w, v.price) : "")) + (v.available === false ? ' · <span class="so">Sold out</span>' : "");
@@ -45,6 +45,8 @@
   if (JSON.stringify(w) === before) return;                               // nothing corrected on this watch
   const h = document.querySelector("header.wh h1, main.watch h1");      // the badge is for visitors' corrections; every correction shows in the table
   if (h && WC.corrected(w) && !document.querySelector(".cbadge")) h.insertAdjacentHTML("afterend", WC.correctedBadge(w));
+  const m = $("mainImg"), src = img(vs[cur] || w) || "/favicon.svg";       // a picture changed since the last build
+  if (m && m.getAttribute("src") !== src) { m.src = src; m.classList.toggle("nopic", src === "/favicon.svg") }
   const vw = WC.vview(w, cur);
   document.querySelectorAll("td[data-k],dd[data-k]").forEach(td => { td.innerHTML = WC.cell(vw, td.dataset.k) });
  });
