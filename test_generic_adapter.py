@@ -407,7 +407,8 @@ LIMES_WATCH = '''<html><head><meta property="og:type" content="product"><meta pr
 <div class="gr-advanced-menu"><span>Full Calendar Chronograph</span><span>Endurance GMT</span></div>
 <meta itemprop="price" content="1298.00"><meta itemprop="priceCurrency" content="EUR">
 <div class="product--description"><p>Technical details</p><table><tr><td>Movement</td><td>Swiss hand wound movement ETA 6498-1</td></tr>
-<tr><td>Watch case</td><td>stainless steel case, diameter 41,5mm, thickness 10mm, flat sapphire crystal, waterresistant 5 ATM</td></tr>
+<tr><td>Watch case</td><td>stainless steel case, diameter 41,5mm, thickness 10mm, flat sapphire crystal, mineral crystal display back, waterresistant 5 ATM</td></tr>
+<tr><td>Dial</td><td>Silvered with Clou-de-Paris</td></tr>
 <tr><td>Band</td><td>Black leather, width 20mm</td></tr></table></div>
 <div class="product-slider"><a>Moonphase Chronograph GMT 30 ATM diameter 44,5mm</a></div></body></html>'''
 
@@ -420,12 +421,19 @@ def test_a_shopware_watch_page_is_read_from_its_own_description():
     sp = G.S.parse_specs(d["text"])
     assert (sp["size"], sp["thick"], sp["wr"]) == (41.5, 10, 50)
     assert not {"Chronograph", "GMT", "Moonphase"} & set(sp.get("comps") or [])
+    assert sp["dial_color"] == ["Silver"] and sp["caseback"] == "Exhibition"
+
+def test_specs_as_limes_words_them():
+    sp = G.S.parse_specs("Watch case\nstainless steel brushed, diameter 41,5mm, with crown 46mm, length 6-12: 50mm, thickness 12,5mm, solid screw down case back\nDial\nBlack with large luminous indices")
+    assert (sp["size"], sp["l2l"], sp["thick"], sp["caseback"], sp["dial_color"]) == (41.5, 50, 12.5, "Solid", ["Black"])
 
 def test_numbered_product_addresses_are_found():
     b = "https://www.limes.example"
     watches = [f"{b}/klassik/finesse/{n}/pharo-{n}" for n in (326, 327, 332, 333)] + [b + "/collection/291/aviator-ls"]
     menus = [f"{b}/{x}/" for x in ("klassik", "diver", "pilot", "collection", "ickler", "endurance", "neptun", "leviathan")]
-    got = G.product_urls(menus + watches, b)
+    straps = [f"{b}/watch-bands/{n}/leather-strap-{n}" for n in range(130, 138)]
+    got = G.product_urls(menus + straps + watches, b)
+    assert not set(straps) & set(got)
     assert set(watches) <= set(got) and set(got[:5]) == set(watches)
 
 def test_dated_news_addresses_are_not_products():

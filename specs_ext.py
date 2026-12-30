@@ -17,7 +17,7 @@ import re
 
 COLORS = {
     "black": "Black", "white": "White", "blue": "Blue", "navy": "Blue", "green": "Green", "olive": "Green",
-    "grey": "Grey", "gray": "Grey", "anthracite": "Grey", "slate": "Grey", "gunmetal": "Grey", "silver": "Silver",
+    "silvered": "Silver", "grey": "Grey", "gray": "Grey", "anthracite": "Grey", "slate": "Grey", "gunmetal": "Grey", "silver": "Silver",
     "champagne": "Champagne", "salmon": "Salmon", "brown": "Brown", "chocolate": "Brown", "tobacco": "Brown",
     "red": "Red", "burgundy": "Red", "orange": "Orange", "yellow": "Yellow", "purple": "Purple", "lavender": "Purple",
     "pink": "Pink", "teal": "Teal", "turquoise": "Teal", "tiffany": "Teal", "aqua": "Teal", "mint": "Green",
@@ -43,6 +43,9 @@ def dial_colors(text):
     for m in re.finditer(r"dial\s*(?:colou?r)?\s*[:\-–]\s*(?:\w+\s){0,2}?(" + _COLOR_RE + r")\b", text, re.I):
         c = _color(m.group(1))
         if c and c not in out: out.append(c)
+    if not out:                                 # a table row: "Dial" in one cell, "Black, arabic numerals" in the next
+        m = re.search(r"(?m)^\s*dial\s*\n\s*(?:fine |deep |dark |light |matte? )?(" + _COLOR_RE + r")\b", text, re.I)
+        if m: out.append(_color(m.group(1)))
     return out
 
 DIAL_MAT = [
@@ -69,9 +72,9 @@ CRYSTAL_SHAPE = [(r"double[- ]domed", "Double-domed"), (r"box(?:ed)?[- ](?:sapph
                  (r"domed (?:sapphire|crystal|acrylic|mineral|hesalite)|(?:sapphire|crystal)[^.\n]{0,12}\bdomed\b", "Domed"),
                  (r"flat (?:sapphire|crystal|mineral)", "Flat")]
 CASEBACK = [
-    (r"exhibition|display case\s?-?back|see[- ]through|transparent case\s?-?back|sapphire (?:crystal )?case\s?-?back|"
+    (r"exhibition|display (?:case\s?-?)?back\b|see[- ]through|transparent case\s?-?back|sapphire (?:crystal )?case\s?-?back|"
      r"open case\s?-?back|case\s?-?back\s*[:\-–]\s*(?:\w+[ -]){0,3}?(?:sapphire|exhibition|display|transparent)", "Exhibition"),
-    (r"solid (?:(?:stainless |316l )?steel |titanium |bronze )?case\s?-?back|closed case\s?-?back|"
+    (r"solid (?:(?:stainless |316l )?steel |titanium |bronze )?(?:screw[- ]?(?:down|in|ed) )?case\s?-?back|closed case\s?-?back|"
      r"(?:engraved|stamped|embossed) (?:solid )?case\s?-?back|case\s?-?back\s*[:\-–]\s*(?:\w+[ -]){0,3}?(?:solid|engraved|stamped)", "Solid"),
 ]
 SCREW_BACK = [(r"screw[- ]?(?:down|in|ed)?\s*(?:\w+[ -]){0,3}?case\s?-?back|case\s?-?back\s*[:\-–]?\s*(?:\w+[ -]){0,3}?screw(?:ed|[- ]?down|[- ]?in)", True),

@@ -21,7 +21,7 @@ import nonwatch
 
 PRODUCT_HINT = re.compile(r"/(products?|product-page|watch(?:es)?|timepieces?|collections?/[^/]+/[^/]+|shop|catalog)/", re.I)
 NOT_PRODUCT = re.compile(r"/(blog|news|journal|stories|story|press|support|help|about|contact|store-?locator|boutiques?|retailers?|"
-                         r"straps?|bracelets?|accessor|gift|care|warranty|cart|account|login|search|tag|category|"
+                         r"straps?|bracelets?|watch-?bands?|accessor|gift|care|warranty|cart|account|login|search|tag|category|"
                          r"special|lineup|brochure|manual|instruction|watchfinder|company|sustainability|knowledge|faq|wishlist)\b", re.I)
 _robots = {}
 

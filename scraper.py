@@ -260,7 +260,7 @@ def parse_specs(raw, title=""):
         or _mm(title, r"(?!)", 28, 55, before=False) \
         or next((float(x) for x in re.findall(r"(\d{2}(?:\.\d)?)\s*mm", title) if 28 <= float(x) <= 55), None) \
         or _mm(t, r"case|diameter", 28, 55, before=True)
-    s["l2l"] = _mm(t, r"lug[- ]?to[- ]?lug|\bl2l\b|lug\s*length|case\s*length|length over lugs|length between lugs", 35, 65, before=True) or dims.get("l2l")
+    s["l2l"] = _mm(t, r"lug[- ]?to[- ]?lug|\bl2l\b|lug\s*length|case\s*length|length over lugs|length between lugs|length 6 ?[-–] ?12\b", 35, 65, before=True) or dims.get("l2l")
     opts = thick_by_movement(t)
     if opts: s["thick"], s["thick_by_mov"] = min(v for _, v in opts), "; ".join(f"{n} {v:g} mm" for n, v in opts)
     else: s["thick"] = _mm(t, r"thickness|case\s*height|\bheight\b|\bthick\b", 5, 20, before=True) or dims.get("thick")
@@ -282,7 +282,7 @@ def parse_specs(raw, title=""):
         s["mat"] = None
     mv = re.search(r"(ETA\s*\d{4}\S*|Sellita\s*SW\s*\d+\S*|Miyota\s*\d{4}\S*|Seiko\s*(?:NH|VH|PC)\d+\S*|"
                    r"Soprod\s*\S+|Ronda\s*\d+\S*|Sunon\w*|Dandong\w*|Hangzhou\w*|Peacock\w*|[A-Z][a-z]+ Caliber [\w.\-]+)", t, re.I)
-    s["mov_model"] = mv.group(1).strip() if mv else None
+    s["mov_model"] = mv.group(1).strip(" ,;") if mv else None
     if not s["mov_model"]:
         cm = re.search(r"calib(?:er|re)(?:\s*(?:number|no\.?))?\W{0,3}([A-Z0-9][A-Za-z0-9.\-]{2,11})", t, re.I)
         if cm and re.search(r"\d", cm.group(1)): s["mov_model"] = cm.group(1)
