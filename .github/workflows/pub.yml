@@ -1,0 +1,11 @@
+name: Publish checked values
+on: {push: {branches: [page-publish]}}
+permissions: {contents: read}
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - env: {KEY: "${{ secrets.PAGE_JUDGE_KEY }}", T: "${{ secrets.CLOUDFLARE_D1_TOKEN }}"}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KEY -in p.enc -out /tmp/p.json && python3 run.py /tmp/p.json
