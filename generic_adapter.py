@@ -112,6 +112,9 @@ def pattern_product_urls(urls, website):
     out = [u for k, v in big if len(v) >= max(8, 0.3 * top) for u in v]
     return sorted(out, key=lambda u: 0 if "watch" in u.lower() else 1)
 
+_NUMBERED = re.compile(r"/(?!(?:19|20)\d\d/)\d+/[^/]+/?$")          # /finesse/327/pharo-finesse (Shopware); not /2024/05/a-news-story
+_DATED = re.compile(r"/(?:19|20)\d\d/\d{1,2}/")
+
 def product_urls(urls, website):
     cands = [u for u in dict.fromkeys(urls) if PRODUCT_HINT.search(u) and not NOT_PRODUCT.search(u) and not re.search(r"\.(jpg|png|webp|pdf)$", u, re.I)]
     prefix = urlparse(website).path.rstrip("/")           # keep the US locale, e.g. /en-us
@@ -125,7 +128,11 @@ def product_urls(urls, website):
         keep = {d for d, n in counts.items() if n >= 0.25 * max(counts.values())}
         cands = [u for u in cands if _depth(u) in keep]
     if len(cands) < 4:                                    # none of the usual words: look for the biggest family of slugs
+        host = urlparse(website).netloc.lower()
+        numbered = [u for u in dict.fromkeys(urls) if _NUMBERED.search(u) and not _DATED.search(u)
+                    and not NOT_PRODUCT.search(u) and urlparse(u).netloc.lower() == host]
         extra = pattern_product_urls(urls, website)
+        if len(numbered) >= 4: extra = list(dict.fromkeys(numbered + extra))   # the numbered pages are the products, so they are read first
         if len(extra) > len(cands): cands = extra
     return sorted(cands, key=lambda u: 0 if "watch" in u.lower() else 1)
 
@@ -372,9 +379,21 @@ def opencart_urls(site, cap=600):
             n += 1
     return [f"{base}/index.php?route=product/product&product_id={i}" for i in list(ids)[:cap]]
 
+def shopware_page(soup):
+    """Shopware shops name the kind of page in the body's class: "detail" is a product, "listing" a category. Their categories
+    call themselves og:type "product" too, so Limes' menu pages (Diver, Klassik, Pilot...) were listed as watches (30 Dec 2026)."""
+    m = re.search(r"\bis--ctl-([a-z]+)", " ".join((soup.body.get("class") if soup.body else None) or []))
+    return m.group(1) if m else None
+
 def product_from_page(url, html):
     """Return a spec-bearing dict for a product page, or None if it isn't one."""
     soup = BeautifulSoup(html, "html.parser")
+    shopware = shopware_page(soup)
+    if shopware and shopware != "detail": return None
+    own = soup.select_one(".product--description") if shopware else None
+    # the product's own description: the rest of the page is menus and a slider of other products, whose specs are not this watch's
+    if own and len(own.get_text(" ", strip=True)) >= 60: specs_html = f"<html><body>{own}</body></html>"
+    else: specs_html = html
     prods = jsonld_products(html)
     variants, gallery = [], []
     if prods:
@@ -415,7 +434,7 @@ def product_from_page(url, html):
             cur = cur or cur2
         price = price or None
     en = S.english_of(url, html) if robots_ok(url) else None        # a page in another language: read its English twin first
-    text = "\n".join([htmlmod.unescape(name), desc, props, S.spec_text(en) if en else "", S.spec_text(html)])[:30000]
+    text = "\n".join([htmlmod.unescape(name), desc, props, S.spec_text(en) if en else "", S.spec_text(specs_html)])[:30000]
     text = htmlmod.unescape(re.sub(r"[ \t]+", " ", text))
     image = urljoin(url, image) if image else None
     if traits.says_notify_me(html) and len(variants) <= 1:      # "Notify me" on the page: out of stock

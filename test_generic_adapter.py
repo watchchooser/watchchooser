@@ -398,3 +398,36 @@ def test_price_label_on_its_own_line_and_price_excl_tax_with_deposit():
     assert g.text_price_all(["Preis", "1.150,00 €"]) == (1150.0, "EUR")
     assert g.text_price_all(["Price:", "2,075.00 Euro (NET excluded VAT)"]) == (2075.0, "EUR")
     assert g.text_price_all(["20% deposit 500 USD"]) == (None, None)
+
+
+LIMES_MENU = '''<html><head><meta property="og:type" content="product"><meta property="og:title" content="Diver"></head>
+<body class="is--ctl-listing is--act-index"><div>Endurance GMT, diameter 41,5mm, Swiss automatic movement SW 200-1</div></body></html>'''
+LIMES_WATCH = '''<html><head><meta property="og:type" content="product"><meta property="og:title" content="Pharo Finesse H . S . LS">
+<meta property="og:image" content="https://www.limes.example/media/pharo.jpg"></head><body class="is--ctl-detail is--act-index">
+<div class="gr-advanced-menu"><span>Full Calendar Chronograph</span><span>Endurance GMT</span></div>
+<meta itemprop="price" content="1298.00"><meta itemprop="priceCurrency" content="EUR">
+<div class="product--description"><p>Technical details</p><table><tr><td>Movement</td><td>Swiss hand wound movement ETA 6498-1</td></tr>
+<tr><td>Watch case</td><td>stainless steel case, diameter 41,5mm, thickness 10mm, flat sapphire crystal, waterresistant 5 ATM</td></tr>
+<tr><td>Band</td><td>Black leather, width 20mm</td></tr></table></div>
+<div class="product-slider"><a>Moonphase Chronograph GMT 30 ATM diameter 44,5mm</a></div></body></html>'''
+
+def test_a_shopware_menu_page_is_not_a_watch():
+    assert G.product_from_page("https://www.limes.example/diver/", LIMES_MENU) is None
+
+def test_a_shopware_watch_page_is_read_from_its_own_description():
+    d = G.product_from_page("https://www.limes.example/klassik/finesse/327/pharo-finesse-h.-s.-ls", LIMES_WATCH)
+    assert d["name"] == "Pharo Finesse H . S . LS" and d["price"] == 1298 and d["currency"] == "EUR"
+    sp = G.S.parse_specs(d["text"])
+    assert (sp["size"], sp["thick"], sp["wr"]) == (41.5, 10, 50)
+    assert not {"Chronograph", "GMT", "Moonphase"} & set(sp.get("comps") or [])
+
+def test_numbered_product_addresses_are_found():
+    b = "https://www.limes.example"
+    watches = [f"{b}/klassik/finesse/{n}/pharo-{n}" for n in (326, 327, 332, 333)] + [b + "/collection/291/aviator-ls"]
+    menus = [f"{b}/{x}/" for x in ("klassik", "diver", "pilot", "collection", "ickler", "endurance", "neptun", "leviathan")]
+    got = G.product_urls(menus + watches, b)
+    assert set(watches) <= set(got) and set(got[:5]) == set(watches)
+
+def test_dated_news_addresses_are_not_products():
+    b = "https://w.example"
+    assert not G.product_urls([f"{b}/2024/0{n}/a-story-{n}" for n in range(1, 8)], b)
