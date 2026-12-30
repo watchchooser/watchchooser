@@ -93,8 +93,9 @@ STRAP_CATEGORY_WATCH = re.compile(r"leather band|steel band|melting|\+ \d strap|
 GOODS_CATEGORY = re.compile(r"(.*sunglass(es)?|shirt|mug|coffee cup|(digital )?print|books|handbag|writing tools|(col-)?merch|access - .*|gear|"
                             r"(watch )?parts?|tools|wall clock|dual time clocks|\d+\W* clocks|magnifying glass|buckle|shipping|watch(making)? services?|"
                             r"case backs|watch accessor(y|ies)|lifestyle|gift item|watch (- )?cases?|watch box|watch roll|(watch )?travel (pouch|cases)|"
-                            r"pouch|watch pad|lasers|flashlight|lighter|bougie|sav|"
-                            r"(golf |foot|basket)?balls?|skateboards?( decks?)?|aroma|candles?|puzzles?|clothing|clothes|bags?|socks|toys?)", re.I)   # Anicorn's NASA goods, 29 Dec 2026
+                            r"pouch|watch pad|lasers|flashlight|lighter|bougie|sav)", re.I)
+# The same, but a case size wins (Anicorn's NASA skateboard, balls, scent and puzzle, 29 Dec 2026).
+GOODS_CATEGORY_NO_SIZE = re.compile(r"(golf |foot|basket)?balls?|skateboards?( decks?)?|aroma|candles?|puzzles?|clothing|clothes|bags?|socks|toys?", re.I)
 GOODS_CATEGORY_WATCH = re.compile(r"\bwatch head\b|\bautomatic watch\b|: .*\bautomatic$|\bpocket watch\b(?!.*chain)", re.I)
 # Never a watch, whatever specs were scraped with it.
 ALWAYS = re.compile(r"\b(long sleeve|sweatshirts?|coffee cup|insulated cup|whiske?y glass|travel holder|watch holder|mouse ?pad|pin buttons|"
@@ -132,6 +133,8 @@ FOR_A_WATCH = re.compile(r"\b(strap|band|bracelet|buckle)\b.{0,40}\b(for|to suit
 def _category_reason(w, n, pt, price_low):
     size = w.get("size")
     if pt and STRAP_CATEGORY.fullmatch(pt) and not STRAP_CATEGORY_WATCH.search(pt) and (not size or price_low):
+        return "store category: " + pt.lower()
+    if pt and not size and GOODS_CATEGORY_NO_SIZE.fullmatch(pt):
         return "store category: " + pt.lower()
     if pt and GOODS_CATEGORY.fullmatch(pt) and not GOODS_CATEGORY_WATCH.search(n):
         return "store category: " + pt.lower()
