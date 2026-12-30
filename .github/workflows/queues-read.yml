@@ -7,23 +7,27 @@ permissions:
 jobs:
   read:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: {part: [cards, lists]}
     steps:
       - uses: actions/checkout@v4
         with: {path: key}
-      - uses: actions/checkout@v4
-        with: {ref: main, path: site}
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.12'}
+      - run: mkdir -p out q
       - name: Open cards (one SELECT)
-        env: {T: "${{ secrets.CLOUDFLARE_API_TOKEN }}"}
+        if: matrix.part == 'cards'
+        env: {T: "${{ secrets.CLOUDFLARE_D1_TOKEN }}"}
         run: |
-          mkdir -p out q
           curl -fsS --max-time 120 -X POST -H "Authorization: Bearer $T" -H 'Content-Type: application/json' \
             https://api.cloudflare.com/client/v4/accounts/523d5d017f1fe10a6e9a9b043dd37e4d/d1/database/f4c1c850-184a-48c8-a1eb-7c2f5b8101bf/query \
             -d "{\"sql\":\"SELECT id,kind,has_fix,watch_id,run,payload FROM ai_proposals WHERE status='new'\"}" -o q/cards.json
           python3 -c "import json;r=json.load(open('q/cards.json'))['result'][0];print(len(r['results']),'cards',r['meta']['rows_read'],'rows read')"
+      - uses: actions/checkout@v4
+        if: matrix.part == 'lists'
+        with: {ref: main, path: site}
       - name: Rebuild the panel's lists (nothing is published)
+        if: matrix.part == 'lists'
         working-directory: site
         run: |
           pip install -q -r requirements.txt
@@ -43,4 +47,4 @@ jobs:
           openssl pkeyutl -encrypt -pubin -inkey key/public.pem -pkeyopt rsa_padding_mode:oaep -in k -out out/key.enc
           rm k
       - uses: actions/upload-artifact@v4
-        with: {name: queues, path: out, retention-days: 1}
+        with: {name: "${{ matrix.part }}", path: out, retention-days: 1}
