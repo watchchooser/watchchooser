@@ -1,0 +1,46 @@
+name: Read the review queues (read only)
+on:
+  push:
+    branches: [page-read]
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: key}
+      - uses: actions/checkout@v4
+        with: {ref: main, path: site}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Open cards (one SELECT)
+        env: {T: "${{ secrets.CLOUDFLARE_API_TOKEN }}"}
+        run: |
+          mkdir -p out q
+          curl -fsS --max-time 120 -X POST -H "Authorization: Bearer $T" -H 'Content-Type: application/json' \
+            https://api.cloudflare.com/client/v4/accounts/523d5d017f1fe10a6e9a9b043dd37e4d/d1/database/f4c1c850-184a-48c8-a1eb-7c2f5b8101bf/query \
+            -d "{\"sql\":\"SELECT id,kind,has_fix,watch_id,run,payload FROM ai_proposals WHERE status='new'\"}" -o q/cards.json
+          python3 -c "import json;r=json.load(open('q/cards.json'))['result'][0];print(len(r['results']),'cards',r['meta']['rows_read'],'rows read')"
+      - name: Rebuild the panel's lists (nothing is published)
+        working-directory: site
+        run: |
+          pip install -q -r requirements.txt
+          curl -fsS --max-time 60 https://watchchooser.com/overrides-base.json -o /tmp/o.json
+          python3 - <<'P'
+          import json
+          o = json.load(open('/tmp/o.json')); L = o.get('listings') or {}
+          json.dump({'published': [w['id'] for w in L.get('published', [])], 'removed': L.get('removed', [])}, open('listing_decisions.json', 'w'))
+          json.dump(o.get('images') or [], open('image_links.json', 'w'))
+          P
+          python3 build_site.py | tail -15
+          ls -la dist/admin; cp dist/admin/*.json ../q/
+      - name: Encrypt
+        run: |
+          openssl rand -hex 32 > k
+          tar cz q | openssl enc -aes-256-cbc -pbkdf2 -pass file:k -out out/q.enc
+          openssl pkeyutl -encrypt -pubin -inkey key/public.pem -pkeyopt rsa_padding_mode:oaep -in k -out out/key.enc
+          rm k
+      - uses: actions/upload-artifact@v4
+        with: {name: queues, path: out, retention-days: 1}
