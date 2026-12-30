@@ -1,1 +1,1 @@
-read_all.py
+judge.py
