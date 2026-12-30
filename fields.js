@@ -286,6 +286,51 @@ function toast(msg) {
  t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 3200);
 }
 
+// ---- the values to choose from in a correction ------------------------------------------------------------
+// The words already used on the site, so a correction matches the filters. Attributes not listed (reference, price, weight...)
+// have no list of possible values and are typed. FIXED ones allow nothing else (lib/server.js checks the same list).
+const range = (a, b, step) => Array.from({length: Math.round((b - a) / step) + 1}, (_, i) => +(a + i * step).toFixed(2));
+const FIXED_CHOICES = ["gender", "kind", "display"];
+const CHOICES = {
+ gender: ["Men's", "Women's", "Unisex"], kind: ["Wristwatch", "Pocket watch"], display: ["Analog", "Digital", "Analog-digital"],
+ size: range(20, 60, .5), case_width: range(10, 60, .5), case_length: range(15, 65, .5), l2l: range(20, 65, .5), thick: range(4, 22, .1),
+ lug: range(8, 30, 1), wr: [10, 20, 30, 50, 60, 70, 80, 100, 120, 150, 200, 250, 300, 330, 400, 500, 600, 1000, 1200, 1250, 2000, 3000],
+ shape: ["Round", "Cushion", "Hexagonal", "Octagonal", "Oval", "Rectangular", "Square", "Tonneau"],
+ mat: ["Stainless steel", "Titanium", "Bronze", "Ceramic", "Carbon", "Brass", "Gold", "Platinum", "Silver"], caseback: ["Exhibition", "Solid"],
+ bezel: ["Fixed", "Fixed (smooth)", "Fixed (fluted)", "Fixed (gem-set)", "Unidirectional rotating", "Bidirectional rotating", "Bidirectional 24h", "Internal rotating", "24h (GMT)", "12h", "Tachymeter", "Compass", "Countdown", "Slide rule"],
+ crystal: ["Sapphire", "Mineral", "Mineral (K1)", "Hardlex (mineral)", "Acrylic"], crystal_shape: ["Flat", "Domed", "Double-domed", "Box"],
+ dial_color: ["Black", "White", "Blue", "Silver", "Green", "Gold", "Grey", "Red", "Cream", "Orange", "Brown", "Skeleton", "Yellow", "Pink", "Copper", "Teal", "Purple", "Champagne", "Salmon"],
+ dial_mat: ["Aventurine", "Brass", "Carbon", "Ceramic", "Copper", "Enamel", "Meteorite", "Mother-of-pearl", "Porcelain", "Steel", "Stone", "Titanium", "Wood"],
+ markers: ["Applied indices", "Printed indices", "Baton indices", "Gem-set indices", "Arabic numerals", "Roman numerals", "Breguet numerals", "California dial"],
+ date_fn: ["No date", "Date", "Day-date", "Big date", "Pointer date"], mov: ["Automatic", "Manual", "Quartz", "Meca-quartz", "Solar", "Kinetic", "Spring Drive"],
+ mov_model: ["ETA 2824-2", "ETA 2892-A2", "ETA 2893-2", "ETA 6498-1", "ETA 7001", "ETA 7750", "La Joux-Perret G100", "Miyota 2035", "Miyota 2115", "Miyota 8215", "Miyota 9015", "Miyota 9039", "Miyota 9075", "Miyota 9122", "Miyota 9132", "PT5000", "Ronda 505", "Ronda 515", "Ronda 517", "Ronda 585", "Ronda 705", "Ronda 708", "Ronda 715", "Ronda 751", "Ronda 762", "Ronda 763", "Ronda 775", "Ronda 1062", "Ronda 1069", "Ronda 3540.D", "Ronda 5030.D", "Seiko 4R35", "Seiko 4R36", "Seiko NH34", "Seiko NH35", "Seiko NH36", "Seiko NH38", "Seiko NH70", "Seiko VH31", "Seiko VK63", "Seiko VK64", "Seiko VK67", "Sellita SW200-1", "Sellita SW210-1", "Sellita SW261-1", "Sellita SW266-1", "Sellita SW300-1", "Sellita SW330-2", "Sellita SW360-1", "Sellita SW500", "Sellita SW510", "Soprod A10", "Soprod C125", "Soprod M100", "Soprod P024"],
+ mov_maker: ["Breguet", "ETA", "ETA (Unitas)", "ETA (Valjoux)", "Hangzhou", "In-house", "La Joux-Perret", "Landeron", "Miyota (Citizen)", "Orient", "Peacock", "Piaget", "Ronda", "Seagull", "Seiko (TMI)", "Sellita", "Soprod"],
+ freq: [14400, 18000, 18800, 19728, 21600, 25200, 28800, 32768, 36000], pr: range(24, 240, 1), battery: [2, 2.1, 3, 3.3, 3.5, 3.8, 4, 4.5, 5, 6, 7, 8, 10, 11],
+ jewels: range(1, 60, 1), lift: range(38, 58, 1),
+ accuracy: ["-4/+6 s/day", "-10/+20 s/day", "-10/+30 s/day", "-20/+40 s/day", "-35/+45 s/day", "±5 s/day", "±7 s/day", "±10 s/day", "±12 s/day", "±15 s/day", "±20 s/day", "-10/+20 s/month", "±15 s/month", "±20 s/month", "±10 s/year"],
+ comps: ["Date", "Day", "Big date", "Pointer date", "Complete calendar", "Annual calendar", "Perpetual calendar", "Moonphase", "Chronograph", "Flyback", "GMT", "World time", "Small seconds", "Power reserve indicator", "Alarm", "Jumping hour", "Retrograde", "Regulator", "Tourbillon", "Minute repeater"],
+ strap: ["Bracelet", "Mesh", "Leather", "Rubber", "Fabric", "NATO"],
+ country: ["Albania", "Australia", "Austria", "Bahrain", "Belgium", "Botswana", "Brazil", "Bulgaria", "Canada", "Chile", "China", "Croatia", "Czech Republic", "Denmark", "Egypt", "Estonia", "Finland", "France", "Georgia", "Germany", "Ghana", "Greece", "Hong Kong", "Hungary", "Iceland", "India", "Indonesia", "Ireland", "Isle of Man", "Italy", "Japan", "Kuwait", "Lebanon", "Malaysia", "Mexico", "Nepal", "Netherlands", "New Zealand", "Nigeria", "Northern Ireland", "Norway", "Philippines", "Poland", "Portugal", "Qatar", "Singapore", "Slovakia", "Slovenia", "South Africa", "South Korea", "Spain", "Sweden", "Switzerland", "Taiwan", "Thailand", "Turkey", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Vietnam"],
+};
+/** Draws the right control for an attribute into el: a dropdown, tick boxes when several values can be right, or a text box.
+ *  Whatever is chosen is kept as text in <input name="value">, which is returned. now: the watch's present value. */
+function valueControl(el, k, now) {
+ const f = BY_KEY[k], list = f.type === "bool" ? ["Yes", "No"] : CHOICES[k], fixed = f.type === "bool" || FIXED_CHOICES.includes(k), unit = f.unit && f.unit !== "$" ? " " + f.unit : "";
+ const typed = `<input class="vt" autocomplete="off" aria-label="Type the value" inputmode="${f.type === "num" ? "decimal" : "text"}" placeholder="${f.type === "num" ? "Type a number" + (unit ? " in" + unit : "") : "Type the value"}"`;
+ const have = Array.isArray(now) ? now : [];
+ el.innerHTML = '<input type="hidden" name="value">' + (!list ? typed + ">"
+  : f.type === "list" ? `<div class="vl" role="group" aria-label="Choose every one that applies">${[...new Set([...list, ...have])].map(x => `<label class="rad"><input type="checkbox" value="${esc(x)}"${have.includes(x) ? " checked" : ""}> ${esc(x)}</label>`).join("")}</div>${typed.replace("Type the value\"", "Something else (optional)\"").replace(/placeholder="[^"]*"/, 'placeholder="Something else? Type it here"')}>`
+  : `<select class="vs1" aria-label="Corrected value"><option value="">Choose…</option>${list.map(x => `<option value="${esc(x)}">${esc(x + unit)}</option>`).join("")}${fixed ? "" : '<option value="*">Another value (type it)…</option>'}</select>${fixed ? "" : typed + " hidden>"}`);
+ const out = el.querySelector("[name=value]"), sel = el.querySelector("select"), box = el.querySelector(".vt");
+ const put = () => {
+  if (sel) { const other = sel.value === "*"; if (box) box.hidden = !other; out.value = other ? box.value.trim() : sel.value }
+  else out.value = [...[...el.querySelectorAll("[type=checkbox]:checked")].map(x => x.value), box.value.trim()].filter(Boolean).join(", ");
+ };
+ el.oninput = el.onchange = put; put();
+ if (sel && box) sel.addEventListener("change", () => { if (sel.value === "*") box.focus() });
+ return out;
+}
+
 // ---- suggest a correction -------------------------------------------------------------------------------
 function openCorrection(w, field) {
  const dlg = document.createElement("dialog");
@@ -299,7 +344,7 @@ function openCorrection(w, field) {
    <label class="rad"><input type="radio" name="state" value="value" checked> A specific value</label>
    <label class="rad"><input type="radio" name="state" value="unknown"> Not published by the maker</label>
    <label class="rad"><input type="radio" name="state" value="na"> Not applicable to this watch</label></fieldset>
-  <label id="cfValWrap"><span>Corrected value <span id="cfUnit"></span></span><input name="value" id="cfVal" autocomplete="off"></label>
+  <div id="cfValWrap"><span class="vh">Corrected value <span id="cfUnit"></span></span><div id="cfVal"></div></div>
   <label><span>Source URL <span class="req">(required)</span></span><input name="source_url" type="url" required placeholder="https://… maker's spec page, manual, review"></label>
   <label><span>Supporting document <span class="opt">(optional · PDF or image, up to 5 MB)</span></span><input name="file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp"></label>
   <label><span>Notes <span class="opt">(optional)</span></span><textarea name="notes" rows="2" maxlength="1000"></textarea></label>
@@ -311,13 +356,13 @@ function openCorrection(w, field) {
  </form>`;
  document.body.appendChild(dlg);
  const form = dlg.querySelector("form"), $ = s => form.querySelector(s);
+ let shown;
  const sync = () => {
   const f = BY_KEY[form.field.value], st = form.state.value;
   $("#cfCur").innerHTML = cell(w, f.k);
   $("#cfValWrap").hidden = st !== "value";
-  $("#cfUnit").textContent = f.type === "bool" ? "(yes / no)" : f.type === "list" ? "(comma-separated)" : f.unit && f.unit !== "$" ? "(" + f.unit + ")" : "";
-  $("#cfVal").inputMode = f.type === "num" ? "decimal" : "text";
-  $("#cfVal").placeholder = f.type === "num" ? "e.g. 11.2" : f.type === "bool" ? "yes or no" : "";
+  $("#cfUnit").textContent = f.type === "list" ? "(tick every one that applies)" : f.unit && f.unit !== "$" ? "(" + f.unit + ")" : "";
+  if (shown !== f.k) { shown = f.k; valueControl($("#cfVal"), f.k, state(w, f.k) === "value" ? w[f.k] : null) }
  };
  form.addEventListener("change", sync); sync();
  loadTurnstile($("#cfTs"));
@@ -329,7 +374,7 @@ function openCorrection(w, field) {
   const f = BY_KEY[form.field.value];
   if (form.state.value === "value") {
    const v = form.value.value.trim();
-   if (!v) { err.textContent = "Enter the corrected value."; return }
+   if (!v) { err.textContent = "Choose the corrected value."; return }
    if (f.type === "num" && !/^\d+(?:[.,]\d+)?$/.test(v)) { err.textContent = "Enter a number" + (f.unit ? " in " + f.unit : "") + ", e.g. 11.2"; return }
    if (f.type === "bool" && !/^(y|yes|n|no|true|false)$/i.test(v)) { err.textContent = "Enter yes or no."; return }
   }
@@ -391,7 +436,9 @@ dialog.corr::backdrop{background:rgba(0,0,0,.45)}
 .cf h2{margin:0;font:600 20px Georgia,serif}.cf .cw{margin:-6px 0 0;color:var(--mut)}
 .cf label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}
 .cf label.rad{flex-direction:row;align-items:center;gap:8px;font-weight:400}
-.cf input:not([type=radio]),.cf select,.cf textarea{font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.cf #cfValWrap{display:flex;flex-direction:column;gap:4px}.cf .vh{font-weight:600;font-size:13px}.cf #cfVal{display:flex;flex-direction:column;gap:6px}
+.cf .vl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.cf input:not([type=radio]):not([type=checkbox]),.cf select,.cf textarea{font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .cf fieldset{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0;display:flex;flex-direction:column;gap:4px}
 .cf legend{font-weight:600;font-size:13px;padding:0 4px}
 .cf .cur{margin:-4px 0 0;color:var(--mut);font-size:13px}.cf .cur b{color:var(--ink);font-weight:500}
@@ -451,5 +498,5 @@ const XF = [
  {k:"lift",kind:"multi",label:"Lift angle",fmt:v=>v+"°"},{k:"accuracy",kind:"multi",label:"Rated accuracy"}];
 const soldOutBadge = w => w.sold_out ? ' <span class="soldout">Sold out</span>' : "";
 
-window.WC = {XF, OPTIONAL, money, priceText, soldOutBadge, WR_BANDS, calKey, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, toast, CMP_MAX, attribution};
+window.WC = {XF, OPTIONAL, money, priceText, soldOutBadge, WR_BANDS, calKey, carousel, filterLink, brandUrl, vview, vindex, indexById, FIELDS, BY_KEY, esc, state, fmt, cell, cmpKey, loadWatches, applyOverrides, corrected, correctedBadge, cmpGet, cmpSet, cmpToggle, compareURL, mountTray, openCorrection, valueControl, CHOICES, toast, CMP_MAX, attribution};
 })();
