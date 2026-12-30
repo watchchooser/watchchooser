@@ -84,3 +84,22 @@ def test_nove_lines_group_and_reference_codes_are_versions():
     out, _ = variants.group(models.prepare(ws))
     assert sorted((x["name"], len(x["variants"])) for x in out) == [("Atlantean II", 2), ("Trident", 2), ("Trident 42", 2), ("Trident Automatic", 2)]
     assert nonwatch.reason({"brand": "Nove", "name": "Item Customizations", "url": "https://nove.com/products/x", "price": 0.01})
+
+
+def test_owner_grouped_watches_join_across_sizes():
+    n = ["UNDONE X POPEYE™ 95th Anniversary Members Edition", "UNDONE X POPEYE™ 95th Anniversary Limited Edition Boxset", "Popeye Mono Automatic",
+         "UNDONE X POPEYE™ \"SEAWEED\"", "UNDONE X POPEYE™ \"Arabian Knight\" Automatic", "UNDONE X POPEYE™ \"Blacksand\" Automatic",
+         "POPEYE & FRIENDS AQUA Brutus Limited Edition Automatic", "POPEYE & FRIENDS “Destro” Popeye Limited Edition Automatic",
+         "POPEYE & FRIENDS 34 Olive Limited Edition", "BRUTUS MONO Automatic"]
+    s = [39.7, None, 40, 40, 37, 40, 43, 40, 34, 43]
+    out, folded = V.group(M.prepare([W("Undone", x, f"https://u/{i}", size=s[i], mov="Automatic" if i > 1 else None) for i, x in enumerate(n)]))
+    got = {w["name"]: sorted(v["name"] for v in w.get("variants") or []) for w in out}
+    assert folded == 7 and got["UNDONE X POPEYE™"] == ["95th Anniversary Limited Edition Boxset", "95th Anniversary Members Edition", "Arabian Knight", "Blacksand", "Mono", "SEAWEED"]
+    assert got["POPEYE & FRIENDS"] == ["34 Olive Limited Edition", "AQUA Brutus Limited Edition", "Destro Popeye Limited Edition"]
+    assert any("BRUTUS MONO" in x for x in got)                    # its name doesn't say Popeye: its own watch
+
+
+def test_averitas_aurora_copy_is_a_version():
+    out, _ = V.group(M.prepare([W("AVeritas", "The Aurora", "a1", size=44, mov="Manual"), W("AVeritas", "The Aurora (Copy)", "a2", size=44), W("AVeritas", "The Primus", "a3", size=44, mov="Manual")]))
+    a = next(w for w in out if w["name"] == "The Aurora")
+    assert len(out) == 2 and sorted(v["name"] for v in a["variants"]) == ["Caribbean", "Standard"]

@@ -30,6 +30,11 @@ def watch_id(url):
     """Short stable id for links and corrections (same url -> same id across rebuilds)."""
     return hashlib.sha1(url.encode()).hexdigest()[:12]
 
+# Watches whose shop moved the page (checked by hand): old address -> (new address, name there). The id stays the old one.
+_MZ = "https://mezeiwatchcompany.com/online-store/ols/products/"
+MOVED = {_MZ + "sienna-tourbillon-shipping-from-december": (_MZ + "sienna-tourbillon", "Sienna Tourbillon"),
+         _MZ + "eclipse-tourbillon-shipping-from-december": (_MZ + "eclipse-tourbillon", "Eclipse Tourbillon")}
+
 def slim(watches):
     out = []
     for w in watches:
@@ -41,6 +46,7 @@ def slim(watches):
         cur = (w.get("currency") or "USD").upper()
         if cur != "USD" and cur in review.FX: w["fx"] = review.FX[cur]          # lets the pages show an approximate USD price
         w["id"] = watch_id(w.get("url") or w.get("brand", "") + w.get("name", ""))
+        if w.get("url") in MOVED: w["url"], w["name"] = MOVED[w["url"]]
         if w.get("variants"):
             w["variants"] = [{k: v for k, v in x.items() if k not in DROP_VARIANT} for x in w["variants"]]
         out.append(w)

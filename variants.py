@@ -211,6 +211,22 @@ def collapse_engravings(w):
 # Brands whose listings are separate watches even when the names look alike (Eric: each Glatt flavour is its own watch)
 KEEP_SEPARATE = {"glatt watches"}
 
+# Listings the owner says are one watch, whatever their names and sizes say (Eric, 30 Dec 2026). First match wins:
+# (name pattern, model name shown, fixed colourway name or None = what the name says beyond the model)
+SAME_WATCH = {
+    "undone": [(r"popeye\W+(?:&|and)\W*friends", "POPEYE & FRIENDS", None), (r"popeye", "UNDONE X POPEYE™", None)],
+    "averitas": [(r"^the aurora$", "The Aurora", "Standard"), (r"^the aurora \(copy\)$", "The Aurora", "Caribbean")],
+}
+
+def _owner_group(w):
+    """(model, colourway) for a listing in SAME_WATCH, else None."""
+    name = _norm(w.get("name"))
+    for pat, model, label in SAME_WATCH.get(w["brand"].strip().lower(), []):
+        if re.search(pat, name, re.I):
+            rest = label or re.sub(r"^\W*(?:undone\s*x\s*)?popeye™?(?:\W+(?:&|and)\W*friends)?|\s+automatic$|[\"“”]", "", name, flags=re.I)
+            return model, _norm(rest).strip(" -–|") or "Standard"
+    return None
+
 def group(watches):
     """Returns (watches with colourways folded into one record each, number of products folded away)."""
     for w in watches: collapse_editions(w); collapse_engravings(w)
@@ -223,6 +239,9 @@ def group(watches):
     for w in watches:
         if not w.get("brand") or not w.get("name") or w["brand"].strip().lower() in KEEP_SEPARATE:
             alone.append(w); continue
+        own = _owner_group(w)
+        if own:
+            w["_model"], w["_colour"] = own; w["_same_watch"] = True
         if w.get("_model"):                                  # models.py knows this shop's naming
             model, desc = w["_model"], w.get("_colour") or ""
         else:
@@ -334,6 +353,7 @@ def _mov_family(w):
 def _split(members):
     """Same model name -> one watch, unless the case size differs (rule from Eric) or one is mechanical and the
     other quartz. Members with no size / no movement listed join the group when there is only one to join."""
+    if all(m[0].get("_same_watch") for m in members): return [members]      # the owner's word beats size and movement
     groups = collections.defaultdict(list)
     for m in members:
         groups[(_size_key(m[0]), _mov_family(m[0]))].append(m)   # quartz and mechanical are always two listings
