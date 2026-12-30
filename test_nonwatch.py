@@ -131,7 +131,7 @@ def test_goods_found_live_on_29_dec():
              ("AndoAndoAndo", "Lucifer 28.5mm", 90, 28.5), ("Resco", "Carbon Fiber Shades", 100, 45),
              ("BOTTA Design", "BOTTA Kugelschreiber", 35, None), ("Abingdon Co.", "Racerback Motorcycle Tank", 50, 33)]
     for brand, name, price, size in goods:
-        assert nonwatch.reason({"brand": brand, "name": name, "price": price, "size": size}), name
+        assert N.reason({"brand": brand, "name": name, "price": price, "size": size}), name
 
 
 def test_watches_that_resemble_those_goods_stay():
@@ -140,7 +140,7 @@ def test_watches_that_resemble_those_goods_stay():
                ("Dennison", "Shades Of", 850, 36), ("Mondia Swiss", "ICON HISTORY bracciale 3-link", 740, 40),
                ("Exaequo", "Melting Clock - Gold Case - White Dial", 89, None), ("AndoAndoAndo", "The Vinyl Record", 425, None)]
     for brand, name, price, size in watches:
-        assert nonwatch.reason({"brand": brand, "name": name, "price": price, "size": size}) is None, name
+        assert N.reason({"brand": brand, "name": name, "price": price, "size": size}) is None, name
 
 
 def test_menu_links_are_not_a_movement():
@@ -177,7 +177,7 @@ def test_goods_and_articles_eric_found_on_29_dec():
             dict(brand="Seiko", name="Reasons for choosing Seiko Astron", size=45.2, url="https://www.seikowatches.com/us-en/products/astron/story_gpssolarwatch"),
             dict(brand="ARISTO", name="ARISTO VOLLMER GmbH in Pforzheim", size=42, url="https://www.aristo-uhren.de/specials")]
     for w in bad:
-        assert nonwatch.reason(w), w["name"]
+        assert N.reason(w), w["name"]
     good = [dict(brand="Anicorn", name='NASA themed - ANICORN - "Mars Mission" The Mars Time Limited Edition (200pcs worldwide)', price=895, size=42, product_type="watches"),
             dict(brand="Anicorn", name="Europa Clipper Mission - The Exploration Watch", price=840, size=42),
             dict(brand="Rockwell Time", name="The 50mm", price=200, size=50, product_type="Digital"),
@@ -185,4 +185,12 @@ def test_goods_and_articles_eric_found_on_29_dec():
             dict(brand="Eska Watches", name="Heritage Noir", price=2373, size=38, url="https://www.eskawatches.com/products/heritage-noir"),
             dict(brand="Impossible Watch Company", name="SPECIAL PROJECT 2026", price=1675, url="https://impossiblewatchco.com/products/special-project-2026")]
     for w in good:
-        assert nonwatch.reason(w) is None, w["name"]
+        assert N.reason(w) is None, w["name"]
+
+
+def test_goods_found_by_the_30_dec_card_check():
+    for n in ("Binocular, Marine: 6x30 Shockproof", "Tischstoppuhr Prisma 400 1/10 Sek.", "Additionsstopper – 1/5 Sek.", "Boné Vittorino - Club", "Carteira Vittorino Preta",
+              "Pulseira de Silicone Azul", "Limited Advent Calendar Swiss", "Raffle Ticket - Olmsted 200 NAOP", "Watch Gear Cuff Links - Round", "ADANAC 7000 Professional Stopwatch Timer"):
+        assert N.reason({"brand": "B", "name": n, "size": 40, "mov": "Quartz", "price": 300, "url": "https://x/p"}), n
+    for n in ("Calendar Automatic", "Stopwatch Chronograph 1968", "Timer GMT", "Dashboard Chronograph 42mm", "Linked Bracelet Watch"):
+        assert not N.reason({"brand": "B", "name": n, "size": 40, "mov": "Quartz", "price": 300, "url": "https://x/p"}), n

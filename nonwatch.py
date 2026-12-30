@@ -169,11 +169,16 @@ SURE_GOODS = re.compile(
     r"v-neck|windbreaker|sweatpants|\bhoody\b|goggles?\b|wrist wraps|\bbcaa\b|\bsnapback\b|\btee$|racerback|muscle tank|tank top|\bog tank\b|"
     r"rockwell (?:poly|tri)-blend|^strap segment set|wind vest|carbon fiber shades|wave wash short|cali crop\b|camo crew\b|poem .*on canvas|maintenance plan|"
     r"\bsilver round\b|kunststoff-clip|snake chain|\bbezel inlay\b|replacement watch battery|\b(?:travel|globe|table|alarm|wall|desk) clock\b|"
+    # found by the 30 Dec card check: optics, timers, headwear, wallets, calendars, tickets
+    r"\bbinoculars?\b[:,]|additionsstopper|additions-doppelstopper|kronenstopper|\bdigital (?:stopwatch )?timer\b|\bstopwatch timer\b|"
+    r"^bon\u00e9 |^carteira |^pulseira |advent calendar|raffle (?:ticket|entry)|^(?!.*gift set).*\bcuff ?links\b|^custodia porta orologi|^porta collezioni per|"
+    r"^dashboard platte|\bcurved end ?links\b|\bcase protot"
+    r"|"
     r"luxury pen$|^concrete alphabet|cardholder|\bvase\b|deployant clasp|^pin \"|\bpin set\b|temp dali product|^(?:seleccione|selezionare|s\u00e9lectionner|select)$", re.I)
 # Spare casebacks sold beside the watches (Vario, $20-48). Shops file them under the watch's own category and the page repeats its specs.
 CASEBACK = re.compile(r"\bcase ?back$|\bcase ?back (?:cover|personali[sz]ation|with custom engraving)\b", re.I)
 # Fitness programmes, and mission merchandise with a mission name (Rockwell, Anicorn)
-OTHER_SURE = re.compile(r"\b(?:training|online) (?:online )?program(?:me)?\b|\bgym membership\b|\bexploration (?:wear|container|tray)\b", re.I)
+OTHER_SURE = re.compile(r"\btischstoppuhr\b|\b(?:training|online) (?:online )?program(?:me)?\b|\bgym membership\b|\bexploration (?:wear|container|tray)\b", re.I)
 # Magazine and company pages that quote a watch's specs: seikowatches.com/.../story_evolution2023, aristo-uhren.de/specials
 STORY_URL = re.compile(r"/story[_-][^/?#]*/?(?:[?#]|$)|/specials/?(?:[?#]|$)", re.I)
 SURE_URL = re.compile(r"/products/[^?#]*(?:goggle|sunglass|wall-clock|mens-rtf-|[a-z-]*slugger)", re.I)
