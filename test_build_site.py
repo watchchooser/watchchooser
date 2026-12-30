@@ -87,9 +87,9 @@ def test_stock_changes_logged(tmp_path):
     assert build_site.stock_dates(str(tmp_path / "e.json")) == {"a": "2026-12-01", "d": "~2026-12-06"}
 
 
-def test_how_it_compares_extra_lines():
+def test_watch_pages_have_no_how_it_compares_section():
+    """Removed at the owner's request, 30 Dec 2026."""
     import seo_build as S
-    ws = [{"brand": "A", "size": 38 + i % 8, "thick": 9 + i % 5, "l2l": 44 + i % 6, "wr": 50 * (1 + i % 6), "price": 100 + i, "currency": "USD", "mov": "Automatic", "id": i} for i in range(300)]
-    out = S.Insights(ws).lines(dict(ws[5], size=46, l2l=60))
-    assert any("Larger diameter than" in x for x in out) and any("Wears larger than its 46 mm" in x for x in out)
-    assert any("water resistance than" in x for x in out) and any("A's" in x for x in out)
+    w = {"id": "a1", "brand": "A", "name": "Diver", "url": "https://a.example/diver", "p": "/brands/a/diver/", "size": 46, "l2l": 60, "thick": 12, "wr": 200, "mov": "Automatic", "image_url": "https://a.example/d.jpg"}
+    html = S.watch_page(w, {"A": "a"}, {}, {}, {})
+    assert "How It Compares" not in html and "Full Specifications" in html

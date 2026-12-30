@@ -19,7 +19,7 @@ Indexation rules (deliberate, so we never publish thousands of thin or duplicate
   * brand pages with fewer than MIN_BRAND_WATCHES watch pages are noindex,follow
 Watches without a page stay in the finder, which links to watch.html?id=... (noindex, blocked in robots.txt).
 """
-import datetime, heapq, bisect, collections, html, json, os, pathlib, re, statistics, unicodedata
+import datetime, heapq, collections, html, json, os, pathlib, re, statistics, unicodedata
 from urllib.parse import quote
 from seo_landings import LANDINGS
 import nonwatch
@@ -560,64 +560,6 @@ def describe(w):
         parts.append(f"It comes in {len(names)} colourways: " + ", ".join(names[:12]) + (" and more" if len(names) > 12 else "") + ".")
     return " ".join(parts)
 
-class Insights:
-    """Data comparisons such as 'thinner than 82% of automatic watches we track'."""
-    def __init__(self, watches):
-        self.thick = collections.defaultdict(list); self.price = collections.defaultdict(list)
-        for w in watches:
-            if has(w, "mov") and has(w, "thick") and w["thick"] > 0: self.thick[w["mov"]].append(float(w["thick"]))
-            if has(w, "mov") and has(w, "price") and (w.get("currency") or "USD") == "USD" and w["price"] > 0 and not w.get("_price_bad"): self.price[w["mov"]].append(float(w["price"]))
-        self.all = {k: sorted(float(w[k]) for w in watches if has(w, k) and w[k] > 0) for k in ("size", "l2l", "wr", "thick")}
-        self.brand = collections.defaultdict(lambda: collections.defaultdict(list))
-        for w in watches:
-            for k in ("size", "thick", "l2l"):
-                if has(w, k) and w[k] > 0: self.brand[w["brand"]][k].append(float(w[k]))
-            if has(w, "price") and (w.get("currency") or "USD") == "USD" and w["price"] > 0 and not w.get("_price_bad"): self.brand[w["brand"]]["price"].append(float(w["price"]))
-        for d in (self.thick, self.price):
-            for v in d.values(): v.sort()
-        for b in self.brand.values():
-            for v in b.values(): v.sort()
-
-    @staticmethod
-    def _pct(xs, x):
-        """(percent of the list below x, percent above x)"""
-        return 100 * bisect.bisect_left(xs, x) / len(xs), 100 * (len(xs) - bisect.bisect_right(xs, x)) / len(xs)
-    def lines(self, w):
-        out, m = [], w.get("mov")
-        label = {"Manual": "manual-wind"}.get(m, (m or "").lower())
-        xs = self.thick.get(m, [])
-        if has(w, "thick") and len(xs) >= 200:
-            below = bisect.bisect_left(xs, float(w["thick"])); above = len(xs) - bisect.bisect_right(xs, float(w["thick"]))
-            if above >= below: out.append(f"Thinner than {round(100 * above / len(xs))}% of the {len(xs):,} {label} watches with a published thickness that we track.")
-            else: out.append(f"Thicker than {round(100 * below / len(xs))}% of the {len(xs):,} {label} watches with a published thickness that we track.")
-        ps = self.price.get(m, [])
-        if has(w, "price") and (w.get("currency") or "USD") == "USD" and not w.get("_price_bad") and len(ps) >= 200:
-            below = bisect.bisect_left(ps, float(w["price"]))
-            out.append(f"Priced higher than {round(100 * below / len(ps))}% of the {len(ps):,} {label} watches with a US dollar list price.")
-        # Catalogue-wide ranks for the other dimensions
-        for k, word, unit, lo, hi in (("size", "diameter", "mm", "Smaller", "Larger"), ("l2l", "lug-to-lug", "mm", "Shorter", "Longer"), ("wr", "water resistance", "m", "Less", "More")):
-            xs = self.all.get(k, [])
-            if has(w, k) and len(xs) >= 200:
-                b, a = self._pct(xs, float(w[k]))
-                if max(a, b) >= 60:
-                    out.append(f"{hi if b >= a else lo} {word} than {min(99, round(max(a, b)))}% of the {len(xs):,} watches that publish it." if k != "wr" else
-                               f"{'Better' if b >= a else 'Lower'} water resistance than {round(max(a, b))}% of the {len(xs):,} watches that publish it.")
-        # Against the rest of its own brand
-        bd = self.brand.get(w["brand"], {})
-        for k, word, hi, lo in (("size", "diameter", "Larger", "Smaller"), ("thick", "thickness", "Thicker", "Thinner"), ("price", "price", "", "")):
-            xs = bd.get(k, [])
-            if has(w, k) and len(xs) >= 6 and (k != "price" or ((w.get("currency") or "USD") == "USD" and not w.get("_price_bad"))):
-                b, a = self._pct(xs, float(w[k]))
-                if max(a, b) >= 70:
-                    out.append(f"{hi if b >= a else lo}{'' if k == 'thick' else ' ' + word} than {round(max(a, b))}% of {w['brand']}'s {len(xs):,} watches that publish it." if k != "price" else
-                               f"{'More expensive' if b >= a else 'Cheaper'} than {round(max(a, b))}% of {w['brand']}'s {len(xs):,} priced watches.")
-        # How it wears
-        if has(w, "size") and has(w, "l2l") and w["size"] > 0:
-            r = float(w["l2l"]) / float(w["size"])
-            if r >= 1.28: out.append(f"Wears larger than its {num(w['size'])} mm diameter: the {num(w['l2l'])} mm lug-to-lug is {round(100 * (r - 1))}% longer than the case is wide.")
-            elif r <= 1.12: out.append(f"Wears smaller than its {num(w['size'])} mm diameter: the {num(w['l2l'])} mm lug-to-lug is only {round(100 * (r - 1))}% longer than the case is wide.")
-        return out
-
 def similar(w, brand_pages, bucket):
     """Six close watches from the same brand and six from other brands (one per brand).
     heapq picks the few nearest instead of sorting every candidate for each of ~18k pages; ties break on id,
@@ -660,7 +602,7 @@ def vprice(w, v):
     ps = {x.get("price") for x in w.get("variants") or [] if x.get("price")}
     return f" · {price_str(w, v['price'])}" if len(ps) > 1 and v.get("price") else ""
 
-def watch_page(w, bslug, brand_pages, bucket, insights, published):
+def watch_page(w, bslug, brand_pages, bucket, published):
     core = display_name(w)
     twin = f" ({w['_twin']})" if w.get("_twin") else ""
     facts = ", ".join(x for x in [f"{num(w['size'])}mm" if has(w, "size") else "", w.get("mat") if has(w, "mat") else "", w.get("mov") if has(w, "mov") else ""] if x)
@@ -705,7 +647,6 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
         rows = "".join(f'<tr><th scope="row">{esc(f["label"])}</th><td data-k="{f["k"]}">{cell(w, f["k"])}</td><td class="e"><button type="button" class="ed" data-k="{f["k"]}" hidden aria-label="Suggest a correction to {esc(f["label"])}" title="Suggest a correction">✎</button></td></tr>' for f in FIELDS if f["group"] == g and (has(w, f["k"]) or f["k"] not in ("jewels", "mov_h", "lift", "accuracy", "case_width", "case_length", "thick_by_mov")))
         return f"<h3>{esc(g)}</h3><table>{rows}</table>"
     same, other = similar(w, brand_pages, bucket)
-    ins = insights.lines(w)
     # The picture is a link to the maker's site; on a watch with variants it is also a carousel (buttons are revealed by watch-page.js)
     pic = (f'<img id="mainImg" src="{esc(main_img)}" alt="{esc(core)}" width="420" height="320" fetchpriority="high">' if main_img else NO_PIC.replace("<img ", '<img id="mainImg" ', 1))
     car_html = (f'<div class="bigpic car" id="car"><a class="carlink" id="carLink" href="{esc(vlist[0].get("url") or w["url"])}" target="_blank" rel="noopener" aria-label="View {esc(core)} on {esc(w["brand"])}\'s site">{pic}</a>'
@@ -717,7 +658,6 @@ def watch_page(w, bslug, brand_pages, bucket, insights, published):
             f'<div><dl class="keyspec">{key}</dl>' + (f'<div class="tg">{tags}</div>' if tags else "")
             + '<div class="acts"><button type="button" class="cmpb" id="cmpBtn" aria-pressed="false" hidden>+ Add to compare</button><button type="button" id="fixBtn" hidden>Suggest a correction</button></div>'
             f'<a class="maker" id="makerLink" href="{esc(w["url"])}" target="_blank" rel="noopener">View on {esc(w["brand"])}\'s site →</a>' + offers_html(w) + "</div></div>"
-            + (f'<section class="about"><h2>How It Compares</h2><ul>' + "".join(f"<li>{esc(x)}</li>" for x in ins) + "</ul></section>" if ins else "")
             +
             f'<section class="specs" aria-labelledby="fs"><h2 id="fs">Full Specifications</h2><div class="cols"><div>' + "".join(table(g) for g in groups[:3]) + "</div><div>" + "".join(table(g) for g in groups[3:]) + "</div></div>"
             '<p class="legend"><span class="st-unk">Unknown</span> = not published by the maker, or not found yet · <span class="st-na">N/A</span> = doesn\'t apply to this watch · '
@@ -994,10 +934,9 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
     bucket = collections.defaultdict(list)
     for w in sorted(pages, key=lambda w: (-score(w), w["id"])):
         if has(w, "size"): bucket[(w.get("mov"), w.get("mat"), round(w["size"]))].append(w)
-    insights = Insights(real)
     for w in static_pages:
-        write(dist, w["p"], watch_page(w, bslug, brand_pages, bucket, insights, published))
-    shards = build_shards(dist, {w["p"]: watch_page(w, bslug, brand_pages, bucket, insights, published) for w in dyn}, overflow)
+        write(dist, w["p"], watch_page(w, bslug, brand_pages, bucket, published))
+    shards = build_shards(dist, {w["p"]: watch_page(w, bslug, brand_pages, bucket, published) for w in dyn}, overflow)
     # brand pages + index
     indexable_brands = []
     binfo = {}
