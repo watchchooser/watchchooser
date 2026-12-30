@@ -19,3 +19,8 @@ test("fixed attributes take small typing differences and nothing else", () => {
   assert.throws(() => parseValue("gender", "Boys"), /Choose one of/);
   assert.throws(() => parseValue("nonsense", "x"), /Unknown attribute/);
 });
+
+test("the lists offer the materials watches really have, once each", () => {
+  for (const v of ["Wood", "Resin", "Alloy", "Aluminium", "Sapphire", "Stainless steel"]) assert.ok(CHOICES.mat.includes(v), v);
+  for (const [k, list] of Object.entries(CHOICES)) assert.equal(new Set(list.map(String)).size, list.length, k + " has a value twice");
+});
