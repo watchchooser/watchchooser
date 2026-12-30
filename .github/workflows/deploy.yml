@@ -97,7 +97,10 @@ jobs:
         if: env.CF_TOKEN != ''
         continue-on-error: true          # site down or first deploy: build without them (nothing published is lost; it shows via the API)
         run: |
-          curl -fsS --max-time 30 https://watchchooser.com/api/overrides -o /tmp/o.json \
+          # the plain address is cached for an hour, so a change made just before a release was left out (30 Dec); "since" a unique
+          # moment in 2001 returns every row, fresh
+          curl -fsS --max-time 60 "https://watchchooser.com/api/overrides?since=2001-01-01%20$(date -u +%H:%M:%S)" -o /tmp/o.json \
+            || curl -fsS --max-time 30 https://watchchooser.com/api/overrides -o /tmp/o.json \
             || curl -fsS --max-time 30 https://watchchooser.com/overrides-base.json -o /tmp/o.json   # database not answering: the copy saved at the last release
           python3 -c "
           import json; L = json.load(open('/tmp/o.json')).get('listings') or {}

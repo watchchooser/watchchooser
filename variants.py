@@ -221,7 +221,7 @@ SAME_WATCH = {
                (r"^basecamp (?=collector|quest|stealth|titanium)", "Basecamp GMT"), (r"^basecamp (?=cali|classic)", "Basecamp Automatic"),
                (r"^aquadeep\s*(?:-\s*)?signal\b", "Aquadeep Signal"), (r"^aquadeep submerge\b", "Aquadeep Submerge"), (r"^aqualume\b", "AquaLume"),
                (r"^aero worldtimer\b", "Aero Worldtimer"), (r"^party2gether\b", "PARTY2GETHER"), (r"^blockbuster\b", "BLOCKBUSTER"),
-               (r"^\W*shibuya hachi pawfect\b", "× SHIBUYA HACHI Pawfect"), (r"^the undone shunga\b", "The UNDONE Shunga"),
+               (r"^\W*shibuya\W*hachi pawfect\b", "× SHIBUYA HACHI Pawfect"), (r"^the undone shunga\b", "The UNDONE Shunga"),
                (r"^the (?:undone )?slim\b| - 4\.9mm$", "The UNDONE Slim"), (r"^terra (?=daybreak|red)", "Terra"),
                (r"^disney (?=.*terra gmt)|\bterra gmt\b", "Disney Terra GMT"), (r"^urban automatic\b", "Urban Automatic"),
                (r"^vintage killy\b", "Vintage Killy"), (r"^(?:vintage )?mystique\b", "Mystique"),
@@ -232,6 +232,7 @@ SAME_WATCH = {
 def _owner_group(w):
     """(model, colourway) for a listing in SAME_WATCH, else None."""
     name = _norm(w.get("name"))
+    name = re.sub(r"^" + re.escape(w["brand"].strip()) + r"\s+(?!x\b)\W*", "", name, flags=re.I)      # "UNDONE | BLOCKBUSTER", "UNDONE × SHIBUYA..."
     for pat, model, *label in SAME_WATCH.get(w["brand"].strip().lower(), []):
         if re.search(pat, name, re.I):
             rest = label[0] if label else re.sub(r"[\"“”]|\s+for her$|(?:^|\s+)automatic(?: date)?$", "", _norm(re.sub(pat, " ", name, flags=re.I)), flags=re.I)

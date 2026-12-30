@@ -110,14 +110,16 @@ def test_undone_lines_join():
          "Urban 37 Dorian": 37, "Urban 37 Ellis": 37, "Enamel Ambra Automatic": 40, "Enamel Azura Automatic": 40, "Basecamp Cali Black Automatic": 40,
          "Basecamp Classic Blue Automatic Date": 40, "Basecamp Quest": 40, "Basecamp Titanium GIFC Limited Edition": None, "Aquadeep - Signal Orange Automatic": 43,
          "Aquadeep Signal Black Automatic": 43, "Aquadeep Submerge Automatic": None, "Aquadeep Submerge Carbon - Black Edition": 43, "Aquadeep Trigalight": 43.5,
-         "Disney Donald Terra GMT Automatic": 37, "Disney Pinocchio Terra GMT Automatic": 37, "Urban Stellar Tiff Blue": 40, "BLOCKBUSTER: E.T.": 40, "BLOCKBUSTER: CASPER THE FRIENDLY GHOST": 40}
+         "UNDONE Disney Donald Terra GMT Automatic": 37, "UNDONE Disney Pinocchio Terra GMT Automatic": 37, "Urban Stellar Tiff Blue": 40, "UNDONE | BLOCKBUSTER: E.T.": 40, "UNDONE | BLOCKBUSTER: CASPER THE FRIENDLY GHOST": 40,
+         "UNDONE × SHIBUYA♡HACHI Pawfect Black": 40, "UNDONE × SHIBUYA♡HACHI Pawfect Classic": 40}
     out, _ = V.group(M.prepare([W("Undone", k, f"https://u/{i}", size=s) for i, (k, s) in enumerate(n.items())]))
     got = {w["name"]: {v["name"] for v in w.get("variants") or []} for w in out}
     assert got["Daruma"] == {"Bichi Mao - Monday Blues", "Udon - We Will Rob You"} and got["Urban 34"] == {"Killy Beige", "Valentine's special edition"}
     assert got["Urban 37"] == {"Dorian", "Ellis"} and got["Enamel Automatic"] == {"Ambra", "Azura"}
     assert got["Basecamp Automatic"] == {"Cali Black", "Classic Blue"} and got["Basecamp GMT"] == {"Quest", "Titanium GIFC Limited Edition"}
     assert got["Aquadeep Signal"] == {"Orange", "Black"} and got["Aquadeep Submerge"] == {"Standard", "Carbon - Black Edition"}
-    assert got["Disney Terra GMT"] == {"Donald", "Pinocchio"} and got["BLOCKBUSTER"] == {"E.T.", "CASPER THE FRIENDLY GHOST"} and len(out) == 12
+    assert got["Disney Terra GMT"] == {"Donald", "Pinocchio"} and got["BLOCKBUSTER"] == {"E.T.", "CASPER THE FRIENDLY GHOST"} and len(out) == 13
+    assert got["× SHIBUYA HACHI Pawfect"] == {"Black", "Classic"}
 
 
 def test_slim_keeps_its_blue_and_price_codes_go():
