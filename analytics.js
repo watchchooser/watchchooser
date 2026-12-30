@@ -23,6 +23,9 @@
     document.getElementById("wc-no").onclick = function () { set("no"); close() };
   }
   window.wcConsentReset = function () { set(""); ask() };   // used by the "change your choice" button on the privacy page
+  try {                                                    // the admin's Flag buttons: only in a browser where /admin/flags switched them on
+    if (localStorage.getItem("wc-admin") === "1" && !/^\/admin/.test(location.pathname)) { var f = document.createElement("script"); f.src = "/flag.js"; document.head.appendChild(f) }
+  } catch (e) {}
   var c = get();
   if (c === "yes") load();
   else if (!c && !navigator.globalPrivacyControl && navigator.doNotTrack !== "1") {

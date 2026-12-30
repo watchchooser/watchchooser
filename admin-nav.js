@@ -11,6 +11,7 @@
     doc: "M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z",
     image: "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z",
     store: "M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4h16v3z",
+    flag: "M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z",
     out: "M19 19H5V5h7V3H5a2 2 0 00-2 2v14a2 2 0 002 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z",
     menu: "M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"
   };
@@ -18,6 +19,7 @@
   var ITEMS = [
     ["Corrections", "/admin#pending", "/admin", ["pending", "approved", "rejected", "live"], "edit", "Review"],
     ["Listings", "/admin#listings", "/admin", ["listings", "decided"], "list", "Review"],
+    ["Flagged by me", "/admin/flags", "/admin/flags", null, "flag", "Review"],
     ["AI suggestions", "/admin/ai", "/admin/ai", null, "spark", "Review"],
     ["Data quality", "/admin#quality", "/admin", ["quality"], "check", "Review"],
     ["News", "/admin/news#proposed", "/admin/news", null, "news", "Content"],

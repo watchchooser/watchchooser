@@ -50,6 +50,9 @@ on:
       - watch-page.js
       - admin-pages.html
       - admin-pictures.html
+      - admin-flags.html
+      - admin-nav.js
+      - flag.js
       - pictures.py
       - .github/workflows/deploy.yml
   workflow_run:

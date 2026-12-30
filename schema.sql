@@ -173,3 +173,22 @@ CREATE TABLE IF NOT EXISTS drip_hosts (
 CREATE INDEX IF NOT EXISTS overrides_updated ON overrides (updated_at);
 CREATE INDEX IF NOT EXISTS listing_reviews_decided ON listing_reviews (decided_at);
 CREATE INDEX IF NOT EXISTS image_links_saved ON image_links (saved_at);
+
+-- Watches the admin flagged while browsing the site (flag.js; queue: /admin/flags, functions/api/admin/flags.js). One open flag a watch.
+CREATE TABLE IF NOT EXISTS watch_flags (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  watch_id   TEXT NOT NULL,
+  reason     TEXT NOT NULL CHECK (reason IN ('picture', 'spec', 'notwatch', 'duplicate', 'other')),
+  note       TEXT,
+  path       TEXT,                            -- the watch's page on this site
+  brand      TEXT,
+  name       TEXT,
+  url        TEXT,                            -- the maker's page
+  image      TEXT,
+  status     TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'done', 'dismissed')),
+  outcome    TEXT,                            -- what was done, in words
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  decided_at TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS watch_flags_open ON watch_flags (watch_id) WHERE status = 'open';
+CREATE INDEX IF NOT EXISTS watch_flags_status ON watch_flags (status);

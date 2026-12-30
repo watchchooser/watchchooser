@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Flagged by me – Watch Chooser admin</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e3dfd7;--acc:#8a5a1f;--bad:#a8402a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+header,main{max-width:960px;margin:auto;padding:0 16px}header{padding-top:20px}h1{font-size:24px;margin:0 0 4px}header p{margin:0 0 12px;color:var(--mut);max-width:75ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.fl{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 12px;display:grid;grid-template-columns:110px 1fr;gap:16px}
+.fl .im{width:110px;height:120px;object-fit:contain;background:#fff;border-radius:4px}.fl h2{font-size:16px;margin:0 0 2px;overflow-wrap:anywhere}
+.why{color:var(--bad);font-weight:600}.mut{color:var(--mut)}.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.box{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.box input,.box select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
+.box input.w{width:min(440px,100%)}.pics{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.pics button{padding:4px!important;height:auto}.pics img{width:110px;height:110px;object-fit:contain;background:#fff;display:block}
+.err{color:var(--bad)}[hidden]{display:none!important}
+@media(max-width:560px){.fl{grid-template-columns:1fr}}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="stylesheet" href="/theme.css"></head><body>
+<header><h1>Flagged by me</h1><p>Turn on admin browsing to see a Flag button on every watch on the site, in this browser only. Visitors never see it, and saving a flag always needs the admin password.</p>
+<div class="act"><button type="button" id="go">Browse as admin</button><button type="button" id="off" hidden>Turn off admin browsing</button><span id="st" class="mut" role="status"></span></div>
+<div class="tabs" id="tabs"></div></header>
+<main id="list"></main>
+<script src="/admin/nav.js"></script><script src="/fields.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const WHY={picture:"Wrong picture",spec:"Wrong spec",notwatch:"Not a watch",duplicate:"Duplicate",other:"Other"},TABS=[["open","To do"],["done","Fixed"],["dismissed","Dismissed"]];
+const SKIP=["price","kind","gender","engraving_choices","hacking","jewels","mov_h","lift","accuracy"];   // not correctable through /api/admin/overrides, or price (set by the scraper)
+let tab="open",F=[],C={};
+const on=()=>{try{return localStorage.getItem("wc-admin")==="1"}catch(e){return false}};
+const sw=()=>{$("#off").hidden=!on();$("#st").textContent=on()?"Admin browsing is on in this browser.":""};
+$("#go").onclick=()=>{try{localStorage.setItem("wc-admin","1")}catch(e){$("#st").textContent="This browser blocks storage, so admin browsing can't be turned on.";return}location.href="/"};
+$("#off").onclick=()=>{localStorage.removeItem("wc-admin");sw()};
+async function api(u,body){const r=await fetch(u,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"Error "+r.status);return j}
+async function load(){try{const j=await api("/api/admin/flags?status="+tab);F=j.flags;C=j.counts;draw()}catch(e){$("#list").innerHTML=`<p class="err">Couldn't load the queue: ${esc(e.message)}</p>`}}
+function draw(){
+ $("#tabs").innerHTML=TABS.map(([k,l])=>`<button type="button" data-t="${k}" aria-pressed="${k===tab}">${l} (${C[k]||0})</button>`).join("");
+ $("#list").innerHTML=F.map(f=>`<article class="fl" data-id="${f.id}">${f.image?`<img class="im" src="${esc(f.image)}" alt="" loading="lazy">`:`<div class="im"></div>`}<div><h2>${esc(f.brand)} ${esc(f.name)}</h2>
+<div><span class="why">${WHY[f.reason]}</span>${f.note?" · "+esc(f.note):""}</div><div class="mut">Flagged ${esc(f.created_at)} UTC${f.outcome?" · "+esc(f.outcome):""}</div>
+<div class="act">${f.path?`<a href="${esc(f.path)}" target="_blank" rel="noopener">Our page</a>`:""}${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">Maker's page</a>`:""}</div>
+<div class="act">${tab==="open"?`<button type="button" data-a="spec">Fix a spec</button><button type="button" data-a="pic">Change picture</button><button type="button" data-a="hide">Hide listing</button><button type="button" data-a="done">Mark fixed</button><button type="button" data-a="dismiss">Dismiss</button>`:`<button type="button" data-a="reopen">Move back to To do</button>`}</div><div class="box" hidden></div><p class="err" role="alert" hidden></p></div></article>`).join("")||`<p class="mut">${tab==="open"?"Nothing flagged yet. Press “Browse as admin” and flag a watch.":"Nothing here."}</p>`}
+const settle=(f,status,outcome)=>api("/api/admin/flags",{action:"status",ids:[f.id],status,outcome}).then(load);
+const cache={};
+/** The watch as its own page has it, with the corrections made since. */
+async function watch(f){if(cache[f.id])return cache[f.id];const r=await fetch(f.path||"/404",{cache:"no-store"}),d=new DOMParser().parseFromString(await r.text(),"text/html").getElementById("wdata");if(!r.ok||!d)throw Error("Couldn't read our page for this watch");const w=JSON.parse(d.textContent);await WC.applyOverrides([w]);return cache[f.id]=w}
+const variant=(f,w)=>{const v=w.variants||[];if(v.length<2)return"";const i=Math.max(0,WC.vindex(w,new URL(f.path,location.origin).searchParams.get("v")));return v[i].s||v[i].name||""};
+$("#tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;load()}};
+$("#list").onclick=async e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;const el=b.closest(".fl"),f=F.find(x=>x.id===+el.dataset.id),box=el.querySelector(".box"),er=el.querySelector(".err"),a=b.dataset.a;er.hidden=true;b.disabled=true;
+ try{
+  if(a==="done")await settle(f,"done","Marked fixed");
+  else if(a==="dismiss")await settle(f,"dismissed",null);
+  else if(a==="reopen")await settle(f,"open",f.outcome);
+  else if(a==="hide"){if(!confirm(`Hide “${f.brand||""} ${f.name||""}” from the site? You can undo it in Listings.`))return;
+   await api("/api/admin/listings",{id:f.watch_id,decision:"removed",brand:f.brand,name:f.name,reason:"Flagged by me: "+WHY[f.reason]});await settle(f,"done","Listing hidden")}
+  else if(a==="spec"){const w=await watch(f);box.hidden=false;
+   box.innerHTML=`<label>Spec <select>${WC.FIELDS.filter(x=>!SKIP.includes(x.k)).map(x=>`<option value="${x.k}">${esc(x.label)}${x.unit?" ("+x.unit+")":""}</option>`).join("")}</select></label> <span class="mut now"></span><div class="act"><input class="w" placeholder="Correct value" aria-label="Correct value"><button type="button" data-a="savespec">Save</button></div>`;
+   const s=box.querySelector("select"),now=()=>{box.querySelector(".now").textContent="Now: "+(WC.state(w,s.value)==="value"?WC.fmt(w,s.value):"Unknown")};s.onchange=now;now()}
+  else if(a==="savespec"){const w=await watch(f),k=box.querySelector("select").value,v=box.querySelector("input").value;
+   await api("/api/admin/overrides",{watch_id:f.watch_id,field:k,value:v,base:w[k]??null});await settle(f,"done",`${WC.BY_KEY[k].label} set to ${v}`)}
+  else if(a==="pic"){box.hidden=false;box.innerHTML=`<label>Link to the picture, or to a page that shows it<br><input class="w" value="${esc(f.url)}"></label><div class="act"><button type="button" data-a="find">Find pictures</button></div><div class="pics"></div>`}
+  else if(a==="find"){const p=box.querySelector(".pics");p.textContent="Looking…";try{const j=await api("/api/admin/pictures",{action:"find",url:box.querySelector("input").value});
+   p.innerHTML=j.candidates.map(c=>`<button type="button" data-a="savepic" data-u="${esc(c.url)}" aria-label="Use this picture"><img src="${esc(c.url)}" alt=""></button>`).join("")}catch(x){p.textContent="";throw x}}
+  else if(a==="savepic"){const w=await watch(f);await api("/api/admin/pictures",{action:"save",watch_id:f.watch_id,variant:variant(f,w),url:b.dataset.u,source_url:box.querySelector("input").value,brand:f.brand,name:f.name});await settle(f,"done","Picture changed")}
+ }catch(x){er.textContent=x.message;er.hidden=false}finally{b.disabled=false}
+};
+sw();load();
+</script></body></html>
