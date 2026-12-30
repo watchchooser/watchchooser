@@ -226,16 +226,30 @@ SAME_WATCH = {
                (r"^disney (?=.*terra gmt)|\bterra gmt\b", "Disney Terra GMT"), (r"^urban automatic\b", "Urban Automatic"),
                (r"^vintage killy\b", "Vintage Killy"), (r"^(?:vintage )?mystique\b", "Mystique"),
                (r"^vintage (?=arctic blue|pistachio|salmon)", "Vintage"), (r"^undone x kevin lyons\b|\bmonsters\b", "UNDONE x Kevin Lyons Monsters")],
+    "rockwell": [(r"^(?:the )?coliseum fit™? ?(?:-\s*)?forum\b|^(?:the )?coliseum fit™?(?=.*\bforum\b)", "Coliseum Fit™ Forum"),
+                 (r"^(?:the )?coliseum fit™?|(?<=\w )coliseum fit™?|(?<=- )coliseum fit™?", "Coliseum Fit™"), (r"^coliseum\b|^lsu coliseum\b|^we fight\b", "Coliseum"),
+                 (r"^rook\b", "Rook"), (r"^apostle\b", "Apostle"), (r"^cartel\b", "Cartel"), (r"^cf(?! lite)\b(?: leather)?", "CF"), (r"^mercedes\b", "Mercedes"),
+                 (r"^apex\b", "Apex"), (r"^40mm2\b", "40mm2"), (r"^50mm2\b", "50mm2"), (r"^50mm automatic\b", "50mm Automatic"), (r"^duel(?: time)?\b", "Duel"),
+                 (r"^747\b", "747"), (r"^vanguard\b", "Vanguard"), (r"^(?:utah )?vanessa\b", "Vanessa"), (r"^katelynn\b", "Katelynn"),
+                 (r"^commander elite\b", "Commander Elite")],
     "averitas": [(r"^the aurora$", "The Aurora", "Standard"), (r"^the aurora \(copy\)$", "The Aurora", "Caribbean")],
 }
+
+def _rockwell_label(w, model, rest):
+    """'(Gunmetal/Plaid) Watch 1st Gen' -> 'Gunmetal/Plaid 1st Gen'; a listing named only 'Rook' takes its colours from its address."""
+    rest = re.sub(r"\s+", " ", re.sub(r"\bwatch\b|[()™]", " ", rest, flags=re.I)).strip(" -–|:")
+    if rest: return rest
+    drop = set(re.findall(r"\w+", model.lower())) | {"watch", "copy", "of", "the", "time", "edition", "utah", "s"}
+    return " ".join(p.capitalize() for p in str(w.get("url") or "").rstrip("/").split("/")[-1].lower().split("-") if p not in drop and not p.isdigit())
 
 def _owner_group(w):
     """(model, colourway) for a listing in SAME_WATCH, else None."""
     name = _norm(w.get("name"))
     name = re.sub(r"^" + re.escape(w["brand"].strip()) + r"\s+(?!x\b)\W*", "", name, flags=re.I)      # "UNDONE | BLOCKBUSTER", "UNDONE × SHIBUYA..."
-    for pat, model, *label in SAME_WATCH.get(w["brand"].strip().lower(), []):
+    for pat, model, *label in SAME_WATCH.get(re.sub(r" time$", "", w["brand"].strip().lower()), []):
         if re.search(pat, name, re.I):
             rest = label[0] if label else re.sub(r"[\"“”]|\s+for her$|(?:^|\s+)automatic(?: date)?$", "", _norm(re.sub(pat, " ", name, flags=re.I)), flags=re.I)
+            if w["brand"].strip().lower().startswith("rockwell"): rest = _rockwell_label(w, model, rest)
             return model, re.sub(r"\s+", " ", rest).strip(" -–|:") or "Standard"
     return None
 

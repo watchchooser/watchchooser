@@ -128,3 +128,17 @@ def test_slim_keeps_its_blue_and_price_codes_go():
                                 W("Undone", "Sport Newman", "s3", size=41.8, variants=[{"name": "mczr_price_285"}, {"name": "mczr_price_305"}], option_names=["Title"])]))
     got = {w["name"]: sorted(v["name"] for v in w.get("variants") or []) for w in out}
     assert got == {"The UNDONE Slim": ["Black", "Blue", "Silver"], "Sport Newman": []}
+
+
+def test_rockwell_lines_join():
+    n = ["Rook (Gunmetal/Plaid) Watch 1st Gen", "Rook", "Apostle Police Edition Watch", "Apostle", "Coliseum Fit™ Navy Edition (Phantom Black) Watch", "Scotty Dog - Coliseum Fit™ (Phantom Black)",
+         "The Coliseum Fit™ - Jason FORUM EDITION (Phantom Black) Watch", "Coliseum Fit™ Forum (Shark Blue/Orange) Watch", "Duel", "Duel Time (Phantom Black) Watch", "CF Lite",
+         "CF Leather (White) Watch", "CF (Navy/White) Watch", "Coliseum", "Coliseum Army Edition (OD Green/Black) Watch", "The Plymouth", "Coliseum Fit™"]
+    u = {1: "rook-silver-grey", 3: "apostle-silver", 8: "duel-time-silver-white-black", 13: "coliseum-black-white", 16: "coliseum-fit-army-red-watch"}
+    out, _ = V.group(M.prepare([W("Rockwell Time", x, "https://r/products/" + u.get(i, f"p-{i}")) for i, x in enumerate(n)]))
+    got = {w["name"]: sorted(v["name"] for v in w.get("variants") or []) for w in out}
+    assert got["Rook"] == ["Gunmetal/Plaid 1st Gen", "Silver Grey"] and got["Apostle"] == ["Police Edition", "Silver"]
+    assert got["Coliseum Fit™ Forum"] == ["Jason EDITION Phantom Black", "Shark Blue/Orange"], got
+    assert got["Coliseum Fit™"] == ["Army Red", "Navy Edition Phantom Black", "Scotty Dog - Phantom Black"], got
+    assert got["Duel"] == ["Phantom Black", "Silver White Black"] and got["CF"] == ["Navy/White", "White"] and len(got["Coliseum"]) == 2
+    assert got["CF Lite"] == [] and got["The Plymouth"] == [] and len(out) == 9

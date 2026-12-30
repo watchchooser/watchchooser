@@ -718,3 +718,11 @@ def test_a_brand_can_be_read_from_one_collection(monkeypatch):
     assert len(list(scraper.shopify_products("https://shop.example", "novelty-wrist-watches"))) == 1
     assert seen[0] == "https://shop.example/collections/novelty-wrist-watches/products.json"
     assert scraper.pick_of({"collection": "novelty-wrist-watches"}) == {"collection": "novelty-wrist-watches"}
+
+
+def test_date_is_the_watchs_own():
+    from scraper import says_date
+    for t in ("date window at 3 o'clock", "date: 6 o'clock window", "hours, minutes, seconds, date", "automatic with date", "quick-set date"): assert says_date(t), t
+    for t in ("within 14 days of the date of delivery", "24 months from the date of purchase", "release date", "miyota 9039 no-date movement", "stay up to date on the latest",
+              "sort by featured best selling date, new to old", "the most accomplished to date.", "à compter de la date d’achat", "an anniversary date or a name", "calibration (no date) top line"):
+        assert not says_date(t), t

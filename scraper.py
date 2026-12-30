@@ -305,7 +305,8 @@ def parse_specs(raw, title=""):
             m = re.search(r"water[- ]?resist\w*\W{0,4}(\d{3,4})\s*(?:ft|feet)|(\d{3,4})\s*(?:ft|feet)\b", t, re.I)
             if m: s["wr"] = round(int(next(g for g in m.groups() if g)) * 0.3048 / 10) * 10
     comps = []
-    for name, pat in (("Date", r"\bdate\b"), ("Day", r"\bday[/ -]date\b|\bday display"), ("GMT", r"\bgmt\b|dual[- ]time"),
+    if says_date(low): comps.append("Date")
+    for name, pat in (("Day", r"\bday[/ -]date\b|\bday display"), ("GMT", r"\bgmt\b|dual[- ]time"),
                       ("Chronograph", r"chronograph"), ("Moonphase", r"moon ?phase"),
                       ("Power reserve", r"power reserve indicator"), ("Alarm", r"\balarm\b")):
         if re.search(pat, low): comps.append(name)
@@ -340,6 +341,19 @@ def shopify_products(base, collection=None):
         if not items: return
         yield from items
         page += 1
+
+# "date" that belongs to the shop, not the watch: delivery and purchase dates, warranty terms, sort menus, "to date", "no date".
+# The bare word gave some 3,300 watches of 60 brands a date they don't have (30 Dec).
+_NOT_DATE_BEFORE = re.compile(r"(?:\b(?:no|non|without(?: a)?|sans|ohne|up to|to|save the|due|expiry|expiration|end|start|birth|release|launch|delivery|shipping|"
+                              r"shipment|dispatch|order|purchase|arrival|event|anniversary|production|manufacturing|serial|return|each|memorable|special|meaningful|"
+                              r"important|from the|within \d+ days of the|estimated|original purchase)[\s-]+|sort by[^|.]{0,80}|price, (?:low to high|high to low)[^|.]{0,40})$")
+_NOT_DATE_AFTER = re.compile(r"\s*(?:of (?:the )?(?:purchase|delivery|birth|issue|shipment|shipping|receipt|receiving|package|order|invoice|manufacture|production|release|sale|dispatch)"
+                             r"|d['’]achat|,? ?\(?(?:new|old) to (?:new|old)|night\b|and signature|less\b)")
+
+def says_date(low):
+    """True when lower-case page text says the watch shows the date."""
+    return any(not _NOT_DATE_BEFORE.search(low[max(0, m.start() - 110):m.start()]) and not _NOT_DATE_AFTER.match(low, m.end())
+               for m in re.finditer(r"\bdate\b", low))
 
 WATCH_WORDS = re.compile(r"watch|automatic|quartz|diver|chrono|field|gmt|dress|pilot", re.I)
 SKIP_WORDS = re.compile(r"strap|bracelet|band|buckle|gift|tool|sticker|poster|e-?gift|sizing|warranty|insurance", re.I)
