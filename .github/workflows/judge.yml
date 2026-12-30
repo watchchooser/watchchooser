@@ -11,7 +11,7 @@ jobs:
       - run: npm install -g -q @anthropic-ai/claude-code
       - run: |
           openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KEY -in q.enc -out /tmp/q.json
-          MODEL="$(cat model.txt)" python3 judge.py /tmp/q.json /tmp/a.json
+          MODEL="$(cat model.txt)" python3 "$(cat script.txt)" /tmp/q.json /tmp/a.json
           openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KEY -in /tmp/a.json -out a.enc
       - uses: actions/upload-artifact@v4
         with: {name: answers, path: a.enc, retention-days: 1}
