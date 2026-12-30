@@ -1,0 +1,15 @@
+name: Publish the approved corrections once
+on:
+  push:
+    branches: [page-read]
+    paths: ['publish/**']
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: {T: "${{ secrets.CLOUDFLARE_D1_TOKEN }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 publish/run.py
