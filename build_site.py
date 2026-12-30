@@ -8,6 +8,7 @@ and watches.json becomes {"parts": [...]}, which index.html knows how to load.
 import hashlib, json, pathlib, shutil, sys
 from specs_ext import enrich_record
 import editorial
+import corrections
 import seo_build
 import nonwatch
 import variants
@@ -168,7 +169,11 @@ def main(dist="dist"):
         (dist / "admin").mkdir(exist_ok=True)
         shutil.copy("admin-nav.js", dist / "admin" / "nav.js")
     audit.report(watches, fixes, held, dist)          # what is still inconsistent: /admin and the Actions run summary
-    seo_build.build(dist, watches, ledger_path=seo_build.LEDGER)   # static pages; also sets w["p"], the watch's own page
+    shown, fixed, odd = corrections.applied(watches, corrections.load(), {f["k"]: f["type"] for f in seo_build.FIELDS})
+    if fixed or odd: print(f"built {fixed:,} approved corrections into the pages ({len(odd)} skipped: {odd[:5]})")
+    seo_build.build(dist, shown, ledger_path=seo_build.LEDGER)     # static pages; also sets w["p"], the watch's own page
+    for w, s in zip(watches, shown):                   # the data files keep the scraped values, with the page's address
+        if s is not w and s.get("p"): w["p"] = s["p"]
     bust_cache(dist)                                   # new code reaches browsers that cached the old files
     gaps = pictures.missing(watches)                   # watches and colourways without a picture: /admin/pictures
     (dist / "pictures-built.txt").write_text(pictures.load_marker())       # which "Publish pictures" request this build answers (pictures-sync.yml)

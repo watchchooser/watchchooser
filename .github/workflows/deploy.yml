@@ -54,6 +54,7 @@ on:
       - admin-nav.js
       - flag.js
       - pictures.py
+      - corrections.py
       - .github/workflows/deploy.yml
   workflow_run:
     workflows: ["Scrape watches", "Scrape watches (weekly light)", "Scrape chosen brands", "Publish scrape results", "Enrich from reviews", "Enrich from Timepiecepedia and Dials"]
@@ -96,7 +97,9 @@ jobs:
         if: env.CF_TOKEN != ''
         continue-on-error: true          # site down or first deploy: build without them (nothing published is lost; it shows via the API)
         run: |
-          curl -fsS --max-time 30 https://watchchooser.com/api/overrides -o /tmp/o.json && python3 -c "
+          curl -fsS --max-time 30 https://watchchooser.com/api/overrides -o /tmp/o.json \
+            || curl -fsS --max-time 30 https://watchchooser.com/overrides-base.json -o /tmp/o.json   # database not answering: the copy saved at the last release
+          python3 -c "
           import json; L = json.load(open('/tmp/o.json')).get('listings') or {}
           json.dump({'published': [w['id'] for w in L.get('published', [])], 'removed': L.get('removed', [])}, open('listing_decisions.json', 'w'))
           print(len(L.get('published', [])), 'published,', len(L.get('removed', [])), 'removed')"
@@ -104,6 +107,10 @@ jobs:
           import json; I = json.load(open('/tmp/o.json')).get('images') or []
           json.dump(I, open('image_links.json', 'w'))
           print(len(I), 'pictures added by the admin')"
+          python3 -c "
+          import json; O = json.load(open('/tmp/o.json')).get('overrides') or {}
+          json.dump(O, open('corrections.json', 'w'))
+          print(len(O), 'watches with corrections')"
           python3 -c "
           import json; open('pictures_publish.txt', 'w').write(json.load(open('/tmp/o.json')).get('pictures_publish') or '')"
       - name: Build dist/
