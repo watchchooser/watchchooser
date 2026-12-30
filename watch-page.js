@@ -40,10 +40,11 @@
  car.sync(0);
  const want = WC.vindex(w, new URLSearchParams(location.search).get("v"));
  if (want > 0) { show(want, false); const b = document.querySelector(`.vs .sw[data-v="${want}"]`); if (b && b.scrollIntoView) b.scrollIntoView({block: "nearest", inline: "nearest"}) }
+ const before = JSON.stringify(w);
  WC.applyOverrides([w]).then(() => {
-  if (!WC.corrected(w)) return;
-  const h = document.querySelector("header.wh h1, main.watch h1");
-  if (h && !document.querySelector(".cbadge")) h.insertAdjacentHTML("afterend", WC.correctedBadge(w));
+  if (JSON.stringify(w) === before) return;                               // nothing corrected on this watch
+  const h = document.querySelector("header.wh h1, main.watch h1");      // the badge is for visitors' corrections; every correction shows in the table
+  if (h && WC.corrected(w) && !document.querySelector(".cbadge")) h.insertAdjacentHTML("afterend", WC.correctedBadge(w));
   const vw = WC.vview(w, cur);
   document.querySelectorAll("td[data-k],dd[data-k]").forEach(td => { td.innerHTML = WC.cell(vw, td.dataset.k) });
  });

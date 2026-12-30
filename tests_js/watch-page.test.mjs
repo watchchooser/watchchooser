@@ -12,3 +12,28 @@ test("watch.html variant labels work outside renderWatch", () => {
   set({ variants: [{ price: 5 }, { price: 9 }] });
   assert.match(vHTML({ name: "Red", price: 9, available: false }), /^Red · \$9 · <span class="so">Sold out<\/span>$/);
 });
+
+// Corrections we made ourselves carry no "community" mark. They must still show on the watch's own page (they did not until 30 Dec 2026).
+async function runWatchPage(fields) {
+  const w = { id: "abc123", brand: "Vortic", name: "Chicago", url: "https://x.test/", variants: [], na: [] };
+  const td = { dataset: { k: "crystal" }, innerHTML: "Unknown" }, badges = [];
+  const h1 = { insertAdjacentHTML: (_, html) => badges.push(html) };
+  const document = { getElementById: id => (id === "wdata" ? { textContent: JSON.stringify(w) } : null), addEventListener() {}, dispatchEvent() {}, createElement: () => ({ style: {}, setAttribute() {}, append() {}, appendChild() {} }), head: { appendChild() {}, append() {} }, body: { appendChild() {}, classList: { toggle() {} } },
+    querySelector: s => (/h1/.test(s) ? h1 : null), querySelectorAll: s => (s.startsWith("td[data-k]") ? [td] : []) };
+  const window = {}, location = { search: "", href: "https://watchchooser.com/" };
+  const fetch = async u => ({ ok: true, json: async () => (String(u).startsWith("/overrides-base") ? { at: "2026-12-30 00:00:00", overrides: { abc123: fields }, listings: {} } : { overrides: {}, listings: {} }) });
+  const run = f => new Function("window", "document", "location", "fetch", "localStorage", "WC", fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"));
+  const store = { getItem: () => null, setItem() {} };
+  run("fields.js")(window, document, location, fetch, store);
+  const WC = { ...window.WC, mountTray() {}, carousel: () => ({ sync() {} }) }; window.WC = WC;
+  run("watch-page.js")(window, document, location, fetch, store, WC);
+  await new Promise(r => setTimeout(r, 20));
+  return { cell: td.innerHTML, badges };
+}
+test("a watch's own page shows our corrections, with the badge only for visitors' ones", async () => {
+  const ours = await runWatchPage({ crystal: { state: "value", value: "Sapphire" } });
+  assert.match(ours.cell, /Sapphire/); assert.equal(ours.badges.length, 0);
+  const theirs = await runWatchPage({ crystal: { state: "value", value: "Mineral", c: 1 } });
+  assert.match(theirs.cell, /Mineral/); assert.equal(theirs.badges.length, 1);
+  assert.equal((await runWatchPage({})).cell, "Unknown");
+});
