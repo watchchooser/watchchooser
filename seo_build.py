@@ -392,8 +392,9 @@ def title_tag(t):
 def ld(obj):
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
 
-def crumbs_html(crumbs):
-    items = "".join(f'<li><a href="{esc(u)}">{esc(n)}</a></li>' if i < len(crumbs) - 1 else f'<li aria-current="page">{esc(n)}</li>' for i, (n, u) in enumerate(crumbs))
+def crumbs_html(crumbs, all_links=False):
+    """The last step is the page itself, so it is not a link. A watch page leaves itself out (its name is the heading right below): all_links."""
+    items = "".join(f'<li><a href="{esc(u)}">{esc(n)}</a></li>' if all_links or i < len(crumbs) - 1 else f'<li aria-current="page">{esc(n)}</li>' for i, (n, u) in enumerate(crumbs))
     return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{items}</ol></nav>'
 
 def crumbs_ld(crumbs):
@@ -416,7 +417,7 @@ def page(path, title, desc, body, crumbs=None, jsonld=(), noindex=False, og_imag
     lds = list(jsonld) + ([crumbs_ld(crumbs)] if crumbs else [])
     return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             + "\n".join(head) + '\n<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="stylesheet" href="/site.css">\n<link rel="stylesheet" href="/theme.css">\n' + "".join(ld(x) for x in lds) + scripts + '<script src="/analytics.js" defer></script>' + "</head><body>\n" + NAV
-            + (crumbs_html(crumbs) if crumbs else "") + "\n" + body + "\n" + FOOT + "\n</body></html>\n")
+            + (crumbs_html(crumbs, all_links=og_type == "product") if crumbs else "") + "\n" + body + "\n" + FOOT + "\n</body></html>\n")
 
 def blog_templates(dist):
     """Page shells for the watch news section. functions/blog/[[path]].js fills the __WC_*__ tokens from the database
@@ -628,7 +629,7 @@ def watch_page(w, bslug, brand_pages, bucket, published):
     if len(desc) < 140: desc += " Compare with similar watches."
     desc = desc if len(desc) <= 160 else desc[:157].rsplit(" ", 1)[0] + "…"
     bpath = f"/brands/{bslug[w['brand']]}/"
-    crumbs = [("Home", "/"), ("Brands", "/brands/"), (w["brand"], bpath), (w["name"], w["p"])]
+    crumbs = [("All Brands", "/brands/"), (w["brand"], bpath)]
     variants = w.get("variants") or []
     vlist = variants or [dict(name=w["name"], image=w.get("image"), image_url=w.get("image_url"), price=w.get("price"))]
     main_img = img_of(w, vlist[0])

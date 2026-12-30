@@ -93,3 +93,12 @@ def test_watch_pages_have_no_how_it_compares_section():
     w = {"id": "a1", "brand": "A", "name": "Diver", "url": "https://a.example/diver", "p": "/brands/a/diver/", "size": 46, "l2l": 60, "thick": 12, "wr": 200, "mov": "Automatic", "image_url": "https://a.example/d.jpg"}
     html = S.watch_page(w, {"A": "a"}, {}, {}, {})
     assert "How It Compares" not in html and "Full Specifications" in html
+
+
+def test_watch_page_breadcrumb_is_all_brands_then_the_brand():
+    import seo_build as S
+    w = {"id": "a1", "brand": "Benrus", "name": "Type I", "url": "https://a.example/t", "p": "/brands/benrus/type-i/", "size": 42, "image_url": "https://a.example/d.jpg"}
+    html = S.watch_page(w, {"Benrus": "benrus"}, {}, {}, {})
+    assert '<ol><li><a href="/brands/">All Brands</a></li><li><a href="/brands/benrus/">Benrus</a></li></ol>' in html
+    brand = S.crumbs_html([("Home", "/"), ("Brands", "/brands/"), ("Benrus", "/brands/benrus/")])
+    assert brand.endswith('<li aria-current="page">Benrus</li></ol></nav>')          # other pages keep theirs
