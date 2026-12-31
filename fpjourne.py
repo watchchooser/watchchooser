@@ -4,6 +4,7 @@ that watch, and links to the watch's own page, which lists case and movement det
 The generic reader took collection pages for watches, gave all of them the photo of the manufacture building and read
 the movement's diameter as the case diameter."""
 import re
+import unicodedata
 from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
@@ -30,7 +31,7 @@ def cards(page, slug):
 
 def details(page):
     """{name, ref, calibre, movement, Case, Diameter, ...} from a watch's page, or None when it isn't a watch."""
-    soup = BeautifulSoup(page, "html.parser")
+    soup = BeautifulSoup(unicodedata.normalize("NFC", page), "html.parser")   # some "é" come as e + accent
     h1 = soup.find("h1")
     if not h1: return None
     out = {"name": h1.get_text(" ", strip=True)}
@@ -60,6 +61,14 @@ def material(case):
     for pat, mat in ((r"titanium|titalyt", "Titanium"), (r"platinum", "Platinum"), (r"gold", "Gold"), (r"steel", "Stainless steel")):
         if re.search(pat, case or "", re.I): return mat
     return None
+
+def case_size(listing, text):
+    """"40 or 42 mm" -> 42 (today's size). "45.2 x 37.5 mm" (tonneau) -> 37.5, the width. The élégante, "40 x 35",
+    is sold as the first figure."""
+    mm = [float(x) for x in re.findall(r"\d\d(?:\.\d+)?", text or "")]
+    if not mm: return None
+    if listing.startswith("élégante"): return mm[0]
+    return min(mm) if re.search(r"[x×]", text) else max(mm)
 
 def title(slug, d):
     """(listing name, variant name). The élégante comes in two sizes, each in many materials and settings: one
@@ -138,8 +147,8 @@ def scrape(label, name, site, outdir, skipped, images=True, limit=None, country=
         d = items[0][3]
         rec = S.to_record(name, BASE, product(listing, items), None, None, country)
         rec["url"], rec["available"] = items[0][1], None      # made to order or sold out: the maker doesn't say
-        mm = re.search(r"\d\d(?:\.\d+)?", d["Diameter"])
-        if mm: rec["size"] = float(mm[0])                  # "40 x 35 mm": the case is sold as 40
+        size = case_size(listing, d["Diameter"])
+        if size: rec["size"] = size
         rec["mov"], rec["mat"] = d.get("movement"), material(d.get("Case") or d.get("Case and bracelet"))
         for v in rec["variants"]: v["available"] = None
         if images: S.download_images(rec, outdir)

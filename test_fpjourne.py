@@ -59,3 +59,9 @@ def test_materials_are_variants_and_same_names_stay_distinct():
         w("elegante-collection", "élégante 48 mm Titanium", "1210", "f", "ELHT"),
     ])]
     assert names == [("Centigraphe", 2), ("Chronomètre à Résonance", 1), ("Chronomètre à Résonance RN", 1), ("élégante 48 mm", 2)]
+
+
+def test_case_size():
+    assert F.case_size("Octa UTC", "38 or 40 mm") == 40
+    assert F.case_size("Vagabondage", "45.2 x 37.5 mm") == 37.5
+    assert F.case_size("élégante 48 mm", "48 x 40 mm") == 48
