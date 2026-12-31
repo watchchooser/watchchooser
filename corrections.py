@@ -29,7 +29,7 @@ def clean(value, kind):
         return (int(n) if n.is_integer() else n) if math.isfinite(n) else None
     if kind == "list":
         value = value if isinstance(value, list) else [value]
-        return value if value and all(isinstance(x, str) and x for x in value) else None
+        return value if all(isinstance(x, str) and x for x in value) else None      # []: checked, the watch has none
     if kind == "bool":
         return value if isinstance(value, bool) else None
     if kind == "str":
@@ -59,6 +59,10 @@ def applied(watches, saved, kinds):
             v = next((x for x in w.get("variants") or [] if wid in (x.get("s"), x.get("id"))), None)
             if v is None: continue
         for k, c in fields.items():
+            if k == "name":                             # a shop's sale slogan or cut-off name, put right (whole listings only)
+                name = clean(c.get("value"), "str") if c.get("state") == "value" else None
+                if name and v is None: w["name"] = name; done += 1
+                continue
             state = c.get("state")
             value = clean(c.get("value"), kinds.get(k)) if state == "value" else None
             if k not in kinds or (state == "value" and value is None):

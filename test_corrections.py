@@ -37,3 +37,10 @@ def test_the_release_builds_the_pages_from_the_corrected_copies():
     build = pathlib.Path("build_site.py").read_text(encoding="utf-8")
     assert "seo_build.build(dist, shown" in build and build.index("corrections.applied(") < build.index("seo_build.build(dist, shown")
     assert "corrections.json" in pathlib.Path(".github/workflows/deploy.yml").read_text(encoding="utf-8")
+
+
+def test_an_empty_list_and_a_name_are_corrections_too():
+    ws = [watch("a", name="Shades Of", comps=["Date"]), watch("b", aka=["old"], variants=[{"s": "old", "name": "Blue"}, {"s": "b", "name": "Red"}])]
+    got, n, bad = C.applied(ws, {"a": {"comps": {"state": "value", "value": []}, "name": {"state": "value", "value": "Shades"}}, "old": {"name": {"state": "value", "value": "X"}}}, KINDS)
+    assert got[0]["comps"] == [] and got[0]["name"] == "Shades" and (n, bad) == (2, [])
+    assert got[1]["name"] == "N" and got[1]["variants"][0]["name"] == "Blue" and ws[0]["comps"] == ["Date"]
