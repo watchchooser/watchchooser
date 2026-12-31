@@ -78,20 +78,23 @@ def small_jpeg(data, size=384):
 class Stop(Exception): pass
 
 def ask(model, name, jpeg, spent, lock, tries=3):
-    body = {"model": model, "max_tokens": 40, "thinking": {"type": "disabled"}, "messages": [{"role": "user", "content": [
+    body = {"model": model, "max_tokens": 40 if model == HAIKU else 2000, "messages": [{"role": "user", "content": [
         {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(jpeg).decode()}},
         {"type": "text", "text": PROMPT.format(name=name[:120].replace('"', "'"))}]}]}
+    if model == HAIKU: body["thinking"] = {"type": "disabled"}     # one glance; Sonnet may think (and needs the room)
     for i in range(tries):
         r = requests.post("https://api.anthropic.com/v1/messages", json=body, timeout=60,
                           headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"})
         if r.status_code in (429, 500, 529) and i < tries - 1: time.sleep(5 * (i + 1)); continue
         break
     if r.status_code in (400, 401, 403) and any(s in r.text for s in ("credit", "authentication", "permission")): raise Stop(r.text[:200])
-    r.raise_for_status()
+    if r.status_code >= 400: raise RuntimeError(f"{r.status_code} {r.text[:200]}")
     d = r.json()
     u, (pi, po) = d.get("usage") or {}, PRICES[model]
     with lock: spent[0] += (u.get("input_tokens", 0) * pi + u.get("output_tokens", 0) * po) / 1e6
-    return parse("".join(b.get("text", "") for b in d.get("content", [])))
+    text = "".join(b.get("text", "") for b in d.get("content", []))
+    if os.environ.get("PHOTO_DEBUG"): print(f"TRIAL raw {model}: {text[:120]!r}")
+    return parse(text)
 
 def parse(text):
     words = [w for w in (x.strip('".,:;').lower() for x in text.split()) if w in ("watch", "not", "unsure")]
@@ -118,7 +121,7 @@ def main(argv=None):
             try:
                 r = requests.get(url, headers={**UA, "Referer": "https://watchchooser.com/"}, timeout=25); r.raise_for_status()
                 v = judge(name, small_jpeg(r.content), lambda m, n, j: ask(m, n, j, spent, lock))
-            except Exception as e: v = [f"error {str(e)[:40]}", ""]
+            except Exception as e: v = [f"error {str(e)[:250]}", ""]
             print(f"TRIAL {v[0]:6} {v[1]:6} | {name[:60]} | {url.split('?')[0][-60:]}")
         return print(f"TRIAL spent ${spent[0]:.3f}")
     checks = load()
