@@ -1,6 +1,7 @@
 """Original buying guides at /guides/. The text states general watch knowledge; every figure about the
 catalogue is worked out from the data at build time, so it can't go stale."""
 import html, statistics
+from articles import ARTICLES, NOTE
 
 def _e(s): return html.escape(str(s), quote=True)
 def _n(v): return str(int(v)) if float(v).is_integer() else f"{v:.1f}"
@@ -139,13 +140,16 @@ GUIDES = [
     ("/guides/water-resistance/", "Watch Water Resistance Ratings", "What 30 m, 100 m and 200 m really mean, and how to keep a watch sealed.", water_guide),
     ("/guides/case-materials/", "Watch Case Materials", "Steel, titanium, bronze, ceramic and carbon cases compared.", material_guide),
 ]
-PATHS = ["/guides/"] + [g[0] for g in GUIDES]
+PATHS = ["/guides/"] + [g[0] for g in GUIDES + ARTICLES]
+
+_FROM_DATA = {a[3] for a in ARTICLES}
 
 def build(watches):
     """(path, title, description, body) for the guide list and every guide."""
-    index = "".join(f'<h2><a href="{p}">{_e(t)}</a></h2><p>{_e(d)}</p>' for p, t, d, _ in GUIDES)
+    entry = lambda items: "".join(f'<h3><a href="{p}">{_e(t)}</a></h3><p>{_e(d)}</p>' for p, t, d, _ in items)
+    index = f"<h2>Buying Guides</h2>{entry(GUIDES)}<h2>From Our Data</h2>{entry(ARTICLES)}"
     out = [("/guides/", "Watch Buying Guides", "Plain guides to watch size, thickness, straps, movements, water resistance and case materials.",
             f'<main class="list-page prose"><h1>Watch Buying Guides</h1><p class="lede">Short, practical guides to the specs that decide whether a watch will suit you.</p>{index}</main>')]
-    for path, title, desc, make in GUIDES:
-        out.append((path, title, desc, f'<main class="list-page prose"><h1>{_e(title)}</h1>{make(watches)}<p><a href="/guides/">All guides →</a></p></main>'))
+    for path, title, desc, make in GUIDES + ARTICLES:
+        out.append((path, title, desc, f'<main class="list-page prose"><h1>{_e(title)}</h1>{make(watches)}{NOTE if make in _FROM_DATA else ""}<p><a href="/guides/">All guides →</a></p></main>'))
     return out

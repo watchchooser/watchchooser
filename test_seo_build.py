@@ -47,7 +47,8 @@ def test_fmt_matches_fields_js():
     assert S.cell({"na": ["battery"]}, "battery").count("N/A") == 1
     assert "Unknown" in S.cell({}, "l2l")
 
-def test_build_writes_crawlable_site(tmp_path):
+def test_build_writes_crawlable_site(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "INDEX_WATCH_PAGES", True)   # the rules for when watch pages are offered to search again
     (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
     ws = [W(i, brand=b, mat=m) for i, (b, m) in enumerate([(b, m) for b in ("Acme", "Borealis", "Cobalt", "Delta") for m in ("Titanium",) * 4], 1)]
     rep = S.build(tmp_path, ws, brands_json="/nonexistent")
@@ -244,14 +245,15 @@ def test_makers_description_is_never_copied(tmp_path):
     assert "inspired by Swedish archive designs" not in page
 
 
-def test_thin_pages_are_noindex_without_ads(tmp_path):
+def test_thin_pages_are_noindex_without_ads(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "INDEX_WATCH_PAGES", True)   # the rules for when watch pages are offered to search again
     (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
     full, thin = W(1), W(2)
     thin.pop("l2l", None)
     S.build(tmp_path, [full, thin], brands_json="/nonexistent")
     read = lambda w: (tmp_path / w["p"].strip("/") / "index.html").read_text()
-    sitemap = (tmp_path / "sitemaps/watches-1.xml").read_text()
-    for w, ok in ((full, S.score(full) >= S.INDEX_SCORE), (thin, False)):
+    sitemap = "".join(p.read_text() for p in (tmp_path / "sitemaps").glob("*.xml"))
+    for w, ok in ((full, S.indexable_watch(full)), (thin, False)):
         assert ("noindex" not in read(w)) == ok
         assert ("adsbygoogle.js" in read(w)) == ok
         assert (w["p"] in sitemap) == ok
@@ -323,3 +325,22 @@ def test_card_name_is_short_on_brand_pages():
     long = "Proxima PX1747 39mm Men Mechanical Watches C3 BGW9 Sunburst Dial Sapphire Glass Automatic Watch Ceramic Bezel"
     assert sb.card_name({"brand": "Proxima", "name": long}) == "PX1747 39mm"
     assert len(sb.card_name({"brand": "X", "name": "A very long model name that just keeps going and going on"})) <= 39
+
+
+def test_watch_pages_stay_out_of_search(tmp_path):
+    (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
+    w = W(1)
+    S.build(tmp_path, [w], brands_json="/nonexistent")
+    page = (tmp_path / w["p"].strip("/") / "index.html").read_text()
+    assert "noindex" in page and "adsbygoogle.js" not in page
+    assert "watches-1.xml" not in (tmp_path / "sitemap.xml").read_text()
+
+
+def test_articles_are_listed_and_carry_ads(tmp_path):
+    (tmp_path / "index.html").write_text("<html><body><!--SEO:BROWSE--></body></html>")
+    S.build(tmp_path, [W(i) for i in range(1, 30)], brands_json="/nonexistent")
+    index = (tmp_path / "guides/index.html").read_text()
+    pages = (tmp_path / "sitemaps/pages.xml").read_text()
+    for path, *_ in S.guides.ARTICLES:
+        page = (tmp_path / path.strip("/") / "index.html").read_text()
+        assert path in index and path in pages and "adsbygoogle.js" in page and "noindex" not in page

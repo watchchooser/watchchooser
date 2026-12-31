@@ -41,6 +41,7 @@ MIN_SCORE = 6               # of KEY specs
 MIN_WATCHES, MIN_BRANDS = 8, 3
 MIN_BRAND_WATCHES = 3
 INDEX_SCORE = len(("size", "thick", "lug", "l2l", "mat", "wr", "mov", "mov_model", "country", "price"))   # search engines only get watch pages with every key spec
+INDEX_WATCH_PAGES = False  # watch pages are mostly spec tables: kept out of search and without ads while AdSense reviews the site (30 Dec 2026)
 INDEX_BRAND_WATCHES = 20    # ... and brand pages with this many watch pages; thinner pages stay usable but noindex, without ads
 ADS_CLIENT = "ca-pub-7455278552185023"
 ADS_META = f'<meta name="google-adsense-account" content="{ADS_CLIENT}">'
@@ -180,6 +181,9 @@ def cell(w, k):
 
 def score(w):
     return sum(1 for k in KEY if has(w, k))
+
+def indexable_watch(w):
+    return INDEX_WATCH_PAGES and score(w) >= INDEX_SCORE
 
 def img_of(w, v=None):
     v = v or {}
@@ -682,7 +686,7 @@ def watch_page(w, bslug, brand_pages, bucket, published):
         if w.get("available") is True: offer["availability"] = "https://schema.org/InStock"
         elif w.get("available") is False: offer["availability"] = "https://schema.org/OutOfStock"
         prod["offers"] = offer
-    thin = score(w) < INDEX_SCORE
+    thin = not indexable_watch(w)
     return page(w["p"], title, desc, body, crumbs, [prod], og_image=main_img, og_type="product", noindex=thin, ads=True,
                 scripts='<script src="/fields.js" defer></script><script src="/watch-page.js" defer></script>')
 
@@ -1006,7 +1010,7 @@ def build(dist, watches, brands_json="brands.json", ledger_path=None):
     sm = dist / "sitemaps"; sm.mkdir(exist_ok=True)
     urlset = lambda urls: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{esc(SITE + u)}</loc></url>\n" for u in urls) + "</urlset>\n"
     (sm / "pages.xml").write_text(urlset(["/", "/browse/", "/brands/", "/stats/", "/feedback/"] + guides.PATHS + site_pages.PATHS + [l["path"] for l in published] + sorted(indexable_brands)))
-    wurls = sorted(w["p"] for w in pages if score(w) >= INDEX_SCORE)
+    wurls = sorted(w["p"] for w in pages if indexable_watch(w))
     names = []
     for i in range(0, len(wurls), 40000):
         names.append(f"watches-{i // 40000 + 1}.xml"); (sm / names[-1]).write_text(urlset(wurls[i:i + 40000]))
