@@ -46,7 +46,9 @@ jobs:
         run: python3 scraper.py --registry brands.json --workers 4 --only "$BRANDS" --max-minutes 120 $EXTRA
       - name: Audit this scrape (trial runs only)
         if: success() && github.ref != 'refs/heads/main'
-        run: python3 trial_audit.py watches.json
+        run: |
+          python3 trial_audit.py watches.json
+          python3 -c "import json;d=json.load(open('watches.json'));[print('REC',w['name'],'|',w.get('size'),w.get('thick'),w.get('mov'),w.get('mat'),'|',w.get('image_url'),'|',w['url']) for w in (d.get('watches') if isinstance(d,dict) else d)]"
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
