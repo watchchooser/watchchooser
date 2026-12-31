@@ -29,26 +29,40 @@ def load(path=FILE):
     try: return json.loads(pathlib.Path(path).read_text())
     except (OSError, ValueError): return {}
 
+def url_of(g): return g.get("url") if isinstance(g, dict) else g
+
 def photos_of(w):
-    urls = [w.get("image_url")] + [v.get("image_url") for v in w.get("variants") or []] + [g.get("url") for g in w.get("images") or []]
+    urls = [w.get("image_url")] + [v.get("image_url") for v in w.get("variants") or []] + [url_of(g) for g in w.get("images") or []]
     return list(dict.fromkeys(u for u in urls if u))
+
+# Makers whose server shows other sites a "do not hotlink" picture instead of the photo. Their photos come off; we do not work
+# around the block. The weekly run reports new suspects (one identical rejected picture served for several different photos).
+HOTLINK_BLOCKED = ("alexander-shorokhoff.com",)
+SPECS = ("size", "thick", "mov", "mat", "pr", "wr", "l2l", "lug", "mov_model")
+
+def blocked(url): return bool(url) and urlparse(url).netloc.removeprefix("www.") in HOTLINK_BLOCKED
 
 def apply(watches, checks=None):
     """Used by the build, on the raw records. Returns (kept, listings left out, photos dropped)."""
     checks = load() if checks is None else checks
     bad = {k for k, v in checks.items() if v[0] == "not"}
+    off = lambda u: blocked(u) or key(u) in bad
     kept, out, dropped = [], [], 0
     for w in watches:
         main = w.get("image_url")
-        if checks.get(key(main), ["", ""])[1] == "not":
+        photo, product = checks.get(key(main), ["", ""])[:2]
+        if product == "not" and not blocked(main):
             out.append(w); continue
-        if bad and any(key(u) in bad for u in photos_of(w)):
-            good = [u for u in photos_of(w) if key(u) not in bad]
-            w = dict(w, images=[g for g in w.get("images") or [] if key(g.get("url")) not in bad],
-                     variants=[dict(v, image_url=None, image=None) if key(v.get("image_url")) in bad else v for v in w.get("variants") or []])
-            if key(main) in bad:
+        if any(off(u) for u in photos_of(w)):
+            good = [u for u in photos_of(w) if not off(u)]
+            if main and off(main):
+                # no watch in the only picture, not sure it is one, and not a single spec: nothing here to list
+                if not blocked(main) and not good and product == "unsure" and not any(w.get(k) for k in SPECS):
+                    out.append(w); continue
                 dropped += 1
-                w["image_url"], w["image"] = (good[0] if good else None), None
+            w = dict(w, images=[g for g in w.get("images") or [] if not off(url_of(g))],
+                     variants=[dict(v, image_url=None, image=None) if off(v.get("image_url")) else v for v in w.get("variants") or []])
+            if main and off(main): w["image_url"], w["image"] = (good[0] if good else None), None
         kept.append(w)
     return kept, out, dropped
 
@@ -130,10 +144,10 @@ def main(argv=None):
             print(f"TRIAL {v[0]:6} {v[1]:6} | {name[:60]} | {url.split('?')[0][-60:]}")
         return print(f"TRIAL spent ${spent[0]:.3f}")
     checks = load()
-    todo = due([w for w in build_site.load_watches() if not traits.dead_archive(w)], checks, a.today)
+    todo = due(apply([w for w in build_site.load_watches() if not traits.dead_archive(w)], checks)[0], checks, a.today)   # replacements get checked too
     if a.n: todo = random.Random(a.today).sample(todo, min(a.n, len(todo)))
     spent, lock, host_lock, next_at, stop = [0.0], threading.Lock(), threading.Lock(), {}, []
-    end, failed, rejected = time.time() + 60 * a.minutes, [], []
+    end, failed, rejected, same = time.time() + 60 * a.minutes, [], [], {}
     def one(item):
         name, url = item
         if stop or spent[0] >= a.cap_usd or time.time() > end: return
@@ -150,6 +164,7 @@ def main(argv=None):
         with lock:
             checks[key(url)] = [v[0], v[1], a.today]
             if "not" in v: rejected.append(f"{v[0]:6} {v[1]:6} | {name[:60]} | {url}")
+            if v[0] == "not": same.setdefault((h, hashlib.md5(r.content).hexdigest()), set()).add(url.split("?")[0])
     order = sorted(todo, key=lambda x: random.random())  # spread the sites out
     with ThreadPoolExecutor(16) as ex:
         for i, _ in enumerate(ex.map(one, order), 1):
@@ -157,7 +172,8 @@ def main(argv=None):
                 with lock: pathlib.Path(FILE).write_text(json.dumps(checks, separators=(",", ":"), sort_keys=True))
     pathlib.Path(FILE).write_text(json.dumps(checks, separators=(",", ":"), sort_keys=True))
     text = "\n".join([f"## Photo check {a.today}", f"{len(todo)} due, {len(checks)} checked in all, ${spent[0]:.2f} spent, {len(failed)} photos unreadable",
-                      f"stopped early: {stop[0]}" if stop else "", f"{len(rejected)} rejected:", *("    " + x for x in rejected)])
+                      f"stopped early: {stop[0]}" if stop else "",
+                      *(f"CHECK {h}: one identical non-watch picture for {len(u)} photos (hotlink block or placeholder?)" for (h, _), u in same.items() if len(u) >= 3), f"{len(rejected)} rejected:", *("    " + x for x in rejected)])
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(text[:900000] + "\n")
     if stop: sys.exit(1)

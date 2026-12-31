@@ -34,3 +34,15 @@ def test_automatic_and_quartz_variants_are_flagged_as_two_watches():
     import audit
     w = {"brand": "B", "name": "Diver", "variants": [{"name": "Automatic"}, {"name": "Quartz"}]}
     assert any("separate watches" in i["detail"] for i in audit.record_checks(w))
+
+def test_hotlink_blocked_maker_keeps_the_listing_without_photos():
+    u = "https://alexander-shorokhoff.com/a.jpg"
+    kept, out, dropped = P.apply([{"name": "Autumn", "image_url": u, "images": [{"url": u + "2"}]}],
+                                             {P.key(u): ["not", "unsure", "2026-01-01"]})
+    assert not out and dropped == 1 and kept[0]["image_url"] is None and kept[0]["images"] == []
+
+def test_no_watch_in_the_only_picture_and_no_specs_is_left_out():
+    u = "https://x.com/strap.jpg"
+    checks = {P.key(u): ["not", "unsure", "2026-01-01"]}
+    assert P.apply([{"name": "Grey", "image_url": u}], checks)[1]
+    assert P.apply([{"name": "Grey", "image_url": u, "size": 40}], checks)[0]
