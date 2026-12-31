@@ -8,8 +8,5 @@
 
 
 
-=== not watches ===
-1 products held for admin review (nonwatch.py)
-
 === compared with the last scrape ===
-56,826 watches from 1042 brands (last time 56,807 from 1042)
+56,863 watches from 1042 brands (last time 56,826 from 1042)
