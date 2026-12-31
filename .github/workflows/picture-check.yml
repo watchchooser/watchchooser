@@ -1,0 +1,44 @@
+name: Photo check
+# picture_check.py: is every listing's photo really of a watch? Sunday evenings (Pacific): all new photos plus a quarter
+# of the rest, so the whole catalogue is looked at again every 4 weeks. Verdicts are committed to picture_checks.json
+# and the deploy that follows drops rejected photos and non-watches. About $2 for a first pass, then under $1 a month.
+# Trial: push a change to picture_check_request.json on branch picture-check (nothing is committed).
+on:
+  schedule:
+    - cron: "23 2 * * 1"       # Sunday 6:23 pm Pacific (winter)
+  workflow_dispatch:
+    inputs:
+      n: {description: "At most this many photos (0 = all due)", default: "0"}
+      cap_usd: {description: "Spend cap, dollars", default: "3"}
+  push:
+    branches: [picture-check]
+    paths: [picture_check_request.json]
+permissions:
+  contents: write
+concurrency: picture-check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip}
+      - run: pip install -q -r requirements.txt
+      - env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            python3 picture_check.py $(python3 -c "import json;r=json.load(open('picture_check_request.json'));print(f\"--n {r['n']} --cap-usd {r['cap_usd']}\")")
+          else
+            python3 picture_check.py --n "${{ inputs.n || '0' }}" --cap-usd "${{ inputs.cap_usd || '3' }}"
+          fi
+      - name: Commit verdicts
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add picture_checks.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Photo check $(date -u +%Y-%m-%d)"
+          git pull --rebase -q && git push -q

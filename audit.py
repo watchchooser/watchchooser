@@ -79,6 +79,9 @@ def record_checks(w):
     if w.get("stale") and w["stale"] < (datetime.date.today() - datetime.timedelta(days=30)).isoformat():
         out.append(_issue("stale", "check", w, f"not refreshed since {w['stale']}: the last scrapes found nothing for {w.get('brand')}"))
     vs = w.get("variants") or []
+    said = " | ".join(str(v.get("name") or v.get("title") or "") for v in vs).lower()
+    if re.search(r"\bquartz\b", said) and re.search(r"\bautomatic\b", said):      # these are two watches, not two colours
+        out.append(_issue("variants", "fix", w, "automatic and quartz versions are folded into one watch: they are separate watches"))
     if len(vs) > 60 and len(w.get("option_names") or []) < 2:   # a configurator (dial x bezel x case) is many by design
         looks = len({v.get("image") or v.get("image_url") or v.get("name") for v in vs})
         out.append(_issue("variants", "check", w, f"{len(vs)} colourways ({looks} different pictures) folded into one watch"))

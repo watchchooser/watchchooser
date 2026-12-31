@@ -49,6 +49,7 @@ def auto_drop(w, why):
     """True for a held listing that needs no human look: obvious clothing, or priced under $12 (no price = keep)."""
     u = usd(w)
     if u is not None and 0 < u < AUTO_DROP_USD: return True
+    if "not one watch" in (why or ""): return True       # certain from the address and the name: removed, no card
     return bool(CLOTHING.search(why or "")) and not (w.get("size") or w.get("thick") or w.get("lug") or w.get("l2l"))
 
 def has_photo(w):

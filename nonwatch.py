@@ -214,6 +214,20 @@ def sure_goods(w, n):
         return "not a watch: checked by hand"
     return None
 
+INDEX_PAGE = "a collection or category page, not one watch"
+_PRODUCT_PATH = re.compile(r"/(?:products?|produit|product-page|webshop|p)/", re.I)
+
+def index_page(w):
+    """A shop's collection or category page read as if it were one watch ("Field Watches", "Collection"). Judged on
+    the address AND the name, so a real watch whose address merely ends in "-watches" stays."""
+    path = re.sub(r"^\w+://[^/]+", "", (w.get("url") or "").split("?")[0].split("#")[0]).rstrip("/")
+    if not path or _PRODUCT_PATH.search(path): return False
+    last = re.sub(r"\.html?$", "", path.rsplit("/", 1)[-1].lower())
+    name = w.get("name") or ""
+    if re.search(r"\d ?mm\b|Ø|\b[A-Z]\d\.\d{3}", name): return False              # a size or a reference: one particular watch
+    if last in ("watches", "collection", "collections") or last.endswith("-watches"): return True
+    return bool(re.search(r"(?:^|-)(?:collection|series)$", last) and not w.get("price") and re.search(r"\b(?:collection|series|watches)\b", name, re.I))
+
 def reason(w, price_low=False):
     """price_low: the record's US price is far below its brand's typical price (filter_watches works it out)."""
     n = re.sub(r"\s+", " ", re.sub("[­®™]", "", w.get("name") or "")).strip()
@@ -221,6 +235,8 @@ def reason(w, price_low=False):
     r = sure_goods(w, n)
     if r:
         return r
+    if index_page(w):
+        return INDEX_PAGE
     if (w.get("brand") or "").lower() in ACCESSORY_BRANDS and not w.get("size"):
         return "strap or accessory maker"
     # Corrigia is a strap maker that also builds its own watches, named Corrigia01, 02 ... (353 listings, mostly straps, 23 Dec)

@@ -16,6 +16,7 @@ import models
 import review
 import quality
 import audit
+import picture_check
 import pictures
 import traits
 
@@ -98,6 +99,8 @@ def main(dist="dist"):
     everything = load_watches()
     buyable = [w for w in everything if not traits.dead_archive(w)]      # sold-out "Archive" models leave the site
     if len(buyable) < len(everything): print(f"left out {len(everything) - len(buyable)} sold-out archive listings (see traits.py)")
+    buyable, unseen, rephoto = picture_check.apply(buyable)               # photos the weekly check rejected
+    if unseen or rephoto: print(f"photo check: left out {len(unseen)} listings that are not watches, dropped {rephoto} photos that show no watch")
     watches, flagged = nonwatch.filter_watches(models.prepare(buyable))   # straps, rolls, parts, services
     not_watches, nw_dropped = [], 0
     for w, why in flagged:                              # off the site until the admin adds them; never silently lost
