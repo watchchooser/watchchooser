@@ -12,7 +12,7 @@ BASE = "https://www.fpjourne.com"
 COLLECTIONS = {"classique-collection": "", "ruthenium-collection": "Ruthenium", "black-label-collection": "Black Label",
                "boutique-collection": "Boutique", "linesport-collection": "", "elegante-collection": "",
                "jewellery-collection": "", "souveraine-collection": "", "octa-collection": "", "limited-series": ""}
-CASE_LABELS = ("Case", "Case and bracelet", "Diameter", "Overall height", "Dial")
+CASE_LABELS = ("Case", "Case and bracelet", "Diameter", "Dimensions", "Overall height", "Dial")
 
 def cards(page, slug):
     """[(watch page address, photo address)] from a collection page."""
@@ -43,40 +43,65 @@ def details(page):
         label = span.get_text(" ", strip=True).rstrip(":").strip()
         if label in CASE_LABELS and label not in out:
             out[label] = li.get_text(" ", strip=True)[len(span.get_text(" ", strip=True)):].strip()
-    if "Diameter" not in out: return None
+    out["Diameter"] = out.get("Diameter") or out.get("Dimensions")          # the rectangular-ish élégante gives "40 x 35 mm"
+    if not out["Diameter"]: return None
     text = soup.get_text("\n", strip=True)
     start = text.lower().find("movement technical specifications")
     movement = text[start:] if start >= 0 else ""
-    if re.search(r"electro-?\s?mechanical|quartz", movement, re.I): out["movement"] = "Quartz"
-    elif re.search(r"automatic[^\n]{0,30}wind|self[- ]winding", movement, re.I): out["movement"] = "Automatic"
-    elif re.search(r"manual[^\n]{0,10}wind", movement, re.I): out["movement"] = "Manual"
+    # "quartz" alone also turns up in prose about accuracy, so only the movement's own wording counts
+    if re.search(r"electro[- ]?mechanical", movement, re.I): out["movement"] = "Quartz"
+    elif re.search(r"automatic\s+wind|self[- ]winding", movement, re.I): out["movement"] = "Automatic"
+    elif re.search(r"(?:manual|hand)[- ]?wind", movement, re.I): out["movement"] = "Manual"
     pr = re.search(r"Power reserve\s*:?\s*(?:approx\.?\s*)?(\d{2,3})", movement, re.I)
     if pr: out["power"] = pr[1]
     return out
 
-def spec_rows(d):
+def material(case):
+    for pat, mat in ((r"titanium|titalyt", "Titanium"), (r"platinum", "Platinum"), (r"gold", "Gold"), (r"steel", "Stainless steel")):
+        if re.search(pat, case or "", re.I): return mat
+    return None
+
+def title(slug, d):
+    """(listing name, variant name). The élégante comes in two sizes, each in many materials and settings: one
+    listing per size. Elsewhere the collection's finish (Ruthenium, Black Label, Boutique) makes its own watch."""
+    name = d["name"]
+    m = re.match(r"[ée]l[ée]gante (\d\d) mm\s*(.*)", name, re.I)
+    if m: return f"élégante {m[1]} mm", m[2] or "Standard"
+    size = re.search(r"\s*\b(\d\d(?: or \d\d)? mm)\b", name)
+    if size: name = name.replace(size[0], "")
+    name = re.sub(r"\b(\w+) \1\b", r"\1", name)                     # "Octa UTC UTC"
+    extra = COLLECTIONS[slug]
+    if extra and extra.lower() not in name.lower(): name = f"{name} {extra}"
+    return name, d.get("Diameter")
+
+def group(found):
+    """[(listing name, [(slug, url, image, details, variant name)])]: a variant or a separate watch?
+    Same name and same calibre in two collections (a current model and its earlier, smaller version) is one watch
+    with variants. Same name twice inside one collection is two watches, told apart by their page address."""
+    groups = {}
+    for slug, url, image, d in found:
+        name, variant = title(slug, d)
+        key = (name.lower(), d.get("calibre"))
+        g = groups.setdefault(key, (name, []))
+        if any(x[0] == slug for x in g[1]) and not name.startswith("élégante"):
+            tail = url.rsplit("/", 1)[-1]
+            name = f"{name} (analog-digital)" if "analog-digital" in tail else f"{name} {d.get('ref') or tail}"
+            g = groups.setdefault((name.lower(), url), (name, []))
+        g[1].append((slug, url, image, d, variant))
+    return list(groups.values())
+
+def product(name, items):
+    """A Shopify-shaped product dict for scraper.to_record; the first item (the current model) gives the specs."""
+    url, d = items[0][1], items[0][3]
     case = d.get("Case") or d.get("Case and bracelet")
     rows = [("Case diameter", d.get("Diameter")), ("Case thickness", d.get("Overall height")), ("Case material", case),
-            ("Movement", d.get("movement") and f"{d['movement']}, calibre {d.get('calibre', '')}".rstrip(", ")),
             ("Power reserve", d.get("power") and f"{d['power']} hours"), ("Dial", d.get("Dial"))]
-    return [f"{k}: {v}" for k, v in rows if v]
-
-def product(url, image, d, name):
-    """A Shopify-shaped product dict for scraper.to_record."""
+    variants = [{"title": v if len(items) > 1 else "Default Title", "price": None, "available": False,
+                 "featured_image": {"src": image}} for _, _, image, _, v in items]
     return {"title": name, "handle": url.rstrip("/").rsplit("/", 1)[-1], "tags": [], "product_type": "",
-            "body_html": "".join(f"<p>{r}</p>" for r in spec_rows(d)),
-            "variants": [{"title": "Default Title", "price": None, "available": False}], "images": [{"src": image}], "options": []}
-
-def names(found):
-    """One name per watch: the collection's finish is added, then the reference where two would still read the same."""
-    out = []
-    for slug, _, _, d in found:
-        extra = COLLECTIONS[slug]
-        out.append(f"{d['name']} {extra}" if extra and extra.lower() not in d["name"].lower() else d["name"])
-    twice = {n for n in out if out.count(n) > 1}
-    out = [f"{n} {f[3]['ref']}" if n in twice and f[3].get("ref") else n for n, f in zip(out, found)]
-    twice = {n for n in out if out.count(n) > 1}
-    return [f"{n} {f[3]['Diameter']}" if n in twice else n for n, f in zip(out, found)]
+            "body_html": "".join(f"<p>{k}: {v}</p>" for k, v in rows if v), "variants": variants,
+            "images": [{"src": i} for i in dict.fromkeys(x[2] for x in items)],
+            "options": [{"name": "Version"}] if len(items) > 1 else []}
 
 def scrape(label, name, site, outdir, skipped, images=True, limit=None, country=None):
     import scraper as S
@@ -89,11 +114,14 @@ def scrape(label, name, site, outdir, skipped, images=True, limit=None, country=
             seen.add(url)
             try: d = details(S.get(url).text)
             except Exception as e: skipped.append(f"{label}: NOTE {url} not read ({e!r:.80})"); continue
-            if d: found.append((slug, url, image, d))
+            # a boxed set of watches is not a watch
+            if d and not re.search(r"\bset$", d["name"], re.I): found.append((slug, url, image, d))
     out = []
-    for (slug, url, image, d), title in zip(found, names(found)):
-        rec = S.to_record(name, BASE, product(url, image, d, title), None, None, country)
-        rec["url"], rec["available"] = url, None              # made to order or sold out: the maker doesn't say
+    for listing, items in group(found):
+        d = items[0][3]
+        rec = S.to_record(name, BASE, product(listing, items), None, None, country)
+        rec["url"], rec["available"] = items[0][1], None      # made to order or sold out: the maker doesn't say
+        rec["mov"], rec["mat"] = d.get("movement"), material(d.get("Case") or d.get("Case and bracelet"))
         for v in rec["variants"]: v["available"] = None
         if images: S.download_images(rec, outdir)
         else: rec["image"] = None

@@ -31,3 +31,17 @@ def test_record(tmp_path, monkeypatch):
     [rec] = F.scrape("F.P. Journe", "F.P. Journe", F.BASE, tmp_path, [], images=False)
     assert rec["name"] == "Octa Calendrier Ruthenium"
     assert (rec["size"], rec["thick"], rec["mov"], rec["available"]) == (40.0, 10.6, "Automatic", None)
+
+
+def test_variant_or_separate_watch():
+    def w(slug, name, cal, url="u"):
+        return (slug, url, "i", {"name": name, "calibre": cal, "Diameter": "40 mm"})
+    names = [(n, len(v)) for n, v in F.group([
+        w("elegante-collection", "élégante 40 mm Titanium", "1210"),
+        w("elegante-collection", "élégante 40 mm Titalyt® 2 rows of diamonds", "1210"),
+        w("classique-collection", "Divine DN 40 or 42 mm", "1300.3"),
+        w("octa-collection", "Divine DN 40 or 42 mm", "1300.3"),
+        w("ruthenium-collection", "Octa Calendrier", "1300"),
+        w("octa-collection", "Octa Calendrier", "1300"),
+    ])]
+    assert names == [("élégante 40 mm", 2), ("Divine DN", 2), ("Octa Calendrier Ruthenium", 1), ("Octa Calendrier", 1)]
