@@ -138,7 +138,7 @@ def test_rockwell_lines_join():
     out, _ = V.group(M.prepare([W("Rockwell Time", x, "https://r/products/" + u.get(i, f"p-{i}")) for i, x in enumerate(n)]))
     got = {w["name"]: sorted(v["name"] for v in w.get("variants") or []) for w in out}
     assert got["Rook"] == ["Gunmetal/Plaid 1st Gen", "Silver Grey"] and got["Apostle"] == ["Police Edition", "Silver"]
-    assert got["Coliseum Fit™ Forum"] == ["Jason EDITION Phantom Black", "Shark Blue/Orange"], got
+    assert got["Coliseum Fit™ Forum"] == ["Jason Phantom Black", "Shark Blue/Orange"], got
     assert got["Coliseum Fit™"] == ["Army Red", "Navy Edition Phantom Black", "Scotty Dog - Phantom Black"], got
     assert got["Duel"] == ["Phantom Black", "Silver White Black"] and got["CF"] == ["Navy/White", "White"] and len(got["Coliseum"]) == 2
     assert got["CF Lite"] == [] and got["The Plymouth"] == [] and len(out) == 9

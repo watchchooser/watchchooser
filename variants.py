@@ -238,6 +238,7 @@ SAME_WATCH = {
 def _rockwell_label(w, model, rest):
     """'(Gunmetal/Plaid) Watch 1st Gen' -> 'Gunmetal/Plaid 1st Gen'; a listing named only 'Rook' takes its colours from its address."""
     rest = re.sub(r"\s+", " ", re.sub(r"\bwatch\b|[()™]", " ", rest, flags=re.I)).strip(" -–|:")
+    if model.endswith("Forum"): rest = re.sub(r"\s+", " ", re.sub(r"\bforum(?: edition)?\b", " ", rest, flags=re.I)).strip(" -–|:")
     if rest: return rest
     drop = set(re.findall(r"\w+", model.lower())) | {"watch", "copy", "of", "the", "time", "edition", "utah", "s"}
     return " ".join(p.capitalize() for p in str(w.get("url") or "").rstrip("/").split("/")[-1].lower().split("-") if p not in drop and not p.isdigit())
