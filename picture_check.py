@@ -108,9 +108,19 @@ def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=0, help="at most this many (0: all due)")
     ap.add_argument("--cap-usd", type=float, default=3.0); ap.add_argument("--minutes", type=int, default=300)
     ap.add_argument("--today", default=datetime.date.today().isoformat())
+    ap.add_argument("--urls", help="trial: a json file with {\"urls\": [[name, photo], ...]}; prints every verdict, saves nothing")
     a = ap.parse_args(argv)
     if not os.environ.get("ANTHROPIC_API_KEY"): sys.exit("ANTHROPIC_API_KEY is not set")
     import build_site, traits
+    if a.urls:
+        spent, lock = [0.0], threading.Lock()
+        for name, url in json.loads(pathlib.Path(a.urls).read_text())["urls"]:
+            try:
+                r = requests.get(url, headers={**UA, "Referer": "https://watchchooser.com/"}, timeout=25); r.raise_for_status()
+                v = judge(name, small_jpeg(r.content), lambda m, n, j: ask(m, n, j, spent, lock))
+            except Exception as e: v = [f"error {str(e)[:40]}", ""]
+            print(f"TRIAL {v[0]:6} {v[1]:6} | {name[:60]} | {url.split('?')[0][-60:]}")
+        return print(f"TRIAL spent ${spent[0]:.3f}")
     checks = load()
     todo = due([w for w in build_site.load_watches() if not traits.dead_archive(w)], checks, a.today)
     if a.n: todo = random.Random(a.today).sample(todo, min(a.n, len(todo)))
