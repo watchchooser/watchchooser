@@ -36,7 +36,7 @@ jobs:
             python3 picture_check.py --n "${{ inputs.n || '0' }}" --cap-usd "${{ inputs.cap_usd || '3' }}"
           fi
       - name: Commit verdicts
-        if: always() && github.ref == 'refs/heads/main'
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

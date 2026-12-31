@@ -138,8 +138,9 @@ def main(argv=None):
         name, url = item
         if stop or spent[0] >= a.cap_usd or time.time() > end: return
         h = urlparse(url).netloc
-        with host_lock:                                   # one photo a second from any one server
-            at = max(time.time(), next_at.get(h, 0)); next_at[h] = at + 1.0
+        with host_lock:                                   # one photo a second from any one maker's server
+            gap = 0.15 if h.endswith(("cdn.shopify.com", "squarespace-cdn.com", "wixstatic.com")) else 1.0   # big image networks
+            at = max(time.time(), next_at.get(h, 0)); next_at[h] = at + gap
         time.sleep(max(0, at - time.time()))
         try:
             r = requests.get(url, headers={**UA, "Referer": "https://watchchooser.com/"}, timeout=25); r.raise_for_status()
@@ -150,7 +151,7 @@ def main(argv=None):
             checks[key(url)] = [v[0], v[1], a.today]
             if "not" in v: rejected.append(f"{v[0]:6} {v[1]:6} | {name[:60]} | {url}")
     order = sorted(todo, key=lambda x: random.random())  # spread the sites out
-    with ThreadPoolExecutor(8) as ex:
+    with ThreadPoolExecutor(16) as ex:
         for i, _ in enumerate(ex.map(one, order), 1):
             if i % 2000 == 0:
                 with lock: pathlib.Path(FILE).write_text(json.dumps(checks, separators=(",", ":"), sort_keys=True))
