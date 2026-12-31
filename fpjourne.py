@@ -65,8 +65,11 @@ def title(slug, d):
     """(listing name, variant name). The élégante comes in two sizes, each in many materials and settings: one
     listing per size. Elsewhere the collection's finish (Ruthenium, Black Label, Boutique) makes its own watch."""
     name = d["name"]
-    m = re.match(r"[ée]l[ée]gante (\d\d) mm\s*(.*)", name, re.I)
-    if m: return f"élégante {m[1]} mm", m[2] or "Standard"
+    if re.match(r"[ée]l[ée]gante\b", name, re.I):               # "élégante Titalyt® 48 mm ..." in any order
+        said = re.search(r"\b(\d\d) mm\b", name)
+        mm = said[1] if said else (re.search(r"\d\d", d.get("Diameter") or "") or [""])[0]
+        version = re.sub(r"^[ée]l[ée]gante|\b\d\d mm\b", "", name, flags=re.I).strip()
+        return f"élégante {mm} mm", version or "Standard"
     size = re.search(r"\s*\b(\d\d(?: or \d\d)? mm)\b", name)
     if size: name = name.replace(size[0], "")
     name = re.sub(r"\b(\w+) \1\b", r"\1", name)                     # "Octa UTC UTC"
@@ -76,19 +79,33 @@ def title(slug, d):
 
 def group(found):
     """[(listing name, [(slug, url, image, details, variant name)])]: a variant or a separate watch?
-    Same name and same calibre in two collections (a current model and its earlier, smaller version) is one watch
-    with variants. Same name twice inside one collection is two watches, told apart by their page address."""
+    - same name and calibre in two collections (a current model and its earlier, smaller size): one watch
+    - the élégante and the lineSport in another case material or setting: variants of one watch
+    - same name twice inside another collection, or with another calibre: separate watches, told apart by reference"""
     groups = {}
     for slug, url, image, d in found:
         name, variant = title(slug, d)
+        if slug == "linesport-collection":
+            name = re.sub(r"\s+(?:ARS?2|CTS?2|CMS?)$", "", name)
+            variant = material(d.get("Case") or d.get("Case and bracelet")) or d.get("ref")
         key = (name.lower(), d.get("calibre"))
-        g = groups.setdefault(key, (name, []))
-        if any(x[0] == slug for x in g[1]) and not name.startswith("élégante"):
-            tail = url.rsplit("/", 1)[-1]
-            name = f"{name} (analog-digital)" if "analog-digital" in tail else f"{name} {d.get('ref') or tail}"
-            g = groups.setdefault((name.lower(), url), (name, []))
-        g[1].append((slug, url, image, d, variant))
-    return list(groups.values())
+        same = groups.get(key)
+        if same and slug not in ("elegante-collection", "linesport-collection") and any(x[0] == slug for x in same[1]):
+            key = (name.lower(), url)
+        groups.setdefault(key, (name, []))[1].append((slug, url, image, d, variant))
+    out = list(groups.values())
+    names = [n.lower() for n, _ in out]
+    seen = set()
+    for i, (name, items) in enumerate(out):                    # the first (current) model keeps the plain name
+        if names.count(name.lower()) > 1:
+            if name.lower() in seen:
+                url, d = items[0][1], items[0][3]
+                tail = "analog-digital" if "analog-digital" in url else d.get("ref")
+                name = f"{name} {tail}"
+                if name.lower() in seen: name = f"{name} {d.get('Diameter')}"
+                out[i] = (name, items)
+            seen.add(name.lower())
+    return out
 
 def product(name, items):
     """A Shopify-shaped product dict for scraper.to_record; the first item (the current model) gives the specs."""
@@ -121,6 +138,8 @@ def scrape(label, name, site, outdir, skipped, images=True, limit=None, country=
         d = items[0][3]
         rec = S.to_record(name, BASE, product(listing, items), None, None, country)
         rec["url"], rec["available"] = items[0][1], None      # made to order or sold out: the maker doesn't say
+        mm = re.search(r"\d\d(?:\.\d+)?", d["Diameter"])
+        if mm: rec["size"] = float(mm[0])                  # "40 x 35 mm": the case is sold as 40
         rec["mov"], rec["mat"] = d.get("movement"), material(d.get("Case") or d.get("Case and bracelet"))
         for v in rec["variants"]: v["available"] = None
         if images: S.download_images(rec, outdir)

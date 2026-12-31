@@ -45,3 +45,17 @@ def test_variant_or_separate_watch():
         w("octa-collection", "Octa Calendrier", "1300"),
     ])]
     assert names == [("élégante 40 mm", 2), ("Divine DN", 2), ("Octa Calendrier Ruthenium", 1), ("Octa Calendrier", 1)]
+
+
+def test_materials_are_variants_and_same_names_stay_distinct():
+    def w(slug, name, cal, url, ref, case="Platinum"):
+        return (slug, url, "i", {"name": name, "calibre": cal, "ref": ref, "Diameter": "44 mm", "Case": case})
+    names = [(n, len(v)) for n, v in F.group([
+        w("linesport-collection", "Centigraphe CTS2", "1506", "a", "CTS2", "Titanium"),
+        w("linesport-collection", "Centigraphe CT2", "1506", "b", "CT2"),
+        w("classique-collection", "Chronomètre à Résonance", "1520", "c", "RQ"),
+        w("souveraine-collection", "Chronomètre à Résonance", "1499", "d", "RN"),
+        w("elegante-collection", "élégante Titalyt® 48 mm", "1210", "e", "ELHT"),
+        w("elegante-collection", "élégante 48 mm Titanium", "1210", "f", "ELHT"),
+    ])]
+    assert names == [("Centigraphe", 2), ("Chronomètre à Résonance", 1), ("Chronomètre à Résonance RN", 1), ("élégante 48 mm", 2)]
