@@ -3,9 +3,9 @@ import nonwatch, picture_check as P, review
 
 def test_both_models_must_reject():
     say = lambda h, s: (lambda m, n, j: P.parse(h if m == P.HAIKU else s))
-    assert P.judge("x", b"", say("not watch", "not watch")) == ["not", "watch"]
-    assert P.judge("x", b"", say("not not", "watch watch")) == ["watch", "watch"]
-    assert P.judge("x", b"", say("Watch, watch.", "never asked")) == ["watch", "watch"]
+    assert P.judge("x", b"", say("photo=not product=watch", "photo=not product=watch")) == ["not", "watch"]
+    assert P.judge("x", b"", say("photo=not product=not", "The building shows no watch.\nphoto=watch product=watch")) == ["watch", "watch"]
+    assert P.judge("x", b"", say("**photo=watch** product=watch", "never asked")) == ["watch", "watch"]
 
 
 def test_build_drops_bad_photos_and_non_watches():
