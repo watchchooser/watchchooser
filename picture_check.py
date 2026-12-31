@@ -78,7 +78,7 @@ def small_jpeg(data, size=384):
 class Stop(Exception): pass
 
 def ask(model, name, jpeg, spent, lock, tries=3):
-    body = {"model": model, "max_tokens": 10, "messages": [{"role": "user", "content": [
+    body = {"model": model, "max_tokens": 40, "thinking": {"type": "disabled"}, "messages": [{"role": "user", "content": [
         {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(jpeg).decode()}},
         {"type": "text", "text": PROMPT.format(name=name[:120].replace('"', "'"))}]}]}
     for i in range(tries):
