@@ -862,6 +862,9 @@ def scrape_site(label, name, site, outdir, skipped, images=True, fetch_pages=Tru
     if urlparse(base).netloc.endswith("squale.ch"):      # custom shop: its own reader
         import squale
         return squale.scrape(label, name, site, outdir, skipped, images, limit, country)
+    if urlparse(base).netloc.endswith("fpjourne.com"):   # no shop: collection cards and watch pages, its own reader
+        import fpjourne
+        return fpjourne.scrape(label, name, site, outdir, skipped, images, limit, country)
     if urlparse(base).netloc.endswith("mdm-uhren.ch"):   # WordPress with spec lines in the REST API: its own reader
         import mdm
         return mdm.scrape(label, name, site, outdir, skipped, images, limit, country)
@@ -1056,7 +1059,7 @@ def main():
         with lock: started[0] += 1; nth = started[0]
         log(f"[brand {nth}/{total}] {label}: starting")
         try:
-            if kind == "generic" and not any(h in (site or "") for h in ("squale.ch", "mdm-uhren.ch")):     # these have their own readers in scrape_site
+            if kind == "generic" and not any(h in (site or "") for h in ("squale.ch", "mdm-uhren.ch", "fpjourne.com")):     # these have their own readers in scrape_site
                 import generic_adapter
                 recs = generic_adapter.scrape_generic(label, name, site, root / "images", sk, not a.no_images, a.max_pages, a.per_brand, known, country=country)
             elif kind == "auto":                                 # platform not detected yet: Shopify first, then the generic reader

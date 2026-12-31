@@ -1,0 +1,33 @@
+import fpjourne as F
+
+CARD = ('<a href="/collections/ruthenium-collection/octa-calendrier"><picture><source type="image/webp" '
+        'srcset="https://back.fpjourne.com/uploads/small_q.webp 640w, https://back.fpjourne.com/uploads/medium_q.webp 1280w">'
+        '<img src="https://back.fpjourne.com/uploads/thumbnail_q.png"></picture><h3>Octa Calendrier</h3></a>')
+PAGE = ('<div><h1>Octa Calendrier</h1><small>Ruthenium Collection</small><p>Ref. Q - Calibre 1300</p></div>'
+        '<ul><li><p><span>Case:&nbsp;</span>Platinum</p></li><li><p><span>Diameter:&nbsp;</span>40 mm</p></li>'
+        '<li><p><span>Overall height:&nbsp;</span>10.6 mm</p></li></ul><h3>Movement technical specifications</h3>'
+        '<p>Automatic winding<br>Power reserve: 120 hours</p><p>Diameter: 30.80 mm</p>')
+
+
+def test_card_gives_the_watch_its_own_photo():
+    assert F.cards(CARD, "ruthenium-collection") == [("https://www.fpjourne.com/collections/ruthenium-collection/octa-calendrier",
+                                                      "https://back.fpjourne.com/uploads/medium_q.webp")]
+
+
+def test_case_figures_not_the_movement_ones():
+    d = F.details(PAGE)
+    assert (d["Diameter"], d["Overall height"], d["movement"], d["ref"], d["calibre"]) == ("40 mm", "10.6 mm", "Automatic", "Q", "1300")
+    assert F.details("<h1>Ruthenium Collection</h1><p>The first limited series</p>") is None
+
+
+def test_record(tmp_path, monkeypatch):
+    import scraper as S
+
+    class R:
+        def __init__(self, t): self.text = t
+    pages = {F.BASE + "/collections/ruthenium-collection": CARD,
+             F.BASE + "/collections/ruthenium-collection/octa-calendrier": PAGE}
+    monkeypatch.setattr(S, "get", lambda u, *a, **k: R(pages.get(u, "")))
+    [rec] = F.scrape("F.P. Journe", "F.P. Journe", F.BASE, tmp_path, [], images=False)
+    assert rec["name"] == "Octa Calendrier Ruthenium"
+    assert (rec["size"], rec["thick"], rec["mov"], rec["available"]) == (40.0, 10.6, "Automatic", None)
